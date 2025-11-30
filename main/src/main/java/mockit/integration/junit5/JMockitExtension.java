@@ -6,7 +6,6 @@
 package mockit.integration.junit5;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -41,28 +40,73 @@ import org.junit.jupiter.api.extension.TestInstancePostProcessor;
 import org.opentest4j.TestAbortedException;
 
 /**
- * The Class JMockitExtension.
+ * JMockitExtension rewritten to avoid per-extension-instance mutable fields and to use ExtensionContext.Store for
+ * per-class / per-test / per-method state.
  */
 public final class JMockitExtension extends TestRunnerDecorator implements BeforeAllCallback, AfterAllCallback,
         TestInstancePostProcessor, BeforeEachCallback, AfterEachCallback, BeforeTestExecutionCallback,
         AfterTestExecutionCallback, ParameterResolver, TestExecutionExceptionHandler {
-    /** The save point for test class. */
-    @Nullable
-    private SavePoint savePointForTestClass;
-    /** The save point for test. */
-    @Nullable
-    private SavePoint savePointForTest;
-    /** The save point for test method. */
-    @Nullable
-    private SavePoint savePointForTestMethod;
-    /** The thrown by test. */
-    @Nullable
-    private Throwable thrownByTest;
-    /** The parameter values. */
-    private Object[] parameterValues;
-    /** The init context. */
-    private ParamValueInitContext initContext = new ParamValueInitContext(null, null, null,
-            "No callbacks have been processed, preventing parameter population");
+
+    // keys for store maps (simple strings)
+    /** The key savepoint class. */
+    private static final String KEY_SAVEPOINT_CLASS = "savePointForTestClass";
+    /** The key savepoint test. */
+    private static final String KEY_SAVEPOINT_TEST = "savePointForTest";
+    /** The key savepoint method. */
+    private static final String KEY_SAVEPOINT_METHOD = "savePointForTestMethod";
+    /** The key thrown. */
+    private static final String KEY_THROWN = "thrownByTest";
+    /** The key param values. */
+    private static final String KEY_PARAM_VALUES = "parameterValues";
+    /** The key init context. */
+    private static final String KEY_INIT_CONTEXT = "initContext";
+    /** The key test instance. */
+    private static final String KEY_TEST_INSTANCE = "testInstance";
+
+    /**
+     * Is regular test class.
+     *
+     * @param context the context
+     * @return true, if successful
+     */
+    private static boolean isRegularTestClass(@NonNull ExtensionContext context) {
+        Class<?> testClass = context.getTestClass().orElse(null);
+        return testClass != null && !testClass.isAnnotationPresent(Nested.class);
+    }
+
+    /**
+     * Class store.
+     *
+     * @param context the context
+     * @return the extension context. store
+     */
+    private static ExtensionContext.Store classStore(ExtensionContext context) {
+        Class<?> testClass = context.getTestClass().orElse(null);
+        String classKey = testClass == null ? "unknown-class" : testClass.getName();
+        return context.getRoot().getStore(ExtensionContext.Namespace.create(JMockitExtension.class, classKey));
+    }
+
+    /**
+     * Test store.
+     *
+     * @param context the context
+     * @return the extension context. store
+     */
+    private static ExtensionContext.Store testStore(ExtensionContext context) {
+        String testKey = context.getUniqueId() + "/test";
+        return context.getStore(ExtensionContext.Namespace.create(JMockitExtension.class, testKey));
+    }
+
+    /**
+     * Method store.
+     *
+     * @param context the context
+     * @return the extension context. store
+     */
+    private static ExtensionContext.Store methodStore(ExtensionContext context) {
+        String methodKey = context.getUniqueId() + "/method";
+        return context.getStore(ExtensionContext.Namespace.create(JMockitExtension.class, methodKey));
+    }
 
     /**
      * Instantiates a new j mockit extension.
@@ -76,46 +120,40 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
             return;
         }
 
-        @Nullable
         Class<?> testClass = context.getTestClass().orElse(null);
-        savePointForTestClass = new SavePoint();
+        ExtensionContext.Store clsStore = classStore(context);
+
+        SavePoint sp = new SavePoint();
+        clsStore.put(KEY_SAVEPOINT_CLASS, sp);
         // Ensure JMockit state and test class logic is handled before any test instance is created
         if (testClass != null) {
             updateTestClassState(null, testClass);
         }
 
         if (testClass == null) {
-            initContext = new ParamValueInitContext(null, null, null,
-                    "@BeforeAll setup failed to acquire 'Class' of test");
+            clsStore.put(KEY_INIT_CONTEXT,
+                    new ParamValueInitContext(null, null, null, "@BeforeAll setup failed to acquire 'Class' of test"));
             return;
         }
 
-        // @BeforeAll can be used on instance methods depending on @TestInstance(PER_CLASS) usage
         Object testInstance = context.getTestInstance().orElse(null);
         Method beforeAllMethod = Utilities.getAnnotatedDeclaredMethod(testClass, BeforeAll.class);
-        if (testInstance == null) {
-            initContext = new ParamValueInitContext(null, testClass, beforeAllMethod,
-                    "@BeforeAll setup failed to acquire instance of test class");
+
+        if (testInstance == null && beforeAllMethod != null) {
+            clsStore.put(KEY_INIT_CONTEXT, new ParamValueInitContext(null, testClass, beforeAllMethod,
+                    "@BeforeAll setup failed to acquire instance of test class"));
             return;
         }
 
         if (beforeAllMethod != null) {
-            initContext = new ParamValueInitContext(testInstance, testClass, beforeAllMethod, null);
-            parameterValues = createInstancesForAnnotatedParameters(testInstance, beforeAllMethod, null);
+            Object[] paramValues = createInstancesForAnnotatedParameters(testInstance, beforeAllMethod, null);
+            clsStore.put(KEY_PARAM_VALUES, paramValues);
+            clsStore.put(KEY_INIT_CONTEXT, new ParamValueInitContext(testInstance, testClass, beforeAllMethod, null));
         }
-    }
 
-    /**
-     * Is regular test class.
-     *
-     * @param context
-     *            the context
-     *
-     * @return true, if successful
-     */
-    private static boolean isRegularTestClass(@NonNull ExtensionContext context) {
-        Class<?> testClass = context.getTestClass().orElse(null);
-        return testClass != null && !testClass.isAnnotationPresent(Nested.class);
+        if (testInstance != null) {
+            clsStore.put(KEY_TEST_INSTANCE, testInstance);
+        }
     }
 
     @Override
@@ -125,23 +163,24 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         }
 
         TestRun.enterNoMockingZone();
-
         try {
             handleMockFieldsForWholeTestClass(testInstance);
         } finally {
             TestRun.exitNoMockingZone();
         }
 
-        TestRun.setRunningIndividualTest(testInstance);
+        classStore(context).put(KEY_TEST_INSTANCE, testInstance);
     }
 
     @Override
     public void beforeEach(@NonNull ExtensionContext context) {
         Object testInstance = context.getTestInstance().orElse(null);
         Class<?> testClass = context.getTestClass().orElse(null);
+        ExtensionContext.Store tStore = testStore(context);
+
         if (testInstance == null) {
-            initContext = new ParamValueInitContext(null, null, null,
-                    "@BeforeEach setup failed to acquire instance of test class");
+            tStore.put(KEY_INIT_CONTEXT, new ParamValueInitContext(null, null, null,
+                    "@BeforeEach setup failed to acquire instance of test class"));
             return;
         }
 
@@ -149,19 +188,21 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         TestRun.enterNoMockingZone();
 
         try {
-            savePointForTest = new SavePoint();
+            tStore.put(KEY_SAVEPOINT_TEST, new SavePoint());
             createInstancesForTestedFieldsBeforeSetup(testInstance);
 
             if (testClass == null) {
-                initContext = new ParamValueInitContext(null, null, null,
-                        "@BeforeEach setup failed to acquire Class<?> of test");
+                tStore.put(KEY_INIT_CONTEXT, new ParamValueInitContext(null, null, null,
+                        "@BeforeEach setup failed to acquire Class<?> of test"));
                 return;
             }
 
             Method beforeEachMethod = Utilities.getAnnotatedDeclaredMethod(testClass, BeforeEach.class);
             if (beforeEachMethod != null) {
-                initContext = new ParamValueInitContext(testInstance, testClass, beforeEachMethod, null);
-                parameterValues = createInstancesForAnnotatedParameters(testInstance, beforeEachMethod, null);
+                Object[] paramValues = createInstancesForAnnotatedParameters(testInstance, beforeEachMethod, null);
+                tStore.put(KEY_PARAM_VALUES, paramValues);
+                tStore.put(KEY_INIT_CONTEXT,
+                        new ParamValueInitContext(testInstance, testClass, beforeEachMethod, null));
             }
         } finally {
             TestRun.exitNoMockingZone();
@@ -173,20 +214,29 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         Class<?> testClass = context.getTestClass().orElse(null);
         Method testMethod = context.getTestMethod().orElse(null);
         Object testInstance = context.getTestInstance().orElse(null);
+        ExtensionContext.Store mStore = methodStore(context);
 
         if (testMethod == null || testInstance == null) {
-            initContext = new ParamValueInitContext(testInstance, testClass, testMethod,
-                    "@Test failed to acquire instance of test class, or target method");
+            mStore.put(KEY_INIT_CONTEXT, new ParamValueInitContext(testInstance, testClass, testMethod,
+                    "@Test failed to acquire instance of test class, or target method"));
             return;
         }
 
-        TestRun.enterNoMockingZone();
+        // Explicitly update test class state using superclass logic to avoid stale context
+        updateTestClassState(testInstance, testClass);
+        TestRun.setCurrentTestClass(testClass);
+        TestRun.setRunningIndividualTest(testInstance);
+        System.out
+                .println("[JMockitExtension] Setting test class: " + (testClass != null ? testClass.getName() : "null")
+                        + ", test instance: " + (testInstance != null ? testInstance.getClass().getName() : "null"));
 
+        TestRun.enterNoMockingZone();
         try {
-            savePointForTestMethod = new SavePoint();
+            mStore.put(KEY_SAVEPOINT_METHOD, new SavePoint());
             createInstancesForTestedFieldsFromBaseClasses(testInstance);
-            initContext = new ParamValueInitContext(testInstance, testClass, testMethod, null);
-            parameterValues = createInstancesForAnnotatedParameters(testInstance, testMethod, null);
+            Object[] paramValues = createInstancesForAnnotatedParameters(testInstance, testMethod, null);
+            mStore.put(KEY_PARAM_VALUES, paramValues);
+            mStore.put(KEY_INIT_CONTEXT, new ParamValueInitContext(testInstance, testClass, testMethod, null));
             createInstancesForTestedFields(testInstance);
         } catch (Throwable e) {
             if (isExpectedException(context, e)) {
@@ -211,17 +261,34 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     public Object resolveParameter(@NonNull ParameterContext parameterContext,
             @NonNull ExtensionContext extensionContext) {
         int parameterIndex = parameterContext.getIndex();
+        ExtensionContext.Store mStore = methodStore(extensionContext);
+        Object[] parameterValues = mStore.get(KEY_PARAM_VALUES, Object[].class);
+
+        ParamValueInitContext initContext = mStore.get(KEY_INIT_CONTEXT, ParamValueInitContext.class);
+        if (initContext == null) {
+            initContext = testStore(extensionContext).get(KEY_INIT_CONTEXT, ParamValueInitContext.class);
+        }
+
         if (parameterValues == null) {
-            String warning = initContext.warning;
+            String warning = (initContext == null ? "No init context available" : initContext.warning);
             StringBuilder exceptionMessage = new StringBuilder(
-                    "JMockit failed to provide parameters to JUnit 5 ParameterResolver.");
-            if (warning != null) {
+                    "JMockit failed to provide parameters to JUnit ParameterResolver.");
+            if (!warning.isEmpty()) {
                 exceptionMessage.append("\nAdditional info: ").append(warning);
             }
-            exceptionMessage.append("\n - Class: ").append(initContext.displayClass());
-            exceptionMessage.append("\n - Method: ").append(initContext.displayMethod());
+            exceptionMessage.append("\n - Class: ")
+                    .append(initContext == null ? "<unknown>" : initContext.displayClass());
+            exceptionMessage.append("\n - Method: ")
+                    .append(initContext == null ? "<unknown>" : initContext.displayMethod());
             throw new IllegalStateException(exceptionMessage.toString());
         }
+
+        if (parameterIndex < 0 || parameterIndex >= parameterValues.length) {
+            throw new IllegalStateException(
+                    "Parameter index " + parameterIndex + " out of bounds (" + parameterValues.length + "). Method: "
+                            + (initContext == null ? "<unknown>" : initContext.displayMethod()));
+        }
+
         return parameterValues[parameterIndex];
     }
 
@@ -233,24 +300,39 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
             return;
         }
 
-        thrownByTest = throwable;
+        methodStore(context).put(KEY_THROWN, throwable);
         throw throwable;
     }
 
     @Override
     public void afterTestExecution(@NonNull ExtensionContext context) {
-        if (savePointForTestMethod == null) {
-            return;
-        }
+        ExtensionContext.Store mStore = methodStore(context);
+        SavePoint spMethod = mStore.remove(KEY_SAVEPOINT_METHOD, SavePoint.class);
 
-        TestRun.enterNoMockingZone();
+        if (spMethod != null) {
+            TestRun.enterNoMockingZone();
+            try {
+                spMethod.rollback();
 
-        try {
-            savePointForTestMethod.rollback();
-            savePointForTestMethod = null;
+                Throwable thrownByTest = mStore.remove(KEY_THROWN, Throwable.class);
+                if (thrownByTest != null)
+                    filterStackTrace(thrownByTest);
 
-            if (thrownByTest != null) {
-                StackTrace.filterStackTrace(thrownByTest);
+                Error expectationsFailure = RecordAndReplayExecution.endCurrentReplayIfAny();
+                fakeStates.resetExpectations();
+                clearTestedObjectsIfAny();
+
+                if (expectationsFailure != null) {
+                    StackTrace.filterStackTrace(expectationsFailure);
+                    throw expectationsFailure;
+                }
+            } finally {
+                TestRun.finishCurrentTestExecution();
+                TestRun.exitNoMockingZone();
+
+                mStore.remove(KEY_PARAM_VALUES);
+                mStore.remove(KEY_INIT_CONTEXT);
+                mStore.remove(KEY_THROWN);
             }
 
             Error expectationsFailure = RecordAndReplayExecution.endCurrentReplayIfAny();
@@ -270,30 +352,46 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
                 fakeStates.resetExpectations();
                 throw expectationsFailure;
             }
-            fakeStates.resetExpectations();
-        } finally {
-            TestRun.finishCurrentTestExecution();
-            TestRun.exitNoMockingZone();
         }
     }
 
     @Override
     public void afterEach(@NonNull ExtensionContext context) {
-        if (savePointForTest != null) {
-            savePointForTest.rollback();
-            savePointForTest = null;
+        ExtensionContext.Store tStore = testStore(context);
+        SavePoint spTest = tStore.remove(KEY_SAVEPOINT_TEST, SavePoint.class);
+        if (spTest != null) {
+            spTest.rollback();
         }
+
+        tStore.remove(KEY_PARAM_VALUES);
+        tStore.put(KEY_INIT_CONTEXT, new ParamValueInitContext(null, null, null, "State reset after each test"));
+
+        // Ensure JMockit state is cleared after each test
+        TestRun.setRunningIndividualTest(null);
+        TestRun.setCurrentTestClass(null);
     }
 
     @Override
     public void afterAll(@NonNull ExtensionContext context) {
-        if (savePointForTestClass != null && isRegularTestClass(context)) {
-            savePointForTestClass.rollback();
-            savePointForTestClass = null;
+        if (!isRegularTestClass(context)) {
+            return;
+        }
 
+        ExtensionContext.Store clsStore = classStore(context);
+        SavePoint spClass = clsStore.remove(KEY_SAVEPOINT_CLASS, SavePoint.class);
+        if (spClass != null) {
+            spClass.rollback();
             clearFieldTypeRedefinitions();
             TestRun.setCurrentTestClass(null);
         }
+
+        clsStore.remove(KEY_PARAM_VALUES);
+        clsStore.remove(KEY_INIT_CONTEXT);
+        clsStore.remove(KEY_TEST_INSTANCE);
+
+        // Ensure JMockit state is cleared after all tests
+        TestRun.setRunningIndividualTest(null);
+        TestRun.setCurrentTestClass(null);
     }
 
     /**
@@ -301,13 +399,13 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
      */
     private static class ParamValueInitContext {
         /** The instance. */
-        private final Object instance;
+        final Object instance;
         /** The clazz. */
-        private final Class<?> clazz;
+        final Class<?> clazz;
         /** The method. */
-        private final Method method;
+        final Method method;
         /** The warning. */
-        private final String warning;
+        final String warning;
 
         /**
          * Instantiates a new param value init context.
@@ -325,7 +423,7 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
             this.instance = instance;
             this.clazz = clazz;
             this.method = method;
-            this.warning = warning;
+            this.warning = warning == null ? "" : warning;
         }
 
         /**
