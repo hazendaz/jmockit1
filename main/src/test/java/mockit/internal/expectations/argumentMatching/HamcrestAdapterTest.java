@@ -16,20 +16,38 @@ import org.hamcrest.core.IsNot;
 import org.hamcrest.core.IsSame;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class HamcrestAdapterTest.
+ */
 final class HamcrestAdapterTest {
 
+    /**
+     * Instantiates a new hamcrest adapter test.
+     */
+    HamcrestAdapterTest() {
+    }
+
+    /**
+     * Matches returns true when matcher matches.
+     */
     @Test
     void matchesReturnsTrueWhenMatcherMatches() {
         HamcrestAdapter adapter = new HamcrestAdapter(IsEqual.equalTo("hello"));
         assertTrue(adapter.matches("hello"));
     }
 
+    /**
+     * Matches returns false when matcher does not match.
+     */
     @Test
     void matchesReturnsFalseWhenMatcherDoesNotMatch() {
         HamcrestAdapter adapter = new HamcrestAdapter(IsEqual.equalTo("hello"));
         assertFalse(adapter.matches("world"));
     }
 
+    /**
+     * Same returns true for same matcher.
+     */
     @Test
     void sameReturnsTrueForSameMatcher() {
         org.hamcrest.Matcher<String> matcher = IsEqual.equalTo("hello");
@@ -38,6 +56,9 @@ final class HamcrestAdapterTest {
         assertTrue(adapter1.same(adapter2));
     }
 
+    /**
+     * Same returns false for different matcher.
+     */
     @Test
     void sameReturnsFalseForDifferentMatcher() {
         HamcrestAdapter adapter1 = new HamcrestAdapter(IsEqual.equalTo("hello"));
@@ -45,6 +66,9 @@ final class HamcrestAdapterTest {
         assertFalse(adapter1.same(adapter2));
     }
 
+    /**
+     * Write mismatch phrase appends matcher description.
+     */
     @Test
     void writeMismatchPhraseAppendsMatcherDescription() {
         HamcrestAdapter adapter = new HamcrestAdapter(IsEqual.equalTo("hello"));
@@ -55,6 +79,9 @@ final class HamcrestAdapterTest {
         assertTrue(result.contains("hello"));
     }
 
+    /**
+     * Write mismatch phrase with not matcher.
+     */
     @Test
     void writeMismatchPhraseWithNotMatcher() {
         HamcrestAdapter adapter = new HamcrestAdapter(IsNot.not("hello"));
@@ -65,6 +92,9 @@ final class HamcrestAdapterTest {
         assertFalse(result.isEmpty());
     }
 
+    /**
+     * Gets the inner value from is equal matcher.
+     */
     @Test
     void getInnerValueFromIsEqualMatcher() {
         HamcrestAdapter adapter = new HamcrestAdapter(IsEqual.equalTo("hello"));
@@ -72,6 +102,9 @@ final class HamcrestAdapterTest {
         assertEquals("hello", innerValue);
     }
 
+    /**
+     * Gets the inner value from is same matcher.
+     */
     @Test
     void getInnerValueFromIsSameMatcher() {
         String target = "hello";
@@ -80,6 +113,9 @@ final class HamcrestAdapterTest {
         assertEquals(target, innerValue);
     }
 
+    /**
+     * Gets the inner value from is wrapper extracts inner value.
+     */
     @Test
     void getInnerValueFromIsWrapperExtractsInnerValue() {
         HamcrestAdapter adapter = new HamcrestAdapter(Is.is("hello"));
@@ -87,6 +123,9 @@ final class HamcrestAdapterTest {
         assertEquals("hello", innerValue);
     }
 
+    /**
+     * Gets the inner value from is not wrapper unwraps inner matcher.
+     */
     @Test
     void getInnerValueFromIsNotWrapperUnwrapsInnerMatcher() {
         HamcrestAdapter adapter = new HamcrestAdapter(IsNot.not("hello"));
@@ -94,6 +133,9 @@ final class HamcrestAdapterTest {
         assertEquals("hello", innerValue);
     }
 
+    /**
+     * Gets the inner value from nested is wrappers extracts inner value.
+     */
     @Test
     void getInnerValueFromNestedIsWrappersExtractsInnerValue() {
         HamcrestAdapter adapter = new HamcrestAdapter(Is.is(Is.is("hello")));
@@ -101,6 +143,9 @@ final class HamcrestAdapterTest {
         assertEquals("hello", innerValue);
     }
 
+    /**
+     * Matches null argument.
+     */
     @Test
     void matchesNullArgument() {
         HamcrestAdapter adapter = new HamcrestAdapter(IsEqual.equalTo(null));

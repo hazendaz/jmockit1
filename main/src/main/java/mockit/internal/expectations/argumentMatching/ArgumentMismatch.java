@@ -13,12 +13,28 @@ import java.lang.reflect.Method;
 
 import mockit.internal.util.ObjectMethods;
 
+/**
+ * The Class ArgumentMismatch.
+ */
 public final class ArgumentMismatch {
+    /** The out. */
     @NonNull
     private final StringBuilder out = new StringBuilder(50);
+    /** The parameter type. */
     @Nullable
     private String parameterType;
 
+    /**
+     * Instantiates a new argument mismatch.
+     */
+    public ArgumentMismatch() {
+    }
+
+    /**
+     * Gets the parameter type.
+     *
+     * @return the parameter type
+     */
     @Nullable
     public String getParameterType() {
         return parameterType;
@@ -29,30 +45,72 @@ public final class ArgumentMismatch {
         return out.toString();
     }
 
+    /**
+     * Append.
+     *
+     * @param c
+     *            the c
+     *
+     * @return the argument mismatch
+     */
     @NonNull
     public ArgumentMismatch append(char c) {
         out.append(c);
         return this;
     }
 
+    /**
+     * Append.
+     *
+     * @param i
+     *            the i
+     *
+     * @return the argument mismatch
+     */
     @NonNull
     public ArgumentMismatch append(int i) {
         out.append(i);
         return this;
     }
 
+    /**
+     * Append.
+     *
+     * @param d
+     *            the d
+     *
+     * @return the argument mismatch
+     */
     @NonNull
     public ArgumentMismatch append(double d) {
         out.append(d);
         return this;
     }
 
+    /**
+     * Append.
+     *
+     * @param str
+     *            the str
+     *
+     * @return the argument mismatch
+     */
     @NonNull
     public ArgumentMismatch append(@Nullable CharSequence str) {
         out.append(str);
         return this;
     }
 
+    /**
+     * Append formatted.
+     *
+     * @param parameterTypeName
+     *            the parameter type name
+     * @param argumentValue
+     *            the argument value
+     * @param matcher
+     *            the matcher
+     */
     public void appendFormatted(@Nullable String parameterTypeName, @Nullable Object argumentValue,
             @Nullable ArgumentMatcher<?> matcher) {
         if (matcher == null) {
@@ -63,6 +121,12 @@ public final class ArgumentMismatch {
         }
     }
 
+    /**
+     * Append formatted.
+     *
+     * @param value
+     *            the value
+     */
     @SuppressWarnings("OverlyComplexMethod")
     void appendFormatted(@Nullable Object value) {
         if (value == null) {
@@ -92,6 +156,12 @@ public final class ArgumentMismatch {
         }
     }
 
+    /**
+     * Append array.
+     *
+     * @param array
+     *            the array
+     */
     private void appendArray(@NonNull Object array) {
         out.append('[');
         String separator = "";
@@ -106,6 +176,12 @@ public final class ArgumentMismatch {
         out.append(']');
     }
 
+    /**
+     * Append characters.
+     *
+     * @param characters
+     *            the characters
+     */
     private void appendCharacters(@NonNull CharSequence characters) {
         out.append('"');
 
@@ -117,6 +193,14 @@ public final class ArgumentMismatch {
         out.append('"');
     }
 
+    /**
+     * Append escaped or plain character.
+     *
+     * @param quoteCharacter
+     *            the quote character
+     * @param c
+     *            the c
+     */
     private void appendEscapedOrPlainCharacter(char quoteCharacter, char c) {
         if (c == quoteCharacter) {
             out.append('\\').append(c);
@@ -137,6 +221,12 @@ public final class ArgumentMismatch {
         }
     }
 
+    /**
+     * Append arbitrary argument.
+     *
+     * @param value
+     *            the value
+     */
     private void appendArbitraryArgument(@NonNull Object value) {
         Class<?> valueClass = value.getClass();
 
@@ -160,6 +250,12 @@ public final class ArgumentMismatch {
         }
     }
 
+    /**
+     * Append formatted.
+     *
+     * @param values
+     *            the values
+     */
     public void appendFormatted(@NonNull Object[] values) {
         String separator = "";
 

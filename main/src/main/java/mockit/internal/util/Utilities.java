@@ -25,9 +25,12 @@ import java.util.List;
  * Miscellaneous utility constants and methods.
  */
 public final class Utilities {
+    /** The no args. */
     @NonNull
     public static final Object[] NO_ARGS = {};
+    /** The java8. */
     public static final boolean JAVA8;
+    /** The hotspot vm. */
     public static final boolean HOTSPOT_VM;
 
     static {
@@ -37,9 +40,18 @@ public final class Utilities {
         HOTSPOT_VM = vmName.contains("HotSpot") || vmName.contains("OpenJDK");
     }
 
+    /**
+     * Instantiates a new utilities.
+     */
     private Utilities() {
     }
 
+    /**
+     * Ensure that member is accessible.
+     *
+     * @param classMember
+     *            the class member
+     */
     public static void ensureThatMemberIsAccessible(@NonNull AccessibleObject classMember) {
         // noinspection deprecation
         if (!classMember.isAccessible()) {
@@ -47,6 +59,16 @@ public final class Utilities {
         }
     }
 
+    /**
+     * Get annotated method.
+     *
+     * @param cls
+     *            the cls
+     * @param annotation
+     *            the annotation
+     *
+     * @return the method
+     */
     public static Method getAnnotatedMethod(Class<?> cls, Class<? extends Annotation> annotation) {
         for (Method method : cls.getMethods()) {
             if (method.getAnnotation(annotation) != null) {
@@ -56,6 +78,16 @@ public final class Utilities {
         return null;
     }
 
+    /**
+     * Get annotated declared method.
+     *
+     * @param cls
+     *            the cls
+     * @param annotation
+     *            the annotation
+     *
+     * @return the method
+     */
     public static Method getAnnotatedDeclaredMethod(Class<?> cls, Class<? extends Annotation> annotation) {
         for (Method method : cls.getDeclaredMethods()) {
             if (method.getAnnotation(annotation) != null) {
@@ -65,6 +97,14 @@ public final class Utilities {
         return null;
     }
 
+    /**
+     * Get class type.
+     *
+     * @param declaredType
+     *            the declared type
+     *
+     * @return the class
+     */
     @NonNull
     public static Class<?> getClassType(@NonNull Type declaredType) {
         while (true) {
@@ -95,6 +135,16 @@ public final class Utilities {
         }
     }
 
+    /**
+     * Contains reference.
+     *
+     * @param references
+     *            the references
+     * @param toBeFound
+     *            the to be found
+     *
+     * @return true, if successful
+     */
     public static boolean containsReference(@NonNull List<?> references, @Nullable Object toBeFound) {
         for (Object reference : references) {
             if (reference == toBeFound) {
@@ -105,12 +155,28 @@ public final class Utilities {
         return false;
     }
 
+    /**
+     * Get class file location path.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return the string
+     */
     @NonNull
     public static String getClassFileLocationPath(@NonNull Class<?> aClass) {
         CodeSource codeSource = aClass.getProtectionDomain().getCodeSource();
         return getClassFileLocationPath(codeSource);
     }
 
+    /**
+     * Get class file location path.
+     *
+     * @param codeSource
+     *            the code source
+     *
+     * @return the string
+     */
     @NonNull
     public static String getClassFileLocationPath(@NonNull CodeSource codeSource) {
         return Path.of(URI.create(codeSource.getLocation().toString())).toString();

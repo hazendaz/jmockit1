@@ -104,6 +104,12 @@ class WithCaptureTest {
      */
     @SuppressWarnings("UnusedParameters")
     public static final class PersonDAO implements DAO<Person> {
+        /**
+         * Instantiates a new person dao.
+         */
+        public PersonDAO() {
+        }
+
         @Override
         public void create(Person p) {
         }
@@ -243,6 +249,12 @@ class WithCaptureTest {
     /** The dao. */
     @Mocked
     PersonDAO dao;
+
+    /**
+     * Instantiates a new with capture test.
+     */
+    WithCaptureTest() {
+    }
 
     /**
      * Capture argument from last matching invocation to local variable.
@@ -481,6 +493,7 @@ class WithCaptureTest {
         dao.doSomething(56);
 
         new Verifications() {
+            /** The i. */
             final Integer i;
 
             {
@@ -726,7 +739,9 @@ class WithCaptureTest {
         dao.create("Daisy Jones", 6);
 
         new Verifications() {
+            /** The created. */
             final List<Person> created = new ArrayList<>();
+            /** The ages. */
             final List<Integer> ages = new ArrayList<>();
 
             {
@@ -914,6 +929,12 @@ class WithCaptureTest {
      * The Class ClassWithVarargsMethod.
      */
     static class ClassWithVarargsMethod {
+        /**
+         * Instantiates a new class with varargs method.
+         */
+        ClassWithVarargsMethod() {
+        }
+
         /**
          * Varargs method.
          *

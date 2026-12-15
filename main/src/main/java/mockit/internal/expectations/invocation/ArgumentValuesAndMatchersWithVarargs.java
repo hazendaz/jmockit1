@@ -18,7 +18,18 @@ import mockit.internal.expectations.argumentMatching.LenientEqualityMatcher;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class ArgumentValuesAndMatchersWithVarargs.
+ */
 final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatchers {
+    /**
+     * Instantiates a new argument values and matchers with varargs.
+     *
+     * @param signature
+     *            the signature
+     * @param values
+     *            the values
+     */
     ArgumentValuesAndMatchersWithVarargs(@NonNull InvocationArguments signature, @NonNull Object[] values) {
         super(signature, values);
     }
@@ -60,6 +71,16 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
         return true;
     }
 
+    /**
+     * Are equal.
+     *
+     * @param replayArgs
+     *            the replay args
+     * @param instanceMap
+     *            the instance map
+     *
+     * @return true, if successful
+     */
     private boolean areEqual(@NonNull Object[] replayArgs, @NonNull Map<Object, Object> instanceMap) {
         int argCount = replayArgs.length;
 
@@ -105,17 +126,31 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
         return true;
     }
 
+    /** The null varargs. */
     private static final Object[] NULL_VARARGS = {};
 
+    /**
+     * The Class VarargsComparison.
+     */
     private final class VarargsComparison {
+        /** The other values. */
         @NonNull
         private final Object[] otherValues;
+        /** The this var args. */
         @Nullable
         private final Object[] thisVarArgs;
+        /** The other var args. */
         @Nullable
         private final Object[] otherVarArgs;
+        /** The regular arg count. */
         final int regularArgCount;
 
+        /**
+         * Instantiates a new varargs comparison.
+         *
+         * @param otherValues
+         *            the other values
+         */
         VarargsComparison(@NonNull Object[] otherValues) {
             this.otherValues = otherValues;
             thisVarArgs = getVarArgs(values);
@@ -123,16 +158,34 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
             regularArgCount = values.length - 1;
         }
 
+        /**
+         * Gets the this var args.
+         *
+         * @return the this var args
+         */
         @NonNull
         Object[] getThisVarArgs() {
             return thisVarArgs == null ? NULL_VARARGS : thisVarArgs;
         }
 
+        /**
+         * Gets the other var args.
+         *
+         * @return the other var args
+         */
         @NonNull
         Object[] getOtherVarArgs() {
             return otherVarArgs == null ? NULL_VARARGS : otherVarArgs;
         }
 
+        /**
+         * Get var args.
+         *
+         * @param args
+         *            the args
+         *
+         * @return the object[]
+         */
         @Nullable
         private Object[] getVarArgs(@NonNull Object[] args) {
             Object lastArg = args[args.length - 1];
@@ -155,6 +208,11 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
             return results;
         }
 
+        /**
+         * Gets the total argument count when different.
+         *
+         * @return the total argument count when different
+         */
         int getTotalArgumentCountWhenDifferent() {
             if (thisVarArgs == null) {
                 return regularArgCount + 1;
@@ -167,10 +225,23 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
             return regularArgCount + thisVarArgs.length;
         }
 
+        /**
+         * Same vararg array length.
+         *
+         * @return true, if successful
+         */
         boolean sameVarargArrayLength() {
             return getThisVarArgs().length == getOtherVarArgs().length;
         }
 
+        /**
+         * Get this argument.
+         *
+         * @param parameter
+         *            the parameter
+         *
+         * @return the object
+         */
         @Nullable
         Object getThisArgument(@NonNegative int parameter) {
             if (parameter < regularArgCount) {
@@ -183,6 +254,14 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
             return thisVarArgs[p];
         }
 
+        /**
+         * Get other argument.
+         *
+         * @param parameter
+         *            the parameter
+         *
+         * @return the object
+         */
         @Nullable
         Object getOtherArgument(@NonNegative int parameter) {
             if (parameter < regularArgCount) {

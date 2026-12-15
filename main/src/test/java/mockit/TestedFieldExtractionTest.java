@@ -33,6 +33,12 @@ class TestedFieldExtractionTest {
      * The Class Dependency.
      */
     static class Dependency {
+
+        /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
     }
 
     /**
@@ -45,6 +51,12 @@ class TestedFieldExtractionTest {
 
         /** The dep 2. */
         Dependency dep2;
+
+        /**
+         * Instantiates a new tested class with multiple fields of same type.
+         */
+        TestedClassWithMultipleFieldsOfSameType() {
+        }
     }
 
     /** The tested 1. */
@@ -80,6 +92,12 @@ class TestedFieldExtractionTest {
         @Inject
         @Named("second")
         Dependency dep2;
+
+        /**
+         * Instantiates a new tested class with named fields.
+         */
+        TestedClassWithNamedFields() {
+        }
     }
 
     /** The tested 2. */
@@ -124,6 +142,12 @@ class TestedFieldExtractionTest {
 
         /** The numbers and names. */
         Map<Integer, String> numbersAndNames = new HashMap<>();
+
+        /**
+         * Instantiates a new tested class with initialized fields of various types.
+         */
+        TestedClassWithInitializedFieldsOfVariousTypes() {
+        }
     }
 
     /** The tested 3. */
@@ -145,6 +169,12 @@ class TestedFieldExtractionTest {
     /** The number. */
     @Tested
     int number;
+
+    /**
+     * Instantiates a new tested field extraction test.
+     */
+    TestedFieldExtractionTest() {
+    }
 
     /**
      * Extract fields initialized by constructor of tested class.

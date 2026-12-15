@@ -11,13 +11,19 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class BootstrapMethodItem.
+ */
 public final class BootstrapMethodItem extends Item {
+    /** The position. */
     @NonNegative
     final int position;
 
     /**
      * Initializes the new item with the given index, position and hash code.
      *
+     * @param index
+     *            the index
      * @param position
      *            position in byte in the class attribute "BootstrapMethods"
      * @param hashCode

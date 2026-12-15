@@ -38,6 +38,12 @@ class CascadingFieldTest {
     static class Foo {
 
         /**
+         * Instantiates a new foo.
+         */
+        Foo() {
+        }
+
+        /**
          * Gets the bar.
          *
          * @return the bar
@@ -427,6 +433,12 @@ class CascadingFieldTest {
      */
     static final class AnotherFoo {
         /**
+         * Instantiates a new another foo.
+         */
+        AnotherFoo() {
+        }
+
+        /**
          * Gets the bar.
          *
          * @return the bar
@@ -464,6 +476,11 @@ class CascadingFieldTest {
             {
                 foo.getIntValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate() {
                         return foo.getBar().doSomething();
@@ -483,6 +500,12 @@ class CascadingFieldTest {
      * The Class BazCreatorAndConsumer.
      */
     static class BazCreatorAndConsumer {
+
+        /**
+         * Instantiates a new baz creator and consumer.
+         */
+        BazCreatorAndConsumer() {
+        }
 
         /**
          * Creates the.
@@ -518,6 +541,14 @@ class CascadingFieldTest {
         new Verifications() {
             {
                 bazCreatorAndConsumer.consume(with(new Delegate<Baz>() {
+                    /**
+                     * Matches.
+                     *
+                     * @param actual
+                     *            the actual
+                     *
+                     * @return true, if successful
+                     */
                     @SuppressWarnings("unused")
                     boolean matches(Baz actual) {
                         return actual.getE() == E.A;
@@ -536,6 +567,12 @@ class CascadingFieldTest {
      *            the generic type
      */
     static class GenericBaseClass1<T> {
+        /**
+         * Instantiates a new generic base class1.
+         */
+        GenericBaseClass1() {
+        }
+
         /**
          * Gets the value.
          *
@@ -562,6 +599,12 @@ class CascadingFieldTest {
      * The Class ConcreteSubclass1.
      */
     static class ConcreteSubclass1 extends GenericBaseClass1<A> {
+
+        /**
+         * Instantiates a new concrete subclass1.
+         */
+        ConcreteSubclass1() {
+        }
     }
 
     /**
@@ -607,6 +650,12 @@ class CascadingFieldTest {
      */
     static class GenericBaseClass2<T extends A> {
         /**
+         * Instantiates a new generic base class2.
+         */
+        GenericBaseClass2() {
+        }
+
+        /**
          * Gets the value.
          *
          * @return the value
@@ -620,6 +669,12 @@ class CascadingFieldTest {
      * The Class ConcreteSubclass2.
      */
     static class ConcreteSubclass2 extends GenericBaseClass2<Ab> {
+
+        /**
+         * Instantiates a new concrete subclass2.
+         */
+        ConcreteSubclass2() {
+        }
     }
 
     /**
@@ -668,6 +723,12 @@ class CascadingFieldTest {
      * The Class Action.
      */
     static final class Action implements A {
+        /**
+         * Instantiates a new action.
+         */
+        Action() {
+        }
+
         @Override
         public B getB() {
             return null;
@@ -678,6 +739,12 @@ class CascadingFieldTest {
      * The Class ActionHolder.
      */
     static final class ActionHolder extends GenericBaseClass2<Action> {
+
+        /**
+         * Instantiates a new action holder.
+         */
+        ActionHolder() {
+        }
     }
 
     /**
@@ -706,6 +773,12 @@ class CascadingFieldTest {
      */
     static class Base<T extends Serializable> {
         /**
+         * Instantiates a new base.
+         */
+        Base() {
+        }
+
+        /**
          * Value.
          *
          * @return the t
@@ -720,12 +793,24 @@ class CascadingFieldTest {
      * The Class Derived1.
      */
     static class Derived1 extends Base<Long> {
+
+        /**
+         * Instantiates a new derived1.
+         */
+        Derived1() {
+        }
     }
 
     /**
      * The Class Derived2.
      */
     static class Derived2 extends Base<Long> {
+
+        /**
+         * Instantiates a new derived2.
+         */
+        Derived2() {
+        }
     }
 
     /**
@@ -759,6 +844,12 @@ class CascadingFieldTest {
     /** The factory 2. */
     @Mocked
     Factory2 factory2;
+
+    /**
+     * Instantiates a new cascading field test.
+     */
+    CascadingFieldTest() {
+    }
 
     /**
      * Use subclass mocked through cascading.

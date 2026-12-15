@@ -129,6 +129,12 @@ class ExpectationsTest {
     Dependency mock;
 
     /**
+     * Instantiates a new expectations test.
+     */
+    ExpectationsTest() {
+    }
+
+    /**
      * Exercise code under test.
      */
     void exerciseCodeUnderTest() {
@@ -376,6 +382,16 @@ class ExpectationsTest {
                 Dependency.staticMethod(any, null);
                 minTimes = 1;
                 result = new Delegate<Object>() {
+                    /**
+                     * Static method.
+                     *
+                     * @param o
+                     *            the o
+                     * @param e
+                     *            the e
+                     *
+                     * @return the int
+                     */
                     int staticMethod(Object o, Exception e) {
                         return 1;
                     }
@@ -413,6 +429,12 @@ class ExpectationsTest {
 
         /** The value. */
         private int value;
+
+        /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
 
         /**
          * Gets the value.

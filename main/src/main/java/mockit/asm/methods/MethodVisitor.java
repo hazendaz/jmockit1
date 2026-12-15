@@ -34,9 +34,20 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * <code>visitLineNumber</code> methods are called <i>after</i> the labels passed as arguments have been visited.
  */
 public class MethodVisitor extends BaseWriter {
+    /**
+     * Instantiates a new method visitor.
+     */
     protected MethodVisitor() {
     }
 
+    /**
+     * Instantiates a new method visitor.
+     *
+     * @param cp
+     *            the cp
+     * @param methodAccess
+     *            the method access
+     */
     protected MethodVisitor(@NonNull ConstantPoolGeneration cp, int methodAccess) {
         super(cp, methodAccess);
     }
@@ -181,6 +192,9 @@ public class MethodVisitor extends BaseWriter {
 
     /**
      * Visits a label, which designates the instruction that will be visited just after it.
+     *
+     * @param label
+     *            the label
      */
     public void visitLabel(@NonNull Label label) {
     }
@@ -299,6 +313,9 @@ public class MethodVisitor extends BaseWriter {
 
     /**
      * Visits the maximum stack size of the method.
+     *
+     * @param maxStack
+     *            the max stack
      */
     public void visitMaxStack(@NonNegative int maxStack) {
     }

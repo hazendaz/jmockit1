@@ -13,10 +13,22 @@ import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class SignatureWriter.
+ */
 public final class SignatureWriter extends AttributeWriter {
+    /** The signature index. */
     @NonNegative
     private final int signatureIndex;
 
+    /**
+     * Instantiates a new signature writer.
+     *
+     * @param cp
+     *            the cp
+     * @param signature
+     *            the signature
+     */
     public SignatureWriter(@NonNull ConstantPoolGeneration cp, @NonNull String signature) {
         super(cp, "Signature");
         signatureIndex = cp.newUTF8(signature);

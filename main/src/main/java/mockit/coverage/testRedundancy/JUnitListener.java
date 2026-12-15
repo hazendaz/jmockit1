@@ -12,10 +12,20 @@ import java.lang.reflect.Method;
 import org.junit.runner.Description;
 import org.junit.runner.notification.RunListener;
 
+/**
+ * The Class JUnitListener.
+ */
 public final class JUnitListener extends RunListener {
+    /** The test coverage. */
     @NonNull
     private final TestCoverage testCoverage;
 
+    /**
+     * Instantiates a new j unit listener.
+     *
+     * @param testCoverage
+     *            the test coverage
+     */
     public JUnitListener(@NonNull TestCoverage testCoverage) {
         this.testCoverage = testCoverage;
     }

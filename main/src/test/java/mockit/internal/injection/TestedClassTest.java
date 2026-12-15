@@ -13,26 +13,50 @@ import java.lang.reflect.Method;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class TestedClassTest.
+ */
 final class TestedClassTest {
 
+    /**
+     * Instantiates a new tested class test.
+     */
+    TestedClassTest() {
+    }
+
+    /**
+     * Checks if is class from same module returns false for bootstrap loaded class.
+     */
     @Test
     void isClassFromSameModuleReturnsFalseForBootstrapLoadedClass() {
         TestedClass tc = new TestedClass(TestedClassTest.class, TestedClassTest.class);
         assertFalse(tc.isClassFromSameModuleOrSystemAsTestedClass(String.class));
     }
 
+    /**
+     * Checks if is class from same module returns true for same protection domain.
+     */
     @Test
     void isClassFromSameModuleReturnsTrueForSameProtectionDomain() {
         TestedClass tc = new TestedClass(TestedClassTest.class, TestedClassTest.class);
         assertTrue(tc.isClassFromSameModuleOrSystemAsTestedClass(TestedClassTest.class));
     }
 
+    /**
+     * Checks if is class from same module returns true for same code location.
+     */
     @Test
     void isClassFromSameModuleReturnsTrueForSameCodeLocation() {
         TestedClass tc = new TestedClass(TestedClassTest.class, TestedClassTest.class);
         assertTrue(tc.isClassFromSameModuleOrSystemAsTestedClass(TestedClass.class));
     }
 
+    /**
+     * Checks if is in same subpackage returns false when different first level package.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void isInSameSubpackageReturnsFalseWhenDifferentFirstLevelPackage() throws Exception {
         TestedClass tc = new TestedClass(TestedClassTest.class, TestedClassTest.class);
@@ -43,6 +67,12 @@ final class TestedClassTest {
         assertFalse(result);
     }
 
+    /**
+     * Checks if is in same subpackage returns true when same first two package levels.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void isInSameSubpackageReturnsTrueWhenSameFirstTwoPackageLevels() throws Exception {
         TestedClass tc = new TestedClass(TestedClassTest.class, TestedClassTest.class);
@@ -53,6 +83,12 @@ final class TestedClassTest {
         assertTrue(result);
     }
 
+    /**
+     * Checks if is in same subpackage returns false when same first but different second level.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void isInSameSubpackageReturnsFalseWhenSameFirstButDifferentSecondLevel() throws Exception {
         TestedClass tc = new TestedClass(mockit.internal.injection.TestedClass.class,
@@ -64,6 +100,12 @@ final class TestedClassTest {
         assertFalse(result);
     }
 
+    /**
+     * Checks if is in same subpackage returns true when same first level and one class has no second level.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void isInSameSubpackageReturnsTrueWhenSameFirstLevelAndOneClassHasNoSecondLevel() throws Exception {
         TestedClass tc = new TestedClass(TestedClassTest.class, TestedClassTest.class);
@@ -76,6 +118,9 @@ final class TestedClassTest {
         assertTrue(result);
     }
 
+    /**
+     * Constructor sets declared class and target class.
+     */
     @Test
     void constructorSetsDeclaredClassAndTargetClass() {
         TestedClass tc = new TestedClass(TestedClassTest.class, TestedClassTest.class);
@@ -84,6 +129,9 @@ final class TestedClassTest {
         assertNotNull(tc.nameOfTestedClass);
     }
 
+    /**
+     * Constructor with parent sets parent field.
+     */
     @Test
     void constructorWithParentSetsParentField() {
         TestedClass parent = new TestedClass(TestedClassTest.class, TestedClassTest.class);
@@ -92,6 +140,12 @@ final class TestedClassTest {
         assertTrue(child.parent == parent);
     }
 
+    /**
+     * Checks if is in same subpackage returns false when no first level package.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void isInSameSubpackageReturnsFalseWhenNoFirstLevelPackage() throws Exception {
         // A class in the default package would have indexOf('.') = -1

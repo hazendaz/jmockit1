@@ -9,10 +9,26 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class CoveragePercentage.
+ */
 public final class CoveragePercentage {
+    /**
+     * Instantiates a new coverage percentage.
+     */
     private CoveragePercentage() {
     }
 
+    /**
+     * Calculate.
+     *
+     * @param coveredCount
+     *            the covered count
+     * @param totalCount
+     *            the total count
+     *
+     * @return the int
+     */
     public static int calculate(@NonNegative int coveredCount, @NonNegative int totalCount) {
         if (totalCount == 0) {
             return -1;
@@ -22,6 +38,16 @@ public final class CoveragePercentage {
         return (int) (100.0 * coveredCount / totalCount + 0.5);
     }
 
+    /**
+     * Percentage color.
+     *
+     * @param coveredCount
+     *            the covered count
+     * @param totalCount
+     *            the total count
+     *
+     * @return the string
+     */
     @NonNull
     public static String percentageColor(@NonNegative int coveredCount, @NonNegative int totalCount) {
         if (coveredCount == 0) {
@@ -44,6 +70,14 @@ public final class CoveragePercentage {
         return color.toString();
     }
 
+    /**
+     * Append color in hexadecimal.
+     *
+     * @param colorInHexa
+     *            the color in hexa
+     * @param rgb
+     *            the rgb
+     */
     private static void appendColorInHexadecimal(@NonNull StringBuilder colorInHexa, @NonNegative int rgb) {
         String hex = Integer.toHexString(rgb);
 

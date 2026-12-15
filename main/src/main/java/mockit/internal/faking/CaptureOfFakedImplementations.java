@@ -17,9 +17,21 @@ import mockit.asm.classes.ClassReader;
 import mockit.internal.BaseClassModifier;
 import mockit.internal.capturing.CaptureOfImplementations;
 
+/**
+ * The Class CaptureOfFakedImplementations.
+ */
 public final class CaptureOfFakedImplementations extends CaptureOfImplementations<Void> {
+    /** The fake class setup. */
     private final FakeClassSetup fakeClassSetup;
 
+    /**
+     * Instantiates a new capture of faked implementations.
+     *
+     * @param fake
+     *            the fake
+     * @param baseType
+     *            the base type
+     */
     public CaptureOfFakedImplementations(@NonNull MockUp<?> fake, @NonNull Type baseType) {
         Class<?> baseClassType = getClassType(baseType);
         fakeClassSetup = new FakeClassSetup(baseClassType, baseType, fake, null);
@@ -37,6 +49,14 @@ public final class CaptureOfFakedImplementations extends CaptureOfImplementation
         fakeClassSetup.applyClassModifications(realClass, modifiedClass);
     }
 
+    /**
+     * Apply.
+     *
+     * @param <T>
+     *            the t
+     *
+     * @return the class
+     */
     @Nullable
     public <T> Class<T> apply() {
         @SuppressWarnings("unchecked")

@@ -114,6 +114,12 @@ class TestedClassWithFullStandardDITest {
         static boolean destroyed;
 
         /**
+         * Instantiates a new tested class.
+         */
+        public TestedClass() {
+        }
+
+        /**
          * Initialize.
          */
         @PostConstruct
@@ -148,6 +154,12 @@ class TestedClassWithFullStandardDITest {
         /** The application context. */
         @Inject
         ServletContext applicationContext;
+
+        /**
+         * Instantiates a new another tested class.
+         */
+        AnotherTestedClass() {
+        }
     }
 
     /**
@@ -174,6 +186,12 @@ class TestedClassWithFullStandardDITest {
         /** The em. */
         @PersistenceContext
         private EntityManager em;
+
+        /**
+         * Instantiates a new first level dependency.
+         */
+        public FirstLevelDependency() {
+        }
     }
 
     /**
@@ -204,6 +222,12 @@ class TestedClassWithFullStandardDITest {
         static boolean terminated;
 
         /**
+         * Instantiates a new second level dependency.
+         */
+        public SecondLevelDependency() {
+        }
+
+        /**
          * Initialize.
          */
         @PostConstruct
@@ -232,6 +256,12 @@ class TestedClassWithFullStandardDITest {
         /** The em. */
         @PersistenceContext(unitName = "test")
         private EntityManager em;
+
+        /**
+         * Instantiates a new common dependency.
+         */
+        public CommonDependency() {
+        }
     }
 
     /** The tested. */
@@ -262,6 +292,12 @@ class TestedClassWithFullStandardDITest {
     static EntityManager defaultEM;
 
     /**
+     * Instantiates a new tested class with full standard di test.
+     */
+    TestedClassWithFullStandardDITest() {
+    }
+
+    /**
      * Sets the up persistence.
      *
      * @throws Exception
@@ -270,7 +306,16 @@ class TestedClassWithFullStandardDITest {
     @BeforeAll
     @SuppressWarnings("rawtypes")
     static void setUpPersistence() throws Exception {
+        /**
+         * The Class FakeEntityManager.
+         */
         final class FakeEntityManager implements EntityManager {
+            /**
+             * Instantiates a new fake entity manager.
+             */
+            FakeEntityManager() {
+            }
+
             @Override
             public void persist(Object entity) {
             }
@@ -575,9 +620,19 @@ class TestedClassWithFullStandardDITest {
         namedEM = new FakeEntityManager();
         defaultEM = new FakeEntityManager();
 
+        /**
+         * The Class FakeEntityManagerFactory.
+         */
         final class FakeEntityManagerFactory implements EntityManagerFactory {
+            /** The em. */
             final EntityManager em;
 
+            /**
+             * Instantiates a new fake entity manager factory.
+             *
+             * @param em
+             *            the em
+             */
             FakeEntityManagerFactory(EntityManager em) {
                 this.em = em;
             }
@@ -687,6 +742,14 @@ class TestedClassWithFullStandardDITest {
         defaultEMFactory = new FakeEntityManagerFactory(defaultEM);
 
         new MockUp<Persistence>() {
+            /**
+             * Create entity manager factory.
+             *
+             * @param persistenceUnitName
+             *            the persistence unit name
+             *
+             * @return the entity manager factory
+             */
             @Mock
             EntityManagerFactory createEntityManagerFactory(String persistenceUnitName) {
                 if ("test".equals(persistenceUnitName)) {

@@ -32,6 +32,12 @@ class SubclassTest {
     private static boolean subClassConstructorCalled;
 
     /**
+     * Instantiates a new subclass test.
+     */
+    SubclassTest() {
+    }
+
+    /**
      * The Class SuperClass.
      */
     public static class SuperClass {

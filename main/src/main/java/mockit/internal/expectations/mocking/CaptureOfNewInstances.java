@@ -26,25 +26,60 @@ import mockit.internal.state.MockFixture;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.Utilities;
 
+/**
+ * The Class CaptureOfNewInstances.
+ */
 public class CaptureOfNewInstances extends CaptureOfImplementations<MockedType> {
+    /**
+     * The Class Capture.
+     */
     protected static final class Capture {
+        /** The type metadata. */
         @NonNull
         final MockedType typeMetadata;
+        /** The original mock instance. */
         @Nullable
         private Object originalMockInstance;
+        /** The instances captured. */
         @NonNull
         private final List<Object> instancesCaptured;
 
+        /**
+         * Instantiates a new capture.
+         *
+         * @param typeMetadata
+         *            the type metadata
+         * @param originalMockInstance
+         *            the original mock instance
+         */
         private Capture(@NonNull MockedType typeMetadata, @Nullable Object originalMockInstance) {
             this.typeMetadata = typeMetadata;
             this.originalMockInstance = originalMockInstance;
             instancesCaptured = new ArrayList<>(4);
         }
 
+        /**
+         * Is instance already captured.
+         *
+         * @param mock
+         *            the mock
+         *
+         * @return true, if successful
+         */
         private boolean isInstanceAlreadyCaptured(@NonNull Object mock) {
             return Utilities.containsReference(instancesCaptured, mock);
         }
 
+        /**
+         * Capture instance.
+         *
+         * @param fieldOwner
+         *            the field owner
+         * @param instance
+         *            the instance
+         *
+         * @return true, if successful
+         */
         private boolean captureInstance(@Nullable Object fieldOwner, @NonNull Object instance) {
             if (instancesCaptured.size() < typeMetadata.getMaxInstancesToCapture()) {
                 if (fieldOwner != null && typeMetadata.field != null && originalMockInstance == null) {
@@ -58,19 +93,31 @@ public class CaptureOfNewInstances extends CaptureOfImplementations<MockedType> 
             return false;
         }
 
+        /**
+         * Reset.
+         */
         void reset() {
             originalMockInstance = null;
             instancesCaptured.clear();
         }
     }
 
+    /** The base type to captures. */
     @NonNull
     private final Map<Class<?>, List<Capture>> baseTypeToCaptures;
 
+    /**
+     * Instantiates a new capture of new instances.
+     */
     CaptureOfNewInstances() {
         baseTypeToCaptures = new HashMap<>();
     }
 
+    /**
+     * Gets the captures for all base types.
+     *
+     * @return the captures for all base types
+     */
     @NonNull
     protected final Collection<List<Capture>> getCapturesForAllBaseTypes() {
         return baseTypeToCaptures.values();
@@ -96,6 +143,14 @@ public class CaptureOfNewInstances extends CaptureOfImplementations<MockedType> 
         mockFixture.registerMockedClass(realClass);
     }
 
+    /**
+     * Register capture of new instances.
+     *
+     * @param typeMetadata
+     *            the type metadata
+     * @param mockInstance
+     *            the mock instance
+     */
     void registerCaptureOfNewInstances(@NonNull MockedType typeMetadata, @Nullable Object mockInstance) {
         Class<?> baseType = typeMetadata.getClassType();
 
@@ -107,11 +162,27 @@ public class CaptureOfNewInstances extends CaptureOfImplementations<MockedType> 
         captures.add(new Capture(typeMetadata, mockInstance));
     }
 
+    /**
+     * Make sure all subtypes are modified.
+     *
+     * @param typeMetadata
+     *            the type metadata
+     */
     void makeSureAllSubtypesAreModified(@NonNull MockedType typeMetadata) {
         Class<?> baseType = typeMetadata.getClassType();
         makeSureAllSubtypesAreModified(baseType, typeMetadata.fieldFromTestClass, typeMetadata);
     }
 
+    /**
+     * Capture new instance.
+     *
+     * @param fieldOwner
+     *            the field owner
+     * @param mock
+     *            the mock
+     *
+     * @return true, if successful
+     */
     public boolean captureNewInstance(@Nullable Object fieldOwner, @NonNull Object mock) {
         Class<?> mockedClass = mock.getClass();
         List<Capture> captures = baseTypeToCaptures.get(mockedClass);
@@ -140,6 +211,14 @@ public class CaptureOfNewInstances extends CaptureOfImplementations<MockedType> 
         return constructorModifiedForCaptureOnly;
     }
 
+    /**
+     * Find captures.
+     *
+     * @param mockedClass
+     *            the mocked class
+     *
+     * @return the list
+     */
     @Nullable
     private List<Capture> findCaptures(@NonNull Class<?> mockedClass) {
         Class<?>[] interfaces = mockedClass.getInterfaces();
@@ -163,6 +242,18 @@ public class CaptureOfNewInstances extends CaptureOfImplementations<MockedType> 
         return found != null ? found : findCaptures(superclass);
     }
 
+    /**
+     * Find capture.
+     *
+     * @param fieldOwner
+     *            the field owner
+     * @param mock
+     *            the mock
+     * @param captures
+     *            the captures
+     *
+     * @return the capture
+     */
     @Nullable
     private static Capture findCapture(@Nullable Object fieldOwner, @NonNull Object mock,
             @NonNull List<Capture> captures) {
@@ -177,6 +268,9 @@ public class CaptureOfNewInstances extends CaptureOfImplementations<MockedType> 
         return null;
     }
 
+    /**
+     * Clean up.
+     */
     public void cleanUp() {
         baseTypeToCaptures.clear();
     }

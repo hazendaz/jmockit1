@@ -17,10 +17,30 @@ import org.junit.jupiter.api.Test;
 final class MisusedFakingAPITest {
 
     // Lightweight test-only class to be mocked.
+    /**
+     * The Class SimpleComponent.
+     */
     public static class SimpleComponent {
+        /**
+         * Instantiates a new simple component.
+         */
+        public SimpleComponent() {
+        }
+
+        /**
+         * Gets the component count.
+         *
+         * @return the component count
+         */
         public int getComponentCount() {
             return 0;
         }
+    }
+
+    /**
+     * Instantiates a new misused faking api test.
+     */
+    MisusedFakingAPITest() {
     }
 
     /**
@@ -29,6 +49,14 @@ final class MisusedFakingAPITest {
     @Test
     void fakeSameMethodTwiceWithReentrantFakesFromTwoDifferentFakeClasses() {
         new MockUp<SimpleComponent>() {
+            /**
+             * Get component count.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the int
+             */
             @Mock
             int getComponentCount(Invocation inv) {
                 int i = inv.proceed();
@@ -40,6 +68,14 @@ final class MisusedFakingAPITest {
         assertEquals(1, i);
 
         new MockUp<SimpleComponent>() {
+            /**
+             * Get component count.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the int
+             */
             @Mock
             int getComponentCount(Invocation inv) {
                 int j = inv.proceed();
@@ -102,6 +138,11 @@ final class MisusedFakingAPITest {
     void fakeAPrivateMethod() {
         // Changed to allow fake private constructors.
         new MockUp<Component>() {
+            /**
+             * Check coalescing.
+             *
+             * @return true, if successful
+             */
             @Mock
             boolean checkCoalescing() {
                 return false;
@@ -116,6 +157,9 @@ final class MisusedFakingAPITest {
     public void fakeAPrivateConstructor() {
         // Changed to allow fake private constructors.
         new MockUp<System>() {
+            /**
+             * Init.
+             */
             @Mock
             void $init() {
             }

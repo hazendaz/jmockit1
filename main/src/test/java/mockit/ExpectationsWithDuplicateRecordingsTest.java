@@ -28,6 +28,12 @@ class ExpectationsWithDuplicateRecordingsTest {
     static class Blah {
 
         /**
+         * Instantiates a new blah.
+         */
+        Blah() {
+        }
+
+        /**
          * Sets the value.
          *
          * @param value
@@ -138,6 +144,12 @@ class ExpectationsWithDuplicateRecordingsTest {
     /** The mock. */
     @Mocked
     Blah mock;
+
+    /**
+     * Instantiates a new expectations with duplicate recordings test.
+     */
+    ExpectationsWithDuplicateRecordingsTest() {
+    }
 
     /**
      * Record same method with disjunctive argument matchers.
@@ -397,12 +409,28 @@ class ExpectationsWithDuplicateRecordingsTest {
                 result = "digit";
 
                 mock.doSomething(with(new Delegate<Boolean>() {
+                    /**
+                     * Matches.
+                     *
+                     * @param b
+                     *            the b
+                     *
+                     * @return true, if successful
+                     */
                     boolean matches(boolean b) {
                         return b;
                     }
                 }));
                 result = "T";
                 mock.doSomething(with(new Delegate<Boolean>() {
+                    /**
+                     * Matches.
+                     *
+                     * @param b
+                     *            the b
+                     *
+                     * @return true, if successful
+                     */
                     boolean matches(boolean b) {
                         return !b;
                     }
@@ -410,12 +438,28 @@ class ExpectationsWithDuplicateRecordingsTest {
                 result = "F";
 
                 mock.doSomething(with(new Delegate<Integer>() {
+                    /**
+                     * Matches.
+                     *
+                     * @param i
+                     *            the i
+                     *
+                     * @return true, if successful
+                     */
                     boolean matches(int i) {
                         return i > 0;
                     }
                 }));
                 result = true;
                 mock.doSomething(with(new Delegate<Integer>() {
+                    /**
+                     * Matches.
+                     *
+                     * @param i
+                     *            the i
+                     *
+                     * @return true, if successful
+                     */
                     boolean matches(int i) {
                         return i < 0;
                     }
@@ -423,12 +467,28 @@ class ExpectationsWithDuplicateRecordingsTest {
                 result = false;
 
                 mock.doSomething(with(new Delegate<Long>() {
+                    /**
+                     * Matches.
+                     *
+                     * @param l
+                     *            the l
+                     *
+                     * @return true, if successful
+                     */
                     boolean matches(Long l) {
                         return l == null;
                     }
                 }));
                 result = 1L;
                 mock.doSomething(with(new Delegate<Long>() {
+                    /**
+                     * Matches.
+                     *
+                     * @param l
+                     *            the l
+                     *
+                     * @return true, if successful
+                     */
                     boolean matches(Long l) {
                         return l != null;
                     }
@@ -533,6 +593,14 @@ class ExpectationsWithDuplicateRecordingsTest {
     @Test
     void recordMultipleNonStrictExpectationsWithSameDelegate() {
         final Delegate<String> delegate = new Delegate<String>() {
+            /**
+             * Matches.
+             *
+             * @param arg
+             *            the arg
+             *
+             * @return true, if successful
+             */
             @SuppressWarnings("unused")
             boolean matches(String arg) {
                 return !arg.isEmpty();

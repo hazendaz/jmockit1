@@ -7,12 +7,22 @@ package mockit.internal.injection.full;
 
 import jakarta.enterprise.context.Conversation;
 
+/**
+ * The Class TestConversationJakarta.
+ */
 final class TestConversationJakarta implements Conversation {
+    /** The currently transient. */
     private boolean currentlyTransient;
+    /** The counter. */
     private int counter;
+    /** The current id. */
     private String currentId;
+    /** The current timeout. */
     private long currentTimeout;
 
+    /**
+     * Instantiates a new test conversation jakarta.
+     */
     TestConversationJakarta() {
         currentlyTransient = true;
     }

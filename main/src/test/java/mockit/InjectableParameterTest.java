@@ -25,6 +25,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class InjectableParameterTest {
 
     /**
+     * Instantiates a new injectable parameter test.
+     */
+    InjectableParameterTest() {
+    }
+
+    /**
      * Injectable parameters of primitive types.
      *
      * @param i
@@ -132,6 +138,12 @@ class InjectableParameterTest {
         CharSequence text;
         /** The cmp. */
         Comparable<Float> cmp;
+
+        /**
+         * Instantiates a new tested class.
+         */
+        TestedClass() {
+        }
     }
 
     /**

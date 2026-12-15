@@ -13,7 +13,11 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import mockit.internal.state.TestRun;
 
+/**
+ * The Enum ExecutionMode.
+ */
 public enum ExecutionMode {
+    /** The regular. */
     Regular {
         @Override
         boolean isNativeMethodToBeIgnored(int access) {
@@ -26,6 +30,7 @@ public enum ExecutionMode {
         }
     },
 
+    /** The partial. */
     Partial {
         @Override
         boolean isToExecuteRealImplementation(@Nullable Object instance) {
@@ -43,6 +48,7 @@ public enum ExecutionMode {
         }
     },
 
+    /** The per instance. */
     PerInstance {
         @Override
         boolean isStaticMethodToBeIgnored(int access) {
@@ -60,26 +66,74 @@ public enum ExecutionMode {
         }
     };
 
+    /**
+     * Is method to be ignored.
+     *
+     * @param access
+     *            the access
+     *
+     * @return true, if successful
+     */
     public final boolean isMethodToBeIgnored(int access) {
         return isStaticMethodToBeIgnored(access) || isNativeMethodToBeIgnored(access);
     }
 
+    /**
+     * Is static method to be ignored.
+     *
+     * @param access
+     *            the access
+     *
+     * @return true, if successful
+     */
     boolean isStaticMethodToBeIgnored(int access) {
         return false;
     }
 
+    /**
+     * Is native method to be ignored.
+     *
+     * @param access
+     *            the access
+     *
+     * @return true, if successful
+     */
     boolean isNativeMethodToBeIgnored(int access) {
         return isNative(access);
     }
 
+    /**
+     * Is to execute real implementation.
+     *
+     * @param instance
+     *            the instance
+     *
+     * @return true, if successful
+     */
     boolean isToExecuteRealImplementation(@Nullable Object instance) {
         return false;
     }
 
+    /**
+     * Is with real implementation.
+     *
+     * @param instance
+     *            the instance
+     *
+     * @return true, if successful
+     */
     boolean isWithRealImplementation(@Nullable Object instance) {
         return false;
     }
 
+    /**
+     * Is to execute real object override.
+     *
+     * @param instance
+     *            the instance
+     *
+     * @return true, if successful
+     */
     boolean isToExecuteRealObjectOverride(@NonNull Object instance) {
         return false;
     }

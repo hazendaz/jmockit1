@@ -42,6 +42,14 @@ public final class Edge {
      */
     Edge next;
 
+    /**
+     * Instantiates a new edge.
+     *
+     * @param info
+     *            the info
+     * @param successor
+     *            the successor
+     */
     public Edge(int info, @NonNull Label successor) {
         this.info = info;
         this.successor = successor;
@@ -49,6 +57,9 @@ public final class Edge {
 
     /**
      * Sets the {@link #next} edge.
+     *
+     * @param next
+     *            the next
      */
     public void setNext(Edge next) {
         this.next = next;

@@ -16,41 +16,102 @@ import mockit.integration.junit5.JMockitExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+/**
+ * The Class BaseTest.
+ */
 class BaseTest {
+    /**
+     * The Class Dependency.
+     */
     static class Dependency {
+        /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
+
+        /**
+         * Do something.
+         *
+         * @return the int
+         */
         int doSomething() {
             return -1;
         }
     }
 
+    /**
+     * The Class Collaborator.
+     */
     static class Collaborator {
+
+        /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
     }
 
+    /**
+     * The Class TestedClass.
+     */
     public static class TestedClass {
+        /** The i. */
         protected final int i;
+        /** The dependency. */
         protected Dependency dependency;
+        /** The action. */
         Runnable action;
 
+        /**
+         * Instantiates a new tested class.
+         */
         public TestedClass() {
             i = -1;
         }
 
+        /**
+         * Instantiates a new tested class.
+         *
+         * @param i
+         *            the i
+         */
         public TestedClass(int i) {
             this.i = i;
         }
 
+        /**
+         * Do some operation.
+         *
+         * @return true, if successful
+         */
         public boolean doSomeOperation() {
             return dependency.doSomething() > 0;
         }
     }
 
+    /** The tested1. */
     @Tested
     TestedClass tested1;
+    /** The dependency. */
     @Injectable
     Dependency dependency;
+    /** The collaborator. */
     @Tested
     Collaborator collaborator;
 
+    /**
+     * Instantiates a new base test.
+     */
+    BaseTest() {
+    }
+
+    /**
+     * Verify tested object from base test class.
+     *
+     * @param expectedValueForIntField
+     *            the expected value for int field
+     */
     final void verifyTestedObjectFromBaseTestClass(int expectedValueForIntField) {
         assertEquals(expectedValueForIntField, tested1.i);
         assertSame(dependency, tested1.dependency);
@@ -190,11 +251,23 @@ class TestedClassWithConstructorAndFieldDITest extends BaseTest {
     static class ClassWithFieldHavingTestedFieldInBaseTestClass {
         /** The collaborator. */
         Collaborator collaborator;
+
+        /**
+         * Instantiates a new class with field having tested field in base test class.
+         */
+        ClassWithFieldHavingTestedFieldInBaseTestClass() {
+        }
     }
 
     /** The tested 3. */
     @Tested
     ClassWithFieldHavingTestedFieldInBaseTestClass tested3;
+
+    /**
+     * Instantiates a new tested class with constructor and field di test.
+     */
+    TestedClassWithConstructorAndFieldDITest() {
+    }
 
     /**
      * Creates the tested parameter injecting from tested field in base test class.

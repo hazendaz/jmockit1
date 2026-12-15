@@ -45,13 +45,19 @@ import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class MethodReader.
+ */
 @SuppressWarnings("OverlyComplexClass")
 public final class MethodReader extends AnnotatedReader {
+    /** The cr. */
     @NonNull
     private final ClassReader cr;
+    /** The cv. */
     @NonNull
     private final ClassVisitor cv;
 
+    /** The throws clause types. */
     @Nullable
     private String[] throwsClauseTypes;
 
@@ -65,10 +71,13 @@ public final class MethodReader extends AnnotatedReader {
      */
     private String desc;
 
+    /** The method start code index. */
     @NonNegative
     private int methodStartCodeIndex;
+    /** The body start code index. */
     @NonNegative
     private int bodyStartCodeIndex;
+    /** The parameter annotations code index. */
     @NonNegative
     private int parameterAnnotationsCodeIndex;
 
@@ -83,6 +92,14 @@ public final class MethodReader extends AnnotatedReader {
      */
     private MethodVisitor mv;
 
+    /**
+     * Instantiates a new method reader.
+     *
+     * @param cr
+     *            the cr
+     * @param cv
+     *            the cv
+     */
     public MethodReader(@NonNull ClassReader cr, @NonNull ClassVisitor cv) {
         super(cr);
         this.cr = cr;
@@ -104,6 +121,9 @@ public final class MethodReader extends AnnotatedReader {
         return codeIndex;
     }
 
+    /**
+     * Read method.
+     */
     private void readMethod() {
         readMethodDeclaration();
         parameterAnnotationsCodeIndex = 0;
@@ -115,6 +135,9 @@ public final class MethodReader extends AnnotatedReader {
         codeIndex = currentCodeIndex;
     }
 
+    /**
+     * Read method declaration.
+     */
     private void readMethodDeclaration() {
         access = readUnsignedShort();
         name = readNonnullUTF8();
@@ -143,6 +166,9 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read exceptions in throws clause.
+     */
     private void readExceptionsInThrowsClause() {
         int n = readUnsignedShort();
         String[] typeDescs = new String[n];
@@ -154,6 +180,9 @@ public final class MethodReader extends AnnotatedReader {
         throwsClauseTypes = typeDescs;
     }
 
+    /**
+     * Read method body.
+     */
     private void readMethodBody() {
         mv = cv.visitMethod(access, name, desc, signature, throwsClauseTypes);
 
@@ -191,6 +220,9 @@ public final class MethodReader extends AnnotatedReader {
         mw.classReaderLength = codeIndex - methodStartCodeIndex;
     }
 
+    /**
+     * Read annotations on all parameters.
+     */
     private void readAnnotationsOnAllParameters() {
         if (parameterAnnotationsCodeIndex > 0) {
             codeIndex = parameterAnnotationsCodeIndex;
@@ -202,6 +234,12 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read parameter annotations.
+     *
+     * @param parameterIndex
+     *            the parameter index
+     */
     private void readParameterAnnotations(@NonNegative int parameterIndex) {
         for (int annotationCount = readUnsignedShort(); annotationCount > 0; annotationCount--) {
             String annotationTypeDesc = readNonnullUTF8();
@@ -210,6 +248,9 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read code.
+     */
     private void readCode() {
         int maxStack = readUnsignedShort();
         codeIndex += 2; // skip maxLocals
@@ -254,6 +295,14 @@ public final class MethodReader extends AnnotatedReader {
         mv.visitMaxStack(maxStack);
     }
 
+    /**
+     * Read all labels in code block.
+     *
+     * @param codeStart
+     *            the code start
+     * @param codeEnd
+     *            the code end
+     */
     private void readAllLabelsInCodeBlock(@NonNegative int codeStart, @NonNegative int codeEnd) {
         getOrCreateLabel(codeEnd - codeStart + 1);
 
@@ -263,6 +312,14 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Get or create label.
+     *
+     * @param offset
+     *            the offset
+     *
+     * @return the label
+     */
     @NonNull
     private Label getOrCreateLabel(@NonNegative int offset) {
         Label label = labels[offset];
@@ -275,6 +332,12 @@ public final class MethodReader extends AnnotatedReader {
         return label;
     }
 
+    /**
+     * Read label for instruction if any.
+     *
+     * @param offset
+     *            the offset
+     */
     private void readLabelForInstructionIfAny(@NonNegative int offset) {
         int opcode = readUnsignedByte();
         byte instructionType = JVMInstruction.TYPE[opcode];
@@ -287,6 +350,14 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read labels for switch instruction.
+     *
+     * @param offset
+     *            the offset
+     * @param tableNotLookup
+     *            the table not lookup
+     */
     private void readLabelsForSwitchInstruction(@NonNegative int offset, boolean tableNotLookup) {
         readSwitchDefaultLabel(offset);
 
@@ -311,6 +382,14 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read switch default label.
+     *
+     * @param offset
+     *            the offset
+     *
+     * @return the label
+     */
     @NonNull
     private Label readSwitchDefaultLabel(@NonNegative int offset) {
         codeIndex += 3 - (offset & 3); // skips 0 to 3 padding bytes
@@ -319,6 +398,14 @@ public final class MethodReader extends AnnotatedReader {
         return getOrCreateLabel(offset + defaultLabelOffset);
     }
 
+    /**
+     * Read labels for non switch instruction.
+     *
+     * @param offset
+     *            the offset
+     * @param instructionType
+     *            the instruction type
+     */
     @SuppressWarnings("OverlyLongMethod")
     private void readLabelsForNonSwitchInstruction(@NonNegative int offset, byte instructionType) {
         int codeIndexSize = 0;
@@ -377,6 +464,9 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read local variable table.
+     */
     private void readLocalVariableTable() {
         for (int localVarCount = readUnsignedShort(); localVarCount > 0; localVarCount--) {
             int labelOffset = readUnsignedShort();
@@ -389,6 +479,14 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Get or create debug label.
+     *
+     * @param offset
+     *            the offset
+     *
+     * @return the label
+     */
     @NonNull
     private Label getOrCreateDebugLabel(@NonNegative int offset) {
         Label label = labels[offset];
@@ -402,6 +500,11 @@ public final class MethodReader extends AnnotatedReader {
         return label;
     }
 
+    /**
+     * Read local variable type table.
+     *
+     * @return the int[]
+     */
     @NonNull
     private int[] readLocalVariableTypeTable() {
         int typeTableSize = 3 * readUnsignedShort();
@@ -424,6 +527,9 @@ public final class MethodReader extends AnnotatedReader {
         return typeTable;
     }
 
+    /**
+     * Read line number table.
+     */
     private void readLineNumberTable() {
         for (int lineCount = readUnsignedShort(); lineCount > 0; lineCount--) {
             int labelOffset = readUnsignedShort();
@@ -432,6 +538,14 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read bytecode instructions in code block.
+     *
+     * @param codeStartIndex
+     *            the code start index
+     * @param codeEndIndex
+     *            the code end index
+     */
     @SuppressWarnings({ "OverlyComplexMethod", "OverlyLongMethod" })
     private void readBytecodeInstructionsInCodeBlock(@NonNegative int codeStartIndex, @NonNegative int codeEndIndex) {
         codeIndex = codeStartIndex;
@@ -500,6 +614,12 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Visit label and line number.
+     *
+     * @param offset
+     *            the offset
+     */
     private void visitLabelAndLineNumber(@NonNegative int offset) {
         Label label = labels[offset];
 
@@ -514,11 +634,23 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read variable access instruction.
+     *
+     * @param opcode
+     *            the opcode
+     */
     private void readVariableAccessInstruction(int opcode) {
         int varIndex = readUnsignedByte();
         mv.visitVarInsn(opcode, varIndex);
     }
 
+    /**
+     * Read instruction with implicit variable.
+     *
+     * @param opcode
+     *            the opcode
+     */
     private void readInstructionWithImplicitVariable(int opcode) {
         int opcodeBase;
 
@@ -536,50 +668,101 @@ public final class MethodReader extends AnnotatedReader {
         mv.visitVarInsn(localVarOpcode, varIndex);
     }
 
+    /**
+     * Read type insn.
+     *
+     * @param opcode
+     *            the opcode
+     */
     private void readTypeInsn(int opcode) {
         String typeDesc = readNonnullClass();
         mv.visitTypeInsn(opcode, typeDesc);
     }
 
+    /**
+     * Read jump.
+     *
+     * @param opcode
+     *            the opcode
+     * @param offset
+     *            the offset
+     */
     private void readJump(int opcode, @NonNegative int offset) {
         short targetIndex = readShort();
         Label targetLabel = labels[offset + targetIndex];
         mv.visitJumpInsn(opcode, targetLabel);
     }
 
+    /**
+     * Read wide jump.
+     *
+     * @param opcode
+     *            the opcode
+     * @param offset
+     *            the offset
+     */
     private void readWideJump(int opcode, @NonNegative int offset) {
         int targetIndex = readInt();
         Label targetLabel = labels[offset + targetIndex];
         mv.visitJumpInsn(opcode - 33, targetLabel);
     }
 
+    /**
+     * Read ldc.
+     */
     private void readLDC() {
         int constIndex = readUnsignedByte();
         Object cst = readConst(constIndex);
         mv.visitLdcInsn(cst);
     }
 
+    /**
+     * Read ldcw.
+     */
     private void readLDCW() {
         Object cst = readConstItem();
         mv.visitLdcInsn(cst);
     }
 
+    /**
+     * Read i inc.
+     */
     private void readIInc() {
         int varIndex = readUnsignedByte();
         int increment = readSignedByte();
         mv.visitIincInsn(varIndex, increment);
     }
 
+    /**
+     * Read instruction taking a signed byte.
+     *
+     * @param opcode
+     *            the opcode
+     */
     private void readInstructionTakingASignedByte(int opcode) {
         int operand = readSignedByte();
         mv.visitIntInsn(opcode, operand);
     }
 
+    /**
+     * Read instruction taking a signed short.
+     *
+     * @param opcode
+     *            the opcode
+     */
     private void readInstructionTakingASignedShort(int opcode) {
         int operand = readShort();
         mv.visitIntInsn(opcode, operand);
     }
 
+    /**
+     * Read switch instruction.
+     *
+     * @param offset
+     *            the offset
+     * @param tableNotLookup
+     *            the table not lookup
+     */
     private void readSwitchInstruction(@NonNegative int offset, boolean tableNotLookup) {
         Label dfltLabel = readSwitchDefaultLabel(offset);
         int min;
@@ -607,6 +790,18 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read switch case labels.
+     *
+     * @param offset
+     *            the offset
+     * @param caseCount
+     *            the case count
+     * @param keys
+     *            the keys
+     *
+     * @return the label[]
+     */
     @NonNull
     private Label[] readSwitchCaseLabels(@NonNegative int offset, @NonNegative int caseCount, @Nullable int[] keys) {
         Label[] caseLabels = new Label[caseCount];
@@ -623,12 +818,18 @@ public final class MethodReader extends AnnotatedReader {
         return caseLabels;
     }
 
+    /**
+     * Read multi a new array.
+     */
     private void readMultiANewArray() {
         String arrayTypeDesc = readNonnullClass();
         int dims = readUnsignedByte();
         mv.visitMultiANewArrayInsn(arrayTypeDesc, dims);
     }
 
+    /**
+     * Read wide instruction.
+     */
     private void readWideInstruction() {
         int opcode = readUnsignedByte();
         int varIndex = readUnsignedShort();
@@ -642,6 +843,12 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read field or invoke instruction.
+     *
+     * @param opcode
+     *            the opcode
+     */
     private void readFieldOrInvokeInstruction(int opcode) {
         int ownerCodeIndex = readItem();
         String owner = readNonnullClass(ownerCodeIndex);
@@ -661,6 +868,9 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read invoke dynamic instruction.
+     */
     private void readInvokeDynamicInstruction() {
         int cpIndex = readItem();
         int bsmStartIndex = readUnsignedShort(cpIndex);
@@ -684,6 +894,12 @@ public final class MethodReader extends AnnotatedReader {
         codeIndex += 2;
     }
 
+    /**
+     * Visit end label.
+     *
+     * @param codeLength
+     *            the code length
+     */
     private void visitEndLabel(@NonNegative int codeLength) {
         Label label = labels[codeLength];
 
@@ -692,6 +908,14 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read local variable tables.
+     *
+     * @param varTableCodeIndex
+     *            the var table code index
+     * @param typeTable
+     *            the type table
+     */
     private void readLocalVariableTables(@NonNegative int varTableCodeIndex, @Nullable int[] typeTable) {
         if (varTableCodeIndex > 0) {
             codeIndex = varTableCodeIndex;
@@ -709,6 +933,18 @@ public final class MethodReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Get local variable signature.
+     *
+     * @param typeTable
+     *            the type table
+     * @param start
+     *            the start
+     * @param index
+     *            the index
+     *
+     * @return the string
+     */
     @Nullable
     private String getLocalVariableSignature(@NonNull int[] typeTable, @NonNegative int start, @NonNegative int index) {
         for (int i = 0, n = typeTable.length; i < n; i += 3) {

@@ -264,6 +264,12 @@ class TestedClassWithConstructorDI0Test {
     boolean thirdFlag = true;
 
     /**
+     * Instantiates a new tested class with constructor di0 test.
+     */
+    TestedClassWithConstructorDI0Test() {
+    }
+
+    /**
      * Verify instantiation of tested objects through constructors with non mocked parameters.
      */
     @Test

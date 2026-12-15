@@ -8,9 +8,16 @@ package mockit.internal.expectations.argumentMatching;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
+/**
+ * The Class NonNullityMatcher.
+ */
 public final class NonNullityMatcher implements ArgumentMatcher<NonNullityMatcher> {
+    /** The instance. */
     public static final ArgumentMatcher<?> INSTANCE = new NonNullityMatcher();
 
+    /**
+     * Instantiates a new non nullity matcher.
+     */
     private NonNullityMatcher() {
     }
 

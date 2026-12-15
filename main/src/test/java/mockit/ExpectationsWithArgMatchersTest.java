@@ -43,6 +43,12 @@ class ExpectationsWithArgMatchersTest {
     static class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Sets the value.
          *
          * @param value
@@ -171,6 +177,12 @@ class ExpectationsWithArgMatchersTest {
         void setValue(Exception ex) {
         }
 
+        /**
+         * Sets the int value.
+         *
+         * @param i
+         *            the i
+         */
         void setIntValue(int i) {
         }
 
@@ -190,6 +202,12 @@ class ExpectationsWithArgMatchersTest {
     /** The mock. */
     @Mocked
     Collaborator mock;
+
+    /**
+     * Instantiates a new expectations with arg matchers test.
+     */
+    ExpectationsWithArgMatchersTest() {
+    }
 
     /**
      * Verify expectation numeric equality matcher but fail to match on replay.
@@ -263,6 +281,14 @@ class ExpectationsWithArgMatchersTest {
         new Expectations() {
             {
                 mock.useObject(with(new Delegate() { // only compiles for a parameter of type Object
+                    /**
+                     * Delegate.
+                     *
+                     * @param arg
+                     *            the arg
+                     *
+                     * @return true, if successful
+                     */
                     @SuppressWarnings("unused")
                     boolean delegate(Object arg) {
                         return "test".equals(arg);
@@ -318,6 +344,13 @@ class ExpectationsWithArgMatchersTest {
     static final class Delegates {
 
         /**
+         * Instantiates a new delegates.
+         */
+        private Delegates() {
+            // Do not allow 'public' instantiation.
+        }
+
+        /**
          * Collection element.
          *
          * @param <T>
@@ -347,6 +380,9 @@ class ExpectationsWithArgMatchersTest {
         mock.setTextualValues(values);
     }
 
+    /**
+     * Expect invocations with hamcrest matcher.
+     */
     @Test
     void expectInvocationsWithHamcrestMatcher() {
         new Expectations() {
@@ -359,6 +395,9 @@ class ExpectationsWithArgMatchersTest {
         mock.setTextualValues(values);
     }
 
+    /**
+     * Expect invocations with hamcrest matcher2.
+     */
     @Test
     void expectInvocationsWithHamcrestMatcher2() {
         new Expectations() {
@@ -371,6 +410,9 @@ class ExpectationsWithArgMatchersTest {
         mock.setTextualValues(values);
     }
 
+    /**
+     * Expect invocation with matcher containing another matcher.
+     */
     @Test
     void expectInvocationWithMatcherContainingAnotherMatcher() {
         new Expectations() {
@@ -490,6 +532,7 @@ class ExpectationsWithArgMatchersTest {
     @Test
     void declareFieldInExpectationBlockWithNameHavingSamePrefixAsArgumentMatchingField() {
         new Expectations() {
+            /** The any value. */
             final Integer anyValue = 1;
 
             {
@@ -513,6 +556,14 @@ class ExpectationsWithArgMatchersTest {
                 mock.setValue(withCapture(values));
             }
 
+            /**
+             * With equal.
+             *
+             * @param c
+             *            the c
+             *
+             * @return the char
+             */
             char withEqual(char c) {
                 return c;
             }
@@ -570,6 +621,14 @@ class ExpectationsWithArgMatchersTest {
         new Expectations() {
             {
                 mock.setValue(with(new Delegate<Integer>() {
+                    /**
+                     * Validate as positive.
+                     *
+                     * @param value
+                     *            the value
+                     *
+                     * @return true, if successful
+                     */
                     @Mock
                     boolean validateAsPositive(int value) {
                         // Invoking mocked method caused ConcurrentModificationException (bug fixed):
@@ -590,6 +649,12 @@ class ExpectationsWithArgMatchersTest {
      * The Class ReusableMatcher.
      */
     static class ReusableMatcher implements Delegate<Integer> {
+
+        /**
+         * Instantiates a new reusable matcher.
+         */
+        ReusableMatcher() {
+        }
 
         /**
          * Checks if is positive.

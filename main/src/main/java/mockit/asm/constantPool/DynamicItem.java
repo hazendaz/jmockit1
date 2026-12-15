@@ -11,14 +11,32 @@ import mockit.asm.jvmConstants.ConstantPoolTypes;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class DynamicItem.
+ */
 public final class DynamicItem extends TypeOrMemberItem {
+    /** The bsm index. */
     @NonNegative
     int bsmIndex;
 
+    /**
+     * Instantiates a new dynamic item.
+     *
+     * @param index
+     *            the index
+     */
     public DynamicItem(@NonNegative int index) {
         super(index);
     }
 
+    /**
+     * Instantiates a new dynamic item.
+     *
+     * @param index
+     *            the index
+     * @param item
+     *            the item
+     */
     DynamicItem(@NonNegative int index, @NonNull DynamicItem item) {
         super(index, item);
         bsmIndex = item.bsmIndex;

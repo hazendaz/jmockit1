@@ -8,9 +8,14 @@ package mockit.internal.expectations;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
+/**
+ * The Class FailureState.
+ */
 final class FailureState {
+    /** The test thread. */
     @NonNull
     private final Thread testThread;
+    /** The error thrown in another thread. */
     @Nullable
     private Error errorThrownInAnotherThread;
 
@@ -25,28 +30,53 @@ final class FailureState {
     @Nullable
     private Error errorThrown;
 
+    /**
+     * Instantiates a new failure state.
+     */
     FailureState() {
         testThread = Thread.currentThread();
     }
 
+    /**
+     * Gets the error thrown in another thread if any.
+     *
+     * @return the error thrown in another thread if any
+     */
     @Nullable
     Error getErrorThrownInAnotherThreadIfAny() {
         return errorThrownInAnotherThread;
     }
 
+    /**
+     * Gets the error thrown.
+     *
+     * @return the error thrown
+     */
     @Nullable
     Error getErrorThrown() {
         return errorThrown;
     }
 
+    /**
+     * Sets the error thrown.
+     *
+     * @param error
+     *            the error
+     */
     void setErrorThrown(@Nullable Error error) {
         errorThrown = error;
     }
 
+    /**
+     * Clear error thrown.
+     */
     void clearErrorThrown() {
         errorThrown = null;
     }
 
+    /**
+     * Report error thrown if any.
+     */
     void reportErrorThrownIfAny() {
         if (errorThrown != null) {
             if (testThread == Thread.currentThread()) {

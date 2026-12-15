@@ -21,13 +21,38 @@ import mockit.Delegate;
 import mockit.internal.util.StackTrace;
 import mockit.internal.util.Utilities;
 
+/**
+ * The Class MethodReflection.
+ */
 public final class MethodReflection {
+    /** The java lang. */
     @NonNull
     public static final Pattern JAVA_LANG = Pattern.compile("java.lang.", Pattern.LITERAL);
 
+    /**
+     * Instantiates a new method reflection.
+     */
     private MethodReflection() {
     }
 
+    /**
+     * Invoke.
+     *
+     * @param <T>
+     *            the t
+     * @param theClass
+     *            the the class
+     * @param targetInstance
+     *            the target instance
+     * @param methodName
+     *            the method name
+     * @param paramTypes
+     *            the param types
+     * @param methodArgs
+     *            the method args
+     *
+     * @return the t
+     */
     @Nullable
     public static <T> T invoke(@NonNull Class<?> theClass, @Nullable Object targetInstance, @NonNull String methodName,
             @NonNull Class<?>[] paramTypes, @NonNull Object... methodArgs) {
@@ -35,6 +60,18 @@ public final class MethodReflection {
         return invoke(targetInstance, method, methodArgs);
     }
 
+    /**
+     * Find specified method.
+     *
+     * @param theClass
+     *            the the class
+     * @param methodName
+     *            the method name
+     * @param paramTypes
+     *            the param types
+     *
+     * @return the method
+     */
     @NonNull
     private static Method findSpecifiedMethod(@NonNull Class<?> theClass, @NonNull String methodName,
             @NonNull Class<?>[] paramTypes) {
@@ -57,6 +94,18 @@ public final class MethodReflection {
         }
     }
 
+    /**
+     * Find specified method in given class.
+     *
+     * @param theClass
+     *            the the class
+     * @param methodName
+     *            the method name
+     * @param paramTypes
+     *            the param types
+     *
+     * @return the method
+     */
     @Nullable
     private static Method findSpecifiedMethodInGivenClass(@NonNull Class<?> theClass, @NonNull String methodName,
             @NonNull Class<?>[] paramTypes) {
@@ -75,6 +124,24 @@ public final class MethodReflection {
         return null;
     }
 
+    /**
+     * Invoke public if available.
+     *
+     * @param <T>
+     *            the t
+     * @param aClass
+     *            the a class
+     * @param targetInstance
+     *            the target instance
+     * @param methodName
+     *            the method name
+     * @param parameterTypes
+     *            the parameter types
+     * @param methodArgs
+     *            the method args
+     *
+     * @return the t
+     */
     @Nullable
     public static <T> T invokePublicIfAvailable(@NonNull Class<?> aClass, @Nullable Object targetInstance,
             @NonNull String methodName, @NonNull Class<?>[] parameterTypes, @NonNull Object... methodArgs) {
@@ -88,6 +155,27 @@ public final class MethodReflection {
         return invoke(targetInstance, publicMethod, methodArgs);
     }
 
+    /**
+     * Invoke with checked throws.
+     *
+     * @param <T>
+     *            the t
+     * @param theClass
+     *            the the class
+     * @param targetInstance
+     *            the target instance
+     * @param methodName
+     *            the method name
+     * @param paramTypes
+     *            the param types
+     * @param methodArgs
+     *            the method args
+     *
+     * @return the t
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     public static <T> T invokeWithCheckedThrows(@NonNull Class<?> theClass, @Nullable Object targetInstance,
             @NonNull String methodName, @NonNull Class<?>[] paramTypes, @NonNull Object... methodArgs)
@@ -96,6 +184,20 @@ public final class MethodReflection {
         return invokeWithCheckedThrows(targetInstance, method, methodArgs);
     }
 
+    /**
+     * Invoke.
+     *
+     * @param <T>
+     *            the t
+     * @param targetInstance
+     *            the target instance
+     * @param method
+     *            the method
+     * @param methodArgs
+     *            the method args
+     *
+     * @return the t
+     */
     @Nullable
     public static <T> T invoke(@Nullable Object targetInstance, @NonNull Method method, @NonNull Object... methodArgs) {
         Utilities.ensureThatMemberIsAccessible(method);
@@ -122,6 +224,23 @@ public final class MethodReflection {
         }
     }
 
+    /**
+     * Invoke with checked throws.
+     *
+     * @param <T>
+     *            the t
+     * @param targetInstance
+     *            the target instance
+     * @param method
+     *            the method
+     * @param methodArgs
+     *            the method args
+     *
+     * @return the t
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     public static <T> T invokeWithCheckedThrows(@Nullable Object targetInstance, @NonNull Method method,
             @NonNull Object... methodArgs) throws Throwable {
@@ -138,6 +257,22 @@ public final class MethodReflection {
         }
     }
 
+    /**
+     * Invoke.
+     *
+     * @param <T>
+     *            the t
+     * @param theClass
+     *            the the class
+     * @param targetInstance
+     *            the target instance
+     * @param methodName
+     *            the method name
+     * @param methodArgs
+     *            the method args
+     *
+     * @return the t
+     */
     @Nullable
     public static <T> T invoke(@NonNull Class<?> theClass, @Nullable Object targetInstance, @NonNull String methodName,
             @NonNull Object... methodArgs) {
@@ -155,6 +290,18 @@ public final class MethodReflection {
         return result;
     }
 
+    /**
+     * Find compatible static method.
+     *
+     * @param theClass
+     *            the the class
+     * @param methodName
+     *            the method name
+     * @param argTypes
+     *            the arg types
+     *
+     * @return the method
+     */
     @NonNull
     private static Method findCompatibleStaticMethod(@NonNull Class<?> theClass, @NonNull String methodName,
             @NonNull Class<?>[] argTypes) {
@@ -168,6 +315,18 @@ public final class MethodReflection {
         throw new IllegalArgumentException("No compatible static method found: " + methodName + argTypesDesc);
     }
 
+    /**
+     * Find compatible method.
+     *
+     * @param theClass
+     *            the the class
+     * @param methodName
+     *            the method name
+     * @param argTypes
+     *            the arg types
+     *
+     * @return the method
+     */
     @NonNull
     public static Method findCompatibleMethod(@NonNull Class<?> theClass, @NonNull String methodName,
             @NonNull Class<?>[] argTypes) {
@@ -181,6 +340,18 @@ public final class MethodReflection {
         throw new IllegalArgumentException("No compatible method found: " + methodName + argTypesDesc);
     }
 
+    /**
+     * Find compatible method if available.
+     *
+     * @param theClass
+     *            the the class
+     * @param methodName
+     *            the method name
+     * @param argTypes
+     *            the arg types
+     *
+     * @return the method
+     */
     @Nullable
     private static Method findCompatibleMethodIfAvailable(@NonNull Class<?> theClass, @NonNull String methodName,
             @NonNull Class<?>[] argTypes) {
@@ -207,6 +378,18 @@ public final class MethodReflection {
         return methodFound;
     }
 
+    /**
+     * Find compatible method in class.
+     *
+     * @param theClass
+     *            the the class
+     * @param methodName
+     *            the method name
+     * @param argTypes
+     *            the arg types
+     *
+     * @return the method
+     */
     @Nullable
     private static Method findCompatibleMethodInClass(@NonNull Class<?> theClass, @NonNull String methodName,
             @NonNull Class<?>[] argTypes) {
@@ -231,6 +414,14 @@ public final class MethodReflection {
         return found;
     }
 
+    /**
+     * Find non private handler method.
+     *
+     * @param handler
+     *            the handler
+     *
+     * @return the method
+     */
     @NonNull
     public static Method findNonPrivateHandlerMethod(@NonNull Object handler) {
         Class<?> handlerClass = handler.getClass();
@@ -253,6 +444,14 @@ public final class MethodReflection {
         return nonPrivateMethod;
     }
 
+    /**
+     * Find non private handler method.
+     *
+     * @param handlerClass
+     *            the handler class
+     *
+     * @return the method
+     */
     @Nullable
     private static Method findNonPrivateHandlerMethod(@NonNull Class<?> handlerClass) {
         Method[] declaredMethods = handlerClass.getDeclaredMethods();
@@ -276,6 +475,14 @@ public final class MethodReflection {
         return found;
     }
 
+    /**
+     * Method signature.
+     *
+     * @param method
+     *            the method
+     *
+     * @return the string
+     */
     @NonNull
     private static String methodSignature(@NonNull Method method) {
         String signature = JAVA_LANG.matcher(method.toGenericString()).replaceAll("");

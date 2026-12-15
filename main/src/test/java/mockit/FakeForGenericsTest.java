@@ -25,6 +25,12 @@ final class FakeForGenericsTest {
     public static final class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        public Collaborator() {
+        }
+
+        /**
          * Generic method.
          *
          * @param <N>
@@ -40,11 +46,27 @@ final class FakeForGenericsTest {
     }
 
     /**
+     * Instantiates a new fake for generics test.
+     */
+    FakeForGenericsTest() {
+    }
+
+    /**
      * Fake generic method.
      */
     @Test
     void fakeGenericMethod() {
         new MockUp<Collaborator>() {
+            /**
+             * Generic method.
+             *
+             * @param <T>
+             *            the t
+             * @param t
+             *            the t
+             *
+             * @return the t
+             */
             @Mock
             <T extends Number> T genericMethod(T t) {
                 return t;
@@ -77,6 +99,12 @@ final class FakeForGenericsTest {
      */
     @SuppressWarnings("UnusedParameters")
     public static final class GenericClass<T1, T2> {
+
+        /**
+         * Instantiates a new generic class.
+         */
+        public GenericClass() {
+        }
 
         /**
          * A method.
@@ -127,6 +155,12 @@ final class FakeForGenericsTest {
     @Test
     void fakeGenericClassWithUnspecifiedTypeArguments() {
         new MockUp<GenericClass<?, ?>>() {
+            /**
+             * A method.
+             *
+             * @param o
+             *            the o
+             */
             @Mock
             void aMethod(Object o) {
                 StringBuilder s = (StringBuilder) o;
@@ -135,6 +169,18 @@ final class FakeForGenericsTest {
                 s.toString();
             }
 
+            /**
+             * Another method.
+             *
+             * @param o
+             *            the o
+             * @param i
+             *            the i
+             * @param list
+             *            the list
+             *
+             * @return the int
+             */
             @Mock
             int anotherMethod(Object o, int i, Object list) {
                 assertTrue(o instanceof StringBuilder);
@@ -162,11 +208,35 @@ final class FakeForGenericsTest {
     @Test
     void fakeBothGenericAndNonGenericMethodsInGenericClass() {
         new MockUp<GenericClass<String, Boolean>>() {
+            /**
+             * Another method.
+             *
+             * @param t
+             *            the t
+             * @param i
+             *            the i
+             * @param p
+             *            the p
+             *
+             * @return the int
+             */
             @Mock
             int anotherMethod(Integer t, int i, String p) {
                 return 2;
             }
 
+            /**
+             * Another method.
+             *
+             * @param t
+             *            the t
+             * @param i
+             *            the i
+             * @param p
+             *            the p
+             *
+             * @return the int
+             */
             @Mock
             int anotherMethod(String t, int i, Boolean p) {
                 return 1;
@@ -188,6 +258,12 @@ final class FakeForGenericsTest {
      */
     static class GenericBaseClass<T, U> {
         /**
+         * Instantiates a new generic base class.
+         */
+        GenericBaseClass() {
+        }
+
+        /**
          * Find.
          *
          * @param id
@@ -206,6 +282,14 @@ final class FakeForGenericsTest {
     @Test
     void fakeGenericMethodWithFakeMethodHavingParameterTypesMatchingTypeArguments() {
         new MockUp<GenericBaseClass<String, Integer>>() {
+            /**
+             * Find.
+             *
+             * @param id
+             *            the id
+             *
+             * @return the integer
+             */
             @Mock
             Integer find(String id) {
                 return id.hashCode();
@@ -222,6 +306,14 @@ final class FakeForGenericsTest {
     @Test
     void cannotCallGenericMethodWhenSomeFakeMethodExpectsDifferentTypes() {
         new MockUp<GenericBaseClass<String, Integer>>() {
+            /**
+             * Find.
+             *
+             * @param id
+             *            the id
+             *
+             * @return the integer
+             */
             @Mock
             Integer find(String id) {
                 return 1;
@@ -240,12 +332,24 @@ final class FakeForGenericsTest {
      * The Class NonGenericSuperclass.
      */
     static class NonGenericSuperclass extends GenericBaseClass<Integer, String> {
+
+        /**
+         * Instantiates a new non generic superclass.
+         */
+        NonGenericSuperclass() {
+        }
     }
 
     /**
      * The Class NonGenericSubclass.
      */
     static final class NonGenericSubclass extends NonGenericSuperclass {
+
+        /**
+         * Instantiates a new non generic subclass.
+         */
+        NonGenericSubclass() {
+        }
     }
 
     /**
@@ -254,6 +358,14 @@ final class FakeForGenericsTest {
     @Test
     void fakeGenericMethodFromInstantiationOfNonGenericSubclass() {
         new MockUp<NonGenericSubclass>() {
+            /**
+             * Find.
+             *
+             * @param id
+             *            the id
+             *
+             * @return the string
+             */
             @Mock
             String find(Integer id) {
                 return "faked" + id;
@@ -271,12 +383,24 @@ final class FakeForGenericsTest {
      *            the generic type
      */
     static class GenericSuperclass<I> extends GenericBaseClass<I, String> {
+
+        /**
+         * Instantiates a new generic superclass.
+         */
+        GenericSuperclass() {
+        }
     }
 
     /**
      * The Class AnotherNonGenericSubclass.
      */
     static final class AnotherNonGenericSubclass extends GenericSuperclass<Integer> {
+
+        /**
+         * Instantiates a new another non generic subclass.
+         */
+        AnotherNonGenericSubclass() {
+        }
     }
 
     /**
@@ -285,6 +409,14 @@ final class FakeForGenericsTest {
     @Test
     void fakeGenericMethodFromInstantiationOfNonGenericSubclassWhichExtendsAGenericIntermediateSuperclass() {
         new MockUp<AnotherNonGenericSubclass>() {
+            /**
+             * Find.
+             *
+             * @param id
+             *            the id
+             *
+             * @return the string
+             */
             @Mock
             String find(Integer id) {
                 return "faked" + id;
@@ -300,6 +432,12 @@ final class FakeForGenericsTest {
      */
     @SuppressWarnings("UnusedParameters")
     public static class NonGenericClassWithGenericMethods {
+
+        /**
+         * Instantiates a new non generic class with generic methods.
+         */
+        public NonGenericClassWithGenericMethods() {
+        }
 
         /**
          * Static method.
@@ -350,15 +488,43 @@ final class FakeForGenericsTest {
     @Test
     void fakeGenericMethodsOfNonGenericClass() {
         new MockUp<NonGenericClassWithGenericMethods>() {
+            /**
+             * Static method.
+             *
+             * @param <T>
+             *            the t
+             * @param cls
+             *            the cls
+             * @param s
+             *            the s
+             *
+             * @return the t
+             */
             @Mock
             <T> T staticMethod(Class<T> cls, String s) {
                 return null;
             }
 
+            /**
+             * Instance method.
+             *
+             * @param <C>
+             *            the c
+             * @param cls
+             *            the cls
+             * @param s
+             *            the s
+             */
             @Mock
             <C> void instanceMethod(Class<C> cls, String s) {
             }
 
+            /**
+             * Instance method.
+             *
+             * @param cls
+             *            the cls
+             */
             @Mock
             void instanceMethod(Class<?> cls) {
             }

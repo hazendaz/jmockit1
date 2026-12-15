@@ -39,6 +39,12 @@ class TestedMethodsTest {
      * The Class DependencyImpl.
      */
     static class DependencyImpl implements Dependency {
+
+        /**
+         * Instantiates a new dependency impl.
+         */
+        DependencyImpl() {
+        }
     }
 
     /**
@@ -61,6 +67,12 @@ class TestedMethodsTest {
      * The Class DAOImpl.
      */
     static class DAOImpl implements ConcreteDAO {
+
+        /**
+         * Instantiates a new dao impl.
+         */
+        DAOImpl() {
+        }
     }
 
     /**
@@ -75,6 +87,12 @@ class TestedMethodsTest {
         AnotherDependency anotherDependency;
         /** The set. */
         Set<?> set;
+
+        /**
+         * Instantiates a new tested class.
+         */
+        TestedClass() {
+        }
     }
 
     /**
@@ -124,6 +142,12 @@ class TestedMethodsTest {
     TestedClass tested;
 
     /**
+     * Instantiates a new tested methods test.
+     */
+    TestedMethodsTest() {
+    }
+
+    /**
      * Inject interface implementations from classes returned from tested methods.
      */
     @Test
@@ -138,12 +162,24 @@ class TestedMethodsTest {
      * The Class DAO1.
      */
     static final class DAO1 {
+
+        /**
+         * Instantiates a new dao1.
+         */
+        DAO1() {
+        }
     }
 
     /**
      * The Class DAO2.
      */
     static final class DAO2 {
+
+        /**
+         * Instantiates a new dao2.
+         */
+        DAO2() {
+        }
     }
 
     /**
@@ -161,6 +197,12 @@ class TestedMethodsTest {
     static class BaseServiceImpl<D> {
         /** The dao. */
         D dao;
+
+        /**
+         * Instantiates a new base service impl.
+         */
+        BaseServiceImpl() {
+        }
     }
 
     /**
@@ -179,6 +221,12 @@ class TestedMethodsTest {
      * The Class ConcreteService1.
      */
     static final class ConcreteService1 extends BaseServiceImpl<DAO1> implements Service1 {
+
+        /**
+         * Instantiates a new concrete service1.
+         */
+        ConcreteService1() {
+        }
     }
 
     /**
@@ -187,6 +235,12 @@ class TestedMethodsTest {
     static final class ConcreteService2 extends BaseServiceImpl<DAO2> implements Service2 {
         /** The service 1. */
         Service1 service1;
+
+        /**
+         * Instantiates a new concrete service2.
+         */
+        ConcreteService2() {
+        }
     }
 
     /**

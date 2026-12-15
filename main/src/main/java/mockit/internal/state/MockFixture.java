@@ -128,6 +128,9 @@ public final class MockFixture {
     @NonNull
     private final List<CaptureTransformer<?>> captureTransformers;
 
+    /**
+     * Instantiates a new mock fixture.
+     */
     MockFixture() {
         transformedClasses = new HashMap<>(2);
         redefinedClasses = new ConcurrentHashMap<>(8);
@@ -140,16 +143,36 @@ public final class MockFixture {
 
     // Methods to add/remove transformed/redefined classes /////////////////////////////////////////////////////////////
 
+    /**
+     * Add transformed class.
+     *
+     * @param classId
+     *            the class id
+     * @param pretransformClassfile
+     *            the pretransform classfile
+     */
     public void addTransformedClass(@NonNull ClassIdentification classId, @NonNull byte[] pretransformClassfile) {
         transformedClasses.put(classId, pretransformClassfile);
     }
 
     // Methods used by both the Mocking and Faking APIs.
 
+    /**
+     * Add redefined class.
+     *
+     * @param newClassDefinition
+     *            the new class definition
+     */
     public void addRedefinedClass(@NonNull ClassDefinition newClassDefinition) {
         redefinedClasses.put(newClassDefinition.getDefinitionClass(), newClassDefinition.getDefinitionClassFile());
     }
 
+    /**
+     * Register mocked class.
+     *
+     * @param mockedType
+     *            the mocked type
+     */
     public void registerMockedClass(@NonNull Class<?> mockedType) {
         if (!mockedClasses.contains(mockedType)) {
             mockedType = getMockedClassOrInterfaceType(mockedType);
@@ -159,6 +182,12 @@ public final class MockFixture {
 
     // Methods used by the Mocking API.
 
+    /**
+     * Redefine classes.
+     *
+     * @param definitions
+     *            the definitions
+     */
     public void redefineClasses(@NonNull ClassDefinition... definitions) {
         Startup.redefineMethods(definitions);
 
@@ -167,6 +196,12 @@ public final class MockFixture {
         }
     }
 
+    /**
+     * Redefine methods.
+     *
+     * @param modifiedClassfiles
+     *            the modified classfiles
+     */
     public void redefineMethods(@NonNull Map<Class<?>, byte[]> modifiedClassfiles) {
         ClassDefinition[] classDefs = new ClassDefinition[modifiedClassfiles.size()];
         int i = 0;
@@ -185,6 +220,16 @@ public final class MockFixture {
         Startup.redefineMethods(classDefs);
     }
 
+    /**
+     * Is still mocked.
+     *
+     * @param instance
+     *            the instance
+     * @param classDesc
+     *            the class desc
+     *
+     * @return true, if successful
+     */
     public boolean isStillMocked(@Nullable Object instance, @NonNull String classDesc) {
         Class<?> targetClass;
 
@@ -197,6 +242,14 @@ public final class MockFixture {
         return mockedTypesAndInstances.containsKey(targetClass) || isInstanceOfMockedClass(instance);
     }
 
+    /**
+     * Is class assignable to.
+     *
+     * @param toClass
+     *            the to class
+     *
+     * @return true, if successful
+     */
     private boolean isClassAssignableTo(@NonNull Class<?> toClass) {
         for (Class<?> mockedClass : mockedClasses) {
             if (toClass == mockedClass || toClass.isAssignableFrom(mockedClass)) {
@@ -207,6 +260,14 @@ public final class MockFixture {
         return false;
     }
 
+    /**
+     * Is instance of mocked class.
+     *
+     * @param mockedInstance
+     *            the mocked instance
+     *
+     * @return true, if successful
+     */
     public boolean isInstanceOfMockedClass(@NonNull Object mockedInstance) {
         Class<?> mockedClass = getMockedClassOrInterfaceType(mockedInstance.getClass());
         Class<?> mockedSuperclass = mockedClass.getSuperclass();
@@ -218,12 +279,28 @@ public final class MockFixture {
         return mockedClasses.contains(mockedClass) || isCaptured(mockedClass);
     }
 
+    /**
+     * Register instance factory for mocked type.
+     *
+     * @param mockedType
+     *            the mocked type
+     * @param mockedInstanceFactory
+     *            the mocked instance factory
+     */
     public void registerInstanceFactoryForMockedType(@NonNull Class<?> mockedType,
             @NonNull InstanceFactory mockedInstanceFactory) {
         registerMockedClass(mockedType);
         mockedTypesAndInstances.put(mockedType, mockedInstanceFactory);
     }
 
+    /**
+     * Find instance factory.
+     *
+     * @param mockedType
+     *            the mocked type
+     *
+     * @return the instance factory
+     */
     @Nullable
     public InstanceFactory findInstanceFactory(@NonNull Type mockedType) {
         InstanceFactory instanceFactory = mockedTypesAndInstances.get(mockedType);
@@ -261,6 +338,14 @@ public final class MockFixture {
 
     // Methods used by the Faking API.
 
+    /**
+     * Add redefined class.
+     *
+     * @param fakeClassInternalName
+     *            the fake class internal name
+     * @param classDef
+     *            the class def
+     */
     public void addRedefinedClass(@NonNull String fakeClassInternalName, @NonNull ClassDefinition classDef) {
         @NonNull
         Class<?> redefinedClass = classDef.getDefinitionClass();
@@ -275,6 +360,12 @@ public final class MockFixture {
 
     // Methods used by test save-points ////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Restore transformed classes.
+     *
+     * @param previousTransformedClasses
+     *            the previous transformed classes
+     */
     void restoreTransformedClasses(@NonNull Set<ClassIdentification> previousTransformedClasses) {
         if (!transformedClasses.isEmpty()) {
             Set<ClassIdentification> classesToRestore;
@@ -292,16 +383,32 @@ public final class MockFixture {
         }
     }
 
+    /**
+     * Gets the transformed classes.
+     *
+     * @return the transformed classes
+     */
     @NonNull
     Set<ClassIdentification> getTransformedClasses() {
         return transformedClasses.isEmpty() ? Set.of() : new HashSet<>(transformedClasses.keySet());
     }
 
+    /**
+     * Gets the redefined classes.
+     *
+     * @return the redefined classes
+     */
     @NonNull
     Map<Class<?>, byte[]> getRedefinedClasses() {
         return redefinedClasses.isEmpty() ? Map.of() : new HashMap<>(redefinedClasses);
     }
 
+    /**
+     * Restore and remove transformed classes.
+     *
+     * @param classesToRestore
+     *            the classes to restore
+     */
     private void restoreAndRemoveTransformedClasses(@NonNull Set<ClassIdentification> classesToRestore) {
         for (ClassIdentification transformedClassId : classesToRestore) {
             byte[] definitionToRestore = transformedClasses.get(transformedClassId);
@@ -311,6 +418,12 @@ public final class MockFixture {
         transformedClasses.keySet().removeAll(classesToRestore);
     }
 
+    /**
+     * Restore redefined classes.
+     *
+     * @param previousDefinitions
+     *            the previous definitions
+     */
     void restoreRedefinedClasses(@NonNull Map<?, byte[]> previousDefinitions) {
         if (redefinedClasses.isEmpty()) {
             return;
@@ -334,6 +447,12 @@ public final class MockFixture {
         }
     }
 
+    /**
+     * Restore definition.
+     *
+     * @param redefinedClass
+     *            the redefined class
+     */
     private void restoreDefinition(@NonNull Class<?> redefinedClass) {
         if (!isGeneratedImplementationClass(redefinedClass)) {
             byte[] previousDefinition = ClassFile.getClassFile(redefinedClass);
@@ -347,16 +466,34 @@ public final class MockFixture {
         discardStateForCorrespondingFakeClassIfAny(redefinedClass);
     }
 
+    /**
+     * Remove mocked class.
+     *
+     * @param mockedClass
+     *            the mocked class
+     */
     private void removeMockedClass(@NonNull Class<?> mockedClass) {
         mockedTypesAndInstances.remove(mockedClass);
         mockedClasses.remove(mockedClass);
     }
 
+    /**
+     * Discard state for corresponding fake class if any.
+     *
+     * @param redefinedClass
+     *            the redefined class
+     */
     private void discardStateForCorrespondingFakeClassIfAny(@NonNull Class<?> redefinedClass) {
         String mockClassesInternalNames = realClassesToFakeClasses.remove(redefinedClass);
         TestRun.getFakeStates().removeClassState(redefinedClass, mockClassesInternalNames);
     }
 
+    /**
+     * Remove mocked classes.
+     *
+     * @param previousMockedClasses
+     *            the previous mocked classes
+     */
     void removeMockedClasses(@NonNull List<Class<?>> previousMockedClasses) {
         int currentMockedClassCount = mockedClasses.size();
 
@@ -375,15 +512,36 @@ public final class MockFixture {
 
     // Getter methods for the maps and collections of transformed/redefined/mocked classes /////////////////////////////
 
+    /**
+     * Get redefined classfile.
+     *
+     * @param redefinedClass
+     *            the redefined class
+     *
+     * @return the byte[]
+     */
     @Nullable
     public byte[] getRedefinedClassfile(@NonNull Class<?> redefinedClass) {
         return redefinedClasses.get(redefinedClass);
     }
 
+    /**
+     * Contains redefined class.
+     *
+     * @param redefinedClass
+     *            the redefined class
+     *
+     * @return true, if successful
+     */
     public boolean containsRedefinedClass(@NonNull Class<?> redefinedClass) {
         return redefinedClasses.containsKey(redefinedClass);
     }
 
+    /**
+     * Gets the mocked classes.
+     *
+     * @return the mocked classes
+     */
     @NonNull
     public List<Class<?>> getMockedClasses() {
         return mockedClasses.isEmpty() ? List.of() : new ArrayList<>(mockedClasses);
@@ -391,16 +549,33 @@ public final class MockFixture {
 
     // Methods dealing with capture transformers ///////////////////////////////////////////////////////////////////////
 
+    /**
+     * Add capture transformer.
+     *
+     * @param transformer
+     *            the transformer
+     */
     public void addCaptureTransformer(@NonNull CaptureTransformer<?> transformer) {
         captureTransformers.add(transformer);
     }
 
     // The following methods are used by test save-points to discard currently active capture transformers.
 
+    /**
+     * Gets the capture transformer count.
+     *
+     * @return the capture transformer count
+     */
     int getCaptureTransformerCount() {
         return captureTransformers.size();
     }
 
+    /**
+     * Remove capture transformers.
+     *
+     * @param previousTransformerCount
+     *            the previous transformer count
+     */
     void removeCaptureTransformers(int previousTransformerCount) {
         int currentTransformerCount = captureTransformers.size();
 
@@ -414,6 +589,14 @@ public final class MockFixture {
 
     // The following methods are only used by the Mocking API.
 
+    /**
+     * Is captured.
+     *
+     * @param mockedInstance
+     *            the mocked instance
+     *
+     * @return true, if successful
+     */
     public boolean isCaptured(@NonNull Object mockedInstance) {
         if (!captureTransformers.isEmpty()) {
             Class<?> mockedClass = getMockedClass(mockedInstance);
@@ -423,6 +606,14 @@ public final class MockFixture {
         return false;
     }
 
+    /**
+     * Is captured.
+     *
+     * @param mockedClass
+     *            the mocked class
+     *
+     * @return true, if successful
+     */
     private boolean isCaptured(@NonNull Class<?> mockedClass) {
         for (CaptureTransformer<?> captureTransformer : captureTransformers) {
             CaptureOfNewInstances capture = captureTransformer.getCaptureOfImplementationsIfApplicable(mockedClass);
@@ -435,6 +626,16 @@ public final class MockFixture {
         return false;
     }
 
+    /**
+     * Are captured classes.
+     *
+     * @param mockedClass1
+     *            the mocked class1
+     * @param mockedClass2
+     *            the mocked class2
+     *
+     * @return true, if successful
+     */
     public boolean areCapturedClasses(@NonNull Class<?> mockedClass1, @NonNull Class<?> mockedClass2) {
         for (CaptureTransformer<?> captureTransformer : captureTransformers) {
             if (captureTransformer.areCapturedClasses(mockedClass1, mockedClass2)) {
@@ -445,6 +646,12 @@ public final class MockFixture {
         return false;
     }
 
+    /**
+     * Reregister native methods for restored class.
+     *
+     * @param realClass
+     *            the real class
+     */
     private static void reregisterNativeMethodsForRestoredClass(@NonNull Class<?> realClass) {
         Method registerNatives = null;
 
@@ -469,6 +676,12 @@ public final class MockFixture {
         // natives to be explicitly registered again (not all do, such as java.lang.Float).
     }
 
+    /**
+     * Add redefined class with native methods.
+     *
+     * @param redefinedClassInternalName
+     *            the redefined class internal name
+     */
     public void addRedefinedClassWithNativeMethods(@NonNull String redefinedClassInternalName) {
         redefinedClassesWithNativeMethods.add(redefinedClassInternalName.replace('/', '.'));
     }

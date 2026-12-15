@@ -9,7 +9,18 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class ArrayType.
+ */
 public final class ArrayType extends ReferenceType {
+    /**
+     * Create.
+     *
+     * @param typeDesc
+     *            the type desc
+     *
+     * @return the array type
+     */
     @NonNull
     public static ArrayType create(@NonNull String typeDesc) {
         return new ArrayType(typeDesc.toCharArray());
@@ -22,6 +33,8 @@ public final class ArrayType extends ReferenceType {
      *            a buffer containing the descriptor of the array type
      * @param off
      *            the offset of the descriptor in the buffer
+     *
+     * @return the array type
      */
     @NonNull
     static ArrayType create(@NonNull char[] typeDesc, @NonNegative int off) {
@@ -34,6 +47,16 @@ public final class ArrayType extends ReferenceType {
         return new ArrayType(typeDesc, off, len + 1);
     }
 
+    /**
+     * Find number of dimensions.
+     *
+     * @param typeDesc
+     *            the type desc
+     * @param off
+     *            the off
+     *
+     * @return the int
+     */
     @NonNegative
     private static int findNumberOfDimensions(@NonNull char[] typeDesc, @NonNegative int off) {
         int dimensions = 1;
@@ -45,16 +68,34 @@ public final class ArrayType extends ReferenceType {
         return dimensions;
     }
 
+    /**
+     * Instantiates a new array type.
+     *
+     * @param typeDesc
+     *            the type desc
+     * @param off
+     *            the off
+     * @param len
+     *            the len
+     */
     private ArrayType(@NonNull char[] typeDesc, @NonNegative int off, @NonNegative int len) {
         super(typeDesc, off, len);
     }
 
+    /**
+     * Instantiates a new array type.
+     *
+     * @param typeDesc
+     *            the type desc
+     */
     ArrayType(@NonNull char[] typeDesc) {
         super(typeDesc);
     }
 
     /**
      * Returns the number of dimensions of this array type.
+     *
+     * @return the dimensions
      */
     @NonNegative
     public int getDimensions() {
@@ -63,6 +104,8 @@ public final class ArrayType extends ReferenceType {
 
     /**
      * Returns the type of the elements of this array type.
+     *
+     * @return the element type
      */
     @NonNull
     public JavaType getElementType() {

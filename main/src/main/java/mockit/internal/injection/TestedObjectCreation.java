@@ -22,14 +22,32 @@ import mockit.internal.injection.constructor.ConstructorSearch;
 import mockit.internal.injection.full.FullInjection;
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class TestedObjectCreation.
+ */
 public final class TestedObjectCreation {
+    /** The injection state. */
     @NonNull
     private final InjectionState injectionState;
+    /** The full injection. */
     @Nullable
     private final FullInjection fullInjection;
+    /** The tested class. */
     @NonNull
     final TestedClass testedClass;
 
+    /**
+     * Instantiates a new tested object creation.
+     *
+     * @param injectionState
+     *            the injection state
+     * @param fullInjection
+     *            the full injection
+     * @param declaredType
+     *            the declared type
+     * @param declaredClass
+     *            the declared class
+     */
     TestedObjectCreation(@NonNull InjectionState injectionState, @Nullable FullInjection fullInjection,
             @NonNull Type declaredType, @NonNull Class<?> declaredClass) {
         this.injectionState = injectionState;
@@ -40,6 +58,16 @@ public final class TestedObjectCreation {
         testedClass = new TestedClass(declaredType, actualTestedClass);
     }
 
+    /**
+     * Generate subclass.
+     *
+     * @param testedType
+     *            the tested type
+     * @param abstractClass
+     *            the abstract class
+     *
+     * @return the class
+     */
     @NonNull
     private static Class<?> generateSubclass(@NonNull final Type testedType, @NonNull final Class<?> abstractClass) {
         Class<?> generatedSubclass = new ImplementationClass<>(abstractClass) {
@@ -54,6 +82,16 @@ public final class TestedObjectCreation {
         return generatedSubclass;
     }
 
+    /**
+     * Instantiates a new tested object creation.
+     *
+     * @param injectionState
+     *            the injection state
+     * @param fullInjection
+     *            the full injection
+     * @param implementationClass
+     *            the implementation class
+     */
     public TestedObjectCreation(@NonNull InjectionState injectionState, @Nullable FullInjection fullInjection,
             @NonNull Class<?> implementationClass) {
         this.injectionState = injectionState;
@@ -61,6 +99,16 @@ public final class TestedObjectCreation {
         testedClass = new TestedClass(implementationClass, implementationClass);
     }
 
+    /**
+     * Create.
+     *
+     * @param required
+     *            the required
+     * @param needToConstruct
+     *            the need to construct
+     *
+     * @return the object
+     */
     @Nullable
     public Object create(boolean required, boolean needToConstruct) {
         ConstructorSearch constructorSearch = new ConstructorSearch(injectionState, testedClass, fullInjection != null);

@@ -18,19 +18,34 @@ import mockit.internal.expectations.invocation.InvocationArguments;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class BaseVerificationPhase.
+ */
 public abstract class BaseVerificationPhase extends TestOnlyPhase {
+    /** The replay phase. */
     @NonNull
     final ReplayPhase replayPhase;
+    /** The current verified expectations. */
     @NonNull
     private final List<VerifiedExpectation> currentVerifiedExpectations;
+    /** The current verification. */
     @Nullable
     Expectation currentVerification;
+    /** The replay index. */
     int replayIndex;
+    /** The pending error. */
     @Nullable
     Error pendingError;
+    /** The matching invocation with different args. */
     @Nullable
     ExpectedInvocation matchingInvocationWithDifferentArgs;
 
+    /**
+     * Instantiates a new base verification phase.
+     *
+     * @param replayPhase
+     *            the replay phase
+     */
     BaseVerificationPhase(@NonNull ReplayPhase replayPhase) {
         super(replayPhase.executionState);
         this.replayPhase = replayPhase;
@@ -75,10 +90,44 @@ public abstract class BaseVerificationPhase extends TestOnlyPhase {
         return currentExpectation.invocation.getDefaultValueForReturnType();
     }
 
+    /**
+     * Find expectation.
+     *
+     * @param mock
+     *            the mock
+     * @param mockClassDesc
+     *            the mock class desc
+     * @param mockNameAndDesc
+     *            the mock name and desc
+     * @param args
+     *            the args
+     *
+     * @return the list
+     */
     @NonNull
     abstract List<ExpectedInvocation> findExpectation(@Nullable Object mock, @NonNull String mockClassDesc,
             @NonNull String mockNameAndDesc, @NonNull Object[] args);
 
+    /**
+     * Matches.
+     *
+     * @param mock
+     *            the mock
+     * @param mockClassDesc
+     *            the mock class desc
+     * @param mockNameAndDesc
+     *            the mock name and desc
+     * @param args
+     *            the args
+     * @param replayExpectation
+     *            the replay expectation
+     * @param replayInstance
+     *            the replay instance
+     * @param replayArgs
+     *            the replay args
+     *
+     * @return true, if successful
+     */
     final boolean matches(@Nullable Object mock, @NonNull String mockClassDesc, @NonNull String mockNameAndDesc,
             @NonNull Object[] args, @NonNull Expectation replayExpectation, @Nullable Object replayInstance,
             @NonNull Object[] replayArgs) {
@@ -116,8 +165,22 @@ public abstract class BaseVerificationPhase extends TestOnlyPhase {
         return false;
     }
 
+    /**
+     * Add verified expectation.
+     *
+     * @param expectation
+     *            the expectation
+     * @param args
+     *            the args
+     */
     abstract void addVerifiedExpectation(@NonNull Expectation expectation, @NonNull Object[] args);
 
+    /**
+     * Add verified expectation.
+     *
+     * @param verifiedExpectation
+     *            the verified expectation
+     */
     final void addVerifiedExpectation(@NonNull VerifiedExpectation verifiedExpectation) {
         executionState.verifiedExpectations.add(verifiedExpectation);
         currentVerifiedExpectations.add(verifiedExpectation);
@@ -130,11 +193,24 @@ public abstract class BaseVerificationPhase extends TestOnlyPhase {
         }
     }
 
+    /**
+     * End verification.
+     *
+     * @return the error
+     */
     @Nullable
     Error endVerification() {
         return pendingError;
     }
 
+    /**
+     * Get argument value for current verification.
+     *
+     * @param parameterIndex
+     *            the parameter index
+     *
+     * @return the object
+     */
     @Nullable
     final Object getArgumentValueForCurrentVerification(@NonNegative int parameterIndex) {
         List<VerifiedExpectation> verifiedExpectations = executionState.verifiedExpectations;
@@ -148,6 +224,14 @@ public abstract class BaseVerificationPhase extends TestOnlyPhase {
         return lastMatched.arguments[parameterIndex];
     }
 
+    /**
+     * Gets the new instances matching verified constructor invocation.
+     *
+     * @param <T>
+     *            the t
+     *
+     * @return the new instances matching verified constructor invocation
+     */
     @NonNull
     public final <T> List<T> getNewInstancesMatchingVerifiedConstructorInvocation() {
         List<T> newInstances = new ArrayList<>();

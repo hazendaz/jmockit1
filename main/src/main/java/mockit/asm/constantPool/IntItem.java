@@ -11,12 +11,29 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class IntItem.
+ */
 public final class IntItem extends IntValueItem {
+    /**
+     * Instantiates a new int item.
+     *
+     * @param index
+     *            the index
+     */
     public IntItem(@NonNegative int index) {
         super(index);
         type = INTEGER;
     }
 
+    /**
+     * Instantiates a new int item.
+     *
+     * @param index
+     *            the index
+     * @param item
+     *            the item
+     */
     IntItem(@NonNegative int index, @NonNull IntItem item) {
         super(index, item);
     }

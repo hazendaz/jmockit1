@@ -14,31 +14,68 @@ import java.io.Serializable;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class FieldData.
+ */
 public abstract class FieldData implements Serializable {
+    /** The serial version uid. */
     private static final long serialVersionUID = 8565599590976858508L;
 
+    /** The read count. */
     @NonNegative
     int readCount;
+    /** The write count. */
     @NonNegative
     int writeCount;
+    /** The covered. */
     @Nullable
     Boolean covered;
 
+    /**
+     * Instantiates a new field data.
+     */
+    public FieldData() {
+    }
+
+    /**
+     * Write object.
+     *
+     * @param out
+     *            the out
+     *
+     * @throws IOException
+     *             the io exception
+     */
     private void writeObject(@NonNull ObjectOutputStream out) throws IOException {
         isCovered();
         out.defaultWriteObject();
     }
 
+    /**
+     * Gets the read count.
+     *
+     * @return the read count
+     */
     @NonNegative
     public final int getReadCount() {
         return readCount;
     }
 
+    /**
+     * Gets the write count.
+     *
+     * @return the write count
+     */
     @NonNegative
     public final int getWriteCount() {
         return writeCount;
     }
 
+    /**
+     * Checks if is covered.
+     *
+     * @return true, if successful
+     */
     public final boolean isCovered() {
         if (covered == null) {
             covered = false;
@@ -48,8 +85,17 @@ public abstract class FieldData implements Serializable {
         return covered;
     }
 
+    /**
+     * Mark as covered if no unread values are left.
+     */
     abstract void markAsCoveredIfNoUnreadValuesAreLeft();
 
+    /**
+     * Add counts from previous test run.
+     *
+     * @param previousInfo
+     *            the previous info
+     */
     final void addCountsFromPreviousTestRun(@NonNull FieldData previousInfo) {
         readCount += previousInfo.readCount;
         writeCount += previousInfo.writeCount;

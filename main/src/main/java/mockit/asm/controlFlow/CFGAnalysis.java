@@ -40,10 +40,13 @@ import org.checkerframework.checker.index.qual.NonNegative;
  */
 @SuppressWarnings("OverlyComplexClass")
 public final class CFGAnalysis {
+    /** The cp. */
     @NonNull
     private final ConstantPoolGeneration cp;
+    /** The class desc. */
     @NonNull
     private final String classDesc;
+    /** The code. */
     @NonNull
     private final ByteVector code;
 
@@ -89,6 +92,18 @@ public final class CFGAnalysis {
     @NonNegative
     private int maxStackSize;
 
+    /**
+     * Instantiates a new cfg analysis.
+     *
+     * @param cp
+     *            the cp
+     * @param classDesc
+     *            the class desc
+     * @param code
+     *            the code
+     * @param computeFrames
+     *            the compute frames
+     */
     public CFGAnalysis(@NonNull ConstantPoolGeneration cp, @NonNull String classDesc, @NonNull ByteVector code,
             boolean computeFrames) {
         this.cp = cp;
@@ -101,20 +116,41 @@ public final class CFGAnalysis {
         updateCurrentBlockForLabelBeforeNextInstruction(labels);
     }
 
+    /**
+     * Gets the label for first basic block.
+     *
+     * @return the label for first basic block
+     */
     @NonNull
     public Label getLabelForFirstBasicBlock() {
         return labels;
     }
 
+    /**
+     * Gets the first frame.
+     *
+     * @return the first frame
+     */
     public Frame getFirstFrame() {
         return labels.frame;
     }
 
+    /**
+     * Gets the label for current basic block.
+     *
+     * @return the label for current basic block
+     */
     @Nullable
     public Label getLabelForCurrentBasicBlock() {
         return currentBlock;
     }
 
+    /**
+     * Update current block for zero operand instruction.
+     *
+     * @param opcode
+     *            the opcode
+     */
     public void updateCurrentBlockForZeroOperandInstruction(int opcode) {
         if (currentBlock != null) {
             if (computeFrames) {
@@ -132,6 +168,12 @@ public final class CFGAnalysis {
     }
 
     // Updates current and max stack sizes.
+    /**
+     * Update stack size.
+     *
+     * @param sizeVariation
+     *            the size variation
+     */
     private void updateStackSize(int sizeVariation) {
         int newSize = stackSize + sizeVariation;
 
@@ -179,6 +221,14 @@ public final class CFGAnalysis {
         currentBlock.setSuccessors(edge);
     }
 
+    /**
+     * Update current block for single int operand instruction.
+     *
+     * @param opcode
+     *            the opcode
+     * @param operand
+     *            the operand
+     */
     public void updateCurrentBlockForSingleIntOperandInstruction(int opcode, int operand) {
         if (currentBlock != null) {
             if (computeFrames) {
@@ -190,6 +240,14 @@ public final class CFGAnalysis {
         }
     }
 
+    /**
+     * Update current block for local variable instruction.
+     *
+     * @param opcode
+     *            the opcode
+     * @param varIndex
+     *            the var index
+     */
     public void updateCurrentBlockForLocalVariableInstruction(int opcode, @NonNegative int varIndex) {
         if (currentBlock != null) {
             if (computeFrames) {
@@ -201,6 +259,14 @@ public final class CFGAnalysis {
         }
     }
 
+    /**
+     * Update current block for type instruction.
+     *
+     * @param opcode
+     *            the opcode
+     * @param typeItem
+     *            the type item
+     */
     public void updateCurrentBlockForTypeInstruction(int opcode, @NonNull StringItem typeItem) {
         if (currentBlock != null) {
             if (computeFrames) {
@@ -212,6 +278,16 @@ public final class CFGAnalysis {
         }
     }
 
+    /**
+     * Update current block for field instruction.
+     *
+     * @param opcode
+     *            the opcode
+     * @param fieldItem
+     *            the field item
+     * @param fieldTypeDesc
+     *            the field type desc
+     */
     public void updateCurrentBlockForFieldInstruction(int opcode, @NonNull TypeOrMemberItem fieldItem,
             @NonNull String fieldTypeDesc) {
         if (currentBlock != null) {
@@ -225,6 +301,16 @@ public final class CFGAnalysis {
         }
     }
 
+    /**
+     * Compute size variation for field access.
+     *
+     * @param fieldAccessOpcode
+     *            the field access opcode
+     * @param fieldTypeCode
+     *            the field type code
+     *
+     * @return the int
+     */
     private static int computeSizeVariationForFieldAccess(int fieldAccessOpcode, char fieldTypeCode) {
         boolean doubleSizeType = fieldTypeCode == 'D' || fieldTypeCode == 'J';
 
@@ -242,6 +328,16 @@ public final class CFGAnalysis {
         }
     }
 
+    /**
+     * Update current block for invoke instruction.
+     *
+     * @param invokeItem
+     *            the invoke item
+     * @param opcode
+     *            the opcode
+     * @param desc
+     *            the desc
+     */
     public void updateCurrentBlockForInvokeInstruction(@NonNull TypeOrMemberItem invokeItem, int opcode,
             @NonNull String desc) {
         if (currentBlock != null) {
@@ -260,6 +356,16 @@ public final class CFGAnalysis {
         }
     }
 
+    /**
+     * Update current block for jump instruction.
+     *
+     * @param opcode
+     *            the opcode
+     * @param label
+     *            the label
+     *
+     * @return the label
+     */
     @Nullable
     public Label updateCurrentBlockForJumpInstruction(int opcode, @NonNull Label label) {
         Label nextInsn = null;
@@ -288,6 +394,14 @@ public final class CFGAnalysis {
         return nextInsn;
     }
 
+    /**
+     * Update current block for jump target.
+     *
+     * @param opcode
+     *            the opcode
+     * @param nextInsn
+     *            the next insn
+     */
     public void updateCurrentBlockForJumpTarget(int opcode, @Nullable Label nextInsn) {
         if (currentBlock != null) {
             if (nextInsn != null) {
@@ -303,6 +417,12 @@ public final class CFGAnalysis {
         }
     }
 
+    /**
+     * Update current block for label before next instruction.
+     *
+     * @param label
+     *            the label
+     */
     public void updateCurrentBlockForLabelBeforeNextInstruction(@NonNull Label label) {
         // Resolves previous forward references to label, if any.
         label.resolve(code);
@@ -365,6 +485,12 @@ public final class CFGAnalysis {
         previousBlock = label;
     }
 
+    /**
+     * Update current block for ldc instruction.
+     *
+     * @param constItem
+     *            the const item
+     */
     public void updateCurrentBlockForLDCInstruction(@NonNull Item constItem) {
         if (currentBlock != null) {
             if (computeFrames) {
@@ -376,12 +502,26 @@ public final class CFGAnalysis {
         }
     }
 
+    /**
+     * Update current block for iinc instruction.
+     *
+     * @param varIndex
+     *            the var index
+     */
     public void updateCurrentBlockForIINCInstruction(@NonNegative int varIndex) {
         if (currentBlock != null && computeFrames) {
             currentBlock.frame.executeIINC(varIndex);
         }
     }
 
+    /**
+     * Update current block for switch instruction.
+     *
+     * @param dflt
+     *            the dflt
+     * @param caseLabels
+     *            the case labels
+     */
     public void updateCurrentBlockForSwitchInstruction(@NonNull Label dflt, @NonNull Label[] caseLabels) {
         if (currentBlock != null) {
             if (computeFrames) {
@@ -409,12 +549,26 @@ public final class CFGAnalysis {
         }
     }
 
+    /**
+     * Add successor for each case.
+     *
+     * @param caseLabels
+     *            the case labels
+     */
     private void addSuccessorForEachCase(@NonNull Label[] caseLabels) {
         for (Label label : caseLabels) {
             addSuccessor(stackSize, label);
         }
     }
 
+    /**
+     * Update current block for multianewarray instruction.
+     *
+     * @param arrayTypeItem
+     *            the array type item
+     * @param dims
+     *            the dims
+     */
     public void updateCurrentBlockForMULTIANEWARRAYInstruction(@NonNull StringItem arrayTypeItem,
             @NonNegative int dims) {
         if (currentBlock != null) {
@@ -432,6 +586,8 @@ public final class CFGAnalysis {
      * Fix point algorithm: mark the first basic block as 'changed' (i.e. put it in the 'changed' list) and, while there
      * are changed basic blocks, choose one, mark it as unchanged, and update its successors (which can be changed in
      * the process).
+     *
+     * @return the int
      */
     @NonNegative
     public int computeMaxStackSizeFromComputedFrames() {
@@ -466,6 +622,18 @@ public final class CFGAnalysis {
         return max;
     }
 
+    /**
+     * Update successors of current basic block.
+     *
+     * @param changed
+     *            the changed
+     * @param frame
+     *            the frame
+     * @param label
+     *            the label
+     *
+     * @return the label
+     */
     @Nullable
     private Label updateSuccessorsOfCurrentBasicBlock(@Nullable Label changed, @NonNull Frame frame,
             @NonNull Label label) {
@@ -495,6 +663,8 @@ public final class CFGAnalysis {
      * successors onto the stack (unless they have already been pushed onto the stack). Note: by hypothesis, the
      * {@link Label#inputStackTop} of the blocks in the block stack are the true (non relative) beginning stack sizes of
      * these blocks.
+     *
+     * @return the int
      */
     @NonNegative
     public int computeMaxStackSize() {
@@ -521,6 +691,18 @@ public final class CFGAnalysis {
         return max;
     }
 
+    /**
+     * Analyze block successors.
+     *
+     * @param stack
+     *            the stack
+     * @param label
+     *            the label
+     * @param start
+     *            the start
+     *
+     * @return the label
+     */
     @Nullable
     private static Label analyzeBlockSuccessors(@Nullable Label stack, @NonNull Label label, @NonNegative int start) {
         Edge block = label.successors;

@@ -24,6 +24,12 @@ class ReentrantDelegateTest {
     public static class RealClass {
 
         /**
+         * Instantiates a new real class.
+         */
+        public RealClass() {
+        }
+
+        /**
          * Non recursive static method.
          *
          * @param i
@@ -49,6 +55,12 @@ class ReentrantDelegateTest {
     }
 
     /**
+     * Instantiates a new reentrant delegate test.
+     */
+    ReentrantDelegateTest() {
+    }
+
+    /**
      * Recursive delegate method without invocation parameter.
      *
      * @param mock
@@ -60,6 +72,14 @@ class ReentrantDelegateTest {
             {
                 RealClass.nonRecursiveStaticMethod(anyInt);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param i
+                     *            the i
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate(int i) {
                         if (i > 1) {
@@ -87,6 +107,16 @@ class ReentrantDelegateTest {
             {
                 rc.nonRecursiveMethod(anyInt);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param i
+                     *            the i
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate(Invocation inv, int i) {
                         if (i > 1) {
@@ -115,6 +145,16 @@ class ReentrantDelegateTest {
             {
                 rc.nonRecursiveMethod(anyInt);
                 result = new Delegate<Object>() {
+                    /**
+                     * Non recursive method.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param i
+                     *            the i
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int nonRecursiveMethod(Invocation inv, int i) {
                         if (i > 1) {

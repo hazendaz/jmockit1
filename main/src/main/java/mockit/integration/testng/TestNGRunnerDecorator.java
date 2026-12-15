@@ -34,8 +34,15 @@ import org.testng.annotations.Test;
  */
 public final class TestNGRunnerDecorator extends TestRunnerDecorator
         implements IInvokedMethodListener, IExecutionListener {
+    /** The save point. */
     @NonNull
     private final ThreadLocal<SavePoint> savePoint = new ThreadLocal<>();
+
+    /**
+     * Instantiates a new test ng runner decorator.
+     */
+    public TestNGRunnerDecorator() {
+    }
 
     @Override
     public void beforeInvocation(@NonNull IInvokedMethod invokedMethod, @NonNull ITestResult testResult) {
@@ -83,6 +90,12 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Export current test method if applicable.
+     *
+     * @param testMethod
+     *            the test method
+     */
     private static void exportCurrentTestMethodIfApplicable(@Nullable Method testMethod) {
         TestCoverage testCoverage = TestCoverage.INSTANCE;
 
@@ -91,6 +104,14 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Before configuration method.
+     *
+     * @param method
+     *            the method
+     * @param testClass
+     *            the test class
+     */
     private void beforeConfigurationMethod(@NonNull ITestNGMethod method, @NonNull Class<?> testClass) {
         TestRun.enterNoMockingZone();
 
@@ -165,6 +186,12 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * After configuration method.
+     *
+     * @param testResult
+     *            the test result
+     */
     private static void afterConfigurationMethod(@NonNull ITestResult testResult) {
         TestRun.enterNoMockingZone();
 
@@ -183,6 +210,14 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Conclude test execution with nothing thrown.
+     *
+     * @param testMethodSavePoint
+     *            the test method save point
+     * @param testResult
+     *            the test result
+     */
     private static void concludeTestExecutionWithNothingThrown(@NonNull SavePoint testMethodSavePoint,
             @NonNull ITestResult testResult) {
         try {
@@ -194,6 +229,16 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Conclude test execution with expected exception not thrown.
+     *
+     * @param invokedMethod
+     *            the invoked method
+     * @param testMethodSavePoint
+     *            the test method save point
+     * @param testResult
+     *            the test result
+     */
     private static void concludeTestExecutionWithExpectedExceptionNotThrown(@NonNull IInvokedMethod invokedMethod,
             @NonNull SavePoint testMethodSavePoint, @NonNull ITestResult testResult) {
         try {
@@ -210,6 +255,16 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Conclude test execution with expected exception thrown.
+     *
+     * @param testMethodSavePoint
+     *            the test method save point
+     * @param testResult
+     *            the test result
+     * @param thrownByTest
+     *            the thrown by test
+     */
     private static void concludeTestExecutionWithExpectedExceptionThrown(@NonNull SavePoint testMethodSavePoint,
             @NonNull ITestResult testResult, @NonNull Throwable thrownByTest) {
         filterStackTrace(thrownByTest);
@@ -225,6 +280,14 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Conclude test execution with unexpected exception thrown.
+     *
+     * @param testMethodSavePoint
+     *            the test method save point
+     * @param thrownByTest
+     *            the thrown by test
+     */
     private static void concludeTestExecutionWithUnexpectedExceptionThrown(@NonNull SavePoint testMethodSavePoint,
             @NonNull Throwable thrownByTest) {
         filterStackTrace(thrownByTest);
@@ -235,6 +298,16 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Is expected exception.
+     *
+     * @param invokedMethod
+     *            the invoked method
+     * @param thrownByTest
+     *            the thrown by test
+     *
+     * @return true, if successful
+     */
     private static boolean isExpectedException(@NonNull IInvokedMethod invokedMethod, @NonNull Throwable thrownByTest) {
         Method testMethod = invokedMethod.getTestMethod().getConstructorOrMethod().getMethod();
         Class<?>[] expectedExceptions = testMethod.getAnnotation(Test.class).expectedExceptions();

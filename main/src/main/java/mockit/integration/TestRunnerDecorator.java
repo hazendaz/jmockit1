@@ -34,8 +34,10 @@ import mockit.internal.util.TestMethod;
  * JUnit and TestNG.
  */
 public class TestRunnerDecorator {
+    /** The save point for test class. */
     @Nullable
     private static SavePoint savePointForTestClass;
+    /** The save point for test. */
     @Nullable
     private static SavePoint savePointForTest;
 
@@ -45,10 +47,21 @@ public class TestRunnerDecorator {
      */
     protected volatile boolean shouldPrepareForNextTest;
 
+    /**
+     * Instantiates a new test runner decorator.
+     */
     protected TestRunnerDecorator() {
         shouldPrepareForNextTest = true;
     }
 
+    /**
+     * Update test class state.
+     *
+     * @param target
+     *            the target
+     * @param testClass
+     *            the test class
+     */
     protected static void updateTestClassState(@Nullable Object target, @NonNull Class<?> testClass) {
         testClass = getActualTestClass(testClass);
 
@@ -74,11 +87,25 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Get actual test class.
+     *
+     * @param testClass
+     *            the test class
+     *
+     * @return the class
+     */
     @NonNull
     private static Class<?> getActualTestClass(@NonNull Class<?> testClass) {
         return testClass.isSynthetic() ? testClass.getSuperclass() : testClass;
     }
 
+    /**
+     * Handle switch to new test class if applicable.
+     *
+     * @param testClass
+     *            the test class
+     */
     private static void handleSwitchToNewTestClassIfApplicable(@NonNull Class<?> testClass) {
         Class<?> currentTestClass = TestRun.getCurrentTestClass();
 
@@ -94,19 +121,34 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Clean up mocks from previous test class.
+     */
     public static void cleanUpMocksFromPreviousTestClass() {
         cleanUpMocks(true);
     }
 
+    /**
+     * Clean up mocks from previous test.
+     */
     protected static void cleanUpMocksFromPreviousTest() {
         cleanUpMocks(false);
     }
 
+    /**
+     * Clean up all mocks.
+     */
     public static void cleanUpAllMocks() {
         cleanUpMocks(true);
         TestRun.getFakeClasses().discardStartupFakes();
     }
 
+    /**
+     * Clean up mocks.
+     *
+     * @param forTestClassAsWell
+     *            the for test class as well
+     */
     private static void cleanUpMocks(boolean forTestClassAsWell) {
         discardTestLevelMockedTypes();
 
@@ -117,6 +159,9 @@ public class TestRunnerDecorator {
         clearFieldTypeRedefinitions();
     }
 
+    /**
+     * Rollback for test class.
+     */
     private static void rollbackForTestClass() {
         SavePoint savePoint = savePointForTestClass;
 
@@ -126,6 +171,9 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Clear field type redefinitions.
+     */
     protected static void clearFieldTypeRedefinitions() {
         TypeRedefinitions fieldTypeRedefinitions = TestRun.getFieldTypeRedefinitions();
 
@@ -135,6 +183,9 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Prepare for next test.
+     */
     protected static void prepareForNextTest() {
         if (savePointForTest == null) {
             savePointForTest = new SavePoint();
@@ -143,6 +194,9 @@ public class TestRunnerDecorator {
         TestRun.prepareForNextTest();
     }
 
+    /**
+     * Discard test level mocked types.
+     */
     protected static void discardTestLevelMockedTypes() {
         SavePoint savePoint = savePointForTest;
 
@@ -152,6 +206,12 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Handle mock fields for whole test class.
+     *
+     * @param target
+     *            the target
+     */
     protected static void handleMockFieldsForWholeTestClass(@NonNull Object target) {
         Class<?> testClass = getActualTestClass(target.getClass());
         FieldTypeRedefinitions fieldTypeRedefinitions = TestRun.getFieldTypeRedefinitions();
@@ -177,6 +237,12 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Create instances for tested fields from base classes.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     */
     protected static void createInstancesForTestedFieldsFromBaseClasses(@NonNull Object testClassInstance) {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
 
@@ -191,6 +257,12 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Create instances for tested fields before setup.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     */
     protected static void createInstancesForTestedFieldsBeforeSetup(@NonNull Object testClassInstance) {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
 
@@ -205,6 +277,12 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Create instances for tested fields.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     */
     protected static void createInstancesForTestedFields(@NonNull Object testClassInstance) {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
 
@@ -226,6 +304,18 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Create instances for annotated parameters.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param testMethod
+     *            the test method
+     * @param parameterValues
+     *            the parameter values
+     *
+     * @return the object[]
+     */
     @Nullable
     protected static Object[] createInstancesForAnnotatedParameters(@NonNull Object testClassInstance,
             @NonNull Method testMethod, @Nullable Object[] parameterValues) {
@@ -258,6 +348,19 @@ public class TestRunnerDecorator {
         return parameterValues;
     }
 
+    /**
+     * Conclude test method execution.
+     *
+     * @param savePoint
+     *            the save point
+     * @param thrownByTest
+     *            the thrown by test
+     * @param thrownAsExpected
+     *            the thrown as expected
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     protected static void concludeTestMethodExecution(@NonNull SavePoint savePoint, @Nullable Throwable thrownByTest,
             boolean thrownAsExpected) throws Throwable {
         TestRun.enterNoMockingZone();
@@ -293,6 +396,9 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Clear tested objects if any.
+     */
     protected static void clearTestedObjectsIfAny() {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
 
@@ -301,6 +407,9 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Clear tested objects created during setup.
+     */
     protected static void clearTestedObjectsCreatedDuringSetup() {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
 
@@ -309,6 +418,14 @@ public class TestRunnerDecorator {
         }
     }
 
+    /**
+     * Is unexpected or missing invocation.
+     *
+     * @param error
+     *            the error
+     *
+     * @return true, if successful
+     */
     private static boolean isUnexpectedOrMissingInvocation(@NonNull Throwable error) {
         Class<?> errorType = error.getClass();
         return errorType == UnexpectedInvocation.class || errorType == MissingInvocation.class;

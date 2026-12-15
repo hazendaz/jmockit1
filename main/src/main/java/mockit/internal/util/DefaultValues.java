@@ -45,18 +45,30 @@ import mockit.asm.types.ArrayType;
  */
 @SuppressWarnings("ZeroLengthArrayAllocation")
 public final class DefaultValues {
+    /**
+     * Instantiates a new default values.
+     */
     private DefaultValues() {
     }
 
+    /** The zero int. */
     private static final Integer ZERO_INT = 0;
+    /** The zero long. */
     private static final Long ZERO_LONG = 0L;
+    /** The zero float. */
     private static final Float ZERO_FLOAT = 0.0F;
+    /** The zero double. */
     private static final Double ZERO_DOUBLE = 0.0;
+    /** The zero byte. */
     private static final Byte ZERO_BYTE = 0;
+    /** The zero short. */
     private static final Short ZERO_SHORT = 0;
+    /** The zero char. */
     private static final Character ZERO_CHAR = '\0';
 
+    /** The type desc to value map. */
     private static final Map<String, Object> TYPE_DESC_TO_VALUE_MAP = new HashMap<>();
+    /** The elem type to one d array. */
     private static final Map<String, Object> ELEM_TYPE_TO_ONE_D_ARRAY = new HashMap<>();
     static {
         TYPE_DESC_TO_VALUE_MAP.put("Z", Boolean.FALSE);
@@ -102,6 +114,9 @@ public final class DefaultValues {
         }
     }
 
+    /**
+     * Add java8 type map entries.
+     */
     private static void addJava8TypeMapEntries() {
         TYPE_DESC_TO_VALUE_MAP.put("Ljava/util/Optional;", Optional.empty());
         TYPE_DESC_TO_VALUE_MAP.put("Ljava/util/OptionalInt;", OptionalInt.empty());
@@ -186,12 +201,28 @@ public final class DefaultValues {
         }
     }
 
+    /**
+     * Get return type desc.
+     *
+     * @param methodNameAndDesc
+     *            the method name and desc
+     *
+     * @return the string
+     */
     @NonNull
     public static String getReturnTypeDesc(@NonNull String methodNameAndDesc) {
         int rightParen = methodNameAndDesc.indexOf(')') + 1;
         return methodNameAndDesc.substring(rightParen);
     }
 
+    /**
+     * Compute for type.
+     *
+     * @param typeDesc
+     *            the type desc
+     *
+     * @return the object
+     */
     @Nullable
     public static Object computeForType(@NonNull String typeDesc) {
         char typeDescChar = typeDesc.charAt(0);
@@ -214,6 +245,14 @@ public final class DefaultValues {
         return computeForArrayType(typeDesc);
     }
 
+    /**
+     * Compute for array type.
+     *
+     * @param typeDesc
+     *            the type desc
+     *
+     * @return the object
+     */
     @NonNull
     public static Object computeForArrayType(@NonNull String typeDesc) {
         Object emptyArray = ELEM_TYPE_TO_ONE_D_ARRAY.get(typeDesc);
@@ -225,6 +264,14 @@ public final class DefaultValues {
         return emptyArray;
     }
 
+    /**
+     * New empty array.
+     *
+     * @param typeDesc
+     *            the type desc
+     *
+     * @return the object
+     */
     @NonNull
     private static Object newEmptyArray(@NonNull String typeDesc) {
         ArrayType type = ArrayType.create(typeDesc);
@@ -233,6 +280,14 @@ public final class DefaultValues {
         return Array.newInstance(elementType, new int[type.getDimensions()]);
     }
 
+    /**
+     * Compute for type.
+     *
+     * @param type
+     *            the type
+     *
+     * @return the object
+     */
     @Nullable
     public static Object computeForType(@NonNull Class<?> type) {
         if (type.isArray()) {
@@ -246,6 +301,14 @@ public final class DefaultValues {
         return computeForWrapperType(type);
     }
 
+    /**
+     * Default value for primitive type.
+     *
+     * @param type
+     *            the type
+     *
+     * @return the object
+     */
     @NonNull
     public static Object defaultValueForPrimitiveType(@NonNull Class<?> type) {
         if (type == int.class) {
@@ -272,6 +335,16 @@ public final class DefaultValues {
         return ZERO_SHORT;
     }
 
+    /**
+     * Compute for wrapper type.
+     *
+     * @param <T>
+     *            the t
+     * @param type
+     *            the type
+     *
+     * @return the t
+     */
     @Nullable
     @SuppressWarnings("unchecked")
     public static <T> T computeForWrapperType(@NonNull Type type) {
@@ -310,6 +383,14 @@ public final class DefaultValues {
         return null;
     }
 
+    /**
+     * Compute for return type.
+     *
+     * @param methodNameAndDesc
+     *            the method name and desc
+     *
+     * @return the object
+     */
     @Nullable
     public static Object computeForReturnType(@NonNull String methodNameAndDesc) {
         String typeDesc = getReturnTypeDesc(methodNameAndDesc);

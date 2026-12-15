@@ -32,6 +32,23 @@ import org.springframework.beans.factory.support.DefaultListableBeanFactory;
  * Note this fake is only useful if the code under test makes direct calls to Spring's <code>getBean</code> methods.
  */
 public final class FakeBeanFactory extends MockUp<DefaultListableBeanFactory> {
+    /**
+     * Instantiates a new fake bean factory.
+     */
+    public FakeBeanFactory() {
+        // Do not allow 'public' instantiation.
+    }
+
+    /**
+     * Get bean.
+     *
+     * @param invocation
+     *            the invocation
+     * @param name
+     *            the name
+     *
+     * @return the object
+     */
     @Mock
     public static Object getBean(@NonNull Invocation invocation, @NonNull String name) {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
@@ -44,6 +61,20 @@ public final class FakeBeanFactory extends MockUp<DefaultListableBeanFactory> {
         return BeanLookup.getBean(beanExporter, name);
     }
 
+    /**
+     * Get bean.
+     *
+     * @param <T>
+     *            the t
+     * @param invocation
+     *            the invocation
+     * @param name
+     *            the name
+     * @param requiredType
+     *            the required type
+     *
+     * @return the t
+     */
     @Mock
     public static <T> T getBean(@NonNull Invocation invocation, @NonNull String name, @Nullable Class<T> requiredType) {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
@@ -56,6 +87,18 @@ public final class FakeBeanFactory extends MockUp<DefaultListableBeanFactory> {
         return BeanLookup.getBean(beanExporter, name, requiredType);
     }
 
+    /**
+     * Get bean.
+     *
+     * @param <T>
+     *            the t
+     * @param invocation
+     *            the invocation
+     * @param requiredType
+     *            the required type
+     *
+     * @return the t
+     */
     @Mock
     public static <T> T getBean(@NonNull Invocation invocation, @NonNull Class<T> requiredType) {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();

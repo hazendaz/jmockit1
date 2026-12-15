@@ -14,15 +14,31 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The Class MultiValuedProvider.
+ */
 final class MultiValuedProvider extends InjectionProvider {
+    /** The individual providers. */
     @NonNull
     private final List<InjectionProvider> individualProviders;
 
+    /**
+     * Instantiates a new multi valued provider.
+     *
+     * @param elementType
+     *            the element type
+     */
     MultiValuedProvider(@NonNull Type elementType) {
         super(elementType, "");
         individualProviders = new ArrayList<>();
     }
 
+    /**
+     * Add injectable.
+     *
+     * @param provider
+     *            the provider
+     */
     void addInjectable(@NonNull InjectionProvider provider) {
         individualProviders.add(provider);
     }

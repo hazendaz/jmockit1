@@ -30,6 +30,12 @@ import org.junit.jupiter.api.Test;
 final class FakeLoginContextTest {
 
     /**
+     * Instantiates a new fake login context test.
+     */
+    FakeLoginContextTest() {
+    }
+
+    /**
      * Fake JRE method and constructor using fake class.
      *
      * @throws Exception
@@ -46,6 +52,12 @@ final class FakeLoginContextTest {
      * The Class FakeLoginContext.
      */
     public static class FakeLoginContext extends MockUp<LoginContext> {
+
+        /**
+         * Instantiates a new fake login context.
+         */
+        public FakeLoginContext() {
+        }
 
         /**
          * $init.
@@ -88,11 +100,23 @@ final class FakeLoginContextTest {
     @Test
     void fakeJREMethodAndConstructorWithFakeClass() throws Exception {
         new MockUp<LoginContext>() {
+            /**
+             * Init.
+             *
+             * @param name
+             *            the name
+             */
             @Mock
             void $init(String name) {
                 assertEquals("test", name);
             }
 
+            /**
+             * Login.
+             *
+             * @throws LoginException
+             *             the login exception
+             */
             @Mock
             void login() throws LoginException {
                 throw new LoginException();
@@ -123,6 +147,12 @@ final class FakeLoginContextTest {
      * The Class FakeLoginContextWithStubs.
      */
     static final class FakeLoginContextWithStubs extends MockUp<LoginContext> {
+
+        /**
+         * Instantiates a new fake login context with stubs.
+         */
+        FakeLoginContextWithStubs() {
+        }
 
         /**
          * $init.
@@ -158,8 +188,19 @@ final class FakeLoginContextTest {
     @Test
     void accessFakedInstance() throws Exception {
         new MockUp<LoginContext>() {
+            /** The test subject. */
             Subject testSubject;
 
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             * @param name
+             *            the name
+             * @param subject
+             *            the subject
+             */
             @Mock
             void $init(Invocation inv, String name, Subject subject) {
                 assertNotNull(name);
@@ -169,6 +210,12 @@ final class FakeLoginContextTest {
                 assertEquals(1, inv.getInvocationCount());
             }
 
+            /**
+             * Login.
+             *
+             * @param inv
+             *            the inv
+             */
             @Mock
             void login(Invocation inv) {
                 LoginContext it = inv.getInvokedInstance();
@@ -176,11 +223,19 @@ final class FakeLoginContextTest {
                 testSubject = new Subject();
             }
 
+            /**
+             * Logout.
+             */
             @Mock
             void logout() {
                 testSubject = null;
             }
 
+            /**
+             * Gets the subject.
+             *
+             * @return the subject
+             */
             @Mock
             Subject getSubject() {
                 return testSubject;
@@ -246,6 +301,12 @@ final class FakeLoginContextTest {
         boolean loggedIn;
 
         /**
+         * Instantiates a new proceeding fake login context.
+         */
+        ProceedingFakeLoginContext() {
+        }
+
+        /**
          * Login.
          *
          * @param inv
@@ -282,6 +343,12 @@ final class FakeLoginContextTest {
      * The Class TestLoginModule.
      */
     public static class TestLoginModule implements LoginModule {
+        /**
+         * Instantiates a new test login module.
+         */
+        public TestLoginModule() {
+        }
+
         @Override
         public void initialize(Subject subject, CallbackHandler callbackHandler, Map<String, ?> sharedState,
                 Map<String, ?> options) {

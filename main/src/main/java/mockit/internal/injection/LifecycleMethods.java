@@ -28,23 +28,34 @@ import java.util.Map.Entry;
 import mockit.internal.reflection.MethodReflection;
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class LifecycleMethods.
+ */
 public final class LifecycleMethods {
 
+    /** The classes searched. */
     @NonNull
     private final List<Class<?>> classesSearched;
 
+    /** The initialization methods. */
     @NonNull
     private final Map<Class<?>, Method> initializationMethods;
 
+    /** The termination methods. */
     @NonNull
     private final Map<Class<?>, Method> terminationMethods;
 
+    /** The objects with termination methods to execute. */
     @NonNull
     private final Map<Class<?>, Object> objectsWithTerminationMethodsToExecute;
 
+    /** The servlet config. */
     @Nullable
     private Object servletConfig;
 
+    /**
+     * Instantiates a new lifecycle methods.
+     */
     LifecycleMethods() {
         classesSearched = new ArrayList<>();
         initializationMethods = new IdentityHashMap<>();
@@ -52,6 +63,12 @@ public final class LifecycleMethods {
         objectsWithTerminationMethodsToExecute = new IdentityHashMap<>();
     }
 
+    /**
+     * Find lifecycle methods.
+     *
+     * @param testedClass
+     *            the tested class
+     */
     public void findLifecycleMethods(@NonNull Class<?> testedClass) {
         if (testedClass.isInterface() || classesSearched.contains(testedClass)) {
             return;
@@ -71,6 +88,14 @@ public final class LifecycleMethods {
         classesSearched.add(testedClass);
     }
 
+    /**
+     * Find lifecycle methods in single class.
+     *
+     * @param isServlet
+     *            the is servlet
+     * @param classWithLifecycleMethods
+     *            the class with lifecycle methods
+     */
     private void findLifecycleMethodsInSingleClass(boolean isServlet, @NonNull Class<?> classWithLifecycleMethods) {
         Method initializationMethod = null;
         Method terminationMethod = null;
@@ -97,6 +122,16 @@ public final class LifecycleMethods {
         }
     }
 
+    /**
+     * Is initialization method.
+     *
+     * @param method
+     *            the method
+     * @param isServlet
+     *            the is servlet
+     *
+     * @return true, if successful
+     */
     private static boolean isInitializationMethod(@NonNull Method method, boolean isServlet) {
         if (hasLifecycleAnnotationJakarta(method, true) || hasLifecycleAnnotationJavax(method, true)) {
             return true;
@@ -115,6 +150,16 @@ public final class LifecycleMethods {
         return false;
     }
 
+    /**
+     * Has lifecycle annotation jakarta.
+     *
+     * @param method
+     *            the method
+     * @param postConstruct
+     *            the post construct
+     *
+     * @return true, if successful
+     */
     private static boolean hasLifecycleAnnotationJakarta(@NonNull Method method, boolean postConstruct) {
         if (JAKARTA_POST_CONSTRUCT_CLASS == null) {
             return false;
@@ -133,6 +178,16 @@ public final class LifecycleMethods {
         return false;
     }
 
+    /**
+     * Has lifecycle annotation javax.
+     *
+     * @param method
+     *            the method
+     * @param postConstruct
+     *            the post construct
+     *
+     * @return true, if successful
+     */
     private static boolean hasLifecycleAnnotationJavax(@NonNull Method method, boolean postConstruct) {
         if (JAVAX_POST_CONSTRUCT_CLASS == null) {
             return false;
@@ -151,11 +206,29 @@ public final class LifecycleMethods {
         return false;
     }
 
+    /**
+     * Is termination method.
+     *
+     * @param method
+     *            the method
+     * @param isServlet
+     *            the is servlet
+     *
+     * @return true, if successful
+     */
     private static boolean isTerminationMethod(@NonNull Method method, boolean isServlet) {
         return hasLifecycleAnnotationJakarta(method, false) || hasLifecycleAnnotationJavax(method, false)
                 || isServlet && "destroy".equals(method.getName()) && getParameterCount(method) == 0;
     }
 
+    /**
+     * Execute initialization methods if any.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param testedObject
+     *            the tested object
+     */
     public void executeInitializationMethodsIfAny(@NonNull Class<?> testedClass, @NonNull Object testedObject) {
         Class<?> superclass = testedClass.getSuperclass();
 
@@ -176,6 +249,14 @@ public final class LifecycleMethods {
         }
     }
 
+    /**
+     * Execute initialization method.
+     *
+     * @param testedObject
+     *            the tested object
+     * @param initializationMethod
+     *            the initialization method
+     */
     private void executeInitializationMethod(@NonNull Object testedObject, @NonNull Method initializationMethod) {
         Object[] args = NO_ARGS;
 
@@ -192,6 +273,9 @@ public final class LifecycleMethods {
         }
     }
 
+    /**
+     * Execute termination methods if any.
+     */
     void executeTerminationMethodsIfAny() {
         try {
             for (Entry<Class<?>, Object> testedClassAndObject : objectsWithTerminationMethodsToExecute.entrySet()) {
@@ -202,6 +286,14 @@ public final class LifecycleMethods {
         }
     }
 
+    /**
+     * Execute termination method.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param testedObject
+     *            the tested object
+     */
     private void executeTerminationMethod(@NonNull Class<?> testedClass, @NonNull Object testedObject) {
         Method terminationMethod = terminationMethods.get(testedClass);
         TestRun.exitNoMockingZone();
@@ -214,6 +306,14 @@ public final class LifecycleMethods {
         }
     }
 
+    /**
+     * Get servlet config for init methods if any.
+     *
+     * @param injectables
+     *            the injectables
+     * @param testClassInstance
+     *            the test class instance
+     */
     void getServletConfigForInitMethodsIfAny(@NonNull List<? extends InjectionProvider> injectables,
             @NonNull Object testClassInstance) {
         for (InjectionProvider injectable : injectables) {

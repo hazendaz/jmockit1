@@ -11,8 +11,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class LongValueItemTest.
+ */
 final class LongValueItemTest {
 
+    /**
+     * Instantiates a new long value item test.
+     */
+    LongValueItemTest() {
+    }
+
+    /**
+     * Constructor with index.
+     */
     @Test
     void constructorWithIndex() {
         LongValueItem item = new LongValueItem(1);
@@ -20,6 +32,9 @@ final class LongValueItemTest {
         assertEquals(0L, item.longVal);
     }
 
+    /**
+     * Copy constructor.
+     */
     @Test
     void copyConstructor() {
         LongValueItem original = new LongValueItem(1);
@@ -30,6 +45,9 @@ final class LongValueItemTest {
         assertEquals(12345L, copy.longVal);
     }
 
+    /**
+     * Set value updates long val.
+     */
     @Test
     void setValueUpdatesLongVal() {
         LongValueItem item = new LongValueItem(1);
@@ -37,6 +55,9 @@ final class LongValueItemTest {
         assertEquals(9876543210L, item.longVal);
     }
 
+    /**
+     * Checks if is equal to with same value.
+     */
     @Test
     void isEqualToWithSameValue() {
         LongValueItem item1 = new LongValueItem(1);
@@ -48,6 +69,9 @@ final class LongValueItemTest {
         assertTrue(item1.isEqualTo(item2));
     }
 
+    /**
+     * Checks if is equal to with different value.
+     */
     @Test
     void isEqualToWithDifferentValue() {
         LongValueItem item1 = new LongValueItem(1);

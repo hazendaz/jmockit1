@@ -13,18 +13,33 @@ import java.util.regex.Pattern;
 
 import mockit.coverage.CallPoint;
 
+/**
+ * The Class ListOfCallPoints.
+ */
 public final class ListOfCallPoints {
+    /** The eol. */
     @NonNull
     private static final String EOL = System.lineSeparator();
+    /** The less than char. */
     private static final Pattern LESS_THAN_CHAR = Pattern.compile("<");
 
+    /** The content. */
     @NonNull
     private final StringBuilder content;
 
+    /**
+     * Instantiates a new list of call points.
+     */
     public ListOfCallPoints() {
         content = new StringBuilder(100);
     }
 
+    /**
+     * Insert list of call points.
+     *
+     * @param callPoints
+     *            the call points
+     */
     public void insertListOfCallPoints(@Nullable List<CallPoint> callPoints) {
         if (content.length() == 0) {
             content.append(EOL).append("      ");
@@ -61,6 +76,12 @@ public final class ListOfCallPoints {
         content.append("</li>").append(EOL).append("        </ol>").append(EOL).append("      ");
     }
 
+    /**
+     * Append test method.
+     *
+     * @param current
+     *            the current
+     */
     private void appendTestMethod(@NonNull StackTraceElement current) {
         content.append("          <li>");
         content.append(current.getClassName()).append('#');
@@ -68,6 +89,12 @@ public final class ListOfCallPoints {
         content.append(current.getLineNumber());
     }
 
+    /**
+     * Append repetition count if needed.
+     *
+     * @param callPoint
+     *            the call point
+     */
     private void appendRepetitionCountIfNeeded(@NonNull CallPoint callPoint) {
         int repetitionCount = callPoint.getRepetitionCount();
 
@@ -76,6 +103,11 @@ public final class ListOfCallPoints {
         }
     }
 
+    /**
+     * Gets the contents.
+     *
+     * @return the contents
+     */
     @NonNull
     public String getContents() {
         String result = content.toString();

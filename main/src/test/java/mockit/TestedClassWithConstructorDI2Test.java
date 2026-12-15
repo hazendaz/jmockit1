@@ -111,6 +111,12 @@ final class TestedClassWithConstructorDI2Test {
      */
     static class Dependency {
         /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -139,6 +145,12 @@ final class TestedClassWithConstructorDI2Test {
     /** The config. */
     @Injectable
     ServletConfig config;
+
+    /**
+     * Instantiates a new tested class with constructor di2 test.
+     */
+    TestedClassWithConstructorDI2Test() {
+    }
 
     /**
      * Reset counter.

@@ -9,9 +9,17 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class MethodType.
+ */
 public final class MethodType extends ReferenceType {
     /**
      * Returns the Java type corresponding to the given method descriptor.
+     *
+     * @param methodDescriptor
+     *            the method descriptor
+     *
+     * @return the method type
      */
     public static MethodType create(@NonNull String methodDescriptor) {
         char[] typeDesc = methodDescriptor.toCharArray();

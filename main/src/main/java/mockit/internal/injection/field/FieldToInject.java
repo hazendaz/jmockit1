@@ -14,12 +14,23 @@ import mockit.internal.injection.InjectionPoint;
 import mockit.internal.injection.InjectionPoint.KindOfInjectionPoint;
 import mockit.internal.injection.InjectionProvider;
 
+/**
+ * The Class FieldToInject.
+ */
 public final class FieldToInject extends InjectionProvider {
+    /** The target field. */
     @NonNull
     private final Field targetField;
+    /** The kind of injection point. */
     @NonNull
     private final KindOfInjectionPoint kindOfInjectionPoint;
 
+    /**
+     * Instantiates a new field to inject.
+     *
+     * @param targetField
+     *            the target field
+     */
     public FieldToInject(@NonNull Field targetField) {
         super(targetField.getGenericType(), targetField.getName());
         this.targetField = targetField;

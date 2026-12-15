@@ -29,18 +29,36 @@ class TestedClassWithGenericSubtypesTest {
     static class GenericClass<T> {
         /** The value. */
         T value;
+
+        /**
+         * Instantiates a new generic class.
+         */
+        GenericClass() {
+        }
     }
 
     /**
      * The Class Subclass1.
      */
     static class Subclass1 extends GenericClass<String> {
+
+        /**
+         * Instantiates a new subclass1.
+         */
+        Subclass1() {
+        }
     }
 
     /**
      * The Class Subclass2.
      */
     static class Subclass2 extends GenericClass<Double> {
+
+        /**
+         * Instantiates a new subclass2.
+         */
+        Subclass2() {
+        }
     }
 
     /**
@@ -53,6 +71,18 @@ class TestedClassWithGenericSubtypesTest {
 
         /** The dependency 2. */
         GenericClass<Double> dependency2;
+
+        /**
+         * Instantiates a new sut1.
+         */
+        SUT1() {
+        }
+    }
+
+    /**
+     * Instantiates a new tested class with generic subtypes test.
+     */
+    TestedClassWithGenericSubtypesTest() {
     }
 
     /**
@@ -86,12 +116,24 @@ class TestedClassWithGenericSubtypesTest {
      * The Class Impl1.
      */
     static class Impl1 implements GenericInterface<String> {
+
+        /**
+         * Instantiates a new impl1.
+         */
+        Impl1() {
+        }
     }
 
     /**
      * The Class Impl2.
      */
     static class Impl2 implements GenericInterface<Double> {
+
+        /**
+         * Instantiates a new impl2.
+         */
+        Impl2() {
+        }
     }
 
     /**
@@ -140,12 +182,24 @@ class TestedClassWithGenericSubtypesTest {
      * The Class Dependency.
      */
     static final class Dependency {
+
+        /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
     }
 
     /**
      * The Class Service1.
      */
     static final class Service1 extends GenericClass<Dependency> {
+
+        /**
+         * Instantiates a new service1.
+         */
+        Service1() {
+        }
     }
 
     /**
@@ -154,6 +208,12 @@ class TestedClassWithGenericSubtypesTest {
     static final class Service2 {
         /** The service 1. */
         Service1 service1;
+
+        /**
+         * Instantiates a new service2.
+         */
+        Service2() {
+        }
     }
 
     /**

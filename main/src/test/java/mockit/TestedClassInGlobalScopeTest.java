@@ -29,6 +29,12 @@ class TestedClassInGlobalScopeTest {
     static class TestedClass {
         /** The some value. */
         Integer someValue;
+
+        /**
+         * Instantiates a new tested class.
+         */
+        TestedClass() {
+        }
     }
 
     /** The tested global. */
@@ -38,6 +44,12 @@ class TestedClassInGlobalScopeTest {
     /** The tested local. */
     @Tested(fullyInitialized = true)
     TestedClass testedLocal;
+
+    /**
+     * Instantiates a new tested class in global scope test.
+     */
+    TestedClassInGlobalScopeTest() {
+    }
 
     /**
      * Use tested object in first step of tested scenario.

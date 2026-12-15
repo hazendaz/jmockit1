@@ -64,24 +64,34 @@ public final class ConstantPoolGeneration {
     @NonNegative
     private int index;
 
+    /** The reusable utf8 item. */
     @NonNull
     private final StringItem reusableUTF8Item;
+    /** The reusable string item. */
     @NonNull
     private final StringItem reusableStringItem;
+    /** The reusable name type item. */
     @NonNull
     private final NameAndTypeItem reusableNameTypeItem;
+    /** The reusable class member item. */
     @NonNull
     private final ClassMemberItem reusableClassMemberItem;
+    /** The reusable int item. */
     @NonNull
     private final IntItem reusableIntItem;
+    /** The reusable long item. */
     @NonNull
     private final LongItem reusableLongItem;
+    /** The reusable float item. */
     @NonNull
     private final FloatItem reusableFloatItem;
+    /** The reusable double item. */
     @NonNull
     private final DoubleItem reusableDoubleItem;
+    /** The reusable method handle item. */
     @NonNull
     private final MethodHandleItem reusableMethodHandleItem;
+    /** The reusable dynamic item. */
     @NonNull
     private final DynamicItem reusableDynamicItem;
 
@@ -101,13 +111,19 @@ public final class ConstantPoolGeneration {
      */
     private short typeCount;
 
+    /** The reusable normal item. */
     @NonNull
     private final NormalTypeTableItem reusableNormalItem;
+    /** The reusable uninitialized item. */
     @NonNull
     private final UninitializedTypeTableItem reusableUninitializedItem;
+    /** The reusable merged item. */
     @NonNull
     private final MergedTypeTableItem reusableMergedItem;
 
+    /**
+     * Instantiates a new constant pool generation.
+     */
     @SuppressWarnings("OverlyCoupledMethod")
     public ConstantPoolGeneration() {
         pool = new ByteVector();
@@ -216,6 +232,9 @@ public final class ConstantPoolGeneration {
      * Adds a method handle to the constant pool of the class being built. Does nothing if the constant pool already
      * contains a similar item.
      *
+     * @param methodHandle
+     *            the method handle
+     *
      * @return a new or an already existing method type reference item.
      */
     @NonNull
@@ -238,6 +257,20 @@ public final class ConstantPoolGeneration {
         return result;
     }
 
+    /**
+     * New class member item.
+     *
+     * @param type
+     *            the type
+     * @param owner
+     *            the owner
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     *
+     * @return the class member item
+     */
     @NonNull
     private ClassMemberItem newClassMemberItem(int type, @NonNull String owner, @NonNull String name,
             @NonNull String desc) {
@@ -477,6 +510,14 @@ public final class ConstantPoolGeneration {
         throw new IllegalArgumentException("value " + cst);
     }
 
+    /**
+     * New number item.
+     *
+     * @param cst
+     *            the cst
+     *
+     * @return the item
+     */
     @NonNull
     private Item newNumberItem(@NonNull Number cst) {
         if (cst instanceof Float) {
@@ -542,6 +583,12 @@ public final class ConstantPoolGeneration {
         return result.index;
     }
 
+    /**
+     * Add to type table.
+     *
+     * @param newItem
+     *            the new item
+     */
     private void addToTypeTable(@NonNull TypeTableItem newItem) {
         put(newItem);
 
@@ -554,6 +601,12 @@ public final class ConstantPoolGeneration {
         typeTable[newItemIndex] = newItem;
     }
 
+    /**
+     * Enlarge type table if needed.
+     *
+     * @param newItemIndex
+     *            the new item index
+     */
     private void enlargeTypeTableIfNeeded(@NonNegative int newItemIndex) {
         int currentTypeCount = typeTable.length;
 
@@ -634,17 +687,41 @@ public final class ConstantPoolGeneration {
         }
     }
 
+    /**
+     * Get internal name.
+     *
+     * @param typeTableIndex
+     *            the type table index
+     *
+     * @return the string
+     */
     @NonNull
     public String getInternalName(@NonNegative int typeTableIndex) {
         TypeTableItem typeTableItem = typeTable[typeTableIndex]; // Normal or Uninitialized
         return typeTableItem.typeDesc;
     }
 
+    /**
+     * Get uninitialized item value.
+     *
+     * @param typeTableIndex
+     *            the type table index
+     *
+     * @return the uninitialized type table item
+     */
     @NonNull
     public UninitializedTypeTableItem getUninitializedItemValue(@NonNegative int typeTableIndex) {
         return (UninitializedTypeTableItem) typeTable[typeTableIndex];
     }
 
+    /**
+     * Get item.
+     *
+     * @param itemHashCode
+     *            the item hash code
+     *
+     * @return the item
+     */
     @Nullable
     public Item getItem(@NonNegative int itemHashCode) {
         return items[itemHashCode % items.length];
@@ -653,6 +730,8 @@ public final class ConstantPoolGeneration {
     /**
      * Returns the constant pool's hash table item which is equal to the given item.
      *
+     * @param <I>
+     *            the i
      * @param key
      *            a constant pool item
      *
@@ -683,6 +762,9 @@ public final class ConstantPoolGeneration {
         item.setNext(items);
     }
 
+    /**
+     * Resize item array if needed.
+     */
     private void resizeItemArrayIfNeeded() {
         if (index + typeCount > threshold) {
             int ll = items.length;
@@ -700,6 +782,14 @@ public final class ConstantPoolGeneration {
         }
     }
 
+    /**
+     * Put.
+     *
+     * @param newItems
+     *            the new items
+     * @param item
+     *            the item
+     */
     private static void put(@NonNull Item[] newItems, @Nullable Item item) {
         while (item != null) {
             Item next = item.getNext();
@@ -711,26 +801,59 @@ public final class ConstantPoolGeneration {
 
     /**
      * Puts one byte and two shorts into the constant pool.
+     *
+     * @param b
+     *            the b
+     * @param s1
+     *            the s1
+     * @param s2
+     *            the s2
      */
     private void put122(int b, int s1, int s2) {
         pool.put12(b, s1).putShort(s2);
     }
 
+    /**
+     * Gets the size.
+     *
+     * @return the size
+     */
     @NonNegative
     public int getSize() {
         return pool.getLength();
     }
 
+    /**
+     * Check constant pool max size.
+     */
     public void checkConstantPoolMaxSize() {
         if (index > 0xFFFF) {
             throw new RuntimeException("Class file too large!");
         }
     }
 
+    /**
+     * Put.
+     *
+     * @param out
+     *            the out
+     */
     public void put(@NonNull ByteVector out) {
         out.putShort(index).putByteVector(pool);
     }
 
+    /**
+     * Copy.
+     *
+     * @param code
+     *            the code
+     * @param off
+     *            the off
+     * @param header
+     *            the header
+     * @param cpItems
+     *            the cp items
+     */
     public void copy(@NonNull byte[] code, @NonNegative int off, @NonNegative int header, @NonNull Item[] cpItems) {
         pool.putByteArray(code, off, header - off);
         items = cpItems;
@@ -741,6 +864,20 @@ public final class ConstantPoolGeneration {
         index = ll;
     }
 
+    /**
+     * Create dynamic item.
+     *
+     * @param type
+     *            the type
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param bsmIndex
+     *            the bsm index
+     *
+     * @return the dynamic item
+     */
     @NonNull
     public DynamicItem createDynamicItem(int type, @NonNull String name, @NonNull String desc,
             @NonNegative int bsmIndex) {

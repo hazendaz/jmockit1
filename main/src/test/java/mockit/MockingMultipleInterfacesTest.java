@@ -44,6 +44,12 @@ class MockingMultipleInterfacesTest<MultiMock extends Dependency & Runnable> {
     MultiMock multiMock;
 
     /**
+     * Instantiates a new mocking multiple interfaces test.
+     */
+    MockingMultipleInterfacesTest() {
+    }
+
+    /**
      * Mock field with two interfaces.
      */
     @Test
@@ -110,6 +116,12 @@ class MockingMultipleInterfacesTest<MultiMock extends Dependency & Runnable> {
      * The Class ToBeMocked.
      */
     public abstract static class ToBeMocked extends Derived {
+
+        /**
+         * Instantiates a new to be mocked.
+         */
+        public ToBeMocked() {
+        }
     }
 
     /**

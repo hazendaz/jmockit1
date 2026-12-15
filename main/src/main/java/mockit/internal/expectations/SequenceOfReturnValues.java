@@ -19,16 +19,33 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+/**
+ * The Class SequenceOfReturnValues.
+ */
 final class SequenceOfReturnValues {
+    /** The expectation. */
     @NonNull
     private final Expectation expectation;
+    /** The return type. */
     @NonNull
     private final Class<?> returnType;
+    /** The first value. */
     @Nullable
     private final Object firstValue;
+    /** The remaining values. */
     @NonNull
     private final Object[] remainingValues;
 
+    /**
+     * Instantiates a new sequence of return values.
+     *
+     * @param expectation
+     *            the expectation
+     * @param firstValue
+     *            the first value
+     * @param remainingValues
+     *            the remaining values
+     */
     SequenceOfReturnValues(@NonNull Expectation expectation, @Nullable Object firstValue,
             @NonNull Object[] remainingValues) {
         this.expectation = expectation;
@@ -37,6 +54,11 @@ final class SequenceOfReturnValues {
         this.remainingValues = remainingValues;
     }
 
+    /**
+     * Add result with sequence of values.
+     *
+     * @return true, if successful
+     */
     boolean addResultWithSequenceOfValues() {
         boolean added = false;
 
@@ -53,6 +75,11 @@ final class SequenceOfReturnValues {
         return added;
     }
 
+    /**
+     * Add values in array if applicable.
+     *
+     * @return true, if successful
+     */
     private boolean addValuesInArrayIfApplicable() {
         if (firstValue == null || !firstValue.getClass().isArray()) {
             addArrayAsReturnValue();
@@ -62,6 +89,9 @@ final class SequenceOfReturnValues {
         return false;
     }
 
+    /**
+     * Add array as return value.
+     */
     private void addArrayAsReturnValue() {
         Class<?> elementType = returnType.getComponentType();
         int n = 1 + remainingValues.length;
@@ -75,6 +105,18 @@ final class SequenceOfReturnValues {
         expectation.getResults().addReturnValue(values);
     }
 
+    /**
+     * Set array element.
+     *
+     * @param elementType
+     *            the element type
+     * @param array
+     *            the array
+     * @param index
+     *            the index
+     * @param value
+     *            the value
+     */
     private static void setArrayElement(Class<?> elementType, Object array, int index, @Nullable Object value) {
         Object arrayValue = value;
 
@@ -89,6 +131,11 @@ final class SequenceOfReturnValues {
         Array.set(array, index, arrayValue);
     }
 
+    /**
+     * Add values in iterator if applicable.
+     *
+     * @return true, if successful
+     */
     private boolean addValuesInIteratorIfApplicable() {
         if (firstValue == null || !Iterator.class.isAssignableFrom(firstValue.getClass())) {
             List<Object> values = new ArrayList<>(1 + remainingValues.length);
@@ -100,11 +147,22 @@ final class SequenceOfReturnValues {
         return false;
     }
 
+    /**
+     * Add all values.
+     *
+     * @param values
+     *            the values
+     */
     private void addAllValues(@NonNull Collection<Object> values) {
         values.add(firstValue);
         Collections.addAll(values, remainingValues);
     }
 
+    /**
+     * Add values in iterable if applicable.
+     *
+     * @return true, if successful
+     */
     private boolean addValuesInIterableIfApplicable() {
         if (firstValue == null || !Iterable.class.isAssignableFrom(firstValue.getClass())) {
             Collection<Object> values;
@@ -126,6 +184,12 @@ final class SequenceOfReturnValues {
         return false;
     }
 
+    /**
+     * Add return values.
+     *
+     * @param values
+     *            the values
+     */
     private void addReturnValues(@NonNull Collection<Object> values) {
         addAllValues(values);
         expectation.getResults().addReturnValue(values);

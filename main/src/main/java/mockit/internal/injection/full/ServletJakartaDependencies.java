@@ -40,19 +40,43 @@ import mockit.internal.injection.InjectionState;
  */
 final class ServletJakartaDependencies {
     // Use a single SecureRandom instance for all sessions
+    /** The secure random. */
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
+    /**
+     * Is applicable.
+     *
+     * @param dependencyType
+     *            the dependency type
+     *
+     * @return true, if successful
+     */
     static boolean isApplicable(@NonNull Class<?> dependencyType) {
         return dependencyType == HttpSession.class || dependencyType == ServletContext.class;
     }
 
+    /** The injection state. */
     @NonNull
     private final InjectionState injectionState;
 
+    /**
+     * Instantiates a new servlet jakarta dependencies.
+     *
+     * @param injectionState
+     *            the injection state
+     */
     ServletJakartaDependencies(@NonNull InjectionState injectionState) {
         this.injectionState = injectionState;
     }
 
+    /**
+     * Create and register dependency.
+     *
+     * @param dependencyType
+     *            the dependency type
+     *
+     * @return the object
+     */
     @NonNull
     Object createAndRegisterDependency(@NonNull Class<?> dependencyType) {
         if (dependencyType == ServletContext.class) {
@@ -62,10 +86,17 @@ final class ServletJakartaDependencies {
         return createAndRegisterHttpSession();
     }
 
+    /**
+     * Create and register servlet context.
+     *
+     * @return the servlet context
+     */
     @NonNull
     private ServletContext createAndRegisterServletContext() {
         ServletContext context = new ServletContext() {
+            /** The init. */
             private final Map<String, String> init = new HashMap<>();
+            /** The attrs. */
             private final Map<String, Object> attrs = new HashMap<>();
 
             @Override
@@ -343,14 +374,24 @@ final class ServletJakartaDependencies {
         return context;
     }
 
+    /**
+     * Create and register http session.
+     *
+     * @return the http session
+     */
     @NonNull
     private HttpSession createAndRegisterHttpSession() {
         HttpSession session = new HttpSession() {
             // Generate a secure random session ID (32 hex chars)
+            /** The id. */
             private final String id = new BigInteger(130, SECURE_RANDOM).toString(32);
+            /** The creation time. */
             private final long creationTime = System.currentTimeMillis();
+            /** The attrs. */
             private final Map<String, Object> attrs = new HashMap<>();
+            /** The max inactive interval. */
             private int maxInactiveInterval;
+            /** The invalidated. */
             private boolean invalidated;
 
             @Override
@@ -417,6 +458,9 @@ final class ServletJakartaDependencies {
                 invalidated = true;
             }
 
+            /**
+             * Check valid.
+             */
             private void checkValid() {
                 if (invalidated) {
                     throw new IllegalStateException("Session is invalid");

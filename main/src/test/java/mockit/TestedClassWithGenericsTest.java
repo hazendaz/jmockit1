@@ -58,6 +58,7 @@ class TestedClassWithGenericsTest {
         /** The collaborators. */
         final Iterable<Collaborator<T>> collaborators;
 
+        /** The values. */
         Map<T, ?> values;
 
         /** The action 1. */
@@ -93,6 +94,16 @@ class TestedClassWithGenericsTest {
             action2 = action;
         }
 
+        /**
+         * Instantiates a new sut with unbounded type parameter.
+         *
+         * @param <V>
+         *            the v
+         * @param values
+         *            the values
+         * @param action
+         *            the action
+         */
         <V extends CharSequence & Serializable> SUTWithUnboundedTypeParameter(Map<T, V> values, Callable<?> action) {
             collaborator = null;
             collaborators = null;
@@ -209,6 +220,14 @@ class TestedClassWithGenericsTest {
         assertSame(mapValues, tested8.values);
     }
 
+    /**
+     * Use sut instantiated with generic constructor.
+     *
+     * @param mockAction
+     *            the mock action
+     * @param mockValues
+     *            the mock values
+     */
     @Test
     public void useSUTInstantiatedWithGenericConstructor(@Injectable Callable<?> mockAction,
             @Injectable Map<Integer, String> mockValues) {
@@ -229,6 +248,12 @@ class TestedClassWithGenericsTest {
     static class GenericClass<T> {
         /** The value. */
         T value;
+
+        /**
+         * Instantiates a new generic class.
+         */
+        GenericClass() {
+        }
     }
 
     /**
@@ -252,6 +277,12 @@ class TestedClassWithGenericsTest {
 
         /** The action. */
         Callable<C> action;
+
+        /**
+         * Instantiates a new sut with bounded type parameter.
+         */
+        SUTWithBoundedTypeParameter() {
+        }
     }
 
     /** The tested 2. */
@@ -328,6 +359,12 @@ class TestedClassWithGenericsTest {
     static class Base<B> {
         /** The dep. */
         B dep;
+
+        /**
+         * Instantiates a new base.
+         */
+        Base() {
+        }
     }
 
     /**
@@ -337,12 +374,24 @@ class TestedClassWithGenericsTest {
      *            the generic type
      */
     static class Derived<D> extends Base<D> {
+
+        /**
+         * Instantiates a new derived.
+         */
+        Derived() {
+        }
     }
 
     /**
      * The Class Concrete.
      */
     static final class Concrete extends Derived<Dep> {
+
+        /**
+         * Instantiates a new concrete.
+         */
+        Concrete() {
+        }
     }
 
     /**
@@ -373,12 +422,24 @@ class TestedClassWithGenericsTest {
      * The Class AnotherDep.
      */
     public static class AnotherDep {
+
+        /**
+         * Instantiates a new another dep.
+         */
+        public AnotherDep() {
+        }
     }
 
     /**
      * The Class Concrete2.
      */
     static class Concrete2 extends Base<AnotherDep> {
+
+        /**
+         * Instantiates a new concrete2.
+         */
+        Concrete2() {
+        }
     }
 
     /** The sut 2. */
@@ -398,6 +459,12 @@ class TestedClassWithGenericsTest {
      * The Class Concrete3.
      */
     static class Concrete3 extends Derived<AnotherDep> {
+
+        /**
+         * Instantiates a new concrete3.
+         */
+        Concrete3() {
+        }
     }
 
     /** The sut 3. */
@@ -457,6 +524,12 @@ class TestedClassWithGenericsTest {
     static class GenericClassWithDependencyUsingTypeParameter<T> {
         /** The dependency. */
         GenericClass<T> dependency;
+
+        /**
+         * Instantiates a new generic class with dependency using type parameter.
+         */
+        GenericClassWithDependencyUsingTypeParameter() {
+        }
     }
 
     /** The dependency. */
@@ -485,12 +558,24 @@ class TestedClassWithGenericsTest {
      * The Class Implementation.
      */
     static class Implementation implements Interface {
+
+        /**
+         * Instantiates a new implementation.
+         */
+        Implementation() {
+        }
     }
 
     /**
      * The Class Derived2.
      */
     static class Derived2 extends Base<Interface> {
+
+        /**
+         * Instantiates a new derived2.
+         */
+        Derived2() {
+        }
     }
 
     /** The impl. */
@@ -500,6 +585,12 @@ class TestedClassWithGenericsTest {
     /** The tested. */
     @Tested(fullyInitialized = true)
     Derived2 tested;
+
+    /**
+     * Instantiates a new tested class with generics test.
+     */
+    TestedClassWithGenericsTest() {
+    }
 
     /**
      * Use tested object of implementation type for type variable in generic base class.
@@ -518,6 +609,12 @@ class TestedClassWithGenericsTest {
         int n;
         /** The list. */
         List<Comparable<?>[]> list;
+
+        /**
+         * Instantiates a new class with field of generic type containing generic array.
+         */
+        ClassWithFieldOfGenericTypeContainingGenericArray() {
+        }
     }
 
     /**

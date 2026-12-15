@@ -87,8 +87,10 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * is not possible, since actual type values are not always known - cf LOCAL and STACK type kinds).
  */
 public final class Frame {
+    /** The empty input stack. */
     private static final int[] EMPTY_INPUT_STACK = {};
 
+    /** The cp. */
     @NonNull
     private final ConstantPoolGeneration cp;
 
@@ -149,6 +151,14 @@ public final class Frame {
      */
     private int[] initializations;
 
+    /**
+     * Instantiates a new frame.
+     *
+     * @param cp
+     *            the cp
+     * @param owner
+     *            the owner
+     */
     Frame(@NonNull ConstantPoolGeneration cp, @NonNull Label owner) {
         this.cp = cp;
         this.owner = owner;
@@ -157,6 +167,8 @@ public final class Frame {
     /**
      * Initializes the input frame of the first basic block from the method descriptor.
      *
+     * @param classDesc
+     *            the class desc
      * @param access
      *            the access flags of the method to which this label belongs.
      * @param args
@@ -177,6 +189,16 @@ public final class Frame {
         }
     }
 
+    /**
+     * Initialize this parameter if applicable.
+     *
+     * @param classDesc
+     *            the class desc
+     * @param access
+     *            the access
+     *
+     * @return the int
+     */
     @NonNegative
     private int initializeThisParameterIfApplicable(@NonNull String classDesc, int access) {
         if ((access & Access.STATIC) == 0) {
@@ -187,6 +209,16 @@ public final class Frame {
         return 0;
     }
 
+    /**
+     * Initialize formal parameter types.
+     *
+     * @param localIndex
+     *            the local index
+     * @param args
+     *            the args
+     *
+     * @return the int
+     */
     @NonNegative
     private int initializeFormalParameterTypes(@NonNegative int localIndex, @NonNull JavaType[] args) {
         for (JavaType arg : args) {
@@ -239,6 +271,16 @@ public final class Frame {
         }
     }
 
+    /**
+     * Get object type encoding.
+     *
+     * @param typeDesc
+     *            the type desc
+     * @param index
+     *            the index
+     *
+     * @return the int
+     */
     @NonNegative
     private int getObjectTypeEncoding(@NonNull String typeDesc, @NonNegative int index) {
         // Stores the internal name, not the descriptor!
@@ -246,6 +288,16 @@ public final class Frame {
         return OBJECT | cp.addNormalType(t);
     }
 
+    /**
+     * Get array type encoding.
+     *
+     * @param typeDesc
+     *            the type desc
+     * @param index
+     *            the index
+     *
+     * @return the int
+     */
     @NonNegative
     private int getArrayTypeEncoding(@NonNull String typeDesc, @NonNegative int index) {
         int dims = getNumberOfDimensions(typeDesc, index);
@@ -253,6 +305,16 @@ public final class Frame {
         return dims << 28 | data;
     }
 
+    /**
+     * Get number of dimensions.
+     *
+     * @param typeDesc
+     *            the type desc
+     * @param index
+     *            the index
+     *
+     * @return the int
+     */
     @NonNegative
     private static int getNumberOfDimensions(@NonNull String typeDesc, @NonNegative int index) {
         int dims = 1;
@@ -264,6 +326,16 @@ public final class Frame {
         return dims;
     }
 
+    /**
+     * Get array element type encoding.
+     *
+     * @param typeDesc
+     *            the type desc
+     * @param index
+     *            the index
+     *
+     * @return the int
+     */
     @NonNegative
     @SuppressWarnings("OverlyComplexMethod")
     private int getArrayElementTypeEncoding(@NonNull String typeDesc, @NonNegative int index) {
@@ -293,6 +365,9 @@ public final class Frame {
 
     /**
      * Simulates the action of a IINC instruction on the output stack frame.
+     *
+     * @param varIndex
+     *            the var index
      */
     void executeIINC(@NonNegative int varIndex) {
         set(varIndex, INTEGER);
@@ -340,6 +415,12 @@ public final class Frame {
         }
     }
 
+    /**
+     * Execute new array.
+     *
+     * @param arrayElementType
+     *            the array element type
+     */
     private void executeNewArray(@NonNegative int arrayElementType) {
         pop();
 
@@ -373,6 +454,9 @@ public final class Frame {
 
     /**
      * Pushes a new type onto the output frame stack.
+     *
+     * @param type
+     *            the type
      */
     private void push(int type) {
         // Creates and/or resizes the output stack array if necessary.
@@ -396,6 +480,8 @@ public final class Frame {
 
     /**
      * Pops a type from the output frame stack and returns its value.
+     *
+     * @return the int
      */
     private int pop() {
         if (outputStackTop > 0) {
@@ -479,6 +565,11 @@ public final class Frame {
      * Replaces the given type with the appropriate type if it is one of the types on which a constructor is invoked in
      * the basic block.
      *
+     * @param classDesc
+     *            the class desc
+     * @param type
+     *            the type
+     *
      * @return the given type or, if <code>type</code> is one of the types on which a constructor is invoked in the
      *         basic block, the type corresponding to this constructor
      */
@@ -555,6 +646,11 @@ public final class Frame {
 
     /**
      * Returns the output frame local variable type at the given index.
+     *
+     * @param localIndex
+     *            the local index
+     *
+     * @return the int
      */
     @NonNegative
     private int get(@NonNegative int localIndex) {
@@ -575,12 +671,24 @@ public final class Frame {
         return type;
     }
 
+    /**
+     * Execute single word store.
+     *
+     * @param arg
+     *            the arg
+     */
     private void executeSingleWordStore(@NonNegative int arg) {
         int type1 = pop();
         set(arg, type1);
         executeStore(arg);
     }
 
+    /**
+     * Execute double word store.
+     *
+     * @param arg
+     *            the arg
+     */
     private void executeDoubleWordStore(@NonNegative int arg) {
         pop(1);
 
@@ -591,6 +699,12 @@ public final class Frame {
         executeStore(arg);
     }
 
+    /**
+     * Execute store.
+     *
+     * @param arg
+     *            the arg
+     */
     private void executeStore(@NonNegative int arg) {
         if (arg > 0) {
             int type2 = get(arg - 1);
@@ -606,6 +720,9 @@ public final class Frame {
 
     /**
      * Simulates the action of a conditional/unconditional jump instruction on the output stack frame.
+     *
+     * @param opcode
+     *            the opcode
      */
     void executeJUMP(@NonNegative int opcode) {
         // noinspection SwitchStatementWithoutDefaultBranch
@@ -634,6 +751,9 @@ public final class Frame {
 
     /**
      * Simulates the action of the given zero-operand instruction on the output stack frame.
+     *
+     * @param opcode
+     *            the opcode
      */
     @SuppressWarnings({ "OverlyComplexMethod", "OverlyLongMethod" })
     public void execute(@NonNegative int opcode) {
@@ -835,18 +955,27 @@ public final class Frame {
         }
     }
 
+    /**
+     * Execute aaload.
+     */
     private void executeAALOAD() {
         pop(1);
         int type = pop();
         push(ELEMENT_OF + type);
     }
 
+    /**
+     * Execute dup.
+     */
     private void executeDUP() {
         int type = pop();
         push(type);
         push(type);
     }
 
+    /**
+     * Execute dup x1.
+     */
     private void executeDUP_X1() {
         int type1 = pop();
         int type2 = pop();
@@ -855,6 +984,9 @@ public final class Frame {
         push(type1);
     }
 
+    /**
+     * Execute dup x2.
+     */
     private void executeDUP_X2() {
         int t1 = pop();
         int t2 = pop();
@@ -865,6 +997,9 @@ public final class Frame {
         push(t1);
     }
 
+    /**
+     * Execute dup2.
+     */
     private void executeDUP2() {
         int t1 = pop();
         int t2 = pop();
@@ -874,6 +1009,9 @@ public final class Frame {
         push(t1);
     }
 
+    /**
+     * Execute dup2 x1.
+     */
     private void executeDUP2_X1() {
         int t1 = pop();
         int t2 = pop();
@@ -885,6 +1023,9 @@ public final class Frame {
         push(t1);
     }
 
+    /**
+     * Execute dup2 x2.
+     */
     private void executeDUP2_X2() {
         int t1 = pop();
         int t2 = pop();
@@ -898,6 +1039,9 @@ public final class Frame {
         push(t1);
     }
 
+    /**
+     * Execute swap.
+     */
     private void executeSWAP() {
         int t1 = pop();
         int t2 = pop();
@@ -1035,6 +1179,12 @@ public final class Frame {
         }
     }
 
+    /**
+     * Execute a new array.
+     *
+     * @param item
+     *            the item
+     */
     private void executeANewArray(@NonNull StringItem item) {
         String s = item.getValue();
         pop();
@@ -1065,6 +1215,12 @@ public final class Frame {
         }
     }
 
+    /**
+     * Execute check cast.
+     *
+     * @param item
+     *            the item
+     */
     private void executeCheckCast(@NonNull StringItem item) {
         String s = item.getValue();
         pop();
@@ -1126,6 +1282,14 @@ public final class Frame {
         }
     }
 
+    /**
+     * Execute invoke.
+     *
+     * @param opcode
+     *            the opcode
+     * @param item
+     *            the item
+     */
     private void executeInvoke(@NonNegative int opcode, @NonNull TypeOrMemberItem item) {
         String methodDesc = item.getDesc();
         pop(methodDesc);
@@ -1141,6 +1305,12 @@ public final class Frame {
         push(methodDesc);
     }
 
+    /**
+     * Execute invoke dynamic.
+     *
+     * @param item
+     *            the item
+     */
     private void executeInvokeDynamic(@NonNull TypeOrMemberItem item) {
         String desc = item.getDesc();
         pop(desc);
@@ -1150,6 +1320,8 @@ public final class Frame {
     /**
      * Merges the input frame of the given basic block with the input and output frames of this basic block.
      *
+     * @param classDesc
+     *            the class desc
      * @param frame
      *            the basic block whose input frame must be updated
      * @param edge

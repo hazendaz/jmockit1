@@ -169,60 +169,122 @@ public final class Label {
     Label next;
 
     /**
+     * Instantiates a new label.
+     */
+    public Label() {
+    }
+
+    /**
      * Returns the {@link #frame} this basic block belongs to, if any.
+     *
+     * @return the frame
      */
     public Frame getFrame() {
         return frame;
     }
 
+    /**
+     * Checks if is debug.
+     *
+     * @return true, if successful
+     */
     public boolean isDebug() {
         return (status & Status.DEBUG) != 0;
     }
 
+    /**
+     * Checks if is resolved.
+     *
+     * @return true, if successful
+     */
     public boolean isResolved() {
         return (status & Status.RESOLVED) != 0;
     }
 
+    /**
+     * Checks if is pushed.
+     *
+     * @return true, if successful
+     */
     boolean isPushed() {
         return (status & Status.PUSHED) != 0;
     }
 
+    /**
+     * Checks if is target.
+     *
+     * @return true, if successful
+     */
     public boolean isTarget() {
         return (status & Status.TARGET) != 0;
     }
 
+    /**
+     * Checks if is storing frame.
+     *
+     * @return true, if successful
+     */
     public boolean isStoringFrame() {
         return (status & Status.STORE) != 0;
     }
 
+    /**
+     * Checks if is reachable.
+     *
+     * @return true, if successful
+     */
     public boolean isReachable() {
         return (status & Status.REACHABLE) != 0;
     }
 
+    /**
+     * Mark as debug.
+     */
     public void markAsDebug() {
         status |= Status.DEBUG;
     }
 
+    /**
+     * Mark as resolved.
+     */
     private void markAsResolved() {
         status |= Status.RESOLVED;
     }
 
+    /**
+     * Mark as pushed.
+     */
     void markAsPushed() {
         status |= Status.PUSHED;
     }
 
+    /**
+     * Mark as target.
+     */
     public void markAsTarget() {
         status |= Status.TARGET;
     }
 
+    /**
+     * Mark as storing frame.
+     */
     void markAsStoringFrame() {
         status |= Status.STORE;
     }
 
+    /**
+     * Mark as reachable.
+     */
     void markAsReachable() {
         status |= Status.REACHABLE;
     }
 
+    /**
+     * Mark as target.
+     *
+     * @param target
+     *            the target
+     */
     void markAsTarget(@NonNull Label target) {
         status |= target.status & Status.TARGET;
     }
@@ -337,23 +399,44 @@ public final class Label {
         return frame == null ? this : frame.owner;
     }
 
+    /**
+     * Decrement input stack top.
+     *
+     * @return the int
+     */
     @NonNegative
     int decrementInputStackTop() {
         return --inputStackTop;
     }
 
+    /**
+     * Decrement input stack top.
+     *
+     * @param amount
+     *            the amount
+     */
     void decrementInputStackTop(@NonNegative int amount) {
         inputStackTop -= amount;
     }
 
     /**
      * Returns this label's {@link #successor}, if any.
+     *
+     * @return the successor
      */
     @Nullable
     public Label getSuccessor() {
         return successor;
     }
 
+    /**
+     * Sets the successors.
+     *
+     * @param edge
+     *            the edge
+     *
+     * @return the label
+     */
     @Nullable
     public Label setSuccessors(@NonNull Edge edge) {
         edge.setNext(successors);
@@ -363,6 +446,9 @@ public final class Label {
 
     /**
      * Updates the maximum height reached by the output stack, if needed.
+     *
+     * @param outputStackTop
+     *            the output stack top
      */
     void updateOutputStackMaxHeight(@NonNegative int outputStackTop) {
         int top = inputStackTop + outputStackTop;

@@ -13,15 +13,27 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * A reference to a method.
  */
 public final class MethodHandle {
+    /**
+     * The Interface Tag.
+     */
     public interface Tag {
+        /** The tag getfield. */
         int TAG_GETFIELD = 1;
+        /** The tag getstatic. */
         int TAG_GETSTATIC = 2;
+        /** The tag putfield. */
         int TAG_PUTFIELD = 3;
+        /** The tag putstatic. */
         int TAG_PUTSTATIC = 4;
+        /** The tag invokevirtual. */
         int TAG_INVOKEVIRTUAL = 5;
+        /** The tag invokestatic. */
         int TAG_INVOKESTATIC = 6;
+        /** The tag invokespecial. */
         int TAG_INVOKESPECIAL = 7;
+        /** The tag newinvokespecial. */
         int TAG_NEWINVOKESPECIAL = 8;
+        /** The tag invokeinterface. */
         int TAG_INVOKEINTERFACE = 9;
     }
 

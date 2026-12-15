@@ -11,16 +11,31 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class MergedTypeTableItem.
+ */
 final class MergedTypeTableItem extends TypeTableItem {
+    /** The type1. */
     private int type1;
+    /** The type2. */
     private int type2;
+    /** The common super type index. */
     @NonNegative
     int commonSuperTypeIndex;
 
+    /**
+     * Instantiates a new merged type table item.
+     */
     MergedTypeTableItem() {
         type = MERGED;
     }
 
+    /**
+     * Instantiates a new merged type table item.
+     *
+     * @param item
+     *            the item
+     */
     MergedTypeTableItem(@NonNull MergedTypeTableItem item) {
         super(0, item);
         type1 = item.type1;

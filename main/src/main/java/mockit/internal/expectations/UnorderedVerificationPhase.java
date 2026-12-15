@@ -13,10 +13,20 @@ import java.util.List;
 
 import mockit.internal.expectations.invocation.ExpectedInvocation;
 
+/**
+ * The Class UnorderedVerificationPhase.
+ */
 class UnorderedVerificationPhase extends BaseVerificationPhase {
+    /** The verified expectations. */
     @NonNull
     private final List<VerifiedExpectation> verifiedExpectations;
 
+    /**
+     * Instantiates a new unordered verification phase.
+     *
+     * @param replayPhase
+     *            the replay phase
+     */
     UnorderedVerificationPhase(@NonNull ReplayPhase replayPhase) {
         super(replayPhase);
         verifiedExpectations = new ArrayList<>();
@@ -60,6 +70,14 @@ class UnorderedVerificationPhase extends BaseVerificationPhase {
         return matchingInvocationsWithDifferentArgs;
     }
 
+    /**
+     * Verify constraints.
+     *
+     * @param verification
+     *            the verification
+     *
+     * @return the error
+     */
     @Nullable
     private Error verifyConstraints(@NonNull Expectation verification) {
         ExpectedInvocation lastInvocation = replayPhase.invocations.get(replayIndex).invocation;

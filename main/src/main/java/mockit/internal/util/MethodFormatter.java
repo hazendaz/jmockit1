@@ -14,25 +14,44 @@ import java.util.regex.Pattern;
 
 import mockit.internal.state.ParameterNames;
 
+/**
+ * The Class MethodFormatter.
+ */
 public final class MethodFormatter {
+    /** The constructor name. */
     private static final Pattern CONSTRUCTOR_NAME = Pattern.compile("<init>");
+    /** The java lang prefix. */
     private static final Pattern JAVA_LANG_PREFIX = Pattern.compile("java/lang/");
 
+    /** The out. */
     @NonNull
     private final StringBuilder out;
+    /** The parameter types. */
     @NonNull
     private final List<String> parameterTypes;
+    /** The class desc. */
     @NonNull
     private final String classDesc;
+    /** The method desc. */
     @NonNull
     private String methodDesc;
 
     // Auxiliary fields for handling method parameters:
+    /** The parameter index. */
     private int parameterIndex;
+    /** The type desc pos. */
     private int typeDescPos;
+    /** The type code. */
     private char typeCode;
+    /** The array dimensions. */
     private int arrayDimensions;
 
+    /**
+     * Instantiates a new method formatter.
+     *
+     * @param classDesc
+     *            the class desc
+     */
     public MethodFormatter(@Nullable String classDesc) {
         out = new StringBuilder();
         parameterTypes = new ArrayList<>(5);
@@ -40,10 +59,28 @@ public final class MethodFormatter {
         methodDesc = "";
     }
 
+    /**
+     * Instantiates a new method formatter.
+     *
+     * @param classDesc
+     *            the class desc
+     * @param methodNameAndDesc
+     *            the method name and desc
+     */
     public MethodFormatter(@NonNull String classDesc, @NonNull String methodNameAndDesc) {
         this(classDesc, methodNameAndDesc, true);
     }
 
+    /**
+     * Instantiates a new method formatter.
+     *
+     * @param classDesc
+     *            the class desc
+     * @param methodNameAndDesc
+     *            the method name and desc
+     * @param withParametersAppended
+     *            the with parameters appended
+     */
     public MethodFormatter(@NonNull String classDesc, @NonNull String methodNameAndDesc,
             boolean withParametersAppended) {
         out = new StringBuilder();
@@ -59,11 +96,22 @@ public final class MethodFormatter {
         return out.toString();
     }
 
+    /**
+     * Gets the parameter types.
+     *
+     * @return the parameter types
+     */
     @NonNull
     public List<String> getParameterTypes() {
         return parameterTypes;
     }
 
+    /**
+     * Append friendly method signature.
+     *
+     * @param withParametersAppended
+     *            the with parameters appended
+     */
     private void appendFriendlyMethodSignature(boolean withParametersAppended) {
         String className = classDesc.replace('/', '.');
         out.append(className).append('#');
@@ -91,6 +139,14 @@ public final class MethodFormatter {
         }
     }
 
+    /**
+     * Get constructor name.
+     *
+     * @param className
+     *            the class name
+     *
+     * @return the string
+     */
     @NonNull
     private static String getConstructorName(@NonNull String className) {
         int p = className.lastIndexOf('.');
@@ -106,6 +162,12 @@ public final class MethodFormatter {
         return constructorName;
     }
 
+    /**
+     * Append parameter types and names.
+     *
+     * @param typeDescs
+     *            the type descs
+     */
     private void appendParameterTypesAndNames(@NonNull String typeDescs) {
         String sep = "";
 
@@ -123,16 +185,33 @@ public final class MethodFormatter {
         }
     }
 
+    /**
+     * Friendly reference type.
+     *
+     * @param typeDesc
+     *            the type desc
+     *
+     * @return the string
+     */
     @NonNull
     private static String friendlyReferenceType(@NonNull String typeDesc) {
         return JAVA_LANG_PREFIX.matcher(typeDesc.substring(1)).replaceAll("").replace('/', '.');
     }
 
+    /**
+     * Append parameter type.
+     *
+     * @param friendlyTypeDesc
+     *            the friendly type desc
+     */
     private void appendParameterType(@NonNull String friendlyTypeDesc) {
         out.append(friendlyTypeDesc);
         parameterTypes.add(friendlyTypeDesc);
     }
 
+    /**
+     * Append parameter name.
+     */
     private void appendParameterName() {
         String name = ParameterNames.getName(classDesc, methodDesc, parameterIndex);
 
@@ -143,6 +222,12 @@ public final class MethodFormatter {
         parameterIndex++;
     }
 
+    /**
+     * Append primitive parameter types and names.
+     *
+     * @param typeDesc
+     *            the type desc
+     */
     private void appendPrimitiveParameterTypesAndNames(@NonNull String typeDesc) {
         String sep = "";
 
@@ -160,6 +245,12 @@ public final class MethodFormatter {
         }
     }
 
+    /**
+     * Add parameter types.
+     *
+     * @param typeDescs
+     *            the type descs
+     */
     private void addParameterTypes(@NonNull String typeDescs) {
         for (String typeDesc : typeDescs.split(";")) {
             if (typeDesc.charAt(0) == 'L') {
@@ -170,6 +261,12 @@ public final class MethodFormatter {
         }
     }
 
+    /**
+     * Add primitive parameter types.
+     *
+     * @param typeDesc
+     *            the type desc
+     */
     private void addPrimitiveParameterTypes(@NonNull String typeDesc) {
         for (typeDescPos = 0; typeDescPos < typeDesc.length(); typeDescPos++) {
             typeCode = typeDesc.charAt(typeDescPos);
@@ -180,6 +277,14 @@ public final class MethodFormatter {
         }
     }
 
+    /**
+     * Get type name for type desc.
+     *
+     * @param typeDesc
+     *            the type desc
+     *
+     * @return the string
+     */
     @NonNull
     @SuppressWarnings("OverlyComplexMethod")
     private String getTypeNameForTypeDesc(@NonNull String typeDesc) {
@@ -216,6 +321,12 @@ public final class MethodFormatter {
         return paramType;
     }
 
+    /**
+     * Advance past array dimensions if any.
+     *
+     * @param param
+     *            the param
+     */
     private void advancePastArrayDimensionsIfAny(@NonNull String param) {
         arrayDimensions = 0;
 
@@ -226,6 +337,11 @@ public final class MethodFormatter {
         }
     }
 
+    /**
+     * Gets the array brackets.
+     *
+     * @return the array brackets
+     */
     @NonNull
     private String getArrayBrackets() {
         @SuppressWarnings("NonConstantStringShouldBeStringBuffer")
@@ -239,6 +355,12 @@ public final class MethodFormatter {
         return result.toString();
     }
 
+    /**
+     * Append.
+     *
+     * @param text
+     *            the text
+     */
     public void append(@NonNull String text) {
         out.append(text);
     }

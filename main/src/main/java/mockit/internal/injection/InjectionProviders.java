@@ -20,19 +20,40 @@ import java.util.List;
 import mockit.internal.injection.InjectionPoint.KindOfInjectionPoint;
 import mockit.internal.reflection.GenericTypeReflection;
 
+/**
+ * The Class InjectionProviders.
+ */
 public final class InjectionProviders {
+    /** The injectables. */
     @NonNull
     private List<InjectionProvider> injectables;
+    /** The consumed injection providers. */
     @NonNull
     private List<InjectionProvider> consumedInjectionProviders;
+    /** The type of injection point. */
     private Type typeOfInjectionPoint;
+    /** The kind of injection point. */
     private KindOfInjectionPoint kindOfInjectionPoint;
 
+    /**
+     * Instantiates a new injection providers.
+     *
+     * @param lifecycleMethods
+     *            the lifecycle methods
+     */
     InjectionProviders(@NonNull LifecycleMethods lifecycleMethods) {
         injectables = List.of();
         consumedInjectionProviders = new ArrayList<>();
     }
 
+    /**
+     * Sets the injectables.
+     *
+     * @param injectables
+     *            the injectables
+     *
+     * @return true, if successful
+     */
     boolean setInjectables(
             @SuppressWarnings("ParameterHidesMemberVariable") @NonNull List<? extends InjectionProvider> injectables) {
         if (injectables.isEmpty()) {
@@ -44,6 +65,14 @@ public final class InjectionProviders {
         return true;
     }
 
+    /**
+     * Add injectables.
+     *
+     * @param injectablesToAdd
+     *            the injectables to add
+     *
+     * @return the list
+     */
     @NonNull
     List<InjectionProvider> addInjectables(@NonNull List<? extends InjectionProvider> injectablesToAdd) {
         if (!injectablesToAdd.isEmpty()) {
@@ -57,12 +86,30 @@ public final class InjectionProviders {
         return injectables;
     }
 
+    /**
+     * Set type of injection point.
+     *
+     * @param typeOfInjectionPoint
+     *            the type of injection point
+     * @param kindOfInjectionPoint
+     *            the kind of injection point
+     */
     public void setTypeOfInjectionPoint(@NonNull Type typeOfInjectionPoint,
             @NonNull KindOfInjectionPoint kindOfInjectionPoint) {
         this.typeOfInjectionPoint = typeOfInjectionPoint;
         this.kindOfInjectionPoint = kindOfInjectionPoint;
     }
 
+    /**
+     * Get provider by type and optionally name.
+     *
+     * @param nameOfInjectionPoint
+     *            the name of injection point
+     * @param testedClass
+     *            the tested class
+     *
+     * @return the injection provider
+     */
     @Nullable
     public InjectionProvider getProviderByTypeAndOptionallyName(@NonNull String nameOfInjectionPoint,
             @NonNull TestedClass testedClass) {
@@ -77,6 +124,14 @@ public final class InjectionProviders {
         return findInjectableByTypeAndOptionallyName(nameOfInjectionPoint, testedClass);
     }
 
+    /**
+     * Get element type if iterable.
+     *
+     * @param injectableType
+     *            the injectable type
+     *
+     * @return the type
+     */
     @Nullable
     private static Type getElementTypeIfIterable(@NonNull Type injectableType) {
         if (injectableType instanceof ParameterizedType) {
@@ -91,6 +146,14 @@ public final class InjectionProviders {
         return null;
     }
 
+    /**
+     * Find next injectable for injection point.
+     *
+     * @param testedClass
+     *            the tested class
+     *
+     * @return the injection provider
+     */
     @Nullable
     public InjectionProvider findNextInjectableForInjectionPoint(@NonNull TestedClass testedClass) {
         for (InjectionProvider injectable : injectables) {
@@ -103,12 +166,32 @@ public final class InjectionProviders {
         return null;
     }
 
+    /**
+     * Has type assignable to injection point.
+     *
+     * @param injectable
+     *            the injectable
+     * @param testedClass
+     *            the tested class
+     *
+     * @return true, if successful
+     */
     private boolean hasTypeAssignableToInjectionPoint(@NonNull InjectionProvider injectable,
             @NonNull TestedClass testedClass) {
         Type declaredType = injectable.getDeclaredType();
         return isAssignableToInjectionPoint(declaredType, testedClass);
     }
 
+    /**
+     * Is assignable to injection point.
+     *
+     * @param injectableType
+     *            the injectable type
+     * @param testedClass
+     *            the tested class
+     *
+     * @return true, if successful
+     */
     boolean isAssignableToInjectionPoint(@NonNull Type injectableType, @NonNull TestedClass testedClass) {
         if (testedClass.reflection.areMatchingTypes(typeOfInjectionPoint, injectableType)) {
             return true;
@@ -140,6 +223,16 @@ public final class InjectionProviders {
         return false;
     }
 
+    /**
+     * Find injectables by type only.
+     *
+     * @param elementType
+     *            the element type
+     * @param testedClass
+     *            the tested class
+     *
+     * @return the injection provider
+     */
     @Nullable
     private InjectionProvider findInjectablesByTypeOnly(@NonNull Type elementType, @NonNull TestedClass testedClass) {
         GenericTypeReflection typeReflection = testedClass.reflection;
@@ -165,6 +258,16 @@ public final class InjectionProviders {
         return found;
     }
 
+    /**
+     * Find injectable by type and optionally name.
+     *
+     * @param nameOfInjectionPoint
+     *            the name of injection point
+     * @param testedClass
+     *            the tested class
+     *
+     * @return the injection provider
+     */
     @Nullable
     private InjectionProvider findInjectableByTypeAndOptionallyName(@NonNull String nameOfInjectionPoint,
             @NonNull TestedClass testedClass) {
@@ -185,6 +288,16 @@ public final class InjectionProviders {
         return foundInjectable;
     }
 
+    /**
+     * Find injectable by type and name.
+     *
+     * @param nameOfInjectionPoint
+     *            the name of injection point
+     * @param testedClass
+     *            the tested class
+     *
+     * @return the injection provider
+     */
     @Nullable
     InjectionProvider findInjectableByTypeAndName(@NonNull String nameOfInjectionPoint,
             @NonNull TestedClass testedClass) {
@@ -198,6 +311,16 @@ public final class InjectionProviders {
         return null;
     }
 
+    /**
+     * Get value to inject.
+     *
+     * @param injectionProvider
+     *            the injection provider
+     * @param currentTestClassInstance
+     *            the current test class instance
+     *
+     * @return the object
+     */
     @Nullable
     Object getValueToInject(@NonNull InjectionProvider injectionProvider, @Nullable Object currentTestClassInstance) {
         if (consumedInjectionProviders.contains(injectionProvider)) {
@@ -213,10 +336,18 @@ public final class InjectionProviders {
         return value;
     }
 
+    /**
+     * Reset consumed injection providers.
+     */
     void resetConsumedInjectionProviders() {
         consumedInjectionProviders.clear();
     }
 
+    /**
+     * Save consumed injection providers.
+     *
+     * @return the list
+     */
     @NonNull
     public List<InjectionProvider> saveConsumedInjectionProviders() {
         List<InjectionProvider> previouslyConsumed = consumedInjectionProviders;
@@ -224,6 +355,12 @@ public final class InjectionProviders {
         return previouslyConsumed;
     }
 
+    /**
+     * Restore consumed injection providers.
+     *
+     * @param previouslyConsumed
+     *            the previously consumed
+     */
     public void restoreConsumedInjectionProviders(@NonNull List<InjectionProvider> previouslyConsumed) {
         consumedInjectionProviders = previouslyConsumed;
     }

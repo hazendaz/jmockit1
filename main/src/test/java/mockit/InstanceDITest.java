@@ -33,6 +33,12 @@ class InstanceDITest {
      * The Class Collaborator.
      */
     static class Collaborator {
+
+        /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
     }
 
     /**
@@ -78,6 +84,12 @@ class InstanceDITest {
     /** The names. */
     @Injectable
     final Iterable<String> names = asList("Abc", "Test", "123");
+
+    /**
+     * Instantiates a new instance di test.
+     */
+    InstanceDITest() {
+    }
 
     /**
      * Allow multiple injectables of same type to be obtained from instance injection point.

@@ -15,8 +15,17 @@ import mockit.asm.classes.ClassVisitor;
 
 /**
  * Generates a concrete subclass for an {@code abstract} base class.
+ *
+ * @param <T>
+ *            the t
  */
 public final class ConcreteSubclass<T> extends ImplementationClass<T> {
+    /**
+     * Instantiates a new concrete subclass.
+     *
+     * @param baseClass
+     *            the base class
+     */
     public ConcreteSubclass(@NonNull Class<?> baseClass) {
         super(baseClass);
     }

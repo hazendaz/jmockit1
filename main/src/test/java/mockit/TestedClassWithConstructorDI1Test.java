@@ -35,6 +35,12 @@ class TestedClassWithConstructorDI1Test {
         static int baseCounter;
 
         /**
+         * Instantiates a new base tested class.
+         */
+        public BaseTestedClass() {
+        }
+
+        /**
          * Initialize base.
          */
         @PostConstruct
@@ -159,6 +165,12 @@ class TestedClassWithConstructorDI1Test {
      */
     static class Dependency {
         /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -175,6 +187,12 @@ class TestedClassWithConstructorDI1Test {
     /** The mock. */
     @Injectable
     Dependency mock;
+
+    /**
+     * Instantiates a new tested class with constructor di1 test.
+     */
+    TestedClassWithConstructorDI1Test() {
+    }
 
     /**
      * Exercise tested object with single dependency injected through constructor.

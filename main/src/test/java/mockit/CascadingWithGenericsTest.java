@@ -36,6 +36,12 @@ class CascadingWithGenericsTest {
     static class Foo {
 
         /**
+         * Instantiates a new foo.
+         */
+        Foo() {
+        }
+
+        /**
          * Return type with wildcard.
          *
          * @return the callable
@@ -166,6 +172,12 @@ class CascadingWithGenericsTest {
      * The Class SubBar.
      */
     static final class SubBar extends Bar {
+
+        /**
+         * Instantiates a new sub bar.
+         */
+        SubBar() {
+        }
     }
 
     /**
@@ -178,6 +190,12 @@ class CascadingWithGenericsTest {
          * @return the date
          */
         Date getDate();
+    }
+
+    /**
+     * Instantiates a new cascading with generics test.
+     */
+    CascadingWithGenericsTest() {
     }
 
     /**
@@ -243,6 +261,12 @@ class CascadingWithGenericsTest {
     static class GenericFoo<T, U extends Bar> {
 
         /**
+         * Instantiates a new generic foo.
+         */
+        GenericFoo() {
+        }
+
+        /**
          * Return type with unbounded type variable.
          *
          * @return the t
@@ -281,6 +305,12 @@ class CascadingWithGenericsTest {
      */
     static class A {
         /**
+         * Instantiates a new a.
+         */
+        A() {
+        }
+
+        /**
          * Gets the b.
          *
          * @return the b
@@ -297,6 +327,12 @@ class CascadingWithGenericsTest {
      *            the generic type
      */
     static class B<T> {
+        /**
+         * Instantiates a new b.
+         */
+        B() {
+        }
+
         /**
          * Gets the value.
          *
@@ -333,12 +369,24 @@ class CascadingWithGenericsTest {
      */
     @SuppressWarnings("unused")
     static class C<T> {
+
+        /**
+         * Instantiates a new c.
+         */
+        C() {
+        }
     }
 
     /**
      * The Class D.
      */
     static class D extends C<Foo> {
+        /**
+         * Instantiates a new d.
+         */
+        D() {
+        }
+
         /**
          * Do something.
          *
@@ -369,6 +417,12 @@ class CascadingWithGenericsTest {
      * The Class Factory.
      */
     static class Factory {
+
+        /**
+         * Instantiates a new factory.
+         */
+        Factory() {
+        }
 
         /**
          * Bar.
@@ -416,6 +470,12 @@ class CascadingWithGenericsTest {
 
         /** The Constant S. */
         static final SubBar S = Factory.bar(SubBar.class);
+
+        /**
+         * Instantiates a new with static init.
+         */
+        WithStaticInit() {
+        }
     }
 
     /**
@@ -575,6 +635,12 @@ class CascadingWithGenericsTest {
      */
     static class TypeWithUnusedTypeParameterInGenericMethod {
         /**
+         * Instantiates a new type with unused type parameter in generic method.
+         */
+        TypeWithUnusedTypeParameterInGenericMethod() {
+        }
+
+        /**
          * Foo.
          *
          * @param <U>
@@ -727,6 +793,18 @@ class CascadingWithGenericsTest {
          * The Class Inner.
          */
         class Inner {
+
+            /**
+             * Instantiates a new inner.
+             */
+            Inner() {
+            }
+        }
+
+        /**
+         * Instantiates a new outer.
+         */
+        Outer() {
         }
     }
 
@@ -734,6 +812,12 @@ class CascadingWithGenericsTest {
      * The Class Client.
      */
     static class Client {
+        /**
+         * Instantiates a new client.
+         */
+        Client() {
+        }
+
         /**
          * Do something.
          *
@@ -771,12 +855,24 @@ class CascadingWithGenericsTest {
      *            the generic type
      */
     static class SubB<T> extends B<T> {
+
+        /**
+         * Instantiates a new sub b.
+         */
+        SubB() {
+        }
     }
 
     /**
      * The Class ClassWithMethodReturningGenericClassInstance.
      */
     static class ClassWithMethodReturningGenericClassInstance {
+        /**
+         * Instantiates a new class with method returning generic class instance.
+         */
+        ClassWithMethodReturningGenericClassInstance() {
+        }
+
         /**
          * Do something.
          *
@@ -823,6 +919,12 @@ class CascadingWithGenericsTest {
      */
     static class BaseClass {
         /**
+         * Instantiates a new base class.
+         */
+        BaseClass() {
+        }
+
+        /**
          * Generic method.
          *
          * @return the bar
@@ -836,6 +938,12 @@ class CascadingWithGenericsTest {
      * The Class SubClass.
      */
     static class SubClass extends BaseClass implements InterfaceWithGenericMethod<Bar> {
+
+        /**
+         * Instantiates a new sub class.
+         */
+        SubClass() {
+        }
     }
 
     /**

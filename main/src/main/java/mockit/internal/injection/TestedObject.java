@@ -20,23 +20,42 @@ import mockit.Tested;
 import mockit.internal.injection.field.FieldInjection;
 import mockit.internal.injection.full.FullInjection;
 
+/**
+ * The Class TestedObject.
+ */
 abstract class TestedObject {
+    /** The injection state. */
     @NonNull
     private final InjectionState injectionState;
+    /** The metadata. */
     @NonNull
     final Tested metadata;
+    /** The tested name. */
     @NonNull
     private final String testedName;
+    /** The full injection. */
     @Nullable
     private final FullInjection fullInjection;
+    /** The tested class. */
     @NonNull
     private final TestedClass testedClass;
+    /** The tested object creation. */
     @Nullable
     private final TestedObjectCreation testedObjectCreation;
+    /** The target fields. */
     @Nullable
     private List<Field> targetFields;
+    /** The create automatically. */
     boolean createAutomatically;
 
+    /**
+     * Get tested annotation if present.
+     *
+     * @param annotation
+     *            the annotation
+     *
+     * @return the tested
+     */
     @Nullable
     static Tested getTestedAnnotationIfPresent(@NonNull Annotation annotation) {
         if (annotation instanceof Tested) {
@@ -46,6 +65,22 @@ abstract class TestedObject {
         return annotation.annotationType().getAnnotation(Tested.class);
     }
 
+    /**
+     * Instantiates a new tested object.
+     *
+     * @param injectionState
+     *            the injection state
+     * @param metadata
+     *            the metadata
+     * @param testClass
+     *            the test class
+     * @param testedName
+     *            the tested name
+     * @param testedType
+     *            the tested type
+     * @param testedClass
+     *            the tested class
+     */
     TestedObject(@NonNull InjectionState injectionState, @NonNull Tested metadata, @NonNull Class<?> testClass,
             @NonNull String testedName, @NonNull Type testedType, @NonNull Class<?> testedClass) {
         this.injectionState = injectionState;
@@ -65,10 +100,21 @@ abstract class TestedObject {
         this.testedClass.testClass = testClass;
     }
 
+    /**
+     * Checks if is available during setup.
+     *
+     * @return true, if successful
+     */
     boolean isAvailableDuringSetup() {
         return metadata.availableDuringSetup();
     }
 
+    /**
+     * Instantiate with injectable values.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     */
     void instantiateWithInjectableValues(@NonNull Object testClassInstance) {
         if (alreadyInstantiated(testClassInstance)) {
             return;
@@ -103,19 +149,55 @@ abstract class TestedObject {
         }
     }
 
+    /**
+     * Already instantiated.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     *
+     * @return true, if successful
+     */
     boolean alreadyInstantiated(@NonNull Object testClassInstance) {
         return false;
     }
 
+    /**
+     * Get existing tested instance if applicable.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     *
+     * @return the object
+     */
     @Nullable
     abstract Object getExistingTestedInstanceIfApplicable(@NonNull Object testClassInstance);
 
+    /**
+     * Is non instantiable type.
+     *
+     * @param targetClass
+     *            the target class
+     * @param currentValue
+     *            the current value
+     *
+     * @return true, if successful
+     */
     static boolean isNonInstantiableType(@NonNull Class<?> targetClass, @Nullable Object currentValue) {
         return targetClass.isPrimitive() && defaultValueForPrimitiveType(targetClass).equals(currentValue)
                 || currentValue == null && (targetClass.isArray() || targetClass.isEnum() || targetClass.isAnnotation()
                         || isWrapperOfPrimitiveType(targetClass));
     }
 
+    /**
+     * Reuse previously created instance.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param injectionPoint
+     *            the injection point
+     *
+     * @return true, if successful
+     */
     private boolean reusePreviouslyCreatedInstance(@NonNull Object testClassInstance,
             @NonNull InjectionPoint injectionPoint) {
         Object previousInstance = injectionState.getTestedInstance(injectionPoint, metadata.global());
@@ -128,8 +210,26 @@ abstract class TestedObject {
         return false;
     }
 
+    /**
+     * Set instance.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param testedInstance
+     *            the tested instance
+     */
     abstract void setInstance(@NonNull Object testClassInstance, @Nullable Object testedInstance);
 
+    /**
+     * Create and register new object.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param injectionPoint
+     *            the injection point
+     *
+     * @return the object
+     */
     @Nullable
     private Object createAndRegisterNewObject(@NonNull Object testClassInstance,
             @NonNull InjectionPoint injectionPoint) {
@@ -147,10 +247,26 @@ abstract class TestedObject {
         return testedInstance;
     }
 
+    /**
+     * Register tested object.
+     *
+     * @param injectionPoint
+     *            the injection point
+     * @param testedObject
+     *            the tested object
+     */
     private void registerTestedObject(@NonNull InjectionPoint injectionPoint, @NonNull Object testedObject) {
         injectionState.saveTestedObject(injectionPoint, testedObject, metadata.global());
     }
 
+    /**
+     * Perform field injection.
+     *
+     * @param targetClass
+     *            the target class
+     * @param testedObject
+     *            the tested object
+     */
     private void performFieldInjection(@NonNull Class<?> targetClass, @NonNull Object testedObject) {
         FieldInjection fieldInjection = new FieldInjection(injectionState, fullInjection);
 
@@ -161,6 +277,14 @@ abstract class TestedObject {
         fieldInjection.injectIntoEligibleFields(targetFields, testedObject, testedClass);
     }
 
+    /**
+     * Clear if automatic creation.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param duringTearDown
+     *            the during tear down
+     */
     void clearIfAutomaticCreation(@NonNull Object testClassInstance, boolean duringTearDown) {
         if (createAutomatically && (duringTearDown || !isAvailableDuringSetup())) {
             setInstance(testClassInstance, null);

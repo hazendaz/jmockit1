@@ -20,27 +20,73 @@ import mockit.internal.startup.Startup;
 import mockit.internal.state.CachedClassfiles;
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class FakeClassSetup.
+ */
 public final class FakeClassSetup {
+    /** The real class. */
     @NonNull
     final Class<?> realClass;
+    /** The rc reader. */
     @Nullable
     private ClassReader rcReader;
+    /** The fake methods. */
     @NonNull
     private final FakeMethods fakeMethods;
+    /** The fake. */
     @NonNull
     final MockUp<?> fake;
+    /** The for startup fake. */
     private final boolean forStartupFake;
 
+    /**
+     * Instantiates a new fake class setup.
+     *
+     * @param realClass
+     *            the real class
+     * @param classToFake
+     *            the class to fake
+     * @param fakedType
+     *            the faked type
+     * @param fake
+     *            the fake
+     */
     public FakeClassSetup(@NonNull Class<?> realClass, @NonNull Class<?> classToFake, @Nullable Type fakedType,
             @NonNull MockUp<?> fake) {
         this(realClass, classToFake, fakedType, fake, null);
     }
 
+    /**
+     * Instantiates a new fake class setup.
+     *
+     * @param realClass
+     *            the real class
+     * @param fakedType
+     *            the faked type
+     * @param fake
+     *            the fake
+     * @param realClassCode
+     *            the real class code
+     */
     FakeClassSetup(@NonNull Class<?> realClass, @Nullable Type fakedType, @NonNull MockUp<?> fake,
             @Nullable byte[] realClassCode) {
         this(realClass, realClass, fakedType, fake, realClassCode);
     }
 
+    /**
+     * Instantiates a new fake class setup.
+     *
+     * @param realClass
+     *            the real class
+     * @param classToFake
+     *            the class to fake
+     * @param fakedType
+     *            the faked type
+     * @param fake
+     *            the fake
+     * @param realClassCode
+     *            the real class code
+     */
     FakeClassSetup(@NonNull Class<?> realClass, @NonNull Class<?> classToFake, @Nullable Type fakedType,
             @NonNull MockUp<?> fake, @Nullable byte[] realClassCode) {
         this.realClass = classToFake;
@@ -52,11 +98,17 @@ public final class FakeClassSetup {
         registerFakeClassAndItsStates();
     }
 
+    /**
+     * Collect fake methods.
+     */
     private void collectFakeMethods() {
         Class<?> fakeClass = fake.getClass();
         new FakeMethodCollector(fakeMethods).collectFakeMethods(fakeClass);
     }
 
+    /**
+     * Register fake class and its states.
+     */
     private void registerFakeClassAndItsStates() {
         fakeMethods.registerFakeStates(fake, forStartupFake);
 
@@ -69,6 +121,9 @@ public final class FakeClassSetup {
         }
     }
 
+    /**
+     * Redefine methods in generated class.
+     */
     void redefineMethodsInGeneratedClass() {
         byte[] modifiedClassFile = modifyRealClass(realClass);
 
@@ -77,6 +132,9 @@ public final class FakeClassSetup {
         }
     }
 
+    /**
+     * Redefine methods.
+     */
     public void redefineMethods() {
         @Nullable
         Class<?> classToModify = realClass;
@@ -95,6 +153,14 @@ public final class FakeClassSetup {
 
     }
 
+    /**
+     * Modify real class.
+     *
+     * @param classToModify
+     *            the class to modify
+     *
+     * @return the byte[]
+     */
     @Nullable
     private byte[] modifyRealClass(@NonNull Class<?> classToModify) {
         if (rcReader == null) {
@@ -107,11 +173,27 @@ public final class FakeClassSetup {
         return modifier.wasModified() ? modifier.toByteArray() : null;
     }
 
+    /**
+     * Create class modifier.
+     *
+     * @param cr
+     *            the cr
+     *
+     * @return the base class modifier
+     */
     @NonNull
     BaseClassModifier createClassModifier(@NonNull ClassReader cr) {
         return new FakedClassModifier(cr, realClass, fake, fakeMethods);
     }
 
+    /**
+     * Apply class modifications.
+     *
+     * @param classToModify
+     *            the class to modify
+     * @param modifiedClassFile
+     *            the modified class file
+     */
     void applyClassModifications(@NonNull Class<?> classToModify, @NonNull byte[] modifiedClassFile) {
         ClassDefinition classDef = new ClassDefinition(classToModify, modifiedClassFile);
         Startup.redefineMethods(classDef);

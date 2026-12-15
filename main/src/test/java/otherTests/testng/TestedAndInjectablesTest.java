@@ -22,73 +22,137 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+/**
+ * The Class TestedAndInjectablesTest.
+ */
 public final class TestedAndInjectablesTest {
+    /**
+     * The Class UtilityClass.
+     */
     static final class UtilityClass {
+        /** The name. */
         String name;
+        /** The collaborator1. */
         Collaborator collaborator1;
+        /** The collaborator2. */
         Collaborator collaborator2;
+
+        /**
+         * Instantiates a new utility class.
+         */
+        UtilityClass() {
+        }
     }
 
+    /**
+     * The Class Collaborator.
+     */
     static class Collaborator {
+        /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
+         * Do something.
+         */
         void doSomething() {
         }
     }
 
+    /**
+     * The Class SUT.
+     */
     static class SUT {
+        /** The collaborator1. */
         final Collaborator collaborator1;
+        /** The collaborator2. */
         Collaborator collaborator2;
 
+        /**
+         * Instantiates a new sut.
+         *
+         * @param collaborator1
+         *            the collaborator1
+         */
         SUT(Collaborator collaborator1) {
             this.collaborator1 = collaborator1;
         }
 
+        /**
+         * Use collaborators.
+         */
         void useCollaborators() {
             collaborator1.doSomething();
             collaborator2.doSomething();
         }
     }
 
+    /** The util. */
     @Tested(availableDuringSetup = true)
     UtilityClass util;
+    /** The previous utility class instance. */
     UtilityClass previousUtilityClassInstance;
+    /** The util name. */
     @Injectable("util")
     String utilName;
 
+    /** The tested1. */
     @Tested
     SUT tested1;
+    /** The collaborator1. */
     @Injectable
     Collaborator collaborator1;
 
+    /** The tested2. */
     @Tested
     SUT tested2;
+    /** The tested3. */
     @Tested
     final SUT tested3 = new SUT(new Collaborator());
+    /** The tested4. */
     @Tested
     final SUT tested4 = null;
 
+    /** The first tested object. */
     SUT firstTestedObject;
+    /** The first mocked object. */
     Collaborator firstMockedObject;
 
+    /**
+     * Set up.
+     */
     @BeforeMethod
     public void setUp() {
         assertUtilObjectIsAvailable();
         tested2 = new SUT(new Collaborator());
     }
 
+    /**
+     * Assert util object is available.
+     */
     void assertUtilObjectIsAvailable() {
         assertNotNull(util);
         assertEquals(util.name, "util");
         assertSame(collaborator1, util.collaborator1);
     }
 
+    /**
+     * Tear down.
+     */
     @AfterMethod
     public void tearDown() {
         assertUtilObjectIsAvailable();
     }
 
+    /** The collaborator2. */
     @Injectable
     Collaborator collaborator2;
 
+    /**
+     * First test.
+     */
     @Test
     public void firstTest() {
         assertSame(collaborator1, util.collaborator1);
@@ -116,6 +180,12 @@ public final class TestedAndInjectablesTest {
         previousUtilityClassInstance = util;
     }
 
+    /**
+     * Assert states of tested objects.
+     *
+     * @param col2
+     *            the col2
+     */
     void assertStatesOfTestedObjects(Collaborator col2) {
         assertSame(tested1.collaborator1, collaborator1);
         assertSame(tested1.collaborator2, col2);
@@ -129,6 +199,9 @@ public final class TestedAndInjectablesTest {
         assertNull(tested4);
     }
 
+    /**
+     * Second test.
+     */
     @Test(dependsOnMethods = "firstTest")
     public void secondTest() {
         assertSame(collaborator1, util.collaborator1);
@@ -141,9 +214,22 @@ public final class TestedAndInjectablesTest {
         assertNotSame(util, previousUtilityClassInstance);
     }
 
+    /** The mock. */
     @Injectable
     Callable<String> mock;
 
+    /**
+     * Instantiates a new tested and injectables test.
+     */
+    public TestedAndInjectablesTest() {
+    }
+
+    /**
+     * Record and verify expectations on mocked interface.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     public void recordAndVerifyExpectationsOnMockedInterface() throws Exception {
         new Expectations() {

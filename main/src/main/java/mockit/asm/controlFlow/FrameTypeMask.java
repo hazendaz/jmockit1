@@ -5,6 +5,9 @@
  */
 package mockit.asm.controlFlow;
 
+/**
+ * The Interface FrameTypeMask.
+ */
 public interface FrameTypeMask {
     /**
      * Mask to get the dimension of a frame type. This dimension is a signed integer between -8 and 7.

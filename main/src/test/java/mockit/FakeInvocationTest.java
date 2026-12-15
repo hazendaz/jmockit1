@@ -94,6 +94,12 @@ final class FakeInvocationTest {
     static final class FakeMethods extends MockUp<Collaborator> {
 
         /**
+         * Instantiates a new fake methods.
+         */
+        FakeMethods() {
+        }
+
+        /**
          * Static method.
          *
          * @param context
@@ -126,6 +132,12 @@ final class FakeInvocationTest {
     }
 
     /**
+     * Instantiates a new fake invocation test.
+     */
+    FakeInvocationTest() {
+    }
+
+    /**
      * Fake methods for methods without parameters.
      */
     @Test
@@ -141,6 +153,14 @@ final class FakeInvocationTest {
     @Test
     void instanceFakeMethodForStaticMethod() {
         new MockUp<Collaborator>() {
+            /**
+             * Static method.
+             *
+             * @param context
+             *            the context
+             *
+             * @return true, if successful
+             */
             @Mock
             boolean staticMethod(Invocation context) {
                 assertNull(context.getInvokedInstance());
@@ -159,8 +179,17 @@ final class FakeInvocationTest {
     @Test
     void fakeMethodsWithInvocationParameter() {
         new MockUp<Collaborator>() {
+            /** The instantiated. */
             Collaborator instantiated;
 
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             */
             @Mock
             void $init(Invocation inv, int i) {
                 assertNotNull(inv.getInvokedInstance());
@@ -168,6 +197,20 @@ final class FakeInvocationTest {
                 instantiated = inv.getInvokedInstance();
             }
 
+            /**
+             * Do something.
+             *
+             * @param inv
+             *            the inv
+             * @param b
+             *            the b
+             * @param array
+             *            the array
+             * @param s
+             *            the s
+             *
+             * @return the string
+             */
             @Mock
             String doSomething(Invocation inv, boolean b, int[] array, String s) {
                 assertNotNull(inv);
@@ -194,6 +237,12 @@ final class FakeInvocationTest {
 
         /** The faked instance. */
         Collaborator fakedInstance;
+
+        /**
+         * Instantiates a new fake methods with parameters.
+         */
+        FakeMethodsWithParameters() {
+        }
 
         /**
          * $init.
@@ -251,6 +300,18 @@ final class FakeInvocationTest {
     @Test
     void useOfContextParametersForJREMethods() throws Exception {
         new MockUp<Runtime>() {
+            /**
+             * Exec.
+             *
+             * @param inv
+             *            the inv
+             * @param command
+             *            the command
+             * @param envp
+             *            the envp
+             *
+             * @return the process
+             */
             @Mock
             Process exec(Invocation inv, String command, String[] envp) {
                 assertSame(Runtime.getRuntime(), inv.getInvokedInstance());
@@ -268,6 +329,13 @@ final class FakeInvocationTest {
      * The Class FakeByMethodNameOnly.
      */
     public static final class FakeByMethodNameOnly extends MockUp<Collaborator> {
+
+        /**
+         * Instantiates a new fake by method name only.
+         */
+        private FakeByMethodNameOnly() {
+            // Do not allow 'public' instantiation.
+        }
 
         /**
          * Do something.
@@ -303,6 +371,14 @@ final class FakeInvocationTest {
     @Test
     void fakeMethodByNameOnly_usingAnonymousFake() {
         new MockUp<Collaborator>() {
+            /**
+             * Do something.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the string
+             */
             @Mock
             String doSomething(Invocation inv) {
                 Object[] args = inv.getInvokedArguments();
@@ -320,6 +396,12 @@ final class FakeInvocationTest {
      * The Class PublicFakeForConstructorUsingInvocation.
      */
     public static final class PublicFakeForConstructorUsingInvocation extends MockUp<Collaborator> {
+
+        /**
+         * Instantiates a new public fake for constructor using invocation.
+         */
+        public PublicFakeForConstructorUsingInvocation() {
+        }
 
         /**
          * $init.

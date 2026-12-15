@@ -62,16 +62,22 @@ public final class ClassWriter extends ClassVisitor {
     @NonNegative
     private int superNameItemIndex;
 
+    /** The attribute writers. */
     @NonNull
     private final List<AttributeWriter> attributeWriters;
+    /** The bootstrap methods writer. */
     @Nullable
     final BootstrapMethodsWriter bootstrapMethodsWriter;
+    /** The interface writer. */
     @Nullable
     private InterfaceWriter interfaceWriter;
+    /** The inner classes writer. */
     @Nullable
     private InnerClassesWriter innerClassesWriter;
+    /** The fields. */
     @NonNull
     private final List<FieldVisitor> fields;
+    /** The methods. */
     @NonNull
     private final List<MethodWriter> methods;
 
@@ -113,10 +119,20 @@ public final class ClassWriter extends ClassVisitor {
         methods = new ArrayList<>();
     }
 
+    /**
+     * Gets the class version.
+     *
+     * @return the class version
+     */
     public int getClassVersion() {
         return classVersion;
     }
 
+    /**
+     * Gets the internal class name.
+     *
+     * @return the internal class name
+     */
     public String getInternalClassName() {
         return thisName;
     }
@@ -144,24 +160,50 @@ public final class ClassWriter extends ClassVisitor {
         }
     }
 
+    /**
+     * Create interface writer if applicable.
+     *
+     * @param interfaces
+     *            the interfaces
+     */
     private void createInterfaceWriterIfApplicable(@NonNull String[] interfaces) {
         if (interfaces.length > 0) {
             interfaceWriter = new InterfaceWriter(cp, interfaces);
         }
     }
 
+    /**
+     * Create signature writer if applicable.
+     *
+     * @param signature
+     *            the signature
+     */
     private void createSignatureWriterIfApplicable(@Nullable String signature) {
         if (signature != null) {
             attributeWriters.add(new SignatureWriter(cp, signature));
         }
     }
 
+    /**
+     * Create source file writer if applicable.
+     *
+     * @param sourceFileName
+     *            the source file name
+     */
     private void createSourceFileWriterIfApplicable(@Nullable String sourceFileName) {
         if (sourceFileName != null) {
             attributeWriters.add(new SourceFileWriter(cp, sourceFileName));
         }
     }
 
+    /**
+     * Create nest writers if applicable.
+     *
+     * @param hostClassName
+     *            the host class name
+     * @param memberClassNames
+     *            the member class names
+     */
     private void createNestWritersIfApplicable(@Nullable String hostClassName, @Nullable String[] memberClassNames) {
         if (hostClassName != null) {
             attributeWriters.add(new NestHostWriter(cp, hostClassName));
@@ -170,6 +212,12 @@ public final class ClassWriter extends ClassVisitor {
         }
     }
 
+    /**
+     * Create permitted subclasses writer if applicable.
+     *
+     * @param permittedSubclasses
+     *            the permitted subclasses
+     */
     private void createPermittedSubclassesWriterIfApplicable(@Nullable String[] permittedSubclasses) {
         if (permittedSubclasses != null) {
             attributeWriters.add(new PermittedSubclassesWriter(cp, permittedSubclasses));
@@ -225,6 +273,11 @@ public final class ClassWriter extends ClassVisitor {
         return out.getData();
     }
 
+    /**
+     * Gets the bytecode size.
+     *
+     * @return the bytecode size
+     */
     @NonNegative
     private int getBytecodeSize() {
         int size = 24 + getMarkerAttributesSize() + getFieldsSize() + getMethodsSize();
@@ -240,6 +293,11 @@ public final class ClassWriter extends ClassVisitor {
         return size + getAnnotationsSize() + cp.getSize();
     }
 
+    /**
+     * Gets the fields size.
+     *
+     * @return the fields size
+     */
     @NonNegative
     private int getFieldsSize() {
         int size = 0;
@@ -251,6 +309,11 @@ public final class ClassWriter extends ClassVisitor {
         return size;
     }
 
+    /**
+     * Gets the methods size.
+     *
+     * @return the methods size
+     */
     @NonNegative
     private int getMethodsSize() {
         int size = 0;
@@ -262,6 +325,12 @@ public final class ClassWriter extends ClassVisitor {
         return size;
     }
 
+    /**
+     * Put class attributes.
+     *
+     * @param out
+     *            the out
+     */
     private void putClassAttributes(@NonNull ByteVector out) {
         out.putInt(0xCAFEBABE).putInt(classVersion);
         cp.put(out);
@@ -288,6 +357,11 @@ public final class ClassWriter extends ClassVisitor {
         putMarkerAttributes(out);
     }
 
+    /**
+     * Gets the attribute count.
+     *
+     * @return the attribute count
+     */
     @NonNegative
     private int getAttributeCount() {
         int attributeCount = getMarkerAttributeCount() + attributeWriters.size();
@@ -299,6 +373,20 @@ public final class ClassWriter extends ClassVisitor {
         return attributeCount;
     }
 
+    /**
+     * Add invoke dynamic reference.
+     *
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param bsm
+     *            the bsm
+     * @param bsmArgs
+     *            the bsm args
+     *
+     * @return the dynamic item
+     */
     @NonNull
     public DynamicItem addInvokeDynamicReference(@NonNull String name, @NonNull String desc, @NonNull MethodHandle bsm,
             @NonNull Object... bsmArgs) {
@@ -306,6 +394,11 @@ public final class ClassWriter extends ClassVisitor {
         return bootstrapMethodsWriter.addInvokeDynamicReference(name, desc, bsm, bsmArgs);
     }
 
+    /**
+     * Checks if is java6 or newer.
+     *
+     * @return true, if successful
+     */
     public boolean isJava6OrNewer() {
         return classVersion >= ClassVersion.V6;
     }

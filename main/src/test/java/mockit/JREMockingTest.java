@@ -100,6 +100,16 @@ class JREMockingTest {
         final Calendar calCST = new GregorianCalendar(2010, Calendar.MAY, 15);
         final TimeZone tzCST = TimeZone.getTimeZone("CST");
         new MockUp<Calendar>() {
+            /**
+             * Get instance.
+             *
+             * @param inv
+             *            the inv
+             * @param tz
+             *            the tz
+             *
+             * @return the calendar
+             */
             @Mock
             Calendar getInstance(Invocation inv, TimeZone tz) {
                 return tz == tzCST ? calCST : inv.<Calendar> proceed();
@@ -164,6 +174,12 @@ class JREMockingTest {
     /** The writer. */
     @Injectable
     Writer writer;
+
+    /**
+     * Instantiates a new jre mocking test.
+     */
+    JREMockingTest() {
+    }
 
     /**
      * Dynamic mocking of file output stream through mock field.

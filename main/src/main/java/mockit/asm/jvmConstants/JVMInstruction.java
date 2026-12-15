@@ -37,23 +37,41 @@ public final class JVMInstruction {
      * as LDC and IINC.
      */
     public interface InstructionType {
+        /** The noarg. */
         int NOARG = 0; // instructions without any argument
+        /** The sbyte. */
         int SBYTE = 1; // instructions with a signed byte argument
+        /** The short. */
         int SHORT = 2; // instructions with a signed short argument
+        /** The var. */
         int VAR = 3; // instructions with a local variable index argument
+        /** The implvar. */
         int IMPLVAR = 4; // instructions with an implicit local variable index argument
+        /** The type insn. */
         int TYPE_INSN = 5; // instructions with a type descriptor argument
+        /** The fieldormeth. */
         int FIELDORMETH = 6; // field and method invocations instructions
+        /** The itfmeth. */
         int ITFMETH = 7; // INVOKEINTERFACE/INVOKEDYNAMIC instruction
+        /** The indymeth. */
         int INDYMETH = 8; // INVOKEDYNAMIC instruction
+        /** The label. */
         int LABEL = 9; // instructions with a 2 bytes bytecode offset label
+        /** The labelw. */
         int LABELW = 10; // instructions with a 4 bytes bytecode offset label
+        /** The ldc insn. */
         int LDC_INSN = 11; // the LDC instruction
+        /** The ldcw insn. */
         int LDCW_INSN = 12; // the LDC_W and LDC2_W instructions
+        /** The iinc insn. */
         int IINC_INSN = 13; // the IINC instruction
+        /** The tabl insn. */
         int TABL_INSN = 14; // the TABLESWITCH instruction
+        /** The look insn. */
         int LOOK_INSN = 15; // the LOOKUPSWITCH instruction
+        /** The mana insn. */
         int MANA_INSN = 16; // the MULTIANEWARRAY instruction
+        /** The wide insn. */
         int WIDE_INSN = 17; // the WIDE instruction
     }
 
@@ -77,6 +95,9 @@ public final class JVMInstruction {
         TYPE = types;
     }
 
+    /**
+     * Instantiates a new jvm instruction.
+     */
     private JVMInstruction() {
     }
 }

@@ -18,16 +18,38 @@ import java.lang.reflect.Field;
 import mockit.Tested;
 import mockit.internal.util.TypeConversion;
 
+/**
+ * The Class TestedField.
+ */
 final class TestedField extends TestedObject {
+    /** The tested field. */
     @NonNull
     private final Field testedField;
 
+    /**
+     * Instantiates a new tested field.
+     *
+     * @param injectionState
+     *            the injection state
+     * @param field
+     *            the field
+     * @param metadata
+     *            the metadata
+     */
     TestedField(@NonNull InjectionState injectionState, @NonNull Field field, @NonNull Tested metadata) {
         super(injectionState, metadata, field.getDeclaringClass(), field.getName(), field.getGenericType(),
                 field.getType());
         testedField = field;
     }
 
+    /**
+     * Is from base class.
+     *
+     * @param testClass
+     *            the test class
+     *
+     * @return true, if successful
+     */
     boolean isFromBaseClass(@NonNull Class<?> testClass) {
         return testedField.getDeclaringClass() != testClass;
     }

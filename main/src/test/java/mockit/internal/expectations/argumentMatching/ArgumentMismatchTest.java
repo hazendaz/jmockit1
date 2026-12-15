@@ -12,8 +12,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ArgumentMismatchTest.
+ */
 final class ArgumentMismatchTest {
 
+    /**
+     * Instantiates a new argument mismatch test.
+     */
+    ArgumentMismatchTest() {
+    }
+
+    /**
+     * Append null value.
+     */
     @Test
     void appendNullValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -21,6 +33,9 @@ final class ArgumentMismatchTest {
         assertEquals("null", mismatch.toString());
     }
 
+    /**
+     * Append string value.
+     */
     @Test
     void appendStringValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -28,6 +43,9 @@ final class ArgumentMismatchTest {
         assertEquals("\"hello\"", mismatch.toString());
     }
 
+    /**
+     * Append string with escaped quote.
+     */
     @Test
     void appendStringWithEscapedQuote() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -35,6 +53,9 @@ final class ArgumentMismatchTest {
         assertEquals("\"say \\\"hi\\\"\"", mismatch.toString());
     }
 
+    /**
+     * Append string with tab and newline.
+     */
     @Test
     void appendStringWithTabAndNewline() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -42,6 +63,9 @@ final class ArgumentMismatchTest {
         assertEquals("\"a\\tb\\nc\"", mismatch.toString());
     }
 
+    /**
+     * Append string with carriage return.
+     */
     @Test
     void appendStringWithCarriageReturn() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -49,6 +73,9 @@ final class ArgumentMismatchTest {
         assertEquals("\"a\\rb\"", mismatch.toString());
     }
 
+    /**
+     * Append char value.
+     */
     @Test
     void appendCharValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -56,6 +83,9 @@ final class ArgumentMismatchTest {
         assertEquals("'x'", mismatch.toString());
     }
 
+    /**
+     * Append char value with escaped single quote.
+     */
     @Test
     void appendCharValueWithEscapedSingleQuote() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -63,6 +93,9 @@ final class ArgumentMismatchTest {
         assertEquals("'\\''", mismatch.toString());
     }
 
+    /**
+     * Append byte value.
+     */
     @Test
     void appendByteValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -70,6 +103,9 @@ final class ArgumentMismatchTest {
         assertEquals("42b", mismatch.toString());
     }
 
+    /**
+     * Append short value.
+     */
     @Test
     void appendShortValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -77,6 +113,9 @@ final class ArgumentMismatchTest {
         assertEquals("100s", mismatch.toString());
     }
 
+    /**
+     * Append long value.
+     */
     @Test
     void appendLongValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -84,6 +123,9 @@ final class ArgumentMismatchTest {
         assertEquals("123L", mismatch.toString());
     }
 
+    /**
+     * Append float value.
+     */
     @Test
     void appendFloatValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -91,6 +133,9 @@ final class ArgumentMismatchTest {
         assertEquals("1.5F", mismatch.toString());
     }
 
+    /**
+     * Append int value.
+     */
     @Test
     void appendIntValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -98,6 +143,9 @@ final class ArgumentMismatchTest {
         assertEquals("42", mismatch.toString());
     }
 
+    /**
+     * Append double value.
+     */
     @Test
     void appendDoubleValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -105,6 +153,9 @@ final class ArgumentMismatchTest {
         assertEquals("3.14", mismatch.toString());
     }
 
+    /**
+     * Append boolean value.
+     */
     @Test
     void appendBooleanValue() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -112,6 +163,9 @@ final class ArgumentMismatchTest {
         assertEquals("true", mismatch.toString());
     }
 
+    /**
+     * Append int array.
+     */
     @Test
     void appendIntArray() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -119,6 +173,9 @@ final class ArgumentMismatchTest {
         assertEquals("[1, 2, 3]", mismatch.toString());
     }
 
+    /**
+     * Append object array.
+     */
     @Test
     void appendObjectArray() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -126,6 +183,9 @@ final class ArgumentMismatchTest {
         assertEquals("[\"a\", \"b\"]", mismatch.toString());
     }
 
+    /**
+     * Append object with custom to string.
+     */
     @Test
     void appendObjectWithCustomToString() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -138,6 +198,9 @@ final class ArgumentMismatchTest {
         assertEquals("\"custom\"", mismatch.toString());
     }
 
+    /**
+     * Append object with empty to string.
+     */
     @Test
     void appendObjectWithEmptyToString() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -152,6 +215,9 @@ final class ArgumentMismatchTest {
         assertTrue(result.contains("Object@") || result.startsWith("mockit"));
     }
 
+    /**
+     * Append multiple values array.
+     */
     @Test
     void appendMultipleValuesArray() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -159,6 +225,9 @@ final class ArgumentMismatchTest {
         assertEquals("\"hello\", 42", mismatch.toString());
     }
 
+    /**
+     * Append formatted with matcher.
+     */
     @Test
     void appendFormattedWithMatcher() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -169,6 +238,9 @@ final class ArgumentMismatchTest {
         assertTrue(result.contains("hello"));
     }
 
+    /**
+     * Append formatted with null matcher.
+     */
     @Test
     void appendFormattedWithNullMatcher() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -176,12 +248,18 @@ final class ArgumentMismatchTest {
         assertEquals("\"hello\"", mismatch.toString());
     }
 
+    /**
+     * Gets the parameter type is null by default.
+     */
     @Test
     void getParameterTypeIsNullByDefault() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
         assertNull(mismatch.getParameterType());
     }
 
+    /**
+     * Gets the parameter type after append formatted with matcher.
+     */
     @Test
     void getParameterTypeAfterAppendFormattedWithMatcher() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -190,6 +268,9 @@ final class ArgumentMismatchTest {
         assertEquals("java.lang.String", mismatch.getParameterType());
     }
 
+    /**
+     * Append char.
+     */
     @Test
     void appendChar() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -197,6 +278,9 @@ final class ArgumentMismatchTest {
         assertEquals("A", mismatch.toString());
     }
 
+    /**
+     * Append int.
+     */
     @Test
     void appendInt() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -204,6 +288,9 @@ final class ArgumentMismatchTest {
         assertEquals("99", mismatch.toString());
     }
 
+    /**
+     * Append double.
+     */
     @Test
     void appendDouble() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -211,6 +298,9 @@ final class ArgumentMismatchTest {
         assertEquals("2.718", mismatch.toString());
     }
 
+    /**
+     * Append char sequence.
+     */
     @Test
     void appendCharSequence() {
         ArgumentMismatch mismatch = new ArgumentMismatch();
@@ -218,6 +308,9 @@ final class ArgumentMismatchTest {
         assertEquals("test", mismatch.toString());
     }
 
+    /**
+     * Append null char sequence.
+     */
     @Test
     void appendNullCharSequence() {
         ArgumentMismatch mismatch = new ArgumentMismatch();

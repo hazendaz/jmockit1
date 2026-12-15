@@ -83,6 +83,12 @@ class MockedEnumsTest {
     }
 
     /**
+     * Instantiates a new mocked enums test.
+     */
+    MockedEnumsTest() {
+    }
+
+    /**
      * One enum being mocked must not affect other enums.
      *
      * @param e

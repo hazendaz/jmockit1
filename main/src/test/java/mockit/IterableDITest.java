@@ -107,12 +107,24 @@ class IterableDITest {
      * The Class Dependency.
      */
     static class Dependency {
+
+        /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
     }
 
     /**
      * The Class SubDependency.
      */
     static class SubDependency extends Dependency {
+
+        /**
+         * Instantiates a new sub dependency.
+         */
+        SubDependency() {
+        }
     }
 
     /**
@@ -126,6 +138,12 @@ class IterableDITest {
 
         /** The names. */
         Set<String> names;
+
+        /**
+         * Instantiates a new tested class with injected list.
+         */
+        TestedClassWithInjectedList() {
+        }
     }
 
     /** The tested 2. */
@@ -135,6 +153,12 @@ class IterableDITest {
     /** The dependency. */
     @Injectable
     Dependency dependency;
+
+    /**
+     * Instantiates a new iterable di test.
+     */
+    IterableDITest() {
+    }
 
     /**
      * Inject mocked instance into list.

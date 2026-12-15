@@ -11,11 +11,25 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class NormalTypeTableItem.
+ */
 final class NormalTypeTableItem extends TypeTableItem {
+    /**
+     * Instantiates a new normal type table item.
+     */
     NormalTypeTableItem() {
         type = NORMAL;
     }
 
+    /**
+     * Instantiates a new normal type table item.
+     *
+     * @param index
+     *            the index
+     * @param item
+     *            the item
+     */
     NormalTypeTableItem(@NonNegative int index, @NonNull NormalTypeTableItem item) {
         super(index, item);
     }

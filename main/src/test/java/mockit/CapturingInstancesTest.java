@@ -39,6 +39,12 @@ class CapturingInstancesTest {
      * The Class Service1Impl.
      */
     static final class Service1Impl implements Service1 {
+        /**
+         * Instantiates a new service1 impl.
+         */
+        Service1Impl() {
+        }
+
         @Override
         public int doSomething() {
             return 1;
@@ -63,6 +69,12 @@ class CapturingInstancesTest {
 
         /** The observable. */
         Observable observable;
+
+        /**
+         * Instantiates a new tested unit.
+         */
+        public TestedUnit() {
+        }
 
         /**
          * Business operation.
@@ -95,6 +107,12 @@ class CapturingInstancesTest {
     /** The service. */
     @Capturing
     Service1 service;
+
+    /**
+     * Instantiates a new capturing instances test.
+     */
+    CapturingInstancesTest() {
+    }
 
     /**
      * Capture service instances created by tested constructor.
@@ -160,6 +178,12 @@ class CapturingInstancesTest {
      */
     static class Base {
         /**
+         * Instantiates a new base.
+         */
+        Base() {
+        }
+
+        /**
          * Do something.
          *
          * @return true, if successful
@@ -173,6 +197,12 @@ class CapturingInstancesTest {
      * The Class Derived.
      */
     static final class Derived extends Base {
+        /**
+         * Instantiates a new derived.
+         */
+        Derived() {
+        }
+
         /**
          * Do something else.
          *

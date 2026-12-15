@@ -32,6 +32,12 @@ final class FakingBaseTypesTest {
      */
     static class BeforeClassBaseAction {
         /**
+         * Instantiates a new before class base action.
+         */
+        BeforeClassBaseAction() {
+        }
+
+        /**
          * Perform.
          *
          * @return the int
@@ -45,6 +51,12 @@ final class FakingBaseTypesTest {
      * The Class BeforeClassAction.
      */
     static class BeforeClassAction extends BeforeClassBaseAction {
+        /**
+         * Instantiates a new before class action.
+         */
+        BeforeClassAction() {
+        }
+
         @Override
         protected int perform() {
             return 12;
@@ -60,6 +72,11 @@ final class FakingBaseTypesTest {
     @BeforeAll
     static <T extends BeforeClassBaseAction> void applyFakeForAllTests() {
         new MockUp<T>() {
+            /**
+             * Perform.
+             *
+             * @return the int
+             */
             @Mock
             int perform() {
                 return 34;
@@ -96,6 +113,12 @@ final class FakingBaseTypesTest {
      * The Class BeforeAction.
      */
     static class BeforeAction implements IBeforeAction {
+        /**
+         * Instantiates a new before action.
+         */
+        BeforeAction() {
+        }
+
         @Override
         public int perform() {
             return 123;
@@ -111,6 +134,11 @@ final class FakingBaseTypesTest {
     @BeforeEach
     <T extends IBeforeAction> void applyFakeForEachTest() {
         new MockUp<T>() {
+            /**
+             * Perform.
+             *
+             * @return the int
+             */
             @Mock
             int perform() {
                 return 56;
@@ -154,6 +182,12 @@ final class FakingBaseTypesTest {
      * The Class ActionImpl1.
      */
     public static class ActionImpl1 implements IAction {
+        /**
+         * Instantiates a new action impl1.
+         */
+        public ActionImpl1() {
+        }
+
         @Override
         public int perform(int i) {
             return i - 1;
@@ -169,6 +203,12 @@ final class FakingBaseTypesTest {
      * The Class ActionImpl2.
      */
     static final class ActionImpl2 implements IAction {
+        /**
+         * Instantiates a new action impl2.
+         */
+        ActionImpl2() {
+        }
+
         @Override
         public int perform(int i) {
             return i - 2;
@@ -194,6 +234,14 @@ final class FakingBaseTypesTest {
         actionI = new ActionImpl1();
 
         new MockUp<T>() {
+            /**
+             * Perform.
+             *
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int perform(int i) {
                 return i + 1;
@@ -227,6 +275,12 @@ final class FakingBaseTypesTest {
      *            the generic type
      */
     public static final class FakeTestInterface<T extends TestInterface> extends MockUp<T> {
+
+        /**
+         * Instantiates a new fake test interface.
+         */
+        public FakeTestInterface() {
+        }
 
         /**
          * Gets the data.
@@ -274,6 +328,12 @@ final class FakingBaseTypesTest {
     public abstract static class BaseAction {
 
         /**
+         * Instantiates a new base action.
+         */
+        public BaseAction() {
+        }
+
+        /**
          * Perform.
          *
          * @param i
@@ -306,6 +366,12 @@ final class FakingBaseTypesTest {
      * The Class ConcreteAction1.
      */
     static final class ConcreteAction1 extends BaseAction {
+        /**
+         * Instantiates a new concrete action1.
+         */
+        ConcreteAction1() {
+        }
+
         @Override
         public int perform(int i) {
             return i - 1;
@@ -316,6 +382,12 @@ final class FakingBaseTypesTest {
      * The Class ConcreteAction2.
      */
     static class ConcreteAction2 extends BaseAction {
+        /**
+         * Instantiates a new concrete action2.
+         */
+        ConcreteAction2() {
+        }
+
         @Override
         protected int perform(int i) {
             return i - 2;
@@ -336,6 +408,12 @@ final class FakingBaseTypesTest {
      * The Class ConcreteAction3.
      */
     static class ConcreteAction3 extends ConcreteAction2 {
+        /**
+         * Instantiates a new concrete action3.
+         */
+        ConcreteAction3() {
+        }
+
         @Override
         public int perform(int i) {
             return i - 3;
@@ -356,6 +434,12 @@ final class FakingBaseTypesTest {
     BaseAction actionB;
 
     /**
+     * Instantiates a new faking base types test.
+     */
+    FakingBaseTypesTest() {
+    }
+
+    /**
      * Test 4 fake concrete subclasses using anonymous fake.
      *
      * @param <T>
@@ -366,11 +450,24 @@ final class FakingBaseTypesTest {
         actionB = new ConcreteAction1();
 
         new MockUp<T>() {
+            /**
+             * Perform.
+             *
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int perform(int i) {
                 return i + 1;
             }
 
+            /**
+             * To be faked as well.
+             *
+             * @return the int
+             */
             @Mock
             int toBeFakedAsWell() {
                 return 123;
@@ -420,6 +517,12 @@ final class FakingBaseTypesTest {
     static final class FakeInterface<T extends IAction> extends MockUp<T> {
 
         /**
+         * Instantiates a new fake interface.
+         */
+        FakeInterface() {
+        }
+
+        /**
          * Perform.
          *
          * @param i
@@ -452,6 +555,12 @@ final class FakingBaseTypesTest {
      *            the generic type
      */
     static final class FakeBaseClass<T extends BaseAction> extends MockUp<T> {
+
+        /**
+         * Instantiates a new fake base class.
+         */
+        FakeBaseClass() {
+        }
 
         /**
          * Perform.
@@ -528,6 +637,14 @@ final class FakingBaseTypesTest {
         };
 
         new MockUp<M>() {
+            /**
+             * Perform.
+             *
+             * @param n
+             *            the n
+             *
+             * @return the number
+             */
             @Mock
             Number perform(Number n) {
                 return n.intValue() - 1;
@@ -556,6 +673,14 @@ final class FakingBaseTypesTest {
     @Test
     <R extends Readable> void test8_excludeJREClassesFromFakingForSafety() throws Exception {
         new MockUp<R>() {
+            /**
+             * Read.
+             *
+             * @param cb
+             *            the cb
+             *
+             * @return the int
+             */
             @Mock
             int read(CharBuffer cb) {
                 return 123;

@@ -20,8 +20,18 @@ import mockit.asm.methods.MethodWriter;
 import mockit.internal.util.ClassNaming;
 import mockit.internal.util.VisitInterruptedException;
 
+/**
+ * The Class ExpectationsTransformer.
+ */
 public final class ExpectationsTransformer implements ClassFileTransformer {
+    /** The base classes. */
     private static final String BASE_CLASSES = "mockit/Expectations mockit/Verifications mockit/VerificationsInOrder mockit/FullVerifications";
+
+    /**
+     * Instantiates a new expectations transformer.
+     */
+    public ExpectationsTransformer() {
+    }
 
     @Nullable
     @Override
@@ -46,11 +56,29 @@ public final class ExpectationsTransformer implements ClassFileTransformer {
         return null;
     }
 
+    /**
+     * Is j mockit class.
+     *
+     * @param classDesc
+     *            the class desc
+     *
+     * @return true, if successful
+     */
     private static boolean isJMockitClass(@NonNull String classDesc) {
         return classDesc.startsWith("mockit/") && (classDesc.startsWith("mockit/internal/")
                 || classDesc.startsWith("mockit/coverage/") || classDesc.startsWith("mockit/integration/"));
     }
 
+    /**
+     * Modify invocations subclass.
+     *
+     * @param cr
+     *            the cr
+     * @param classDesc
+     *            the class desc
+     *
+     * @return the byte[]
+     */
     @Nullable
     private static byte[] modifyInvocationsSubclass(@NonNull ClassReader cr, @NonNull final String classDesc) {
         ClassWriter cw = new ClassWriter(cr);

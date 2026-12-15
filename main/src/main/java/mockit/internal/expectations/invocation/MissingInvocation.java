@@ -11,8 +11,15 @@ import edu.umd.cs.findbugs.annotations.NonNull;
  * Thrown to indicate that one or more expected invocations still had not occurred by the end of the test.
  */
 public final class MissingInvocation extends Error {
+    /** The serial version uid. */
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Instantiates a new missing invocation.
+     *
+     * @param detailMessage
+     *            the detail message
+     */
     public MissingInvocation(@NonNull String detailMessage) {
         super(detailMessage);
     }

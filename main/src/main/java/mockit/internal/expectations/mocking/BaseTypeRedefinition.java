@@ -38,46 +38,89 @@ import mockit.internal.state.TestRun;
 import mockit.internal.util.ClassLoad;
 import mockit.internal.util.VisitInterruptedException;
 
+/**
+ * The Class BaseTypeRedefinition.
+ */
 class BaseTypeRedefinition {
+    /** The class definitions. */
     private static final ClassDefinition[] CLASS_DEFINITIONS = {};
 
+    /**
+     * The Class MockedClass.
+     */
     private static final class MockedClass {
+        /** The instance factory. */
         @Nullable
         final InstanceFactory instanceFactory;
+        /** The mocked class definitions. */
         @NonNull
         final ClassDefinition[] mockedClassDefinitions;
 
+        /**
+         * Instantiates a new mocked class.
+         *
+         * @param instanceFactory
+         *            the instance factory
+         * @param classDefinitions
+         *            the class definitions
+         */
         MockedClass(@Nullable InstanceFactory instanceFactory, @NonNull ClassDefinition[] classDefinitions) {
             this.instanceFactory = instanceFactory;
             mockedClassDefinitions = classDefinitions;
         }
 
+        /**
+         * Redefine classes.
+         */
         void redefineClasses() {
             TestRun.mockFixture().redefineClasses(mockedClassDefinitions);
         }
     }
 
+    /** The mocked classes. */
     @NonNull
     private static final Map<Integer, MockedClass> mockedClasses = new HashMap<>();
+    /** The mock implementations. */
     @NonNull
     private static final Map<Type, Class<?>> mockImplementations = new HashMap<>();
 
+    /** The target class. */
     Class<?> targetClass;
+    /** The type metadata. */
     @Nullable
     MockedType typeMetadata;
+    /** The instance factory. */
     @Nullable
     private InstanceFactory instanceFactory;
+    /** The mocked class definitions. */
     @Nullable
     private List<ClassDefinition> mockedClassDefinitions;
 
+    /**
+     * Instantiates a new base type redefinition.
+     */
     BaseTypeRedefinition() {
     }
 
+    /**
+     * Instantiates a new base type redefinition.
+     *
+     * @param typeMetadata
+     *            the type metadata
+     */
     BaseTypeRedefinition(@NonNull MockedType typeMetadata) {
         targetClass = typeMetadata.getClassType();
         this.typeMetadata = typeMetadata;
     }
 
+    /**
+     * Redefine type.
+     *
+     * @param typeToMock
+     *            the type to mock
+     *
+     * @return the instance factory
+     */
     @Nullable
     final InstanceFactory redefineType(@NonNull Type typeToMock) {
         if (targetClass == TypeVariable.class || targetClass.isInterface()) {
@@ -97,6 +140,12 @@ class BaseTypeRedefinition {
         return instanceFactory;
     }
 
+    /**
+     * Create mocked interface implementation and instance factory.
+     *
+     * @param interfaceToMock
+     *            the interface to mock
+     */
     private void createMockedInterfaceImplementationAndInstanceFactory(@NonNull Type interfaceToMock) {
         Class<?> mockedInterface = interfaceToMock(interfaceToMock);
         Object mockedInstance;
@@ -111,6 +160,14 @@ class BaseTypeRedefinition {
         instanceFactory = new InterfaceInstanceFactory(mockedInstance);
     }
 
+    /**
+     * Interface to mock.
+     *
+     * @param typeToMock
+     *            the type to mock
+     *
+     * @return the class
+     */
     @Nullable
     private static Class<?> interfaceToMock(@NonNull Type typeToMock) {
         while (true) {
@@ -129,6 +186,14 @@ class BaseTypeRedefinition {
         }
     }
 
+    /**
+     * Create mock interface implementation using standard proxy.
+     *
+     * @param typeToMock
+     *            the type to mock
+     *
+     * @return the object
+     */
     @NonNull
     private Object createMockInterfaceImplementationUsingStandardProxy(@NonNull Type typeToMock) {
         ClassLoader loader = getClass().getClassLoader();
@@ -138,6 +203,14 @@ class BaseTypeRedefinition {
         return mockedInstance;
     }
 
+    /**
+     * Create mock interface implementation directly.
+     *
+     * @param interfaceToMock
+     *            the interface to mock
+     *
+     * @return the object
+     */
     @NonNull
     private Object createMockInterfaceImplementationDirectly(@NonNull Type interfaceToMock) {
         Class<?> previousMockImplementationClass = mockImplementations.get(interfaceToMock);
@@ -152,6 +225,12 @@ class BaseTypeRedefinition {
         return ConstructorReflection.newInstanceUsingDefaultConstructor(targetClass);
     }
 
+    /**
+     * Redefine class.
+     *
+     * @param realClass
+     *            the real class
+     */
     private void redefineClass(@NonNull Class<?> realClass) {
         ClassReader classReader = ClassFile.createReaderOrGetFromCache(realClass);
 
@@ -164,6 +243,16 @@ class BaseTypeRedefinition {
         redefineClass(realClass, classReader, modifier);
     }
 
+    /**
+     * Create class modifier.
+     *
+     * @param loader
+     *            the loader
+     * @param classReader
+     *            the class reader
+     *
+     * @return the mocked class modifier
+     */
     @NonNull
     private MockedClassModifier createClassModifier(@Nullable ClassLoader loader, @NonNull ClassReader classReader) {
         MockedClassModifier modifier = new MockedClassModifier(loader, classReader, typeMetadata);
@@ -171,9 +260,21 @@ class BaseTypeRedefinition {
         return modifier;
     }
 
+    /**
+     * Configure class modifier.
+     *
+     * @param modifier
+     *            the modifier
+     */
     void configureClassModifier(@NonNull MockedClassModifier modifier) {
     }
 
+    /**
+     * Generate new mock implementation class for interface.
+     *
+     * @param interfaceToMock
+     *            the interface to mock
+     */
     private void generateNewMockImplementationClassForInterface(@NonNull final Type interfaceToMock) {
         ImplementationClass<?> implementationGenerator = new ImplementationClass<>(interfaceToMock) {
             @NonNull
@@ -186,16 +287,35 @@ class BaseTypeRedefinition {
         targetClass = implementationGenerator.generateClass();
     }
 
+    /**
+     * Redefined implemented interfaces if running on java8.
+     *
+     * @param aClass
+     *            the a class
+     */
     private void redefinedImplementedInterfacesIfRunningOnJava8(@NonNull Class<?> aClass) {
         if (JAVA8) {
             redefineImplementedInterfaces(aClass.getInterfaces());
         }
     }
 
+    /**
+     * Redefine methods and constructors in target type.
+     *
+     * @return true, if successful
+     */
     final boolean redefineMethodsAndConstructorsInTargetType() {
         return redefineClassAndItsSuperClasses(targetClass);
     }
 
+    /**
+     * Redefine class and its super classes.
+     *
+     * @param realClass
+     *            the real class
+     *
+     * @return true, if successful
+     */
     private boolean redefineClassAndItsSuperClasses(@NonNull Class<?> realClass) {
         ClassLoader loader = realClass.getClassLoader();
         ClassReader classReader = ClassFile.createReaderOrGetFromCache(realClass);
@@ -223,6 +343,16 @@ class BaseTypeRedefinition {
         return redefined;
     }
 
+    /**
+     * Redefine class.
+     *
+     * @param realClass
+     *            the real class
+     * @param classReader
+     *            the class reader
+     * @param modifier
+     *            the modifier
+     */
     private void redefineClass(@NonNull Class<?> realClass, @NonNull ClassReader classReader,
             @NonNull MockedClassModifier modifier) {
         classReader.accept(modifier);
@@ -233,6 +363,14 @@ class BaseTypeRedefinition {
         }
     }
 
+    /**
+     * Apply class redefinition.
+     *
+     * @param realClass
+     *            the real class
+     * @param modifiedClass
+     *            the modified class
+     */
     void applyClassRedefinition(@NonNull Class<?> realClass, @NonNull byte[] modifiedClass) {
         ClassDefinition classDefinition = new ClassDefinition(realClass, modifiedClass);
         TestRun.mockFixture().redefineClasses(classDefinition);
@@ -242,6 +380,12 @@ class BaseTypeRedefinition {
         }
     }
 
+    /**
+     * Redefine element subclasses of enum type if any.
+     *
+     * @param enumSubclasses
+     *            the enum subclasses
+     */
     private void redefineElementSubclassesOfEnumTypeIfAny(@Nullable List<String> enumSubclasses) {
         if (enumSubclasses != null) {
             for (String enumSubclassDesc : enumSubclasses) {
@@ -251,6 +395,12 @@ class BaseTypeRedefinition {
         }
     }
 
+    /**
+     * Redefine implemented interfaces.
+     *
+     * @param implementedInterfaces
+     *            the implemented interfaces
+     */
     private void redefineImplementedInterfaces(@NonNull Class<?>[] implementedInterfaces) {
         for (Class<?> implementedInterface : implementedInterfaces) {
             redefineClass(implementedInterface);
@@ -258,6 +408,12 @@ class BaseTypeRedefinition {
         }
     }
 
+    /**
+     * Redefine target class and create instance factory.
+     *
+     * @param typeToMock
+     *            the type to mock
+     */
     private void redefineTargetClassAndCreateInstanceFactory(@NonNull Type typeToMock) {
         Integer mockedClassId = redefineClassesFromCache();
 
@@ -273,6 +429,14 @@ class BaseTypeRedefinition {
         }
     }
 
+    /**
+     * Create instance factory.
+     *
+     * @param typeToMock
+     *            the type to mock
+     *
+     * @return the instance factory
+     */
     @NonNull
     final InstanceFactory createInstanceFactory(@NonNull Type typeToMock) {
         Class<?> classToInstantiate = targetClass;
@@ -284,6 +448,11 @@ class BaseTypeRedefinition {
         return new ClassInstanceFactory(classToInstantiate);
     }
 
+    /**
+     * Redefine classes from cache.
+     *
+     * @return the integer
+     */
     @Nullable
     private Integer redefineClassesFromCache() {
         // noinspection ConstantConditions
@@ -300,6 +469,12 @@ class BaseTypeRedefinition {
         return mockedClassId;
     }
 
+    /**
+     * Store redefined classes in cache.
+     *
+     * @param mockedClassId
+     *            the mocked class id
+     */
     private void storeRedefinedClassesInCache(@NonNull Integer mockedClassId) {
         assert mockedClassDefinitions != null;
         ClassDefinition[] classDefs = mockedClassDefinitions.toArray(CLASS_DEFINITIONS);
@@ -308,6 +483,14 @@ class BaseTypeRedefinition {
         mockedClasses.put(mockedClassId, mockedClass);
     }
 
+    /**
+     * Generate concrete subclass for abstract type.
+     *
+     * @param typeToMock
+     *            the type to mock
+     *
+     * @return the class
+     */
     @NonNull
     private Class<?> generateConcreteSubclassForAbstractType(@NonNull final Type typeToMock) {
         final String subclassName = getNameForConcreteSubclassToCreate();
@@ -321,6 +504,11 @@ class BaseTypeRedefinition {
         }.generateClass();
     }
 
+    /**
+     * Gets the name for concrete subclass to create.
+     *
+     * @return the name for concrete subclass to create
+     */
     @NonNull
     private String getNameForConcreteSubclassToCreate() {
         String mockId = typeMetadata == null ? null : typeMetadata.getName();

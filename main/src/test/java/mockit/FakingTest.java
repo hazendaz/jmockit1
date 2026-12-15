@@ -51,6 +51,11 @@ final class FakingTest {
     @Test
     void fakeAClass() {
         new MockUp<Panel>() {
+            /**
+             * Gets the component count.
+             *
+             * @return the component count
+             */
             @Mock
             int getComponentCount() {
                 return 123;
@@ -74,6 +79,12 @@ final class FakingTest {
 
         /** The max. */
         int max = 2;
+
+        /**
+         * Instantiates a new main.
+         */
+        Main() {
+        }
 
         /**
          * Increment.
@@ -103,8 +114,21 @@ final class FakingTest {
         final Main main = new Main();
 
         new MockUp<AtomicIntegerFieldUpdater<?>>(Main.atomicCount.getClass()) {
+            /** The second. */
             boolean second;
 
+            /**
+             * Compare and set.
+             *
+             * @param obj
+             *            the obj
+             * @param expect
+             *            the expect
+             * @param update
+             *            the update
+             *
+             * @return true, if successful
+             */
             @Mock
             public boolean compareAndSet(Object obj, int expect, int update) {
                 assertSame(main, obj);
@@ -185,11 +209,19 @@ final class FakingTest {
     public <M extends Panel & Runnable> void attemptToFakeClassAndInterfaceAtOnce() {
         Throwable throwable = assertThrows(RuntimeException.class, () -> {
             new MockUp<M>() {
+                /**
+                 * Gets the name.
+                 *
+                 * @return the name
+                 */
                 @Mock
                 String getName() {
                     return "";
                 }
 
+                /**
+                 * Run.
+                 */
                 @Mock
                 void run() {
                 }
@@ -207,12 +239,30 @@ final class FakingTest {
     @Test
     void fakeUsingInvocationParameters() {
         new MockUp<Panel>() {
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             */
             @Mock
             void $init(Invocation inv) {
                 Panel it = inv.getInvokedInstance();
                 assertNotNull(it);
             }
 
+            /**
+             * Get baseline.
+             *
+             * @param inv
+             *            the inv
+             * @param w
+             *            the w
+             * @param h
+             *            the h
+             *
+             * @return the int
+             */
             @Mock
             int getBaseline(Invocation inv, int w, int h) {
                 return inv.proceed();
@@ -231,6 +281,12 @@ final class FakingTest {
 
         /** The executed. */
         boolean executed;
+
+        /**
+         * Instantiates a new public named fake with no invocation parameters.
+         */
+        public PublicNamedFakeWithNoInvocationParameters() {
+        }
 
         /**
          * $init.
@@ -275,6 +331,12 @@ final class FakingTest {
     @SuppressWarnings("deprecation")
     void fakingOfAnnotatedClass() throws Exception {
         new MockUp<RMISecurityException>() {
+            /**
+             * Init.
+             *
+             * @param s
+             *            the s
+             */
             @Mock
             void $init(String s) {
                 assertNotNull(s);
@@ -298,7 +360,19 @@ final class FakingTest {
     void fakeSameClassTwiceUsingSeparateFakes() {
         Panel a = new Panel();
 
+        /**
+         * The Class Fake1.
+         */
         class Fake1 extends MockUp<Panel> {
+            /**
+             * Instantiates a new fake1.
+             */
+            Fake1() {
+            }
+
+            /**
+             * Add notify.
+             */
             @Mock
             void addNotify() {
             }
@@ -307,6 +381,11 @@ final class FakingTest {
         a.addNotify();
 
         new MockUp<Panel>() {
+            /**
+             * Gets the accessible context.
+             *
+             * @return the accessible context
+             */
             @Mock
             AccessibleContext getAccessibleContext() {
                 return null;
@@ -325,6 +404,12 @@ final class FakingTest {
         final boolean[] constructed = { false };
 
         new MockUp<BasicColorChooserUI.PropertyHandler>() {
+            /**
+             * Init.
+             *
+             * @param o
+             *            the o
+             */
             @Mock
             void $init(BasicColorChooserUI o) {
                 assertSame(outer, o);
@@ -345,6 +430,11 @@ final class FakingTest {
     @Test
     void callFakeMethodFromAWTEventDispatchingThread() throws Exception {
         new MockUp<Panel>() {
+            /**
+             * Gets the component count.
+             *
+             * @return the component count
+             */
             @Mock
             int getComponentCount() {
                 return 10;
@@ -380,6 +470,11 @@ final class FakingTest {
     @Test
     void anonymousFakeForJRESubclassHavingFakeMethodForJREMethod() {
         new MockUp<JRESubclass>() {
+            /**
+             * Gets the bank.
+             *
+             * @return the bank
+             */
             @Mock
             int getBank() {
                 return 123;
@@ -396,9 +491,21 @@ final class FakingTest {
     static Boolean fakeTornDown;
 
     /**
+     * Instantiates a new faking test.
+     */
+    FakingTest() {
+    }
+
+    /**
      * The Class FakeWithActionOnTearDown.
      */
     static final class FakeWithActionOnTearDown extends MockUp<Panel> {
+        /**
+         * Instantiates a new fake with action on tear down.
+         */
+        FakeWithActionOnTearDown() {
+        }
+
         @Override
         protected void onTearDown() {
             fakeTornDown = true;
@@ -429,6 +536,16 @@ final class FakingTest {
     @Test
     void fakeVarargsMethodWithProceedingFakeMethodWhichPassesReplacementArguments() {
         new MockUp<ProcessBuilder>() {
+            /**
+             * Command.
+             *
+             * @param inv
+             *            the inv
+             * @param command
+             *            the command
+             *
+             * @return the process builder
+             */
             @Mock
             ProcessBuilder command(Invocation inv, String... command) {
                 String[] newArgs = { "replaced" };

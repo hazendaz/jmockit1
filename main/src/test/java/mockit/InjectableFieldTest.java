@@ -30,6 +30,12 @@ class InjectableFieldTest {
      */
     static class Base {
         /**
+         * Instantiates a new base.
+         */
+        Base() {
+        }
+
+        /**
          * Gets the value.
          *
          * @return the value
@@ -43,6 +49,12 @@ class InjectableFieldTest {
      * The Class Foo.
      */
     static class Foo extends Base {
+
+        /**
+         * Instantiates a new foo.
+         */
+        Foo() {
+        }
 
         /**
          * Do something.
@@ -216,6 +228,12 @@ class InjectableFieldTest {
     /** The empty string. */
     @Injectable
     String emptyString = "";
+
+    /**
+     * Instantiates a new injectable field test.
+     */
+    InjectableFieldTest() {
+    }
 
     /**
      * Use null and empty injectables of non mockable types.

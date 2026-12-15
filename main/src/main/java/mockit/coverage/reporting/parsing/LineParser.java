@@ -18,35 +18,67 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * reached.
  */
 public final class LineParser {
+    /** The separators. */
     private static final String SEPARATORS = ".,;()";
 
+    /** The line num. */
     @NonNegative
     private int lineNum;
+    /** The line. */
     private String line;
+    /** The initial element. */
     @Nullable
     private LineElement initialElement;
+    /** The in comments. */
     private boolean inComments;
 
     // Helper fields:
+    /** The current element. */
     @Nullable
     private LineElement currentElement;
+    /** The line length. */
     @NonNegative
     private int lineLength;
+    /** The start pos. */
     private int startPos;
+    /** The in code element. */
     private boolean inCodeElement;
+    /** The pos. */
     @NonNegative
     private int pos;
+    /** The curr char. */
     private int currChar;
 
+    /**
+     * Instantiates a new line parser.
+     */
+    public LineParser() {
+    }
+
+    /**
+     * Gets the number.
+     *
+     * @return the number
+     */
     @NonNegative
     public int getNumber() {
         return lineNum;
     }
 
+    /**
+     * Checks if is in comments.
+     *
+     * @return true, if successful
+     */
     public boolean isInComments() {
         return inComments;
     }
 
+    /**
+     * Checks if is blank line.
+     *
+     * @return true, if successful
+     */
     public boolean isBlankLine() {
         int n = line.length();
 
@@ -61,12 +93,25 @@ public final class LineParser {
         return true;
     }
 
+    /**
+     * Gets the initial element.
+     *
+     * @return the initial element
+     */
     @NonNull
     public LineElement getInitialElement() {
         assert initialElement != null;
         return initialElement;
     }
 
+    /**
+     * Parse.
+     *
+     * @param lineToParse
+     *            the line to parse
+     *
+     * @return true, if successful
+     */
     boolean parse(@NonNull String lineToParse) {
         lineNum++;
         initialElement = null;
@@ -96,6 +141,9 @@ public final class LineParser {
         return !inComments && !isBlankLine();
     }
 
+    /**
+     * Parse separators and code.
+     */
     private void parseSeparatorsAndCode() {
         boolean separator = isSeparator();
 
@@ -115,16 +163,29 @@ public final class LineParser {
         }
     }
 
+    /**
+     * Checks if is separator.
+     *
+     * @return true, if successful
+     */
     private boolean isSeparator() {
         return Character.isWhitespace(currChar) || SEPARATORS.indexOf(currChar) >= 0;
     }
 
+    /**
+     * Start new element if not yet started.
+     */
     private void startNewElementIfNotYetStarted() {
         if (startPos < 0) {
             startPos = pos;
         }
     }
 
+    /**
+     * Parse comment.
+     *
+     * @return true, if successful
+     */
     private boolean parseComment() {
         if (inComments && parseUntilEndOfLineOrEndOfComment()) {
             return true;
@@ -158,6 +219,9 @@ public final class LineParser {
         return false;
     }
 
+    /**
+     * End code element if pending.
+     */
     private void endCodeElementIfPending() {
         if (inCodeElement) {
             addElement();
@@ -166,6 +230,11 @@ public final class LineParser {
         }
     }
 
+    /**
+     * Parse until end of line or end of comment.
+     *
+     * @return true, if successful
+     */
     private boolean parseUntilEndOfLineOrEndOfComment() {
         while (pos < lineLength) {
             currChar = line.codePointAt(pos);
@@ -189,16 +258,28 @@ public final class LineParser {
         return true;
     }
 
+    /**
+     * Add final element.
+     */
     private void addFinalElement() {
         String text = line.substring(startPos);
         addElement(text);
     }
 
+    /**
+     * Add element.
+     */
     private void addElement() {
         String text = pos > 0 ? line.substring(startPos, pos) : line.substring(startPos);
         addElement(text);
     }
 
+    /**
+     * Add element.
+     *
+     * @param text
+     *            the text
+     */
     private void addElement(@NonNull String text) {
         ElementType type;
 

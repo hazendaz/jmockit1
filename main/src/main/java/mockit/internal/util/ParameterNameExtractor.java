@@ -16,12 +16,27 @@ import mockit.asm.metadata.ClassMetadataReader.MethodInfo;
 import mockit.internal.ClassFile;
 import mockit.internal.state.ParameterNames;
 
+/**
+ * The Class ParameterNameExtractor.
+ */
 public final class ParameterNameExtractor {
+    /** The parameters. */
     private static final EnumSet<Attribute> PARAMETERS = EnumSet.of(Attribute.Parameters);
 
+    /**
+     * Instantiates a new parameter name extractor.
+     */
     private ParameterNameExtractor() {
     }
 
+    /**
+     * Extract names.
+     *
+     * @param classOfInterest
+     *            the class of interest
+     *
+     * @return the string
+     */
     @NonNull
     public static String extractNames(@NonNull Class<?> classOfInterest) {
         String className = classOfInterest.getName();

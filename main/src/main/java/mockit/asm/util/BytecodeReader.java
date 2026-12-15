@@ -34,6 +34,9 @@ import mockit.asm.types.ReferenceType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class BytecodeReader.
+ */
 public class BytecodeReader {
     /**
      * The class to be parsed. <em>The content of this array must not be modified.</em>
@@ -69,6 +72,12 @@ public class BytecodeReader {
     @NonNegative
     public int codeIndex;
 
+    /**
+     * Instantiates a new bytecode reader.
+     *
+     * @param code
+     *            the code
+     */
     protected BytecodeReader(@NonNull byte[] code) {
         this.code = code;
         codeIndex = 8;
@@ -81,6 +90,11 @@ public class BytecodeReader {
         buf = new char[maxStringSize];
     }
 
+    /**
+     * Read constant pool items.
+     *
+     * @return the int
+     */
     @NonNegative
     private int readConstantPoolItems() {
         int maxStringSize = 0;
@@ -102,6 +116,14 @@ public class BytecodeReader {
         return maxStringSize;
     }
 
+    /**
+     * Get item size.
+     *
+     * @param itemType
+     *            the item type
+     *
+     * @return the int
+     */
     @NonNegative
     private int getItemSize(int itemType) {
         switch (itemType) {
@@ -132,6 +154,12 @@ public class BytecodeReader {
         }
     }
 
+    /**
+     * Instantiates a new bytecode reader.
+     *
+     * @param another
+     *            the another
+     */
     protected BytecodeReader(@NonNull BytecodeReader another) {
         code = another.code;
         items = another.items;
@@ -172,10 +200,26 @@ public class BytecodeReader {
         return code[codeIndex++];
     }
 
+    /**
+     * Read char.
+     *
+     * @param s4CodeIndex
+     *            the s4 code index
+     *
+     * @return the char
+     */
     protected final char readChar(@NonNegative int s4CodeIndex) {
         return (char) readInt(s4CodeIndex);
     }
 
+    /**
+     * Read boolean.
+     *
+     * @param s4CodeIndex
+     *            the s4 code index
+     *
+     * @return true, if successful
+     */
     protected final boolean readBoolean(@NonNegative int s4CodeIndex) {
         return readInt(s4CodeIndex) != 0;
     }
@@ -295,21 +339,47 @@ public class BytecodeReader {
         return l1 << 32 | l0;
     }
 
+    /**
+     * Read double.
+     *
+     * @return the double
+     */
     public final double readDouble() {
         long bits = readLong();
         return Double.longBitsToDouble(bits);
     }
 
+    /**
+     * Read double.
+     *
+     * @param s8CodeIndex
+     *            the s8 code index
+     *
+     * @return the double
+     */
     protected final double readDouble(@NonNegative int s8CodeIndex) {
         long bits = readLong(s8CodeIndex);
         return Double.longBitsToDouble(bits);
     }
 
+    /**
+     * Read float.
+     *
+     * @return the float
+     */
     public final float readFloat() {
         int bits = readInt();
         return Float.intBitsToFloat(bits);
     }
 
+    /**
+     * Read float.
+     *
+     * @param s4CodeIndex
+     *            the s4 code index
+     *
+     * @return the float
+     */
     protected final float readFloat(@NonNegative int s4CodeIndex) {
         int bits = readInt(s4CodeIndex);
         return Float.intBitsToFloat(bits);
@@ -464,6 +534,14 @@ public class BytecodeReader {
         return readConst(constIndex);
     }
 
+    /**
+     * Read const item.
+     *
+     * @param u2CodeIndex
+     *            the u2 code index
+     *
+     * @return the object
+     */
     @NonNull
     protected final Object readConstItem(@NonNegative int u2CodeIndex) {
         int itemIndex = readUnsignedShort(u2CodeIndex);
@@ -517,18 +595,39 @@ public class BytecodeReader {
         }
     }
 
+    /**
+     * Read method handle.
+     *
+     * @return the method handle
+     */
     @NonNull
     public final MethodHandle readMethodHandle() {
         int itemIndex = readUnsignedShort();
         return readMethodHandle(items[itemIndex]);
     }
 
+    /**
+     * Read method handle item.
+     *
+     * @param bsmCodeIndex
+     *            the bsm code index
+     *
+     * @return the method handle
+     */
     @NonNull
     protected final MethodHandle readMethodHandleItem(@NonNegative int bsmCodeIndex) {
         int itemIndex = readUnsignedShort(bsmCodeIndex);
         return readMethodHandle(items[itemIndex]);
     }
 
+    /**
+     * Read method handle.
+     *
+     * @param bsmCodeIndex
+     *            the bsm code index
+     *
+     * @return the method handle
+     */
     @NonNull
     private MethodHandle readMethodHandle(@NonNegative int bsmCodeIndex) {
         int tag = readUnsignedByte(bsmCodeIndex);
@@ -568,6 +667,14 @@ public class BytecodeReader {
         return readNonnullUTF8(itemCodeIndex);
     }
 
+    /**
+     * Read nonnull class.
+     *
+     * @param u2CodeIndex
+     *            the u2 code index
+     *
+     * @return the string
+     */
     @NonNull
     public final String readNonnullClass(@NonNegative int u2CodeIndex) {
         int itemCodeIndex = readItem(u2CodeIndex);
@@ -585,6 +692,14 @@ public class BytecodeReader {
         return items[itemIndex];
     }
 
+    /**
+     * Read item.
+     *
+     * @param u2CodeIndex
+     *            the u2 code index
+     *
+     * @return the int
+     */
     @NonNegative
     public final int readItem(@NonNegative int u2CodeIndex) {
         int itemIndex = readUnsignedShort(u2CodeIndex);

@@ -24,10 +24,28 @@ import java.util.List;
  * interface.
  */
 public interface EmptyProxy {
+    /**
+     * The Class Impl.
+     */
     final class Impl {
+        /**
+         * Instantiates a new impl.
+         */
         private Impl() {
         }
 
+        /**
+         * New empty proxy.
+         *
+         * @param <E>
+         *            the e
+         * @param loader
+         *            the loader
+         * @param interfacesToBeProxied
+         *            the interfaces to be proxied
+         *
+         * @return the e
+         */
         @NonNull
         public static <E> E newEmptyProxy(@Nullable ClassLoader loader, @NonNull Type... interfacesToBeProxied) {
             List<Class<?>> interfaces = new ArrayList<>();
@@ -51,6 +69,14 @@ public interface EmptyProxy {
             return (E) Proxy.newProxyInstance(loader, interfacesArray, MockInvocationHandler.INSTANCE);
         }
 
+        /**
+         * Add interface.
+         *
+         * @param interfaces
+         *            the interfaces
+         * @param type
+         *            the type
+         */
         private static void addInterface(@NonNull List<Class<?>> interfaces, @NonNull Type type) {
             if (type instanceof Class<?>) {
                 interfaces.add((Class<?>) type);
@@ -63,6 +89,14 @@ public interface EmptyProxy {
             }
         }
 
+        /**
+         * Add bound interfaces.
+         *
+         * @param interfaces
+         *            the interfaces
+         * @param bounds
+         *            the bounds
+         */
         private static void addBoundInterfaces(@NonNull List<Class<?>> interfaces, @NonNull Type[] bounds) {
             for (Type bound : bounds) {
                 addInterface(interfaces, bound);

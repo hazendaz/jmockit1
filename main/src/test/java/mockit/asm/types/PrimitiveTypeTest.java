@@ -25,8 +25,20 @@ import mockit.asm.jvmConstants.ArrayElementType;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class PrimitiveTypeTest.
+ */
 final class PrimitiveTypeTest {
 
+    /**
+     * Instantiates a new primitive type test.
+     */
+    PrimitiveTypeTest() {
+    }
+
+    /**
+     * Gets the primitive type by type code for int.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeForInt() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
@@ -36,6 +48,9 @@ final class PrimitiveTypeTest {
         assertEquals("int", type.getClassName());
     }
 
+    /**
+     * Gets the primitive type by type code for boolean.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeForBoolean() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('Z');
@@ -45,6 +60,9 @@ final class PrimitiveTypeTest {
         assertEquals("boolean", type.getClassName());
     }
 
+    /**
+     * Gets the primitive type by type code for char.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeForChar() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('C');
@@ -54,6 +72,9 @@ final class PrimitiveTypeTest {
         assertEquals("char", type.getClassName());
     }
 
+    /**
+     * Gets the primitive type by type code for byte.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeForByte() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('B');
@@ -63,6 +84,9 @@ final class PrimitiveTypeTest {
         assertEquals("byte", type.getClassName());
     }
 
+    /**
+     * Gets the primitive type by type code for short.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeForShort() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('S');
@@ -72,6 +96,9 @@ final class PrimitiveTypeTest {
         assertEquals("short", type.getClassName());
     }
 
+    /**
+     * Gets the primitive type by type code for float.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeForFloat() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('F');
@@ -81,6 +108,9 @@ final class PrimitiveTypeTest {
         assertEquals("float", type.getClassName());
     }
 
+    /**
+     * Gets the primitive type by type code for long.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeForLong() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('J');
@@ -90,6 +120,9 @@ final class PrimitiveTypeTest {
         assertEquals("long", type.getClassName());
     }
 
+    /**
+     * Gets the primitive type by type code for double.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeForDouble() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('D');
@@ -99,6 +132,9 @@ final class PrimitiveTypeTest {
         assertEquals("double", type.getClassName());
     }
 
+    /**
+     * Gets the primitive type by type code for void.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeForVoid() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('V');
@@ -108,12 +144,18 @@ final class PrimitiveTypeTest {
         assertEquals("void", type.getClassName());
     }
 
+    /**
+     * Gets the primitive type by type code returns null for invalid code.
+     */
     @Test
     void getPrimitiveTypeByTypeCodeReturnsNullForInvalidCode() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('X');
         assertNull(type);
     }
 
+    /**
+     * Gets the primitive type by class for int.
+     */
     @Test
     void getPrimitiveTypeByClassForInt() {
         PrimitiveType type = PrimitiveType.getPrimitiveType(int.class);
@@ -121,6 +163,9 @@ final class PrimitiveTypeTest {
         assertEquals('I', type.getTypeCode());
     }
 
+    /**
+     * Gets the primitive type by class for boolean.
+     */
     @Test
     void getPrimitiveTypeByClassForBoolean() {
         PrimitiveType type = PrimitiveType.getPrimitiveType(boolean.class);
@@ -128,6 +173,9 @@ final class PrimitiveTypeTest {
         assertEquals('Z', type.getTypeCode());
     }
 
+    /**
+     * Gets the primitive type by class for long.
+     */
     @Test
     void getPrimitiveTypeByClassForLong() {
         PrimitiveType type = PrimitiveType.getPrimitiveType(long.class);
@@ -135,6 +183,9 @@ final class PrimitiveTypeTest {
         assertEquals('J', type.getTypeCode());
     }
 
+    /**
+     * Gets the primitive type by class for double.
+     */
     @Test
     void getPrimitiveTypeByClassForDouble() {
         PrimitiveType type = PrimitiveType.getPrimitiveType(double.class);
@@ -142,6 +193,9 @@ final class PrimitiveTypeTest {
         assertEquals('D', type.getTypeCode());
     }
 
+    /**
+     * Gets the wrapper type desc for int.
+     */
     @Test
     void getWrapperTypeDescForInt() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
@@ -149,6 +203,9 @@ final class PrimitiveTypeTest {
         assertEquals("java/lang/Integer", type.getWrapperTypeDesc());
     }
 
+    /**
+     * Gets the wrapper type desc for boolean.
+     */
     @Test
     void getWrapperTypeDescForBoolean() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('Z');
@@ -156,6 +213,9 @@ final class PrimitiveTypeTest {
         assertEquals("java/lang/Boolean", type.getWrapperTypeDesc());
     }
 
+    /**
+     * Gets the wrapper type desc for void.
+     */
     @Test
     void getWrapperTypeDescForVoid() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('V');
@@ -163,6 +223,9 @@ final class PrimitiveTypeTest {
         assertEquals("java/lang/Void", type.getWrapperTypeDesc());
     }
 
+    /**
+     * Gets the corresponding primitive type if wrapper type for integer.
+     */
     @Test
     void getCorrespondingPrimitiveTypeIfWrapperTypeForInteger() {
         PrimitiveType type = PrimitiveType.getCorrespondingPrimitiveTypeIfWrapperType("java/lang/Integer");
@@ -170,6 +233,9 @@ final class PrimitiveTypeTest {
         assertEquals('I', type.getTypeCode());
     }
 
+    /**
+     * Gets the corresponding primitive type if wrapper type for boolean.
+     */
     @Test
     void getCorrespondingPrimitiveTypeIfWrapperTypeForBoolean() {
         PrimitiveType type = PrimitiveType.getCorrespondingPrimitiveTypeIfWrapperType("java/lang/Boolean");
@@ -177,18 +243,27 @@ final class PrimitiveTypeTest {
         assertEquals('Z', type.getTypeCode());
     }
 
+    /**
+     * Gets the corresponding primitive type if wrapper type returns null for non wrapper.
+     */
     @Test
     void getCorrespondingPrimitiveTypeIfWrapperTypeReturnsNullForNonWrapper() {
         PrimitiveType type = PrimitiveType.getCorrespondingPrimitiveTypeIfWrapperType("java/lang/String");
         assertNull(type);
     }
 
+    /**
+     * Gets the type by type code for int.
+     */
     @Test
     void getTypeByTypeCodeForInt() {
         Class<?> type = PrimitiveType.getType('I');
         assertEquals(int.class, type);
     }
 
+    /**
+     * Gets the array element type for boolean.
+     */
     @Test
     void getArrayElementTypeForBoolean() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('Z');
@@ -196,6 +271,9 @@ final class PrimitiveTypeTest {
         assertEquals(ArrayElementType.BOOLEAN, PrimitiveType.getArrayElementType(type));
     }
 
+    /**
+     * Gets the array element type for int.
+     */
     @Test
     void getArrayElementTypeForInt() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
@@ -203,6 +281,9 @@ final class PrimitiveTypeTest {
         assertEquals(ArrayElementType.INT, PrimitiveType.getArrayElementType(type));
     }
 
+    /**
+     * Gets the size for int is one.
+     */
     @Test
     void getSizeForIntIsOne() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
@@ -210,6 +291,9 @@ final class PrimitiveTypeTest {
         assertEquals(1, type.getSize());
     }
 
+    /**
+     * Gets the size for long is two.
+     */
     @Test
     void getSizeForLongIsTwo() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('J');
@@ -217,6 +301,9 @@ final class PrimitiveTypeTest {
         assertEquals(2, type.getSize());
     }
 
+    /**
+     * Gets the size for double is two.
+     */
     @Test
     void getSizeForDoubleIsTwo() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('D');
@@ -224,6 +311,9 @@ final class PrimitiveTypeTest {
         assertEquals(2, type.getSize());
     }
 
+    /**
+     * Gets the size for void is zero.
+     */
     @Test
     void getSizeForVoidIsZero() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('V');
@@ -231,6 +321,9 @@ final class PrimitiveTypeTest {
         assertEquals(0, type.getSize());
     }
 
+    /**
+     * Gets the load opcode for int.
+     */
     @Test
     void getLoadOpcodeForInt() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
@@ -238,6 +331,9 @@ final class PrimitiveTypeTest {
         assertEquals(ILOAD, type.getLoadOpcode());
     }
 
+    /**
+     * Gets the load opcode for float.
+     */
     @Test
     void getLoadOpcodeForFloat() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('F');
@@ -245,6 +341,9 @@ final class PrimitiveTypeTest {
         assertEquals(FLOAD, type.getLoadOpcode());
     }
 
+    /**
+     * Gets the load opcode for long.
+     */
     @Test
     void getLoadOpcodeForLong() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('J');
@@ -252,6 +351,9 @@ final class PrimitiveTypeTest {
         assertEquals(LLOAD, type.getLoadOpcode());
     }
 
+    /**
+     * Gets the load opcode for double.
+     */
     @Test
     void getLoadOpcodeForDouble() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('D');
@@ -259,6 +361,9 @@ final class PrimitiveTypeTest {
         assertEquals(DLOAD, type.getLoadOpcode());
     }
 
+    /**
+     * Gets the load opcode for void is zero.
+     */
     @Test
     void getLoadOpcodeForVoidIsZero() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('V');
@@ -266,6 +371,9 @@ final class PrimitiveTypeTest {
         assertEquals(0, type.getLoadOpcode());
     }
 
+    /**
+     * Gets the const opcode for int.
+     */
     @Test
     void getConstOpcodeForInt() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
@@ -273,6 +381,9 @@ final class PrimitiveTypeTest {
         assertEquals(ICONST_0, type.getConstOpcode());
     }
 
+    /**
+     * Gets the const opcode for float.
+     */
     @Test
     void getConstOpcodeForFloat() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('F');
@@ -280,6 +391,9 @@ final class PrimitiveTypeTest {
         assertEquals(FCONST_0, type.getConstOpcode());
     }
 
+    /**
+     * Gets the const opcode for long.
+     */
     @Test
     void getConstOpcodeForLong() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('J');
@@ -287,6 +401,9 @@ final class PrimitiveTypeTest {
         assertEquals(LCONST_0, type.getConstOpcode());
     }
 
+    /**
+     * Gets the const opcode for double.
+     */
     @Test
     void getConstOpcodeForDouble() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('D');
@@ -294,12 +411,18 @@ final class PrimitiveTypeTest {
         assertEquals(DCONST_0, type.getConstOpcode());
     }
 
+    /**
+     * Equals same instance.
+     */
     @Test
     void equalsSameInstance() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
         assertEquals(type, type);
     }
 
+    /**
+     * Equals null returns false.
+     */
     @Test
     void equalsNullReturnsFalse() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
@@ -307,6 +430,9 @@ final class PrimitiveTypeTest {
         assertFalse(type.equals(null));
     }
 
+    /**
+     * Equals non primitive type returns false.
+     */
     @Test
     void equalsNonPrimitiveTypeReturnsFalse() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
@@ -314,6 +440,9 @@ final class PrimitiveTypeTest {
         assertFalse(type.equals("not a PrimitiveType"));
     }
 
+    /**
+     * Equals same primitive type.
+     */
     @Test
     void equalsSamePrimitiveType() {
         PrimitiveType type1 = PrimitiveType.getPrimitiveType('I');
@@ -321,6 +450,9 @@ final class PrimitiveTypeTest {
         assertEquals(type1, type2);
     }
 
+    /**
+     * Equals different primitive type.
+     */
     @Test
     void equalsDifferentPrimitiveType() {
         PrimitiveType type1 = PrimitiveType.getPrimitiveType('I');
@@ -328,6 +460,9 @@ final class PrimitiveTypeTest {
         assertNotEquals(type1, type2);
     }
 
+    /**
+     * Hash code consistent with equals.
+     */
     @Test
     void hashCodeConsistentWithEquals() {
         PrimitiveType type1 = PrimitiveType.getPrimitiveType('I');
@@ -337,6 +472,9 @@ final class PrimitiveTypeTest {
         assertEquals(type1.hashCode(), type2.hashCode());
     }
 
+    /**
+     * Hash code different for different types.
+     */
     @Test
     void hashCodeDifferentForDifferentTypes() {
         PrimitiveType type1 = PrimitiveType.getPrimitiveType('I');
@@ -346,6 +484,9 @@ final class PrimitiveTypeTest {
         assertNotEquals(type1.hashCode(), type2.hashCode());
     }
 
+    /**
+     * Gets the descriptor for int.
+     */
     @Test
     void getDescriptorForInt() {
         PrimitiveType type = PrimitiveType.getPrimitiveType('I');
@@ -353,6 +494,9 @@ final class PrimitiveTypeTest {
         assertEquals("I", type.getDescriptor());
     }
 
+    /**
+     * Gets the opcode with iaload.
+     */
     @Test
     void getOpcodeWithIALOAD() {
         PrimitiveType intType = PrimitiveType.getPrimitiveType('I');
@@ -360,6 +504,9 @@ final class PrimitiveTypeTest {
         assertEquals(IALOAD, intType.getOpcode(IALOAD));
     }
 
+    /**
+     * Gets the opcode with iastore.
+     */
     @Test
     void getOpcodeWithIASTORE() {
         PrimitiveType intType = PrimitiveType.getPrimitiveType('I');

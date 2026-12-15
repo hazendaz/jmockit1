@@ -14,17 +14,38 @@ import java.util.Map;
 
 import mockit.internal.expectations.invocation.ExpectedInvocation;
 
+/**
+ * The Class RecordPhase.
+ */
 public final class RecordPhase extends TestOnlyPhase {
+    /**
+     * Instantiates a new record phase.
+     *
+     * @param executionState
+     *            the execution state
+     */
     RecordPhase(@NonNull PhasedExecutionState executionState) {
         super(executionState);
     }
 
+    /**
+     * Add result.
+     *
+     * @param result
+     *            the result
+     */
     void addResult(@Nullable Object result) {
         if (currentExpectation != null) {
             currentExpectation.addResult(result);
         }
     }
 
+    /**
+     * Add sequence of return values.
+     *
+     * @param values
+     *            the values
+     */
     public void addSequenceOfReturnValues(@NonNull Object[] values) {
         if (currentExpectation != null) {
             currentExpectation.addSequenceOfReturnValues(values);
@@ -62,6 +83,14 @@ public final class RecordPhase extends TestOnlyPhase {
         return invocation.getDefaultValueForReturnType();
     }
 
+    /**
+     * Configure matching on mock instance if specified.
+     *
+     * @param mock
+     *            the mock
+     *
+     * @return the object
+     */
     @Nullable
     private Object configureMatchingOnMockInstanceIfSpecified(@Nullable Object mock) {
         matchInstance = false;

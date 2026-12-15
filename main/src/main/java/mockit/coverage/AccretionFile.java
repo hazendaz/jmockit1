@@ -16,16 +16,29 @@ import mockit.coverage.data.CoverageData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The Class AccretionFile.
+ */
 final class AccretionFile {
 
     /** The logger. */
     private static final Logger logger = LoggerFactory.getLogger(AccretionFile.class);
 
+    /** The output file. */
     @NonNull
     private final File outputFile;
+    /** The new data. */
     @NonNull
     private final CoverageData newData;
 
+    /**
+     * Instantiates a new accretion file.
+     *
+     * @param outputDir
+     *            the output dir
+     * @param newData
+     *            the new data
+     */
     AccretionFile(@NonNull String outputDir, @NonNull CoverageData newData) {
         String parentDir = Configuration.getOrChooseOutputDirectory(outputDir);
         outputFile = Path.of(parentDir).resolve("coverage.ser").toFile();
@@ -34,6 +47,12 @@ final class AccretionFile {
         this.newData = newData;
     }
 
+    /**
+     * Merge data from existing file if any.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     void mergeDataFromExistingFileIfAny() throws IOException {
         if (outputFile.exists()) {
             CoverageData previousData = CoverageData.readDataFromFile(outputFile);
@@ -41,6 +60,12 @@ final class AccretionFile {
         }
     }
 
+    /**
+     * Generate.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     void generate() throws IOException {
         newData.writeDataToFile(outputFile);
         logger.info("JMockit: Coverage data written to {}", outputFile.getCanonicalPath());

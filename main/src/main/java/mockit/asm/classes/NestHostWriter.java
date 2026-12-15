@@ -13,10 +13,22 @@ import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class NestHostWriter.
+ */
 final class NestHostWriter extends AttributeWriter {
+    /** The host class name index. */
     @NonNegative
     private final int hostClassNameIndex;
 
+    /**
+     * Instantiates a new nest host writer.
+     *
+     * @param cp
+     *            the cp
+     * @param hostClassName
+     *            the host class name
+     */
     NestHostWriter(@NonNull ConstantPoolGeneration cp, @NonNull String hostClassName) {
         super(cp, "NestHost");
         hostClassNameIndex = cp.newClass(hostClassName);

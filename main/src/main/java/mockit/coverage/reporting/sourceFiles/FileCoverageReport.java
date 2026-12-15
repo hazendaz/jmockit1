@@ -25,19 +25,40 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * Generates an HTML page containing line-by-line coverage information for a single source file.
  */
 public final class FileCoverageReport {
+    /** The input file. */
     @NonNull
     private final InputFile inputFile;
+    /** The output. */
     @NonNull
     private final OutputFile output;
+    /** The file parser. */
     @NonNull
     private final FileParser fileParser;
+    /** The neutral output. */
     @NonNull
     private final NeutralOutput neutralOutput;
+    /** The line coverage. */
     @NonNull
     private final LineCoverageOutput lineCoverage;
+    /** The data coverage. */
     @Nullable
     private final DataCoverageOutput dataCoverage;
 
+    /**
+     * Instantiates a new file coverage report.
+     *
+     * @param outputDir
+     *            the output dir
+     * @param inputFile
+     *            the input file
+     * @param fileData
+     *            the file data
+     * @param withCallPoints
+     *            the with call points
+     *
+     * @throws IOException
+     *             the io exception
+     */
     public FileCoverageReport(@NonNull String outputDir, @NonNull InputFile inputFile,
             @NonNull FileCoverageData fileData, boolean withCallPoints) throws IOException {
         this.inputFile = inputFile;
@@ -48,12 +69,26 @@ public final class FileCoverageReport {
         dataCoverage = createDataCoverageOutput(fileData);
     }
 
+    /**
+     * Create data coverage output.
+     *
+     * @param fileData
+     *            the file data
+     *
+     * @return the data coverage output
+     */
     @Nullable
     private static DataCoverageOutput createDataCoverageOutput(@NonNull FileCoverageData fileData) {
         PerFileDataCoverage dataCoverageInfo = fileData.dataCoverageInfo;
         return dataCoverageInfo.hasFields() ? new DataCoverageOutput(dataCoverageInfo) : null;
     }
 
+    /**
+     * Generate.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     public void generate() throws IOException {
         try {
             writeHeader();
@@ -65,12 +100,21 @@ public final class FileCoverageReport {
         }
     }
 
+    /**
+     * Write header.
+     */
     private void writeHeader() {
         output.writeCommonHeader(inputFile.getSourceFileName());
         output.println("  <table>");
         output.println("    <caption>" + inputFile.getSourceFilePath() + "</caption>");
     }
 
+    /**
+     * Write formatted source lines.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     private void writeFormattedSourceLines() throws IOException {
         LineParser lineParser = fileParser.lineParser;
         String line;
@@ -94,6 +138,12 @@ public final class FileCoverageReport {
         }
     }
 
+    /**
+     * Write opening of new line.
+     *
+     * @param lineNumber
+     *            the line number
+     */
     private void writeOpeningOfNewLine(@NonNegative int lineNumber) {
         output.println("    <tr>");
         output.write("      <td>");
@@ -101,6 +151,12 @@ public final class FileCoverageReport {
         output.write("</td>");
     }
 
+    /**
+     * Write line without coverage info.
+     *
+     * @param initialElement
+     *            the initial element
+     */
     private void writeLineWithoutCoverageInfo(@NonNull LineElement initialElement) {
         output.println("<td></td>");
         output.write("      <td><pre class='");
@@ -109,6 +165,9 @@ public final class FileCoverageReport {
         output.println("</pre></td>");
     }
 
+    /**
+     * Write footer.
+     */
     private void writeFooter() {
         output.println("  </table>");
         output.writeCommonFooter();

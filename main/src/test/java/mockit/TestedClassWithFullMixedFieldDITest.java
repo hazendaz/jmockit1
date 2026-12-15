@@ -32,6 +32,12 @@ class TestedClassWithFullMixedFieldDITest {
 
         /** The text. */
         StringBuilder text;
+
+        /**
+         * Instantiates a new tested class.
+         */
+        TestedClass() {
+        }
     }
 
     /**
@@ -40,12 +46,30 @@ class TestedClassWithFullMixedFieldDITest {
     static class Dependency {
         /** The value. */
         String value;
+
+        /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
     }
 
     /**
      * The Class Dependency2.
      */
     static class Dependency2 {
+
+        /**
+         * Instantiates a new dependency2.
+         */
+        Dependency2() {
+        }
+    }
+
+    /**
+     * Instantiates a new tested class with full mixed field di test.
+     */
+    TestedClassWithFullMixedFieldDITest() {
     }
 
     /**
@@ -71,6 +95,12 @@ class TestedClassWithFullMixedFieldDITest {
 
         /** The dependency 2. */
         Dependency2 dependency2;
+
+        /**
+         * Instantiates a new tested class2.
+         */
+        TestedClass2() {
+        }
     }
 
     /**

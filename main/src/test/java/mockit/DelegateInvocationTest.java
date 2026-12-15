@@ -105,6 +105,12 @@ class DelegateInvocationTest {
     }
 
     /**
+     * Instantiates a new delegate invocation test.
+     */
+    DelegateInvocationTest() {
+    }
+
+    /**
      * Delegate with context object.
      *
      * @param unused
@@ -116,6 +122,14 @@ class DelegateInvocationTest {
             {
                 Collaborator.staticMethod();
                 result = new Delegate<Object>() {
+                    /**
+                     * Static method.
+                     *
+                     * @param context
+                     *            the context
+                     *
+                     * @return true, if successful
+                     */
                     @Mock
                     boolean staticMethod(Invocation context) {
                         assertNull(context.getInvokedInstance());
@@ -138,6 +152,12 @@ class DelegateInvocationTest {
 
         /** The captured argument. */
         int capturedArgument;
+
+        /**
+         * Instantiates a new constructor delegate.
+         */
+        ConstructorDelegate() {
+        }
 
         /**
          * Inits the.
@@ -188,6 +208,18 @@ class DelegateInvocationTest {
             {
                 mock.doSomething(true, null, null);
                 result = new Delegate<Object>() {
+                    /**
+                     * Do something.
+                     *
+                     * @param invocation
+                     *            the invocation
+                     * @param b
+                     *            the b
+                     * @param i
+                     *            the i
+                     * @param s
+                     *            the s
+                     */
                     @Mock
                     void doSomething(Invocation invocation, Boolean b, int[] i, String s) {
                         Collaborator instance = invocation.getInvokedInstance();
@@ -221,11 +253,25 @@ class DelegateInvocationTest {
             {
                 mock.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Get value.
+                     *
+                     * @param context
+                     *            the context
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int getValue(Invocation context) {
                         return context.getInvocationCount();
                     }
 
+                    /**
+                     * Other method.
+                     *
+                     * @param context
+                     *            the context
+                     */
                     @SuppressWarnings("unused")
                     private void otherMethod(Invocation context) {
                         fail();
@@ -250,11 +296,27 @@ class DelegateInvocationTest {
             {
                 Collaborator.staticMethod(1);
                 result = new Delegate<Object>() {
+                    /**
+                     * Other method.
+                     *
+                     * @param i
+                     *            the i
+                     */
                     @SuppressWarnings("unused")
                     private void otherMethod(int i) {
                         fail();
                     }
 
+                    /**
+                     * Static method.
+                     *
+                     * @param invocation
+                     *            the invocation
+                     * @param i
+                     *            the i
+                     *
+                     * @return true, if successful
+                     */
                     @Mock
                     boolean staticMethod(Invocation invocation, Number i) {
                         return i.intValue() > 0;
@@ -278,6 +340,11 @@ class DelegateInvocationTest {
             {
                 mock.publicMethod(true);
                 result = new Delegate<Object>() {
+                    /**
+                     * Non matching delegate.
+                     *
+                     * @return the long
+                     */
                     @Mock
                     long nonMatchingDelegate() {
                         return 123L;
@@ -301,6 +368,16 @@ class DelegateInvocationTest {
             {
                 mock.publicMethod(anyBoolean);
                 result = new Delegate<Object>() {
+                    /**
+                     * Different name.
+                     *
+                     * @param invocation
+                     *            the invocation
+                     * @param b
+                     *            the b
+                     *
+                     * @return the long
+                     */
                     @Mock
                     long differentName(Invocation invocation, boolean b) {
                         assertEquals(1, invocation.getInvocationCount());
@@ -327,17 +404,41 @@ class DelegateInvocationTest {
             {
                 mock.getValue();
                 returns(new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param invocation
+                     *            the invocation
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate(Invocation invocation) {
                         assertSame(mock, invocation.getInvokedInstance());
                         return invocation.getInvocationCount();
                     }
                 }, new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param invocation
+                     *            the invocation
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate(Invocation invocation) {
                         return invocation.getInvocationCount();
                     }
                 }, new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param invocation
+                     *            the invocation
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate(Invocation invocation) {
                         assertEquals(3, invocation.getInvocationCount());
@@ -373,6 +474,14 @@ class DelegateInvocationTest {
             {
                 mock.call();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     *
+                     * @return the string
+                     */
                     @Mock
                     String delegate(Invocation inv) {
                         return inv.getInvokedMember().getDeclaringClass().getName();
@@ -401,6 +510,16 @@ class DelegateInvocationTest {
                 rt.exec(anyString, null);
                 maxTimes = 1;
                 result = new Delegate<Object>() {
+                    /**
+                     * Exec.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param command
+                     *            the command
+                     * @param envp
+                     *            the envp
+                     */
                     @Mock
                     void exec(Invocation inv, String command, String[] envp) {
                         assertSame(rt, inv.getInvokedInstance());

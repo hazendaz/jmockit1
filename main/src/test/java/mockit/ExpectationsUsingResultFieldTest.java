@@ -53,6 +53,12 @@ class ExpectationsUsingResultFieldTest {
     static class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Do internal.
          *
          * @return the string
@@ -512,6 +518,12 @@ class ExpectationsUsingResultFieldTest {
         Queue<Number> getNumberQueue() {
             return null;
         }
+    }
+
+    /**
+     * Instantiates a new expectations using result field test.
+     */
+    ExpectationsUsingResultFieldTest() {
     }
 
     /**

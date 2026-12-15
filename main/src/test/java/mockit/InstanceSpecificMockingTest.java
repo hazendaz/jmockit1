@@ -108,6 +108,12 @@ class InstanceSpecificMockingTest {
     Collaborator mock;
 
     /**
+     * Instantiates a new instance specific mocking test.
+     */
+    InstanceSpecificMockingTest() {
+    }
+
+    /**
      * Exercise injected instance during replay only.
      */
     @Test
@@ -316,6 +322,12 @@ class InstanceSpecificMockingTest {
      * A factory for creating Buffer objects.
      */
     static class BufferFactory {
+        /**
+         * Instantiates a new buffer factory.
+         */
+        BufferFactory() {
+        }
+
         /**
          * Creates a new Buffer object.
          *

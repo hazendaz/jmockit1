@@ -7,12 +7,22 @@ package mockit.internal.injection.full;
 
 import javax.enterprise.context.Conversation;
 
+/**
+ * The Class TestConversationJavax.
+ */
 final class TestConversationJavax implements Conversation {
+    /** The currently transient. */
     private boolean currentlyTransient;
+    /** The counter. */
     private int counter;
+    /** The current id. */
     private String currentId;
+    /** The current timeout. */
     private long currentTimeout;
 
+    /**
+     * Instantiates a new test conversation javax.
+     */
     TestConversationJavax() {
         currentlyTransient = true;
     }

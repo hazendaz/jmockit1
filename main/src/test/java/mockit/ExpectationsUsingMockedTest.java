@@ -46,6 +46,12 @@ class ExpectationsUsingMockedTest {
     public abstract static class AbstractBase {
 
         /**
+         * Instantiates a new abstract base.
+         */
+        public AbstractBase() {
+        }
+
+        /**
          * Adds the.
          *
          * @param i
@@ -68,6 +74,12 @@ class ExpectationsUsingMockedTest {
     /** The base. */
     @Mocked
     AbstractBase base;
+
+    /**
+     * Instantiates a new expectations using mocked test.
+     */
+    ExpectationsUsingMockedTest() {
+    }
 
     /**
      * Multiple mock parameters of same mocked type.
@@ -112,14 +124,35 @@ class ExpectationsUsingMockedTest {
         assertFalse(base.add(2));
     }
 
+    /**
+     * The Class ClassWithStaticInitializer.
+     */
     static class ClassWithStaticInitializer {
+        /** The initialized. */
         static boolean initialized = true;
 
+        /**
+         * Instantiates a new class with static initializer.
+         */
+        ClassWithStaticInitializer() {
+        }
+
+        /**
+         * Initialized.
+         *
+         * @return the int
+         */
         static int initialized() {
             return initialized ? 1 : -1;
         }
     }
 
+    /**
+     * Stub out static initializers when specified.
+     *
+     * @param unused
+     *            the unused
+     */
     @Test
     public void stubOutStaticInitializersWhenSpecified(
             @Mocked(stubOutClassInitialization = true) ClassWithStaticInitializer unused) {
@@ -134,6 +167,12 @@ class ExpectationsUsingMockedTest {
 
         /** The initialized. */
         static boolean initialized = true;
+
+        /**
+         * Instantiates a new class with static initializer2.
+         */
+        ClassWithStaticInitializer2() {
+        }
 
         /**
          * Initialized.
@@ -166,6 +205,12 @@ class ExpectationsUsingMockedTest {
         static boolean initialized = true;
 
         /**
+         * Instantiates a new another class with static initializer.
+         */
+        AnotherClassWithStaticInitializer() {
+        }
+
+        /**
          * Initialized.
          *
          * @return the int
@@ -187,14 +232,35 @@ class ExpectationsUsingMockedTest {
         assertTrue(AnotherClassWithStaticInitializer.initialized);
     }
 
+    /**
+     * The Class AnotherClassWithStaticInitializer2.
+     */
     static class AnotherClassWithStaticInitializer2 {
+        /** The initialized. */
         static boolean initialized = true;
 
+        /**
+         * Instantiates a new another class with static initializer2.
+         */
+        AnotherClassWithStaticInitializer2() {
+        }
+
+        /**
+         * Initialized.
+         *
+         * @return the int
+         */
         static int initialized() {
             return initialized ? 1 : -1;
         }
     }
 
+    /**
+     * Avoid stubbing static initializers through specific annotation attribute.
+     *
+     * @param unused
+     *            the unused
+     */
     @Test
     @SuppressWarnings("DefaultAnnotationParam")
     public void avoidStubbingStaticInitializersThroughSpecificAnnotationAttribute(
@@ -207,6 +273,12 @@ class ExpectationsUsingMockedTest {
      * The Class InnerClass.
      */
     static class InnerClass {
+        /**
+         * Instantiates a new inner class.
+         */
+        InnerClass() {
+        }
+
         /**
          * Gets the value.
          *
@@ -242,6 +314,12 @@ class ExpectationsUsingMockedTest {
      * The Class SubClass.
      */
     static final class SubClass extends AbstractBase {
+        /**
+         * Instantiates a new sub class.
+         */
+        SubClass() {
+        }
+
         @Override
         protected boolean add(Integer i) {
             return false;
@@ -296,6 +374,12 @@ class ExpectationsUsingMockedTest {
      */
     static class GenericBase<B extends Runnable> {
         /**
+         * Instantiates a new generic base.
+         */
+        GenericBase() {
+        }
+
+        /**
          * Base.
          *
          * @return the b
@@ -312,6 +396,12 @@ class ExpectationsUsingMockedTest {
      *            the generic type
      */
     public static final class GenericSubclass<S extends Runnable> extends GenericBase<S> {
+
+        /**
+         * Instantiates a new generic subclass.
+         */
+        public GenericSubclass() {
+        }
         /* bridge method here */ }
 
     /**

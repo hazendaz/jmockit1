@@ -25,10 +25,24 @@ import mockit.integration.junit4.FakeRunNotifier;
 import mockit.internal.reflection.ConstructorReflection;
 import mockit.internal.util.StackTrace;
 
+/**
+ * The Class JMockitInitialization.
+ */
 final class JMockitInitialization {
+    /**
+     * Instantiates a new j mockit initialization.
+     */
     private JMockitInitialization() {
     }
 
+    /**
+     * Initialize.
+     *
+     * @param inst
+     *            the inst
+     * @param activateCoverage
+     *            the activate coverage
+     */
     static void initialize(@NonNull Instrumentation inst, boolean activateCoverage) {
         if (activateCoverage || CodeCoverage.active()) {
             inst.addTransformer(new CodeCoverage());
@@ -38,6 +52,9 @@ final class JMockitInitialization {
         applyUserSpecifiedStartupFakesIfAny();
     }
 
+    /**
+     * Apply internal startup fakes as needed.
+     */
     private static void applyInternalStartupFakesAsNeeded() {
         if (searchTypeInClasspath("org.junit.runners.model.FrameworkMethod", true) != null
                 || searchTypeInClasspath("org.junit.vintage.engine.VintageTestEngine", true) != null) {
@@ -50,6 +67,9 @@ final class JMockitInitialization {
         }
     }
 
+    /**
+     * Apply user specified startup fakes if any.
+     */
     private static void applyUserSpecifiedStartupFakesIfAny() {
         Collection<String> fakeClasses = getFakeClasses();
 
@@ -58,6 +78,11 @@ final class JMockitInitialization {
         }
     }
 
+    /**
+     * Gets the fake classes.
+     *
+     * @return the fake classes
+     */
     @NonNull
     private static Collection<String> getFakeClasses() {
         String commaOrSpaceSeparatedValues = System.getProperty("fakes");
@@ -73,6 +98,12 @@ final class JMockitInitialization {
         return uniqueClassNames;
     }
 
+    /**
+     * Apply startup fake.
+     *
+     * @param fakeClassName
+     *            the fake class name
+     */
     private static void applyStartupFake(@NonNull String fakeClassName) {
         String argument = null;
         int p = fakeClassName.indexOf('=');

@@ -26,6 +26,12 @@ class VerificationsInOrderTest {
     private static class Dependency {
 
         /**
+         * Instantiates a new dependency.
+         */
+        private Dependency() {
+        }
+
+        /**
          * Sets the something.
          *
          * @param value
@@ -81,6 +87,12 @@ class VerificationsInOrderTest {
      * The Class ClassWithHashCode.
      */
     static final class ClassWithHashCode {
+        /**
+         * Instantiates a new class with hash code.
+         */
+        ClassWithHashCode() {
+        }
+
         @Override
         public boolean equals(Object obj) {
             return obj instanceof ClassWithHashCode && this == obj;
@@ -95,6 +107,12 @@ class VerificationsInOrderTest {
     /** The mock. */
     @Mocked
     Dependency mock;
+
+    /**
+     * Instantiates a new verifications in order test.
+     */
+    VerificationsInOrderTest() {
+    }
 
     /**
      * Exercise code under test.

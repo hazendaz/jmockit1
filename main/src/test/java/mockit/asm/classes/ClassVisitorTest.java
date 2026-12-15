@@ -9,14 +9,32 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ClassVisitorTest.
+ */
 final class ClassVisitorTest {
 
+    /**
+     * The Class TestClassVisitor.
+     */
     static class TestClassVisitor extends ClassVisitor {
+        /**
+         * Instantiates a new test class visitor.
+         */
         TestClassVisitor() {
             super();
         }
     }
 
+    /**
+     * Instantiates a new class visitor test.
+     */
+    ClassVisitorTest() {
+    }
+
+    /**
+     * Visit does nothing.
+     */
     @Test
     void visitDoesNothing() {
         TestClassVisitor visitor = new TestClassVisitor();
@@ -25,6 +43,9 @@ final class ClassVisitorTest {
         visitor.visit(52, 0, "java/lang/Object", info);
     }
 
+    /**
+     * Visit inner class does nothing.
+     */
     @Test
     void visitInnerClassDoesNothing() {
         TestClassVisitor visitor = new TestClassVisitor();
@@ -32,6 +53,9 @@ final class ClassVisitorTest {
         visitor.visitInnerClass("java/lang/Object$1", "java/lang/Object", null, 0);
     }
 
+    /**
+     * Visit field returns null.
+     */
     @Test
     void visitFieldReturnsNull() {
         TestClassVisitor visitor = new TestClassVisitor();
@@ -39,6 +63,9 @@ final class ClassVisitorTest {
         assertNull(result);
     }
 
+    /**
+     * Visit method returns null.
+     */
     @Test
     void visitMethodReturnsNull() {
         TestClassVisitor visitor = new TestClassVisitor();
@@ -46,6 +73,9 @@ final class ClassVisitorTest {
         assertNull(result);
     }
 
+    /**
+     * To byte array returns null.
+     */
     @Test
     void toByteArrayReturnsNull() {
         TestClassVisitor visitor = new TestClassVisitor();

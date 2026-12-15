@@ -24,8 +24,23 @@ import javax.security.auth.spi.LoginModule;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class MockLoginContextTest.
+ */
 public final class MockLoginContextTest {
 
+    /**
+     * Instantiates a new mock login context test.
+     */
+    public MockLoginContextTest() {
+    }
+
+    /**
+     * Mock jre method and constructor using annotated mock class.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     public void mockJREMethodAndConstructorUsingAnnotatedMockClass() throws Exception {
         new MockLoginContext();
@@ -33,31 +48,74 @@ public final class MockLoginContextTest {
         new LoginContext("test", (CallbackHandler) null).login();
     }
 
+    /**
+     * The Class MockLoginContext.
+     */
     public static class MockLoginContext extends MockUp<LoginContext> {
+        /**
+         * Instantiates a new mock login context.
+         */
+        public MockLoginContext() {
+        }
+
+        /**
+         * Init.
+         *
+         * @param name
+         *            the name
+         * @param callbackHandler
+         *            the callback handler
+         */
         @Mock
         public void $init(String name, CallbackHandler callbackHandler) {
             assertEquals("test", name);
             assertNull(callbackHandler);
         }
 
+        /**
+         * Login.
+         */
         @Mock
         public void login() {
         }
 
+        /**
+         * Gets the subject.
+         *
+         * @return the subject
+         */
         @Mock
         public Subject getSubject() {
             return null;
         }
     }
 
+    /**
+     * Mock jre method and constructor with mock up class.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     public void mockJREMethodAndConstructorWithMockUpClass() throws Exception {
         new MockUp<LoginContext>() {
+            /**
+             * Init.
+             *
+             * @param name
+             *            the name
+             */
             @Mock
             void $init(String name) {
                 assertEquals("test", name);
             }
 
+            /**
+             * Login.
+             *
+             * @throws LoginException
+             *             the login exception
+             */
             @Mock
             void login() throws LoginException {
                 throw new LoginException();
@@ -69,6 +127,12 @@ public final class MockLoginContextTest {
         });
     }
 
+    /**
+     * Mock jre class with stubs.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     public void mockJREClassWithStubs() throws Exception {
         new MockLoginContextWithStubs();
@@ -78,20 +142,47 @@ public final class MockLoginContextTest {
         context.logout();
     }
 
+    /**
+     * The Class MockLoginContextWithStubs.
+     */
     final class MockLoginContextWithStubs extends MockUp<LoginContext> {
+        /**
+         * Instantiates a new mock login context with stubs.
+         */
+        MockLoginContextWithStubs() {
+        }
+
+        /**
+         * Init.
+         *
+         * @param s
+         *            the s
+         */
         @Mock
         void $init(String s) {
         }
 
+        /**
+         * Logout.
+         */
         @Mock
         void logout() {
         }
 
+        /**
+         * Login.
+         */
         @Mock
         void login() {
         }
     }
 
+    /**
+     * Proceed into real implementations of mocked methods.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     public void proceedIntoRealImplementationsOfMockedMethods() throws Exception {
         // Create objects to be exercised by the code under test:
@@ -123,10 +214,30 @@ public final class MockLoginContextTest {
         assertFalse(mockInstance.loggedIn);
     }
 
+    /**
+     * The Class ProceedingMockLoginContext.
+     */
     static final class ProceedingMockLoginContext extends MockUp<LoginContext> {
+        /** The ignore logout. */
         boolean ignoreLogout;
+        /** The logged in. */
         boolean loggedIn;
 
+        /**
+         * Instantiates a new proceeding mock login context.
+         */
+        ProceedingMockLoginContext() {
+        }
+
+        /**
+         * Login.
+         *
+         * @param inv
+         *            the inv
+         *
+         * @throws LoginException
+         *             the login exception
+         */
         @Mock
         void login(Invocation inv) throws LoginException {
             LoginContext it = inv.getInvokedInstance();
@@ -139,6 +250,15 @@ public final class MockLoginContextTest {
             }
         }
 
+        /**
+         * Logout.
+         *
+         * @param inv
+         *            the inv
+         *
+         * @throws LoginException
+         *             the login exception
+         */
         @Mock
         void logout(Invocation inv) throws LoginException {
             if (!ignoreLogout) {
@@ -148,7 +268,16 @@ public final class MockLoginContextTest {
         }
     }
 
+    /**
+     * The Class TestLoginModule.
+     */
     public static class TestLoginModule implements LoginModule {
+        /**
+         * Instantiates a new test login module.
+         */
+        public TestLoginModule() {
+        }
+
         @Override
         public void initialize(Subject subject, CallbackHandler callbackHandler, Map<String, ?> sharedState,
                 Map<String, ?> options) {

@@ -19,17 +19,31 @@ import java.util.Map;
 import mockit.internal.expectations.MockingFilters;
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class PartialMocking.
+ */
 public final class PartialMocking extends BaseTypeRedefinition {
+    /** The target instances. */
     @NonNull
     public final List<Object> targetInstances;
+    /** The modified classfiles. */
     @NonNull
     private final Map<Class<?>, byte[]> modifiedClassfiles;
 
+    /**
+     * Instantiates a new partial mocking.
+     */
     public PartialMocking() {
         targetInstances = new ArrayList<>(2);
         modifiedClassfiles = new HashMap<>();
     }
 
+    /**
+     * Redefine types.
+     *
+     * @param instancesToBePartiallyMocked
+     *            the instances to be partially mocked
+     */
     public void redefineTypes(@NonNull Object[] instancesToBePartiallyMocked) {
         for (Object instance : instancesToBePartiallyMocked) {
             redefineClassHierarchy(instance);
@@ -41,6 +55,12 @@ public final class PartialMocking extends BaseTypeRedefinition {
         }
     }
 
+    /**
+     * Redefine class hierarchy.
+     *
+     * @param mockInstance
+     *            the mock instance
+     */
     private void redefineClassHierarchy(@NonNull Object mockInstance) {
         if (mockInstance instanceof Class) {
             targetClass = (Class<?>) mockInstance;
@@ -57,6 +77,9 @@ public final class PartialMocking extends BaseTypeRedefinition {
         }
     }
 
+    /**
+     * Apply partial mocking to given class.
+     */
     private void applyPartialMockingToGivenClass() {
         validateTargetClassType();
         redefineMethodsAndConstructorsInTargetType();
@@ -64,12 +87,21 @@ public final class PartialMocking extends BaseTypeRedefinition {
         TestRun.getExecutingTest().getCascadingTypes().add(false, targetClass);
     }
 
+    /**
+     * Apply partial mocking to given instance.
+     *
+     * @param instance
+     *            the instance
+     */
     private void applyPartialMockingToGivenInstance(@NonNull Object instance) {
         validateTargetClassType();
         redefineMethodsAndConstructorsInTargetType();
         targetInstances.add(instance);
     }
 
+    /**
+     * Validate target class type.
+     */
     private void validateTargetClassType() {
         if (targetClass.isInterface() || targetClass.isAnnotation() || targetClass.isArray()
                 || targetClass.isPrimitive() || targetClass.isSynthetic()

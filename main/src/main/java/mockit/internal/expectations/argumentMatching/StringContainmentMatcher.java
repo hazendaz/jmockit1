@@ -8,7 +8,16 @@ package mockit.internal.expectations.argumentMatching;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
+/**
+ * The Class StringContainmentMatcher.
+ */
 public final class StringContainmentMatcher extends SubstringMatcher {
+    /**
+     * Instantiates a new string containment matcher.
+     *
+     * @param substring
+     *            the substring
+     */
     public StringContainmentMatcher(@NonNull CharSequence substring) {
         super(substring);
     }

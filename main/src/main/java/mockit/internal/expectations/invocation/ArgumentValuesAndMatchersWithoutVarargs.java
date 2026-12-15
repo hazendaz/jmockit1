@@ -13,7 +13,18 @@ import mockit.internal.expectations.argumentMatching.ArgumentMatcher;
 import mockit.internal.expectations.argumentMatching.EqualityMatcher;
 import mockit.internal.expectations.argumentMatching.LenientEqualityMatcher;
 
+/**
+ * The Class ArgumentValuesAndMatchersWithoutVarargs.
+ */
 final class ArgumentValuesAndMatchersWithoutVarargs extends ArgumentValuesAndMatchers {
+    /**
+     * Instantiates a new argument values and matchers without varargs.
+     *
+     * @param signature
+     *            the signature
+     * @param values
+     *            the values
+     */
     ArgumentValuesAndMatchersWithoutVarargs(@NonNull InvocationArguments signature, @NonNull Object[] values) {
         super(signature, values);
     }

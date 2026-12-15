@@ -57,6 +57,12 @@ class TestedClassWithFullAnnotatedDITest {
         String password;
 
         /**
+         * Instantiates a new dummy data source.
+         */
+        public DummyDataSource() {
+        }
+
+        /**
          * Gets the url.
          *
          * @return the url
@@ -191,12 +197,24 @@ class TestedClassWithFullAnnotatedDITest {
         /** The ds. */
         @Resource(lookup = "java:global/jdbc/testDS")
         DataSource ds;
+
+        /**
+         * Instantiates a new tested class.
+         */
+        TestedClass() {
+        }
     }
 
     /**
      * The Class PooledDataSource.
      */
     public static final class PooledDataSource extends DummyDataSource implements ConnectionPoolDataSource {
+        /**
+         * Instantiates a new pooled data source.
+         */
+        public PooledDataSource() {
+        }
+
         @Override
         public PooledConnection getPooledConnection() {
             return null;
@@ -212,6 +230,12 @@ class TestedClassWithFullAnnotatedDITest {
      * The Class DistributedDataSource.
      */
     public static final class DistributedDataSource extends DummyDataSource implements XADataSource {
+        /**
+         * Instantiates a new distributed data source.
+         */
+        public DistributedDataSource() {
+        }
+
         @Override
         public XAConnection getXAConnection() {
             return null;
@@ -247,12 +271,24 @@ class TestedClassWithFullAnnotatedDITest {
         /** The ds 4. */
         @Resource(name = "regularDS")
         DataSource ds4;
+
+        /**
+         * Instantiates a new another tested class.
+         */
+        AnotherTestedClass() {
+        }
     }
 
     /**
      * The Class Collaborator.
      */
     static class Collaborator {
+
+        /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
     }
 
     /**
@@ -268,6 +304,12 @@ class TestedClassWithFullAnnotatedDITest {
         /** The ejb. */
         @EJB
         ItfToBeMocked ejb;
+
+        /**
+         * Instantiates a new single impl.
+         */
+        public SingleImpl() {
+        }
     }
 
     /**
@@ -281,12 +323,24 @@ class TestedClassWithFullAnnotatedDITest {
      */
     @SuppressWarnings("unused")
     public static final class Impl1 implements ItfWithTwoImpls {
+
+        /**
+         * Instantiates a new impl1.
+         */
+        public Impl1() {
+        }
     }
 
     /**
      * The Class Impl2.
      */
     public static final class Impl2 implements ItfWithTwoImpls {
+
+        /**
+         * Instantiates a new impl2.
+         */
+        public Impl2() {
+        }
     }
 
     /**
@@ -397,6 +451,12 @@ class TestedClassWithFullAnnotatedDITest {
     /** The tested 2. */
     @Tested(fullyInitialized = true)
     AnotherTestedClass tested2;
+
+    /**
+     * Instantiates a new tested class with full annotated di test.
+     */
+    TestedClassWithFullAnnotatedDITest() {
+    }
 
     /**
      * Inject multiple data sources configured from different data source definitions.

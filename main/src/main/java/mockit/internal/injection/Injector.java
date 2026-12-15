@@ -36,19 +36,43 @@ import mockit.internal.injection.full.FullInjection;
 import mockit.internal.reflection.FieldReflection;
 import mockit.internal.util.DefaultValues;
 
+/**
+ * The Class Injector.
+ */
 public class Injector {
+    /** The type name. */
     private static final Pattern TYPE_NAME = compile("class |interface |java\\.lang\\.");
 
+    /** The injection state. */
     @NonNull
     protected final InjectionState injectionState;
+    /** The full injection. */
     @Nullable
     protected final FullInjection fullInjection;
 
+    /**
+     * Instantiates a new injector.
+     *
+     * @param state
+     *            the state
+     * @param fullInjection
+     *            the full injection
+     */
     protected Injector(@NonNull InjectionState state, @Nullable FullInjection fullInjection) {
         injectionState = state;
         this.fullInjection = fullInjection;
     }
 
+    /**
+     * Find all target instance fields in tested class hierarchy.
+     *
+     * @param actualTestedClass
+     *            the actual tested class
+     * @param testedClass
+     *            the tested class
+     *
+     * @return the list
+     */
     @NonNull
     static List<Field> findAllTargetInstanceFieldsInTestedClassHierarchy(@NonNull Class<?> actualTestedClass,
             @NonNull TestedClass testedClass) {
@@ -64,6 +88,14 @@ public class Injector {
         return targetFields;
     }
 
+    /**
+     * Add eligible fields.
+     *
+     * @param targetFields
+     *            the target fields
+     * @param classWithFields
+     *            the class with fields
+     */
     private static void addEligibleFields(@NonNull List<Field> targetFields, @NonNull Class<?> classWithFields) {
         Field[] fields = classWithFields.getDeclaredFields();
 
@@ -74,6 +106,14 @@ public class Injector {
         }
     }
 
+    /**
+     * Is eligible for injection.
+     *
+     * @param field
+     *            the field
+     *
+     * @return true, if successful
+     */
     private static boolean isEligibleForInjection(@NonNull Field field) {
         int modifiers = field.getModifiers();
 
@@ -98,6 +138,14 @@ public class Injector {
         return !isStatic(modifiers) && !isVolatile(modifiers);
     }
 
+    /**
+     * Fill out dependencies recursively.
+     *
+     * @param dependency
+     *            the dependency
+     * @param testedClass
+     *            the tested class
+     */
     public final void fillOutDependenciesRecursively(@NonNull Object dependency, @NonNull TestedClass testedClass) {
         Class<?> dependencyClass = dependency.getClass();
         List<Field> targetFields = findAllTargetInstanceFieldsInTestedClassHierarchy(dependencyClass, testedClass);
@@ -110,6 +158,16 @@ public class Injector {
         }
     }
 
+    /**
+     * Inject into eligible fields.
+     *
+     * @param targetFields
+     *            the target fields
+     * @param testedObject
+     *            the tested object
+     * @param testedClass
+     *            the tested class
+     */
     public final void injectIntoEligibleFields(@NonNull List<Field> targetFields, @NonNull Object testedObject,
             @NonNull TestedClass testedClass) {
         for (Field field : targetFields) {
@@ -124,6 +182,16 @@ public class Injector {
         }
     }
 
+    /**
+     * Target field was not assigned by constructor.
+     *
+     * @param testedObject
+     *            the tested object
+     * @param targetField
+     *            the target field
+     *
+     * @return true, if successful
+     */
     private static boolean targetFieldWasNotAssignedByConstructor(@NonNull Object testedObject,
             @NonNull Field targetField) {
         if (kindOfInjectionPoint(targetField) != KindOfInjectionPoint.NotAnnotated) {
@@ -147,6 +215,18 @@ public class Injector {
         return fieldValue.equals(defaultValue);
     }
 
+    /**
+     * Get value for field if available.
+     *
+     * @param targetFields
+     *            the target fields
+     * @param testedClass
+     *            the tested class
+     * @param targetField
+     *            the target field
+     *
+     * @return the object
+     */
     @Nullable
     private Object getValueForFieldIfAvailable(@NonNull List<Field> targetFields, @NonNull TestedClass testedClass,
             @NonNull Field targetField) {
@@ -184,6 +264,20 @@ public class Injector {
         return null;
     }
 
+    /**
+     * Find available injectable if any.
+     *
+     * @param targetFields
+     *            the target fields
+     * @param qualifiedTargetFieldName
+     *            the qualified target field name
+     * @param testedClass
+     *            the tested class
+     * @param targetField
+     *            the target field
+     *
+     * @return the injection provider
+     */
     @Nullable
     private InjectionProvider findAvailableInjectableIfAny(@NonNull List<Field> targetFields,
             @Nullable String qualifiedTargetFieldName, @NonNull TestedClass testedClass, @NonNull Field targetField) {
@@ -210,6 +304,20 @@ public class Injector {
         return injectionProviders.getProviderByTypeAndOptionallyName(targetFieldName, testedClass);
     }
 
+    /**
+     * With multiple target fields of same type.
+     *
+     * @param targetFields
+     *            the target fields
+     * @param testedClass
+     *            the tested class
+     * @param targetField
+     *            the target field
+     * @param injectionProviders
+     *            the injection providers
+     *
+     * @return true, if successful
+     */
     private static boolean withMultipleTargetFieldsOfSameType(@NonNull List<Field> targetFields,
             @NonNull TestedClass testedClass, @NonNull Field targetField,
             @NonNull InjectionProviders injectionProviders) {
@@ -223,6 +331,16 @@ public class Injector {
         return false;
     }
 
+    /**
+     * Throw exception if unable to inject required target field.
+     *
+     * @param kindOfInjectionPoint
+     *            the kind of injection point
+     * @param targetField
+     *            the target field
+     * @param qualifiedFieldName
+     *            the qualified field name
+     */
     private void throwExceptionIfUnableToInjectRequiredTargetField(@NonNull KindOfInjectionPoint kindOfInjectionPoint,
             @NonNull Field targetField, @Nullable String qualifiedFieldName) {
         if (kindOfInjectionPoint == KindOfInjectionPoint.Required) {

@@ -36,35 +36,77 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * Coverage data captured for all source files exercised during a test run.
  */
 public final class CoverageData implements Serializable {
+    /** The serial version uid. */
     private static final long serialVersionUID = -4860004226098360259L;
+    /** The instance. */
     @NonNull
     private static final CoverageData instance = new CoverageData();
 
+    /**
+     * Instance.
+     *
+     * @return the coverage data
+     */
     @NonNull
     public static CoverageData instance() {
         return instance;
     }
 
+    /** The with call points. */
     private boolean withCallPoints;
 
+    /** The file to file data. */
     @NonNull
     private final Map<String, FileCoverageData> fileToFileData = new LinkedHashMap<>();
+    /** The indexed file data. */
     @NonNull
     private final List<FileCoverageData> indexedFileData = new ArrayList<>(100);
 
+    /**
+     * Instantiates a new coverage data.
+     */
+    public CoverageData() {
+    }
+
+    /**
+     * Checks if is with call points.
+     *
+     * @return true, if successful
+     */
     public boolean isWithCallPoints() {
         return withCallPoints;
     }
 
+    /**
+     * Sets the with call points.
+     *
+     * @param withCallPoints
+     *            the with call points
+     */
     public void setWithCallPoints(boolean withCallPoints) {
         this.withCallPoints = withCallPoints;
     }
 
+    /**
+     * Gets the file to file data.
+     *
+     * @return the file to file data
+     */
     @NonNull
     public Map<String, FileCoverageData> getFileToFileData() {
         return fileToFileData;
     }
 
+    /**
+     * Get or add file.
+     *
+     * @param file
+     *            the file
+     * @param kindOfTopLevelType
+     *            the kind of top level type
+     *
+     * @return the file coverage data
+     */
     @NonNull
     public FileCoverageData getOrAddFile(@NonNull String file, @Nullable String kindOfTopLevelType) {
         FileCoverageData fileData = fileToFileData.get(file);
@@ -82,20 +124,44 @@ public final class CoverageData implements Serializable {
         return fileData;
     }
 
+    /**
+     * Get file data.
+     *
+     * @param file
+     *            the file
+     *
+     * @return the file coverage data
+     */
     @NonNull
     public FileCoverageData getFileData(@NonNull String file) {
         return fileToFileData.get(file);
     }
 
+    /**
+     * Get file data.
+     *
+     * @param fileIndex
+     *            the file index
+     *
+     * @return the file coverage data
+     */
     @NonNull
     public FileCoverageData getFileData(@NonNegative int fileIndex) {
         return indexedFileData.get(fileIndex);
     }
 
+    /**
+     * Checks if is empty.
+     *
+     * @return true, if successful
+     */
     public boolean isEmpty() {
         return fileToFileData.isEmpty();
     }
 
+    /**
+     * Clear.
+     */
     public void clear() {
         fileToFileData.clear();
     }
@@ -150,6 +216,9 @@ public final class CoverageData implements Serializable {
         return minPercentage;
     }
 
+    /**
+     * Fill last modified times for all class files.
+     */
     public void fillLastModifiedTimesForAllClassFiles() {
         for (Iterator<Entry<String, FileCoverageData>> itr = fileToFileData.entrySet().iterator(); itr.hasNext();) {
             Entry<String, FileCoverageData> fileAndFileData = itr.next();
@@ -165,6 +234,14 @@ public final class CoverageData implements Serializable {
         }
     }
 
+    /**
+     * Get last modified time for class file.
+     *
+     * @param sourceFilePath
+     *            the source file path
+     *
+     * @return the long
+     */
     private long getLastModifiedTimeForClassFile(@NonNull String sourceFilePath) {
         String sourceFilePathNoExt = sourceFilePath.substring(0, sourceFilePath.lastIndexOf('.'));
         String className = sourceFilePathNoExt.replace('/', '.');
@@ -190,6 +267,19 @@ public final class CoverageData implements Serializable {
         return pathToClassFile.toFile().lastModified();
     }
 
+    /**
+     * Get last modified time from jar entry.
+     *
+     * @param sourceFilePathNoExt
+     *            the source file path no ext
+     * @param locationPath
+     *            the location path
+     *
+     * @return the long
+     *
+     * @throws IOException
+     *             the io exception
+     */
     private static long getLastModifiedTimeFromJarEntry(@NonNull String sourceFilePathNoExt,
             @NonNull String locationPath) throws IOException {
 
@@ -199,6 +289,14 @@ public final class CoverageData implements Serializable {
         }
     }
 
+    /**
+     * Find covered class.
+     *
+     * @param className
+     *            the class name
+     *
+     * @return the class
+     */
     @Nullable
     private Class<?> findCoveredClass(@NonNull String className) {
         ClassLoader currentCL = getClass().getClassLoader();
@@ -223,6 +321,16 @@ public final class CoverageData implements Serializable {
         return coveredClass;
     }
 
+    /**
+     * Load class.
+     *
+     * @param className
+     *            the class name
+     * @param loader
+     *            the loader
+     *
+     * @return the class
+     */
     @Nullable
     private static Class<?> loadClass(@NonNull String className, @Nullable ClassLoader loader) {
         try {
@@ -240,6 +348,9 @@ public final class CoverageData implements Serializable {
      *            the ".ser" file containing a serialized <code>CoverageData</code> instance
      *
      * @return a new object containing all coverage data resulting from a previous test run
+     *
+     * @throws IOException
+     *             the io exception
      */
     @NonNull
     public static CoverageData readDataFromFile(@NonNull File dataFile) throws IOException {
@@ -252,6 +363,15 @@ public final class CoverageData implements Serializable {
         }
     }
 
+    /**
+     * Write data to file.
+     *
+     * @param dataFile
+     *            the data file
+     *
+     * @throws IOException
+     *             the io exception
+     */
     public void writeDataToFile(@NonNull File dataFile) throws IOException {
         try (OutputStream outputStream = Files.newOutputStream(dataFile.toPath());
                 BufferedOutputStream bufferedOutputStream = new BufferedOutputStream(outputStream);
@@ -260,6 +380,12 @@ public final class CoverageData implements Serializable {
         }
     }
 
+    /**
+     * Merge.
+     *
+     * @param previousData
+     *            the previous data
+     */
     public void merge(@NonNull CoverageData previousData) {
         withCallPoints |= previousData.withCallPoints;
 

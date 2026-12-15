@@ -39,11 +39,18 @@ import mockit.asm.types.JavaType;
 import mockit.internal.BaseClassModifier;
 import mockit.internal.expectations.ExecutionMode;
 
+/**
+ * The Class MockedClassModifier.
+ */
 final class MockedClassModifier extends BaseClassModifier {
+    /** The method access mask. */
     private static final int METHOD_ACCESS_MASK = PRIVATE + SYNTHETIC + ABSTRACT;
+    /** The public or protected. */
     private static final int PUBLIC_OR_PROTECTED = PUBLIC + PROTECTED;
+    /** The native unsupported. */
     private static final boolean NATIVE_UNSUPPORTED = !HOTSPOT_VM;
 
+    /** The filters. */
     private static final Map<String, String> FILTERS = new HashMap<>(4);
     static {
         FILTERS.put("java/lang/Object", "<init> clone getClass hashCode wait notify notifyAll ");
@@ -52,20 +59,38 @@ final class MockedClassModifier extends BaseClassModifier {
         FILTERS.put("java/util/jar/JarEntry", "<init> ");
     }
 
+    /** The mocked type. */
     @Nullable
     private final MockedType mockedType;
+    /** The class name. */
     private String className;
+    /** The method signature. */
     private String methodSignature;
+    /** The base class name for captured instance methods. */
     @Nullable
     private String baseClassNameForCapturedInstanceMethods;
+    /** The execution mode. */
     @NonNull
     private ExecutionMode executionMode;
+    /** The is proxy. */
     private boolean isProxy;
+    /** The default filters. */
     @Nullable
     private String defaultFilters;
+    /** The enum subclasses. */
     @Nullable
     List<String> enumSubclasses;
 
+    /**
+     * Instantiates a new mocked class modifier.
+     *
+     * @param classLoader
+     *            the class loader
+     * @param classReader
+     *            the class reader
+     * @param typeMetadata
+     *            the type metadata
+     */
     MockedClassModifier(@Nullable ClassLoader classLoader, @NonNull ClassReader classReader,
             @Nullable MockedType typeMetadata) {
         super(classReader);
@@ -75,10 +100,19 @@ final class MockedClassModifier extends BaseClassModifier {
                 : ExecutionMode.Regular;
     }
 
+    /**
+     * Use dynamic mocking.
+     */
     void useDynamicMocking() {
         executionMode = ExecutionMode.Partial;
     }
 
+    /**
+     * Sets the class name for captured instance methods.
+     *
+     * @param internalClassName
+     *            the internal class name
+     */
     void setClassNameForCapturedInstanceMethods(@NonNull String internalClassName) {
         baseClassNameForCapturedInstanceMethods = internalClassName;
     }
@@ -102,6 +136,12 @@ final class MockedClassModifier extends BaseClassModifier {
         }
     }
 
+    /**
+     * Validate mocking of jre class.
+     *
+     * @param internalName
+     *            the internal name
+     */
     private void validateMockingOfJREClass(@NonNull String internalName) {
         if (internalName.startsWith("java/")) {
             validateAsMockable(internalName);
@@ -117,6 +157,14 @@ final class MockedClassModifier extends BaseClassModifier {
         }
     }
 
+    /**
+     * Is full mocking disallowed.
+     *
+     * @param classDesc
+     *            the class desc
+     *
+     * @return true, if successful
+     */
     private static boolean isFullMockingDisallowed(@NonNull String classDesc) {
         return classDesc.startsWith("java/io/") && ("java/io/FileOutputStream".equals(classDesc)
                 || "java/io/FileInputStream".equals(classDesc) || "java/io/FileWriter".equals(classDesc)
@@ -177,16 +225,48 @@ final class MockedClassModifier extends BaseClassModifier {
         return copyOriginalImplementationWithInjectedInterceptionCode();
     }
 
+    /**
+     * Unmodified bytecode.
+     *
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param signature
+     *            the signature
+     * @param exceptions
+     *            the exceptions
+     *
+     * @return the method visitor
+     */
     @NonNull
     private MethodVisitor unmodifiedBytecode(int access, @NonNull String name, @NonNull String desc,
             @Nullable String signature, @Nullable String[] exceptions) {
         return cw.visitMethod(access, name, desc, signature, exceptions);
     }
 
+    /**
+     * Is constructor not allowed by mocking filters.
+     *
+     * @param name
+     *            the name
+     *
+     * @return true, if successful
+     */
     private boolean isConstructorNotAllowedByMockingFilters(@NonNull String name) {
         return isProxy || executionMode != ExecutionMode.Regular || isUnmockableInvocation(name);
     }
 
+    /**
+     * Is unmockable invocation.
+     *
+     * @param name
+     *            the name
+     *
+     * @return true, if successful
+     */
     private boolean isUnmockableInvocation(@NonNull String name) {
         if (defaultFilters == null) {
             return false;
@@ -196,12 +276,32 @@ final class MockedClassModifier extends BaseClassModifier {
         return i > -1 && defaultFilters.charAt(i + name.length()) == ' ';
     }
 
+    /**
+     * Is method not to be mocked.
+     *
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     *
+     * @return true, if successful
+     */
     private boolean isMethodNotToBeMocked(int access, @NonNull String name, @NonNull String desc) {
         return isNative(access) && (NATIVE_UNSUPPORTED || (access & PUBLIC_OR_PROTECTED) == 0)
                 || (isProxy || executionMode == ExecutionMode.Partial) && (isMethodFromObject(name, desc)
                         || "annotationType".equals(name) && "()Ljava/lang/Class;".equals(desc));
     }
 
+    /**
+     * Stub out class initialization if applicable.
+     *
+     * @param access
+     *            the access
+     *
+     * @return the method visitor
+     */
     @Nullable
     private MethodVisitor stubOutClassInitializationIfApplicable(int access) {
         startModifiedMethodVersion(access, "<clinit>", "()V", null, null);
@@ -214,6 +314,18 @@ final class MockedClassModifier extends BaseClassModifier {
         return mw;
     }
 
+    /**
+     * Stub out finalize method.
+     *
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     *
+     * @return true, if successful
+     */
     private boolean stubOutFinalizeMethod(int access, @NonNull String name, @NonNull String desc) {
         if ("finalize".equals(name) && "()V".equals(desc)) {
             startModifiedMethodVersion(access, name, desc, null, null);
@@ -224,6 +336,16 @@ final class MockedClassModifier extends BaseClassModifier {
         return false;
     }
 
+    /**
+     * Is method not allowed by mocking filters.
+     *
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     *
+     * @return true, if successful
+     */
     private boolean isMethodNotAllowedByMockingFilters(int access, @NonNull String name) {
         return baseClassNameForCapturedInstanceMethods != null && (access & STATIC) != 0
                 || executionMode.isMethodToBeIgnored(access) || isUnmockableInvocation(name);
@@ -241,6 +363,9 @@ final class MockedClassModifier extends BaseClassModifier {
         generateDecisionBetweenReturningOrContinuingToRealImplementation();
     }
 
+    /**
+     * Generate call to handler through mocking bridge.
+     */
     private void generateCallToHandlerThroughMockingBridge() {
         generateCodeToObtainInstanceOfClassLoadingBridge(MockedBridge.MB);
 
@@ -270,6 +395,9 @@ final class MockedClassModifier extends BaseClassModifier {
         generateCallToInvocationHandler();
     }
 
+    /**
+     * Generate decision between returning or continuing to real implementation.
+     */
     private void generateDecisionBetweenReturningOrContinuingToRealImplementation() {
         Label startOfRealImplementation = new Label();
         mw.visitInsn(DUP);

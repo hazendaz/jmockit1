@@ -8,10 +8,20 @@ package mockit.internal.expectations.argumentMatching;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
+/**
+ * The Class SamenessMatcher.
+ */
 public final class SamenessMatcher implements ArgumentMatcher<SamenessMatcher> {
+    /** The object. */
     @Nullable
     private final Object object;
 
+    /**
+     * Instantiates a new sameness matcher.
+     *
+     * @param object
+     *            the object
+     */
     public SamenessMatcher(@Nullable Object object) {
         this.object = object;
     }

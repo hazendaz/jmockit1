@@ -34,28 +34,46 @@ import mockit.asm.types.JavaType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class InvocationBlockModifier.
+ */
 public final class InvocationBlockModifier extends WrappingMethodVisitor {
+    /** The class desc. */
     private static final String CLASS_DESC = "mockit/internal/expectations/ActiveInvocations";
 
     // Input data:
+    /** The block owner. */
     @NonNull
     private final String blockOwner;
 
     // Keeps track of the current stack size (after each bytecode instruction) within the invocation block:
+    /** The stack size. */
     @NonNegative
     private int stackSize;
 
     // Handle withCapture()/anyXyz/withXyz matchers, if any:
+    /** The argument matching. */
     @NonNull
     final ArgumentMatching argumentMatching;
+    /** The argument capturing. */
     @NonNull
     final ArgumentCapturing argumentCapturing;
+    /** The just after with capture invocation. */
     private boolean justAfterWithCaptureInvocation;
 
     // Stores the index of the local variable holding a list passed in a withCapture(List) call, if any:
+    /** The last loaded var index. */
     @NonNegative
     private int lastLoadedVarIndex;
 
+    /**
+     * Instantiates a new invocation block modifier.
+     *
+     * @param mw
+     *            the mw
+     * @param blockOwner
+     *            the block owner
+     */
     InvocationBlockModifier(@NonNull MethodWriter mw, @NonNull String blockOwner) {
         super(mw);
         this.blockOwner = blockOwner;
@@ -63,10 +81,24 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
         argumentCapturing = new ArgumentCapturing(this);
     }
 
+    /**
+     * Generate call to active invocations method.
+     *
+     * @param name
+     *            the name
+     */
     void generateCallToActiveInvocationsMethod(@NonNull String name) {
         mw.visitMethodInsn(INVOKESTATIC, CLASS_DESC, name, "()V", false);
     }
 
+    /**
+     * Generate call to active invocations method.
+     *
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     */
     void generateCallToActiveInvocationsMethod(@NonNull String name, @NonNull String desc) {
         visitMethodInstruction(INVOKESTATIC, CLASS_DESC, name, desc, false);
     }
@@ -93,6 +125,14 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
         mw.visitFieldInsn(opcode, owner, name, desc);
     }
 
+    /**
+     * Generate code that replaces assignment to special field.
+     *
+     * @param fieldName
+     *            the field name
+     *
+     * @return true, if successful
+     */
     private boolean generateCodeThatReplacesAssignmentToSpecialField(@NonNull String fieldName) {
         if ("result".equals(fieldName)) {
             generateCallToActiveInvocationsMethod("addResult", "(Ljava/lang/Object;)V");
@@ -107,6 +147,16 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
         return false;
     }
 
+    /**
+     * Stack size variation for field access.
+     *
+     * @param opcode
+     *            the opcode
+     * @param fieldType
+     *            the field type
+     *
+     * @return the int
+     */
     private static int stackSizeVariationForFieldAccess(@NonNegative int opcode, @NonNull String fieldType) {
         char c = fieldType.charAt(0);
         boolean twoByteType = c == 'D' || c == 'J';
@@ -153,10 +203,34 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
         }
     }
 
+    /**
+     * Is access method.
+     *
+     * @param methodOwner
+     *            the method owner
+     * @param name
+     *            the name
+     *
+     * @return true, if successful
+     */
     private boolean isAccessMethod(@NonNull String methodOwner, @NonNull String name) {
         return !methodOwner.equals(blockOwner) && name.startsWith("access$");
     }
 
+    /**
+     * Visit method instruction.
+     *
+     * @param opcode
+     *            the opcode
+     * @param owner
+     *            the owner
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param itf
+     *            the itf
+     */
     private void visitMethodInstruction(@NonNegative int opcode, @NonNull String owner, @NonNull String name,
             @NonNull String desc, boolean itf) {
         if (!"()V".equals(desc)) {
@@ -178,12 +252,32 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
         mw.visitMethodInsn(opcode, owner, name, desc, itf);
     }
 
+    /**
+     * Is call to argument matcher.
+     *
+     * @param opcode
+     *            the opcode
+     * @param owner
+     *            the owner
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     *
+     * @return true, if successful
+     */
     private boolean isCallToArgumentMatcher(@NonNegative int opcode, @NonNull String owner, @NonNull String name,
             @NonNull String desc) {
         return opcode == INVOKEVIRTUAL && owner.equals(blockOwner)
                 && ArgumentMatching.isCallToArgumentMatcher(name, desc);
     }
 
+    /**
+     * Generate code to replace null with zero on top of stack.
+     *
+     * @param unboxingMethodDesc
+     *            the unboxing method desc
+     */
     private void generateCodeToReplaceNullWithZeroOnTopOfStack(@NonNull String unboxingMethodDesc) {
         visitInsn(POP);
 
@@ -207,6 +301,20 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
         visitInsn(zeroOpcode);
     }
 
+    /**
+     * Handle mocked or non mocked invocation.
+     *
+     * @param opcode
+     *            the opcode
+     * @param owner
+     *            the owner
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param itf
+     *            the itf
+     */
     private void handleMockedOrNonMockedInvocation(@NonNegative int opcode, @NonNull String owner, @NonNull String name,
             @NonNull String desc, boolean itf) {
         if (argumentMatching.getMatcherCount() == 0) {
@@ -218,6 +326,12 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
         }
     }
 
+    /**
+     * Handle argument capturing if needed.
+     *
+     * @param mockedInvocationUsingTheMatchers
+     *            the mocked invocation using the matchers
+     */
     private void handleArgumentCapturingIfNeeded(boolean mockedInvocationUsingTheMatchers) {
         if (mockedInvocationUsingTheMatchers) {
             argumentCapturing.generateCallsToCaptureMatchedArgumentsIfPending();
@@ -326,6 +440,11 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
         }
     }
 
+    /**
+     * Gets the method writer.
+     *
+     * @return the method writer
+     */
     @NonNull
     MethodWriter getMethodWriter() {
         return mw;

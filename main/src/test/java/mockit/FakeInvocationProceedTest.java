@@ -34,6 +34,12 @@ class FakeInvocationProceedTest {
         protected String name;
 
         /**
+         * Instantiates a new base class to be faked.
+         */
+        public BaseClassToBeFaked() {
+        }
+
+        /**
          * Base method.
          *
          * @param i
@@ -146,11 +152,25 @@ class FakeInvocationProceedTest {
     }
 
     /**
+     * Instantiates a new fake invocation proceed test.
+     */
+    FakeInvocationProceedTest() {
+    }
+
+    /**
      * Proceed from fake method without parameters.
      */
     @Test
     void proceedFromFakeMethodWithoutParameters() {
         new MockUp<ClassToBeFaked>() {
+            /**
+             * Method to be mocked.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return true, if successful
+             */
             @Mock
             boolean methodToBeMocked(Invocation inv) {
                 return inv.proceed();
@@ -166,12 +186,34 @@ class FakeInvocationProceedTest {
     @Test
     void proceedFromFakeMethodWithParameters() {
         new MockUp<ClassToBeFaked>() {
+            /**
+             * Method to be faked.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int methodToBeFaked(Invocation inv, int i) {
                 Integer j = inv.proceed();
                 return j + 1;
             }
 
+            /**
+             * Method to be faked.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             * @param args
+             *            the args
+             *
+             * @return the int
+             */
             @Mock
             private int methodToBeFaked(Invocation inv, int i, Object... args) {
                 args[2] = "mock";
@@ -192,6 +234,20 @@ class FakeInvocationProceedTest {
     @Test
     void proceedConditionallyFromFakeMethod() {
         new MockUp<ClassToBeFaked>() {
+            /**
+             * Another method to be faked.
+             *
+             * @param inv
+             *            the inv
+             * @param s
+             *            the s
+             * @param b
+             *            the b
+             * @param ints
+             *            the ints
+             *
+             * @return the string
+             */
             @Mock
             String anotherMethodToBeFaked(Invocation inv, String s, boolean b, List<Number> ints) {
                 if (!b) {
@@ -225,6 +281,17 @@ class FakeInvocationProceedTest {
     @Test
     void proceedFromFakeMethodWhichThrowsCheckedException() throws Exception {
         new MockUp<ClassToBeFaked>() {
+            /**
+             * Static method to be faked.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return true, if successful
+             *
+             * @throws Exception
+             *             the exception
+             */
             @Mock
             boolean staticMethodToBeFaked(Invocation inv) throws Exception {
                 if (inv.getInvocationIndex() == 0) {
@@ -251,7 +318,26 @@ class FakeInvocationProceedTest {
      */
     @Test
     void proceedFromFakeMethodIntoRealMethodWithModifiedArguments() {
+        /**
+         * The Class FakeWhichModifiesArguments.
+         */
         class FakeWhichModifiesArguments extends MockUp<ClassToBeFaked> {
+            /**
+             * Instantiates a new fake which modifies arguments.
+             */
+            FakeWhichModifiesArguments() {
+            }
+
+            /**
+             * Method to be faked.
+             *
+             * @param invocation
+             *            the invocation
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             final int methodToBeFaked(Invocation invocation, int i) {
                 return invocation.<Integer> proceed(i + 2);
@@ -259,6 +345,18 @@ class FakeInvocationProceedTest {
         }
 
         new FakeWhichModifiesArguments() {
+            /**
+             * Method to be faked.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             * @param args
+             *            the args
+             *
+             * @return the int
+             */
             @Mock
             synchronized int methodToBeFaked(Invocation inv, int i, Object... args) {
                 Object[] newArgs = { 2, "3" };
@@ -277,6 +375,12 @@ class FakeInvocationProceedTest {
     @Test
     void cannotProceedFromFakeMethodIntoNativeMethod() {
         new MockUp<ClassToBeFaked>() {
+            /**
+             * Native method.
+             *
+             * @param inv
+             *            the inv
+             */
             @Mock
             void nativeMethod(Invocation inv) {
                 inv.proceed();
@@ -296,6 +400,12 @@ class FakeInvocationProceedTest {
     @Test
     void proceedFromFakeMethodIntoConstructor() {
         new MockUp<ClassToBeFaked>() {
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             */
             @Mock
             void $init(Invocation inv) {
                 assertNotNull(inv.<ClassToBeFaked> getInvokedInstance());
@@ -313,6 +423,14 @@ class FakeInvocationProceedTest {
     @Test
     void proceedConditionallyFromFakeMethodIntoConstructor() {
         new MockUp<ClassToBeFaked>() {
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             * @param name
+             *            the name
+             */
             @Mock
             void $init(Invocation inv, String name) {
                 assertNotNull(inv.getInvokedInstance());
@@ -333,6 +451,14 @@ class FakeInvocationProceedTest {
     @Test
     void proceedConditionallyFromFakeMethodIntoJREConstructor() {
         new MockUp<File>() {
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             * @param name
+             *            the name
+             */
             @Mock
             void $init(Invocation inv, String name) {
                 if ("proceed".equals(name)) {
@@ -351,6 +477,16 @@ class FakeInvocationProceedTest {
     @Test
     void proceedFromFakeMethodIntoMethodInheritedFromBaseClass() {
         new MockUp<ClassToBeFaked>() {
+            /**
+             * Base method.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int baseMethod(Invocation inv, int i) {
                 return inv.proceed(i + 1);

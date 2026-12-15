@@ -56,6 +56,12 @@ class CascadingParametersTest {
     static class Foo {
 
         /**
+         * Instantiates a new foo.
+         */
+        Foo() {
+        }
+
+        /**
          * Gets the bar.
          *
          * @return the bar
@@ -185,6 +191,12 @@ class CascadingParametersTest {
      * The Class SubBar.
      */
     static final class SubBar extends Bar {
+
+        /**
+         * Instantiates a new sub bar.
+         */
+        SubBar() {
+        }
     }
 
     /**
@@ -222,6 +234,12 @@ class CascadingParametersTest {
 
     /** The cascaded bar 2. */
     static Bar cascadedBar2;
+
+    /**
+     * Instantiates a new cascading parameters test.
+     */
+    CascadingParametersTest() {
+    }
 
     /**
      * Cascade one level during replay.
@@ -641,6 +659,12 @@ class CascadingParametersTest {
     static final class SocketFactory {
 
         /**
+         * Instantiates a new socket factory.
+         */
+        SocketFactory() {
+        }
+
+        /**
          * Creates a new Socket object.
          *
          * @return the socket
@@ -841,6 +865,12 @@ class CascadingParametersTest {
      * The Class SomeClass.
      */
     static class SomeClass {
+        /**
+         * Instantiates a new some class.
+         */
+        SomeClass() {
+        }
+
         /**
          * Do something.
          *
@@ -1090,6 +1120,12 @@ class CascadingParametersTest {
      */
     static class Factory {
         /**
+         * Instantiates a new factory.
+         */
+        Factory() {
+        }
+
+        /**
          * Creates the.
          *
          * @return the factory
@@ -1103,6 +1139,12 @@ class CascadingParametersTest {
      * The Class Client.
      */
     static class Client {
+        /**
+         * Instantiates a new client.
+         */
+        Client() {
+        }
+
         /**
          * Gets the other client.
          *
@@ -1119,6 +1161,12 @@ class CascadingParametersTest {
     static class OtherClient {
         /** The Constant F. */
         static final Factory F = Factory.create();
+
+        /**
+         * Instantiates a new other client.
+         */
+        OtherClient() {
+        }
     }
 
     /**
@@ -1174,6 +1222,12 @@ class CascadingParametersTest {
      * The Class AbstractClass.
      */
     public abstract static class AbstractClass implements LevelZero {
+
+        /**
+         * Instantiates a new abstract class.
+         */
+        public AbstractClass() {
+        }
     }
 
     /**
@@ -1250,12 +1304,25 @@ class CascadingParametersTest {
 
         /** The Constant serialVersionUID. */
         private static final long serialVersionUID = 1L;
+
+        /**
+         * Instantiates a new custom exception.
+         */
+        private CustomException() {
+            // Do not allow 'public' instantiation.
+        }
     }
 
     /**
      * The Class AClass.
      */
     static class AClass {
+        /**
+         * Instantiates a new a class.
+         */
+        AClass() {
+        }
+
         /**
          * Gets the exception.
          *
@@ -1284,6 +1351,12 @@ class CascadingParametersTest {
      */
     static class First {
         /**
+         * Instantiates a new first.
+         */
+        First() {
+        }
+
+        /**
          * Gets the second.
          *
          * @param <T>
@@ -1302,6 +1375,12 @@ class CascadingParametersTest {
      * The Class Second.
      */
     static class Second {
+        /**
+         * Instantiates a new second.
+         */
+        Second() {
+        }
+
         /**
          * Gets the something.
          *

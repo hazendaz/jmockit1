@@ -13,13 +13,30 @@ import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.net.Socket;
 
+/**
+ * The Class Message.
+ */
 public final class Message {
+    /** The client port. */
     private static final int CLIENT_PORT = 8000;
 
+    /** The to. */
     private final Client[] to;
+    /** The contents. */
     private final String contents;
+    /** The listener. */
     private final StatusListener listener;
 
+    /**
+     * Instantiates a new message.
+     *
+     * @param to
+     *            the to
+     * @param contents
+     *            the contents
+     * @param listener
+     *            the listener
+     */
     public Message(Client[] to, String contents, StatusListener listener) {
         this.to = to;
         this.contents = contents;
@@ -40,9 +57,19 @@ public final class Message {
         }
     }
 
+    /**
+     * The Class MessageDispatcher.
+     */
     private final class MessageDispatcher implements Runnable {
+        /** The client. */
         private final Client client;
 
+        /**
+         * Instantiates a new message dispatcher.
+         *
+         * @param client
+         *            the client
+         */
         MessageDispatcher(Client client) {
             this.client = client;
         }
@@ -56,6 +83,12 @@ public final class Message {
             }
         }
 
+        /**
+         * Communicate with client.
+         *
+         * @throws IOException
+         *             the io exception
+         */
         private void communicateWithClient() throws IOException {
             try (Socket connection = new Socket(client.getAddress(), CLIENT_PORT)) {
                 sendMessage(connection.getOutputStream());
@@ -63,11 +96,26 @@ public final class Message {
             }
         }
 
+        /**
+         * Send message.
+         *
+         * @param output
+         *            the output
+         */
         private void sendMessage(OutputStream output) {
             new PrintWriter(output, true).println(contents);
             listener.messageSent(client);
         }
 
+        /**
+         * Read required receipts.
+         *
+         * @param input
+         *            the input
+         *
+         * @throws IOException
+         *             the io exception
+         */
         private void readRequiredReceipts(InputStream input) throws IOException {
             BufferedReader in = new BufferedReader(new InputStreamReader(input));
 

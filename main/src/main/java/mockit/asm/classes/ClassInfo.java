@@ -13,6 +13,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * {@link #hostClassName}.
  */
 public final class ClassInfo {
+    /** The no interfaces. */
     private static final String[] NO_INTERFACES = {};
 
     /**
@@ -59,4 +60,10 @@ public final class ClassInfo {
      */
     @Nullable
     String[] permittedSubclasses;
+
+    /**
+     * Instantiates a new class info.
+     */
+    public ClassInfo() {
+    }
 }

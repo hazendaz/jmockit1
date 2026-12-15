@@ -26,6 +26,12 @@ class TestedFieldWithFailedFullDITest {
         /** The dependency. */
         @Inject
         ClassWithParameterizedConstructor dependency;
+
+        /**
+         * Instantiates a new class with field of class having parameterized constructor.
+         */
+        ClassWithFieldOfClassHavingParameterizedConstructor() {
+        }
     }
 
     /**
@@ -45,6 +51,12 @@ class TestedFieldWithFailedFullDITest {
     /** The tested. */
     @Tested(fullyInitialized = true)
     ClassWithFieldOfClassHavingParameterizedConstructor tested;
+
+    /**
+     * Instantiates a new tested field with failed full di test.
+     */
+    TestedFieldWithFailedFullDITest() {
+    }
 
     /**
      * Attempt to use tested object whose creation failed due to injectable with null value.

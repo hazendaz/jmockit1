@@ -26,6 +26,12 @@ public class BaseClass {
     private long longField;
 
     /**
+     * Instantiates a new base class.
+     */
+    public BaseClass() {
+    }
+
+    /**
      * Sets the long field.
      *
      * @param value

@@ -29,15 +29,47 @@ import org.junit.runners.model.FrameworkMethod;
  * This class is not supposed to be accessed from user code. JMockit will automatically load it at startup.
  */
 public final class FakeFrameworkMethod extends MockUp<FrameworkMethod> {
+    /** The decorator. */
     @NonNull
     private final JUnit4TestRunnerDecorator decorator = new JUnit4TestRunnerDecorator();
 
+    /**
+     * Instantiates a new fake framework method.
+     */
+    public FakeFrameworkMethod() {
+    }
+
+    /**
+     * Invoke explosively.
+     *
+     * @param invocation
+     *            the invocation
+     * @param target
+     *            the target
+     * @param params
+     *            the params
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     @Mock
     public Object invokeExplosively(@NonNull Invocation invocation, Object target, Object... params) throws Throwable {
         return decorator.invokeExplosively((FakeInvocation) invocation, target, params);
     }
 
+    /**
+     * Validate public void no arg.
+     *
+     * @param invocation
+     *            the invocation
+     * @param isStatic
+     *            the is static
+     * @param errors
+     *            the errors
+     */
     @Mock
     public static void validatePublicVoidNoArg(@NonNull Invocation invocation, boolean isStatic,
             List<Throwable> errors) {
@@ -61,6 +93,14 @@ public final class FakeFrameworkMethod extends MockUp<FrameworkMethod> {
         }
     }
 
+    /**
+     * Each parameter contains a known annotation.
+     *
+     * @param parametersAndTheirAnnotations
+     *            the parameters and their annotations
+     *
+     * @return true, if successful
+     */
     private static boolean eachParameterContainsAKnownAnnotation(
             @NonNull Annotation[][] parametersAndTheirAnnotations) {
         if (parametersAndTheirAnnotations.length == 0) {
@@ -76,6 +116,14 @@ public final class FakeFrameworkMethod extends MockUp<FrameworkMethod> {
         return true;
     }
 
+    /**
+     * Contains a known annotation.
+     *
+     * @param parameterAnnotations
+     *            the parameter annotations
+     *
+     * @return true, if successful
+     */
     private static boolean containsAKnownAnnotation(@NonNull Annotation[] parameterAnnotations) {
         if (parameterAnnotations.length == 0) {
             return false;

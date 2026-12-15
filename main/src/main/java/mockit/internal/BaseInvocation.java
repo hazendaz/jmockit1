@@ -22,16 +22,33 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * {@link Invocation} in order to keep the published API clean.
  */
 public abstract class BaseInvocation extends Invocation {
+    /** The real member. */
     @Nullable
     private Member realMember;
+    /** The previous invocation. */
     @Nullable
     private BaseInvocation previousInvocation;
 
+    /**
+     * Instantiates a new base invocation.
+     *
+     * @param invokedInstance
+     *            the invoked instance
+     * @param invokedArguments
+     *            the invoked arguments
+     * @param invocationCount
+     *            the invocation count
+     */
     protected BaseInvocation(@Nullable Object invokedInstance, @NonNull Object[] invokedArguments,
             @NonNegative int invocationCount) {
         super(invokedInstance, invokedArguments, invocationCount);
     }
 
+    /**
+     * Gets the real member.
+     *
+     * @return the real member
+     */
     @NonNull
     public final Member getRealMember() {
         if (realMember == null) {
@@ -41,9 +58,24 @@ public abstract class BaseInvocation extends Invocation {
         return realMember;
     }
 
+    /**
+     * Find real member.
+     *
+     * @return the member
+     */
     @NonNull
     protected abstract Member findRealMember();
 
+    /**
+     * Do proceed.
+     *
+     * @param <T>
+     *            the t
+     * @param replacementArguments
+     *            the replacement arguments
+     *
+     * @return the t
+     */
     @Nullable
     public final <T> T doProceed(@Nullable Object[] replacementArguments) {
         Member memberToInvoke = getRealMember();
@@ -69,19 +101,46 @@ public abstract class BaseInvocation extends Invocation {
         }
     }
 
+    /**
+     * Prepare to proceed.
+     */
     public abstract void prepareToProceed();
 
+    /**
+     * Clean up after proceed.
+     */
     protected abstract void cleanUpAfterProceed();
 
+    /**
+     * Gets the previous.
+     *
+     * @return the previous
+     */
     @Nullable
     public final BaseInvocation getPrevious() {
         return previousInvocation;
     }
 
+    /**
+     * Sets the previous.
+     *
+     * @param previous
+     *            the previous
+     */
     public final void setPrevious(@NonNull BaseInvocation previous) {
         previousInvocation = previous;
     }
 
+    /**
+     * Is method in superclass.
+     *
+     * @param mock
+     *            the mock
+     * @param classDesc
+     *            the class desc
+     *
+     * @return true, if successful
+     */
     public final boolean isMethodInSuperclass(@Nullable Object mock, @NonNull String classDesc) {
         if (mock != null && mock == getInvokedInstance() && getInvokedMember() instanceof Method) {
             Method methodToInvoke = getInvokedMember();

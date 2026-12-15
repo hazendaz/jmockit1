@@ -27,14 +27,20 @@ import mockit.internal.startup.Startup;
  * modification agents such as the AspectJ load-time weaver.
  */
 public final class CachedClassfiles implements ClassFileTransformer {
+    /** The instance. */
     @NonNull
     public static final CachedClassfiles INSTANCE = new CachedClassfiles();
 
+    /** The class loaders and classfiles. */
     @NonNull
     private final Map<ClassLoader, Map<String, byte[]>> classLoadersAndClassfiles;
+    /** The class being cached. */
     @Nullable
     private Class<?> classBeingCached;
 
+    /**
+     * Instantiates a new cached classfiles.
+     */
     private CachedClassfiles() {
         classLoadersAndClassfiles = new WeakHashMap<>(2);
     }
@@ -54,16 +60,42 @@ public final class CachedClassfiles implements ClassFileTransformer {
         return null;
     }
 
+    /**
+     * Add classfile.
+     *
+     * @param loader
+     *            the loader
+     * @param classDesc
+     *            the class desc
+     * @param classfile
+     *            the classfile
+     */
     private void addClassfile(@Nullable ClassLoader loader, @NonNull String classDesc, @NonNull byte[] classfile) {
         Map<String, byte[]> classfiles = getClassfiles(loader);
         classfiles.put(classDesc, classfile);
     }
 
+    /**
+     * Get classfiles.
+     *
+     * @param loader
+     *            the loader
+     *
+     * @return the map
+     */
     @NonNull
     private Map<String, byte[]> getClassfiles(@Nullable ClassLoader loader) {
         return classLoadersAndClassfiles.computeIfAbsent(loader, k -> new HashMap<>(100));
     }
 
+    /**
+     * Find classfile.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return the byte[]
+     */
     @Nullable
     private byte[] findClassfile(@NonNull Class<?> aClass) {
         String className = aClass.getName();
@@ -78,11 +110,27 @@ public final class CachedClassfiles implements ClassFileTransformer {
         return classfiles.get(className.replace('.', '/'));
     }
 
+    /**
+     * Get classfile.
+     *
+     * @param classDesc
+     *            the class desc
+     *
+     * @return the byte[]
+     */
     @Nullable
     public static synchronized byte[] getClassfile(@NonNull String classDesc) {
         return INSTANCE.findClassfile(classDesc);
     }
 
+    /**
+     * Find classfile.
+     *
+     * @param classDesc
+     *            the class desc
+     *
+     * @return the byte[]
+     */
     @Nullable
     private byte[] findClassfile(@NonNull String classDesc) {
         byte[] classfile = null;
@@ -107,12 +155,30 @@ public final class CachedClassfiles implements ClassFileTransformer {
         return classfile;
     }
 
+    /**
+     * Find classfile.
+     *
+     * @param loader
+     *            the loader
+     * @param classDesc
+     *            the class desc
+     *
+     * @return the byte[]
+     */
     @Nullable
     private synchronized byte[] findClassfile(@Nullable ClassLoader loader, @NonNull String classDesc) {
         Map<String, byte[]> classfiles = getClassfiles(loader);
         return classfiles.get(classDesc);
     }
 
+    /**
+     * Get classfile.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return the byte[]
+     */
     @Nullable
     public static synchronized byte[] getClassfile(@NonNull Class<?> aClass) {
         byte[] cached = INSTANCE.findClassfile(aClass);
@@ -125,11 +191,29 @@ public final class CachedClassfiles implements ClassFileTransformer {
         return INSTANCE.findClassfile(aClass);
     }
 
+    /**
+     * Get classfile.
+     *
+     * @param loader
+     *            the loader
+     * @param internalClassName
+     *            the internal class name
+     *
+     * @return the byte[]
+     */
     @Nullable
     public static byte[] getClassfile(@Nullable ClassLoader loader, @NonNull String internalClassName) {
         return INSTANCE.findClassfile(loader, internalClassName);
     }
 
+    /**
+     * Add classfile.
+     *
+     * @param aClass
+     *            the a class
+     * @param classfile
+     *            the classfile
+     */
     public static void addClassfile(@NonNull Class<?> aClass, @NonNull byte[] classfile) {
         INSTANCE.addClassfile(aClass.getClassLoader(), aClass.getName().replace('.', '/'), classfile);
     }

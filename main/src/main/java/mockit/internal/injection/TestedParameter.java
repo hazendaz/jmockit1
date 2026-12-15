@@ -15,12 +15,29 @@ import mockit.internal.util.TypeConversion;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class TestedParameter.
+ */
 final class TestedParameter extends TestedObject {
+    /** The test method. */
     @NonNull
     private final TestMethod testMethod;
+    /** The parameter index. */
     @NonNegative
     private final int parameterIndex;
 
+    /**
+     * Instantiates a new tested parameter.
+     *
+     * @param injectionState
+     *            the injection state
+     * @param testMethod
+     *            the test method
+     * @param parameterIndex
+     *            the parameter index
+     * @param metadata
+     *            the metadata
+     */
     TestedParameter(@NonNull InjectionState injectionState, @NonNull TestMethod testMethod,
             @NonNegative int parameterIndex, @NonNull Tested metadata) {
         super(injectionState, metadata, testMethod.testClass, ParameterNames.getName(testMethod, parameterIndex),

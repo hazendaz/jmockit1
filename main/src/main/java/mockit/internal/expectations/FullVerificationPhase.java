@@ -17,10 +17,22 @@ import mockit.internal.util.ClassLoad;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class FullVerificationPhase.
+ */
 final class FullVerificationPhase extends UnorderedVerificationPhase {
+    /** The mocked types and instances to verify. */
     @NonNull
     private final Object[] mockedTypesAndInstancesToVerify;
 
+    /**
+     * Instantiates a new full verification phase.
+     *
+     * @param replayPhase
+     *            the replay phase
+     * @param mockedTypesAndInstancesToVerify
+     *            the mocked types and instances to verify
+     */
     FullVerificationPhase(@NonNull ReplayPhase replayPhase, @NonNull Object[] mockedTypesAndInstancesToVerify) {
         super(replayPhase);
         this.mockedTypesAndInstancesToVerify = mockedTypesAndInstancesToVerify;
@@ -60,10 +72,30 @@ final class FullVerificationPhase extends UnorderedVerificationPhase {
         return null;
     }
 
+    /**
+     * Is eligible for full verification.
+     *
+     * @param replayExpectation
+     *            the replay expectation
+     *
+     * @return true, if successful
+     */
     private static boolean isEligibleForFullVerification(@NonNull Expectation replayExpectation) {
         return !replayExpectation.executedRealImplementation && replayExpectation.constraints.minInvocations <= 0;
     }
 
+    /**
+     * Was verified.
+     *
+     * @param replayExpectation
+     *            the replay expectation
+     * @param replayArgs
+     *            the replay args
+     * @param expectationIndex
+     *            the expectation index
+     *
+     * @return true, if successful
+     */
     private boolean wasVerified(@NonNull Expectation replayExpectation, @NonNull Object[] replayArgs,
             @NonNegative int expectationIndex) {
         InvocationArguments invokedArgs = replayExpectation.invocation.arguments;
@@ -85,6 +117,14 @@ final class FullVerificationPhase extends UnorderedVerificationPhase {
         return false;
     }
 
+    /**
+     * Validate that unverified invocations are allowed.
+     *
+     * @param unverified
+     *            the unverified
+     *
+     * @return the error
+     */
     @Nullable
     private Error validateThatUnverifiedInvocationsAreAllowed(@NonNull List<Expectation> unverified) {
         for (Expectation expectation : unverified) {
@@ -98,6 +138,14 @@ final class FullVerificationPhase extends UnorderedVerificationPhase {
         return null;
     }
 
+    /**
+     * Is invocation to be verified.
+     *
+     * @param unverifiedInvocation
+     *            the unverified invocation
+     *
+     * @return true, if successful
+     */
     private boolean isInvocationToBeVerified(@NonNull ExpectedInvocation unverifiedInvocation) {
         String invokedClassName = unverifiedInvocation.getClassName();
         Object invokedInstance = unverifiedInvocation.instance;

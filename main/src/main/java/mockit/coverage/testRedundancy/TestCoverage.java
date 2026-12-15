@@ -19,7 +19,11 @@ import mockit.coverage.Configuration;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class TestCoverage.
+ */
 public final class TestCoverage {
+    /** The instance. */
     @Nullable
     public static final TestCoverage INSTANCE;
 
@@ -27,14 +31,25 @@ public final class TestCoverage {
         INSTANCE = "true".equals(Configuration.getProperty("redundancy")) ? new TestCoverage() : null;
     }
 
+    /** The tests to items covered. */
     @NonNull
     private final Map<Method, Integer> testsToItemsCovered = new LinkedHashMap<>();
+    /** The current test method. */
     @Nullable
     private Method currentTestMethod;
 
+    /**
+     * Instantiates a new test coverage.
+     */
     private TestCoverage() {
     }
 
+    /**
+     * Sets the current test method.
+     *
+     * @param testMethod
+     *            the test method
+     */
     public void setCurrentTestMethod(@Nullable Method testMethod) {
         if (testMethod != null) {
             testsToItemsCovered.put(testMethod, 0);
@@ -43,6 +58,12 @@ public final class TestCoverage {
         currentTestMethod = testMethod;
     }
 
+    /**
+     * Record new item covered by test if applicable.
+     *
+     * @param previousExecutionCount
+     *            the previous execution count
+     */
     public void recordNewItemCoveredByTestIfApplicable(@NonNegative int previousExecutionCount) {
         if (previousExecutionCount == 0 && currentTestMethod != null) {
             Integer itemsCoveredByTest = testsToItemsCovered.get(currentTestMethod);
@@ -50,6 +71,11 @@ public final class TestCoverage {
         }
     }
 
+    /**
+     * Gets the redundant tests.
+     *
+     * @return the redundant tests
+     */
     @NonNull
     public List<Method> getRedundantTests() {
         List<Method> redundantTests = new ArrayList<>();

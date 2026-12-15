@@ -21,9 +21,24 @@ import org.junit.runner.RunWith;
 import org.junit.runners.BlockJUnit4ClassRunner;
 import org.junit.runners.model.InitializationError;
 
+/**
+ * The Class JUnit4CustomRunnerTest.
+ */
 @RunWith(JUnit4CustomRunnerTest.CustomRunner.class)
 public final class JUnit4CustomRunnerTest {
+    /**
+     * The Class CustomRunner.
+     */
     public static final class CustomRunner extends BlockJUnit4ClassRunner {
+        /**
+         * Instantiates a new custom runner.
+         *
+         * @param testClass
+         *            the test class
+         *
+         * @throws InitializationError
+         *             the initialization error
+         */
         public CustomRunner(Class<?> testClass) throws InitializationError {
             super(testClass);
         }
@@ -40,19 +55,45 @@ public final class JUnit4CustomRunnerTest {
         }
     }
 
+    /** The test count. */
     static int testCount;
 
+    /**
+     * Instantiates a new j unit4 custom runner test.
+     */
+    public JUnit4CustomRunnerTest() {
+    }
+
+    /**
+     * Set up.
+     */
     @Before
     public void setUp() {
         assertTrue(testCount == 1 || testCount == 2, "Unexpected test count: " + testCount);
     }
 
+    /**
+     * With annotated parameters.
+     *
+     * @param runnable
+     *            the runnable
+     * @param dep
+     *            the dep
+     */
     @Test
     public void withAnnotatedParameters(@Mocked Runnable runnable, @Injectable Dependency dep) {
         assertNotNull(runnable);
         assertNotNull(dep);
     }
 
+    /**
+     * With non annotated parameters.
+     *
+     * @param runnable
+     *            the runnable
+     * @param dep
+     *            the dep
+     */
     @Test
     public void withNonAnnotatedParameters(Runnable runnable, Dependency dep) {
         assertNull(runnable);

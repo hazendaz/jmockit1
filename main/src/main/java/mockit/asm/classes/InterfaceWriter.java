@@ -15,9 +15,18 @@ import mockit.asm.util.ByteVector;
  * Writes out the interfaces implemented or extended by the class or interface being written.
  */
 final class InterfaceWriter extends AttributeWriter {
+    /** The interface item indices. */
     @NonNull
     private final int[] interfaceItemIndices;
 
+    /**
+     * Instantiates a new interface writer.
+     *
+     * @param cp
+     *            the cp
+     * @param interfaceNames
+     *            the interface names
+     */
     InterfaceWriter(@NonNull ConstantPoolGeneration cp, @NonNull String[] interfaceNames) {
         super(cp);
 

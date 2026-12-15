@@ -173,6 +173,12 @@ class DelegateTest {
      */
     static final class Foo {
         /**
+         * Instantiates a new foo.
+         */
+        Foo() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -180,6 +186,12 @@ class DelegateTest {
         int doSomething() {
             return 1;
         }
+    }
+
+    /**
+     * Instantiates a new delegate test.
+     */
+    DelegateTest() {
     }
 
     /**
@@ -198,6 +210,11 @@ class DelegateTest {
             {
                 collaborator.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Gets the value.
+                     *
+                     * @return the value
+                     */
                     int getValue() {
                         return 2;
                     }
@@ -205,6 +222,18 @@ class DelegateTest {
 
                 collaborator.doSomething(bExpected, iExpected, sExpected);
                 result = new Delegate<Object>() {
+                    /**
+                     * Do something.
+                     *
+                     * @param b
+                     *            the b
+                     * @param i
+                     *            the i
+                     * @param s
+                     *            the s
+                     *
+                     * @return the string
+                     */
                     String doSomething(boolean b, int[] i, String s) {
                         assertEquals(bExpected, b);
                         assertArrayEquals(iExpected, i);
@@ -231,11 +260,21 @@ class DelegateTest {
             {
                 mock.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Gets the value.
+                     *
+                     * @return the value
+                     */
                     int getValue() {
                         return 1;
                     }
                 };
                 result = new Delegate<Object>() {
+                    /**
+                     * Gets the value.
+                     *
+                     * @return the value
+                     */
                     int getValue() {
                         return 2;
                     }
@@ -262,11 +301,35 @@ class DelegateTest {
             {
                 collaborator.doSomething(true, array, "");
                 returns(new Delegate<Object>() {
+                    /**
+                     * Execute.
+                     *
+                     * @param b
+                     *            the b
+                     * @param i
+                     *            the i
+                     * @param s
+                     *            the s
+                     *
+                     * @return the string
+                     */
                     String execute(boolean b, int[] i, String s) {
                         assertEquals(1, i[0]);
                         return "a";
                     }
                 }, new Delegate<Object>() {
+                    /**
+                     * Execute.
+                     *
+                     * @param b
+                     *            the b
+                     * @param i
+                     *            the i
+                     * @param s
+                     *            the s
+                     *
+                     * @return the string
+                     */
                     String execute(boolean b, int[] i, String s) {
                         assertEquals(2, i[0]);
                         return "b";
@@ -293,8 +356,14 @@ class DelegateTest {
             {
                 collaborator.getValue();
                 result = new Delegate<Object>() {
+                    /** The i. */
                     int i = 1;
 
+                    /**
+                     * Gets the value.
+                     *
+                     * @return the value
+                     */
                     int getValue() {
                         return i++;
                     }
@@ -338,6 +407,12 @@ class DelegateTest {
         int capturedArgument;
 
         /**
+         * Instantiates a new constructor delegate.
+         */
+        ConstructorDelegate() {
+        }
+
+        /**
          * Delegate.
          *
          * @param i
@@ -360,11 +435,20 @@ class DelegateTest {
             {
                 new Collaborator(anyInt);
                 result = new Delegate<Object>() {
+                    /**
+                     * Init.
+                     *
+                     * @param i
+                     *            the i
+                     */
                     void init(int i) {
                         if (i < 0)
                             throw new IllegalArgumentException();
                     }
 
+                    /**
+                     * Another method.
+                     */
                     private void anotherMethod() {
                     }
                 };
@@ -394,9 +478,15 @@ class DelegateTest {
                 {
                     new Collaborator();
                     result = new Delegate<Object>() {
+                        /**
+                         * Delegate.
+                         */
                         private void delegate() {
                         }
 
+                        /**
+                         * Another method.
+                         */
                         private void anotherMethod() {
                         }
                     };
@@ -418,6 +508,11 @@ class DelegateTest {
             {
                 Collaborator.staticMethod();
                 result = new Delegate<Object>() {
+                    /**
+                     * Static method.
+                     *
+                     * @return true, if successful
+                     */
                     boolean staticMethod() {
                         return false;
                     }
@@ -450,6 +545,12 @@ class DelegateTest {
      * The Class StaticDelegate.
      */
     static final class StaticDelegate implements Delegate<Object> {
+
+        /**
+         * Instantiates a new static delegate.
+         */
+        StaticDelegate() {
+        }
 
         /**
          * Creates the.
@@ -486,6 +587,14 @@ class DelegateTest {
             {
                 mock.nativeMethod(anyBoolean);
                 result = new Delegate<Object>() {
+                    /**
+                     * Native method.
+                     *
+                     * @param b
+                     *            the b
+                     *
+                     * @return the long
+                     */
                     Long nativeMethod(boolean b) {
                         assertTrue(b);
                         return 0L;
@@ -509,6 +618,11 @@ class DelegateTest {
             {
                 mock.finalMethod();
                 result = new Delegate<Object>() {
+                    /**
+                     * Final method.
+                     *
+                     * @return the char
+                     */
                     char finalMethod() {
                         return 'M';
                     }
@@ -531,6 +645,12 @@ class DelegateTest {
             {
                 collaborator.addElements(this.<List<String>> withNotNull());
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param elements
+                     *            the elements
+                     */
                     void delegate(Collection<String> elements) {
                         elements.add("test");
                     }
@@ -556,6 +676,18 @@ class DelegateTest {
             {
                 collaborator.doSomething(true, null, null);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param b
+                     *            the b
+                     * @param i
+                     *            the i
+                     * @param s
+                     *            the s
+                     *
+                     * @return the string
+                     */
                     String delegate(boolean b, int[] i, String s) {
                         // noinspection ImplicitArrayToString
                         return b + " " + i + " " + s;
@@ -580,10 +712,25 @@ class DelegateTest {
             {
                 collaborator.doSomething(true, null, "str");
                 result = new Delegate<Object>() {
+                    /**
+                     * Some other.
+                     *
+                     * @return the string
+                     */
                     private String someOther() {
                         return "";
                     }
 
+                    /**
+                     * Do something.
+                     *
+                     * @param b
+                     *            the b
+                     * @param i
+                     *            the i
+                     * @param s
+                     *            the s
+                     */
                     void doSomething(boolean b, int[] i, String s) {
                     }
                 };
@@ -605,6 +752,16 @@ class DelegateTest {
             {
                 collaborator.doSomething(true, null, "str");
                 result = new Delegate<Object>() {
+                    /**
+                     * On replay.
+                     *
+                     * @param b
+                     *            the b
+                     * @param i
+                     *            the i
+                     * @param s
+                     *            the s
+                     */
                     void onReplay(boolean b, int[] i, String s) {
                         assertTrue(b);
                         assertNull(i);
@@ -629,6 +786,11 @@ class DelegateTest {
             {
                 collaborator.doSomething(anyBoolean, null, null);
                 result = new Delegate<Object>() {
+                    /**
+                     * On replay.
+                     *
+                     * @return the string
+                     */
                     String onReplay() {
                         return "action";
                     }
@@ -653,6 +815,12 @@ class DelegateTest {
             {
                 collaborator.doSomething(anyBoolean, null, null);
                 result = new Delegate<Object>() {
+                    /**
+                     * Do something.
+                     *
+                     * @param inv
+                     *            the inv
+                     */
                     void doSomething(Invocation inv) {
                         assertEquals(1, inv.getInvocationCount());
                     }
@@ -675,6 +843,14 @@ class DelegateTest {
             {
                 collaborator.doSomething(true, null, "str");
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param b
+                     *            the b
+                     * @param s
+                     *            the s
+                     */
                     void delegate(boolean b, String s) {
                     }
                 };
@@ -702,10 +878,25 @@ class DelegateTest {
                 {
                     collaborator.doSomething(true, null, "str");
                     result = new Delegate<Object>() {
+                        /**
+                         * Some other.
+                         *
+                         * @return the string
+                         */
                         String someOther() {
                             return "";
                         }
 
+                        /**
+                         * Do something else.
+                         *
+                         * @param b
+                         *            the b
+                         * @param i
+                         *            the i
+                         * @param s
+                         *            the s
+                         */
                         void doSomethingElse(boolean b, int[] i, String s) {
                         }
                     };
@@ -739,6 +930,14 @@ class DelegateTest {
                 mock.getValue();
                 times = 1;
                 result = new Delegate<Object>() {
+                    /**
+                     * Execute in another thread.
+                     *
+                     * @return the int
+                     *
+                     * @throws Exception
+                     *             the exception
+                     */
                     int executeInAnotherThread() throws Exception {
                         t.start();
                         t.join();
@@ -763,9 +962,15 @@ class DelegateTest {
             {
                 mock.getValue();
                 result = new Delegate<Object>() {
+                    /** The count. */
                     int count;
 
                     // Would result in a StackOverflowError without a termination condition.
+                    /**
+                     * Delegate.
+                     *
+                     * @return the int
+                     */
                     int delegate() {
                         return count++ > 1 ? 123 : 1 + mock.getValue();
                     }
@@ -788,6 +993,11 @@ class DelegateTest {
             {
                 mock.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @return the int
+                     */
                     int delegate() {
                         return mock.finalMethod();
                     }
@@ -812,6 +1022,11 @@ class DelegateTest {
             {
                 collaborator.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @return the int
+                     */
                     int delegate() {
                         return collaborator.finalMethod();
                     }
@@ -837,6 +1052,11 @@ class DelegateTest {
             {
                 mock.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @return the int
+                     */
                     int delegate() {
                         return mock.finalMethod();
                     }
@@ -865,6 +1085,11 @@ class DelegateTest {
 
                 mock.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @return the int
+                     */
                     int delegate() {
                         return mock.getFoo().doSomething();
                     }
@@ -891,6 +1116,9 @@ class DelegateTest {
             {
                 collaborator.getFoo();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     */
                     void delegate() {
                         action.run();
                     }
@@ -919,6 +1147,11 @@ class DelegateTest {
             {
                 mock.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @return the byte
+                     */
                     byte delegate() {
                         return (byte) 123;
                     }
@@ -943,6 +1176,11 @@ class DelegateTest {
             {
                 mock.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @return the string
+                     */
                     String delegate() {
                         return "abc";
                     }
@@ -970,6 +1208,9 @@ class DelegateTest {
             {
                 mock.getValue();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     */
                     void delegate() {
                     }
                 };
@@ -997,6 +1238,11 @@ class DelegateTest {
             {
                 mock.getArray();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @return the byte[]
+                     */
                     byte[] delegate() {
                         return bytes;
                     }
@@ -1021,6 +1267,11 @@ class DelegateTest {
             {
                 mock.getFoo();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @return the object
+                     */
                     Object delegate() {
                         return expected;
                     }

@@ -11,7 +11,11 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+/**
+ * The Class ClassMatcher.
+ */
 public final class ClassMatcher implements ArgumentMatcher<ClassMatcher> {
+    /** The primitive matchers. */
     private static final Map<Class<?>, ClassMatcher> PRIMITIVE_MATCHERS;
     static {
         PRIMITIVE_MATCHERS = new IdentityHashMap<>(16);
@@ -35,6 +39,14 @@ public final class ClassMatcher implements ArgumentMatcher<ClassMatcher> {
         PRIMITIVE_MATCHERS.put(double.class, new ClassMatcher(double.class, Double.class));
     }
 
+    /**
+     * Create.
+     *
+     * @param expectedClass
+     *            the expected class
+     *
+     * @return the class matcher
+     */
     @NonNull
     public static ClassMatcher create(@NonNull Class<?> expectedClass) {
         ClassMatcher matcher = PRIMITIVE_MATCHERS.get(expectedClass);
@@ -46,16 +58,32 @@ public final class ClassMatcher implements ArgumentMatcher<ClassMatcher> {
         return matcher;
     }
 
+    /** The name of expected class. */
     @NonNull
     private final String nameOfExpectedClass;
+    /** The matchable class. */
     @NonNull
     private final Class<?> matchableClass;
 
+    /**
+     * Instantiates a new class matcher.
+     *
+     * @param expectedClass
+     *            the expected class
+     */
     private ClassMatcher(@NonNull Class<?> expectedClass) {
         nameOfExpectedClass = expectedClass.getName();
         matchableClass = expectedClass;
     }
 
+    /**
+     * Instantiates a new class matcher.
+     *
+     * @param primitiveClass
+     *            the primitive class
+     * @param primitiveWrapperClass
+     *            the primitive wrapper class
+     */
     private ClassMatcher(@NonNull Class<?> primitiveClass, @NonNull Class<?> primitiveWrapperClass) {
         nameOfExpectedClass = primitiveClass.getName();
         matchableClass = primitiveWrapperClass;

@@ -21,33 +21,92 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class MockInvocationProceedTest.
+ */
 public final class MockInvocationProceedTest {
 
+    /**
+     * The Class BaseClassToBeMocked.
+     */
     public static class BaseClassToBeMocked {
+        /** The name. */
         protected String name;
 
+        /**
+         * Instantiates a new base class to be mocked.
+         */
+        public BaseClassToBeMocked() {
+        }
+
+        /**
+         * Base method.
+         *
+         * @param i
+         *            the i
+         *
+         * @return the int
+         */
         public final int baseMethod(int i) {
             return i + 1;
         }
 
+        /**
+         * Method to be mocked.
+         *
+         * @param i
+         *            the i
+         *
+         * @return the int
+         *
+         * @throws IOException
+         *             the io exception
+         */
         protected int methodToBeMocked(int i) throws IOException {
             return i;
         }
     }
 
+    /**
+     * The Class ClassToBeMocked.
+     */
     public static class ClassToBeMocked extends BaseClassToBeMocked {
+        /**
+         * Instantiates a new class to be mocked.
+         */
         public ClassToBeMocked() {
             name = "";
         }
 
+        /**
+         * Instantiates a new class to be mocked.
+         *
+         * @param name
+         *            the name
+         */
         public ClassToBeMocked(String name) {
             this.name = name;
         }
 
+        /**
+         * Method to be mocked.
+         *
+         * @return true, if successful
+         */
         public boolean methodToBeMocked() {
             return true;
         }
 
+        /**
+         * Method to be mocked.
+         *
+         * @param i
+         *            the i
+         * @param args
+         *            the args
+         *
+         * @return the int
+         */
         protected int methodToBeMocked(int i, Object... args) {
             int result = i;
 
@@ -59,20 +118,60 @@ public final class MockInvocationProceedTest {
             return result;
         }
 
+        /**
+         * Another method to be mocked.
+         *
+         * @param s
+         *            the s
+         * @param b
+         *            the b
+         * @param ints
+         *            the ints
+         *
+         * @return the string
+         */
         public String anotherMethodToBeMocked(String s, boolean b, List<Integer> ints) {
             return (b ? s.toUpperCase() : s.toLowerCase()) + ints;
         }
 
+        /**
+         * Static method to be mocked.
+         *
+         * @return true, if successful
+         *
+         * @throws FileNotFoundException
+         *             the file not found exception
+         */
         public static boolean staticMethodToBeMocked() throws FileNotFoundException {
             throw new FileNotFoundException();
         }
 
+        /**
+         * Native method.
+         */
         protected static native void nativeMethod();
     }
 
+    /**
+     * Instantiates a new mock invocation proceed test.
+     */
+    public MockInvocationProceedTest() {
+    }
+
+    /**
+     * Proceed from mock method without parameters.
+     */
     @Test
     public void proceedFromMockMethodWithoutParameters() {
         new MockUp<ClassToBeMocked>() {
+            /**
+             * Method to be mocked.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return true, if successful
+             */
             @Mock
             boolean methodToBeMocked(Invocation inv) {
                 return inv.proceed();
@@ -82,15 +181,43 @@ public final class MockInvocationProceedTest {
         assertTrue(new ClassToBeMocked().methodToBeMocked());
     }
 
+    /**
+     * Proceed from mock method with parameters.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     public void proceedFromMockMethodWithParameters() throws Exception {
         new MockUp<ClassToBeMocked>() {
+            /**
+             * Method to be mocked.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int methodToBeMocked(Invocation inv, int i) {
                 Integer j = inv.proceed();
                 return j + 1;
             }
 
+            /**
+             * Method to be mocked.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             * @param args
+             *            the args
+             *
+             * @return the int
+             */
             @Mock
             private int methodToBeMocked(Invocation inv, int i, Object... args) {
                 args[2] = "mock";
@@ -105,9 +232,29 @@ public final class MockInvocationProceedTest {
         assertEquals(7, mocked.methodToBeMocked(3, "Test", new Object(), null, 45));
     }
 
+    /**
+     * Proceed conditionally from mock method.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     public void proceedConditionallyFromMockMethod() throws Exception {
         new MockUp<ClassToBeMocked>() {
+            /**
+             * Another method to be mocked.
+             *
+             * @param inv
+             *            the inv
+             * @param s
+             *            the s
+             * @param b
+             *            the b
+             * @param ints
+             *            the ints
+             *
+             * @return the string
+             */
             @Mock
             String anotherMethodToBeMocked(Invocation inv, String s, boolean b, List<Number> ints) {
                 if (!b) {
@@ -132,9 +279,26 @@ public final class MockInvocationProceedTest {
         assertEquals("No proceed", mocked.anotherMethodToBeMocked("No proceed", false, null));
     }
 
+    /**
+     * Proceed from mock method which throws checked exception.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     public void proceedFromMockMethodWhichThrowsCheckedException() throws Exception {
         new MockUp<ClassToBeMocked>() {
+            /**
+             * Static method to be mocked.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return true, if successful
+             *
+             * @throws Exception
+             *             the exception
+             */
             @Mock
             boolean staticMethodToBeMocked(Invocation inv) throws Exception {
                 if (inv.getInvocationIndex() == 0) {
@@ -156,9 +320,18 @@ public final class MockInvocationProceedTest {
         });
     }
 
+    /**
+     * Cannot proceed from mock method into native method.
+     */
     @Test
     public void cannotProceedFromMockMethodIntoNativeMethod() {
         new MockUp<ClassToBeMocked>() {
+            /**
+             * Native method.
+             *
+             * @param inv
+             *            the inv
+             */
             @Mock
             void nativeMethod(Invocation inv) {
                 inv.proceed();
@@ -172,9 +345,18 @@ public final class MockInvocationProceedTest {
         assertEquals("Cannot proceed into real implementation of native method", throwable.getMessage());
     }
 
+    /**
+     * Proceed from mock method into constructor.
+     */
     @Test
     public void proceedFromMockMethodIntoConstructor() {
         new MockUp<ClassToBeMocked>() {
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             */
             @Mock
             void $init(Invocation inv) {
                 assertNotNull(inv.<ClassToBeMocked> getInvokedInstance());
@@ -186,9 +368,20 @@ public final class MockInvocationProceedTest {
         assertEquals("", obj.name);
     }
 
+    /**
+     * Proceed conditionally from mock method into constructor.
+     */
     @Test
     public void proceedConditionallyFromMockMethodIntoConstructor() {
         new MockUp<ClassToBeMocked>() {
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             * @param name
+             *            the name
+             */
             @Mock
             void $init(Invocation inv, String name) {
                 assertNotNull(inv.getInvokedInstance());
@@ -203,9 +396,20 @@ public final class MockInvocationProceedTest {
         assertNull(new ClassToBeMocked("do not proceed").name);
     }
 
+    /**
+     * Proceed conditionally from mock method into jre constructor.
+     */
     @Test
     public void proceedConditionallyFromMockMethodIntoJREConstructor() {
         new MockUp<File>() {
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             * @param name
+             *            the name
+             */
             @Mock
             void $init(Invocation inv, String name) {
                 if ("proceed".equals(name)) {
@@ -218,9 +422,22 @@ public final class MockInvocationProceedTest {
         assertNull(Path.of("do not proceed").toFile().toString());
     }
 
+    /**
+     * Proceed from mock method into method inherited from base class.
+     */
     @Test
     public void proceedFromMockMethodIntoMethodInheritedFromBaseClass() {
         new MockUp<ClassToBeMocked>() {
+            /**
+             * Base method.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int baseMethod(Invocation inv, int i) {
                 return inv.proceed(i + 1);

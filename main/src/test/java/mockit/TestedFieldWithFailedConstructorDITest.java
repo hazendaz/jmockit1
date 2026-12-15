@@ -47,6 +47,12 @@ class TestedFieldWithFailedConstructorDITest {
     Integer foo;
 
     /**
+     * Instantiates a new tested field with failed constructor di test.
+     */
+    TestedFieldWithFailedConstructorDITest() {
+    }
+
+    /**
      * Attempt to use tested object whose creation failed due to injectable without A value.
      *
      * @param s

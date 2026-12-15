@@ -77,6 +77,7 @@ public final class MethodWriter extends MethodVisitor {
     @NonNull
     private final String descriptor;
 
+    /** The signature writer. */
     @Nullable
     private final SignatureWriter signatureWriter;
 
@@ -94,6 +95,7 @@ public final class MethodWriter extends MethodVisitor {
     @NonNegative
     int classReaderLength;
 
+    /** The exceptions writer. */
     @Nullable
     private final ExceptionsWriter exceptionsWriter;
 
@@ -109,17 +111,23 @@ public final class MethodWriter extends MethodVisitor {
     @NonNull
     private final ByteVector code;
 
+    /** The exception handling. */
     @NonNull
     private final ExceptionHandling exceptionHandling;
+    /** The stack map table writer. */
     @NonNull
     private final StackMapTableWriter stackMapTableWriter;
+    /** The local variable table writer. */
     @NonNull
     private final LocalVariableTableWriter localVariableTableWriter;
+    /** The line number table writer. */
     @NonNull
     private final LineNumberTableWriter lineNumberTableWriter;
+    /** The cfg analysis. */
     @NonNull
     private final CFGAnalysis cfgAnalysis;
 
+    /** The compute frames. */
     private final boolean computeFrames;
 
     /**
@@ -224,6 +232,14 @@ public final class MethodWriter extends MethodVisitor {
         }
     }
 
+    /**
+     * Update max locals.
+     *
+     * @param opcode
+     *            the opcode
+     * @param varIndex
+     *            the var index
+     */
     private void updateMaxLocals(int opcode, @NonNegative int varIndex) {
         int n = opcode == LLOAD || opcode == DLOAD || opcode == LSTORE || opcode == DSTORE ? varIndex + 2
                 : varIndex + 1;
@@ -431,6 +447,9 @@ public final class MethodWriter extends MethodVisitor {
         stackMapTableWriter.setMaxStack(computedMaxStack);
     }
 
+    /**
+     * Visit all frames to be stored in stack map.
+     */
     private void visitAllFramesToBeStoredInStackMap() {
         Label label = cfgAnalysis.getLabelForFirstBasicBlock();
 
@@ -447,6 +466,8 @@ public final class MethodWriter extends MethodVisitor {
 
     /**
      * Returns the size of the bytecode of this method.
+     *
+     * @return the size
      */
     @NonNegative
     public int getSize() {
@@ -481,6 +502,11 @@ public final class MethodWriter extends MethodVisitor {
         return size;
     }
 
+    /**
+     * Gets the parameter annotations size.
+     *
+     * @return the parameter annotations size
+     */
     @NonNegative
     private int getParameterAnnotationsSize() {
         int size = 0;
@@ -530,6 +556,12 @@ public final class MethodWriter extends MethodVisitor {
         putAnnotationAttributes(out);
     }
 
+    /**
+     * Put method attribute count.
+     *
+     * @param out
+     *            the out
+     */
     private void putMethodAttributeCount(@NonNull ByteVector out) {
         int attributeCount = getMarkerAttributeCount();
 
@@ -556,6 +588,12 @@ public final class MethodWriter extends MethodVisitor {
         out.putShort(attributeCount);
     }
 
+    /**
+     * Put method code.
+     *
+     * @param out
+     *            the out
+     */
     private void putMethodCode(@NonNull ByteVector out) {
         if (code.getLength() > 0) {
             putCodeSize(out);
@@ -580,6 +618,12 @@ public final class MethodWriter extends MethodVisitor {
         }
     }
 
+    /**
+     * Put code size.
+     *
+     * @param out
+     *            the out
+     */
     private void putCodeSize(@NonNull ByteVector out) {
         int size = 12 + code.getLength() + exceptionHandling.getSize() + localVariableTableWriter.getSize()
                 + lineNumberTableWriter.getSize() + stackMapTableWriter.getSize();
@@ -587,6 +631,12 @@ public final class MethodWriter extends MethodVisitor {
         out.putShort(cp.newUTF8("Code")).putInt(size);
     }
 
+    /**
+     * Put annotation attributes.
+     *
+     * @param out
+     *            the out
+     */
     private void putAnnotationAttributes(@NonNull ByteVector out) {
         putAnnotations(out);
 
@@ -596,6 +646,11 @@ public final class MethodWriter extends MethodVisitor {
         }
     }
 
+    /**
+     * Gets the current block.
+     *
+     * @return the current block
+     */
     @Nullable
     public Label getCurrentBlock() {
         return cfgAnalysis.getLabelForCurrentBasicBlock();

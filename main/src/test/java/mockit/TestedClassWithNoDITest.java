@@ -32,6 +32,12 @@ class TestedClassWithNoDITest {
         private final Dependency dependency = new Dependency();
 
         /**
+         * Instantiates a new tested class.
+         */
+        public TestedClass() {
+        }
+
+        /**
          * Do some operation.
          *
          * @return true, if successful
@@ -45,6 +51,12 @@ class TestedClassWithNoDITest {
      * The Class Dependency.
      */
     static class Dependency {
+        /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
+
         /**
          * Do something.
          *
@@ -81,6 +93,12 @@ class TestedClassWithNoDITest {
 
     /** The tested. */
     TestedClass tested;
+
+    /**
+     * Instantiates a new tested class with no di test.
+     */
+    TestedClassWithNoDITest() {
+    }
 
     /**
      * Sets the up.
@@ -160,7 +178,13 @@ class TestedClassWithNoDITest {
     }
 }
 
+/**
+ * The Class NonPublicTestedClass.
+ */
 class NonPublicTestedClass {
+    /**
+     * Instantiates a new non public tested class.
+     */
     @SuppressWarnings("RedundantNoArgConstructor")
     NonPublicTestedClass() {
     }

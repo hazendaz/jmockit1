@@ -21,16 +21,36 @@ import javax.sql.CommonDataSource;
 import mockit.internal.injection.InjectionPoint;
 import mockit.internal.injection.TestedClass;
 
+/**
+ * The Class TestDataSource.
+ */
 final class TestDataSource {
+    /** The ds name. */
     @Nullable
     private final String dsName;
+    /** The ds class. */
     private Class<? extends CommonDataSource> dsClass;
+    /** The ds. */
     private CommonDataSource ds;
 
+    /**
+     * Instantiates a new test data source.
+     *
+     * @param injectionPoint
+     *            the injection point
+     */
     TestDataSource(@NonNull InjectionPoint injectionPoint) {
         dsName = injectionPoint.name;
     }
 
+    /**
+     * Create if data source definition available.
+     *
+     * @param testedClass
+     *            the tested class
+     *
+     * @return the common data source
+     */
     @Nullable
     CommonDataSource createIfDataSourceDefinitionAvailable(@NonNull TestedClass testedClass) {
         TestedClass testedClassWithDataSource = testedClass.parent;
@@ -65,6 +85,12 @@ final class TestDataSource {
                 + testedClassWithDataSource.nameOfTestedClass + " or on a super/parent class");
     }
 
+    /**
+     * Create from tested class or a superclass.
+     *
+     * @param targetClass
+     *            the target class
+     */
     private void createFromTestedClassOrASuperclass(@NonNull Class<?> targetClass) {
         do {
             createDataSource(targetClass);
@@ -77,6 +103,12 @@ final class TestDataSource {
         } while (targetClass != null && targetClass != Object.class);
     }
 
+    /**
+     * Create data source.
+     *
+     * @param targetClass
+     *            the target class
+     */
     private void createDataSource(@NonNull Class<?> targetClass) {
         for (Annotation annotation : targetClass.getDeclaredAnnotations()) {
             String annotationName = annotation.annotationType().getName();
@@ -97,6 +129,12 @@ final class TestDataSource {
         }
     }
 
+    /**
+     * Create data source jakarta.
+     *
+     * @param dsDefs
+     *            the ds defs
+     */
     private void createDataSourceJakarta(@NonNull jakarta.annotation.sql.DataSourceDefinitions dsDefs) {
         for (jakarta.annotation.sql.DataSourceDefinition dsDef : dsDefs.value()) {
             createDataSourceJakarta(dsDef);
@@ -107,6 +145,12 @@ final class TestDataSource {
         }
     }
 
+    /**
+     * Create data source jakarta.
+     *
+     * @param dsDef
+     *            the ds def
+     */
     private void createDataSourceJakarta(@NonNull jakarta.annotation.sql.DataSourceDefinition dsDef) {
         String configuredDataSourceName = InjectionPoint.getNameFromJNDILookup(dsDef.name());
 
@@ -116,6 +160,12 @@ final class TestDataSource {
         }
     }
 
+    /**
+     * Instantiate configured data source class jakarta.
+     *
+     * @param dsDef
+     *            the ds def
+     */
     private void instantiateConfiguredDataSourceClassJakarta(
             @NonNull jakarta.annotation.sql.DataSourceDefinition dsDef) {
         String className = dsDef.className();
@@ -131,6 +181,12 @@ final class TestDataSource {
         }
     }
 
+    /**
+     * Sets the data source properties from configured values jakarta.
+     *
+     * @param dsDef
+     *            the ds def
+     */
     private void setDataSourcePropertiesFromConfiguredValuesJakarta(
             @NonNull jakarta.annotation.sql.DataSourceDefinition dsDef) {
         try {
@@ -145,6 +201,12 @@ final class TestDataSource {
         }
     }
 
+    /**
+     * Create data source javax.
+     *
+     * @param dsDefs
+     *            the ds defs
+     */
     private void createDataSourceJavax(@NonNull javax.annotation.sql.DataSourceDefinitions dsDefs) {
         for (javax.annotation.sql.DataSourceDefinition dsDef : dsDefs.value()) {
             createDataSourceJavax(dsDef);
@@ -155,6 +217,12 @@ final class TestDataSource {
         }
     }
 
+    /**
+     * Create data source javax.
+     *
+     * @param dsDef
+     *            the ds def
+     */
     private void createDataSourceJavax(@NonNull javax.annotation.sql.DataSourceDefinition dsDef) {
         String configuredDataSourceName = InjectionPoint.getNameFromJNDILookup(dsDef.name());
 
@@ -164,6 +232,12 @@ final class TestDataSource {
         }
     }
 
+    /**
+     * Instantiate configured data source class javax.
+     *
+     * @param dsDef
+     *            the ds def
+     */
     private void instantiateConfiguredDataSourceClassJavax(@NonNull javax.annotation.sql.DataSourceDefinition dsDef) {
         String className = dsDef.className();
 
@@ -178,6 +252,12 @@ final class TestDataSource {
         }
     }
 
+    /**
+     * Sets the data source properties from configured values javax.
+     *
+     * @param dsDef
+     *            the ds def
+     */
     private void setDataSourcePropertiesFromConfiguredValuesJavax(
             @NonNull javax.annotation.sql.DataSourceDefinition dsDef) {
         try {
@@ -192,6 +272,21 @@ final class TestDataSource {
         }
     }
 
+    /**
+     * Set property.
+     *
+     * @param properties
+     *            the properties
+     * @param name
+     *            the name
+     * @param value
+     *            the value
+     *
+     * @throws InvocationTargetException
+     *             the invocation target exception
+     * @throws IllegalAccessException
+     *             the illegal access exception
+     */
     private void setProperty(@NonNull PropertyDescriptor[] properties, @NonNull String name, @NonNull String value)
             throws InvocationTargetException, IllegalAccessException {
         for (PropertyDescriptor property : properties) {

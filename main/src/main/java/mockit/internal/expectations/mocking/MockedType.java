@@ -33,10 +33,15 @@ import mockit.internal.util.Utilities;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class MockedType.
+ */
 @SuppressWarnings("EqualsAndHashcode")
 public final class MockedType extends InjectionProvider {
+    /** The dummy. */
     @Mocked
     private static final Object DUMMY = null;
+    /** The dummy hashcode. */
     private static final int DUMMY_HASHCODE;
 
     static {
@@ -52,20 +57,34 @@ public final class MockedType extends InjectionProvider {
         DUMMY_HASHCODE = h;
     }
 
+    /** The field. */
     @Nullable
     public final Field field;
+    /** The field from test class. */
     final boolean fieldFromTestClass;
+    /** The access modifiers. */
     private final int accessModifiers;
+    /** The mocked. */
     @Nullable
     private final Mocked mocked;
+    /** The capturing. */
     @Nullable
     private final Capturing capturing;
+    /** The parameter implementation class. */
     @Nullable
     private final Class<?> parameterImplementationClass;
+    /** The injectable. */
     public final boolean injectable;
+    /** The provided value. */
     @Nullable
     Object providedValue;
 
+    /**
+     * Instantiates a new mocked type.
+     *
+     * @param field
+     *            the field
+     */
     public MockedType(@NonNull Field field) {
         super(field.getGenericType(), field.getName());
         this.field = field;
@@ -80,6 +99,14 @@ public final class MockedType extends InjectionProvider {
         registerCascadingAsNeeded();
     }
 
+    /**
+     * Get provided injectable value.
+     *
+     * @param annotation
+     *            the annotation
+     *
+     * @return the object
+     */
     @Nullable
     private Object getProvidedInjectableValue(@Nullable Injectable annotation) {
         if (annotation != null) {
@@ -97,6 +124,9 @@ public final class MockedType extends InjectionProvider {
         return null;
     }
 
+    /**
+     * Register cascading as needed.
+     */
     private void registerCascadingAsNeeded() {
         if (isMockableType()) {
             Type mockedType = declaredType;
@@ -109,6 +139,20 @@ public final class MockedType extends InjectionProvider {
         }
     }
 
+    /**
+     * Instantiates a new mocked type.
+     *
+     * @param testMethod
+     *            the test method
+     * @param paramIndex
+     *            the param index
+     * @param parameterType
+     *            the parameter type
+     * @param annotationsOnParameter
+     *            the annotations on parameter
+     * @param parameterImplementationClass
+     *            the parameter implementation class
+     */
     MockedType(@NonNull TestMethod testMethod, @NonNegative int paramIndex, @NonNull Type parameterType,
             @NonNull Annotation[] annotationsOnParameter, @Nullable Class<?> parameterImplementationClass) {
         super(parameterType, ParameterNames.getName(testMethod, paramIndex));
@@ -133,6 +177,18 @@ public final class MockedType extends InjectionProvider {
         registerCascadingAsNeeded();
     }
 
+    /**
+     * Get annotation.
+     *
+     * @param <A>
+     *            the a
+     * @param annotations
+     *            the annotations
+     * @param annotation
+     *            the annotation
+     *
+     * @return the a
+     */
     @Nullable
     private static <A extends Annotation> A getAnnotation(@NonNull Annotation[] annotations,
             @NonNull Class<A> annotation) {
@@ -146,6 +202,14 @@ public final class MockedType extends InjectionProvider {
         return null;
     }
 
+    /**
+     * Instantiates a new mocked type.
+     *
+     * @param cascadingMethodName
+     *            the cascading method name
+     * @param cascadedType
+     *            the cascaded type
+     */
     MockedType(@NonNull String cascadingMethodName, @NonNull Type cascadedType) {
         super(cascadedType, cascadingMethodName);
         field = null;
@@ -164,6 +228,8 @@ public final class MockedType extends InjectionProvider {
     }
 
     /**
+     * Gets the class type.
+     *
      * @return the class object corresponding to the type to be mocked, or <code>TypeVariable.class</code> in case the
      *         mocked type is a type variable (which usually occurs when the mocked type implements/extends multiple
      *         types)
@@ -190,6 +256,11 @@ public final class MockedType extends InjectionProvider {
         return TypeVariable.class;
     }
 
+    /**
+     * Checks if is mockable type.
+     *
+     * @return true, if successful
+     */
     boolean isMockableType() {
         if (mocked == null && !injectable && capturing == null) {
             return false;
@@ -210,27 +281,63 @@ public final class MockedType extends InjectionProvider {
         return true;
     }
 
+    /**
+     * Is unmockable jre type.
+     *
+     * @param type
+     *            the type
+     *
+     * @return true, if successful
+     */
     private static boolean isUnmockableJREType(@NonNull Class<?> type) {
         return type.isPrimitive() || type.isArray() || type == Integer.class || type == String.class;
     }
 
+    /**
+     * Is jre value type.
+     *
+     * @param type
+     *            the type
+     *
+     * @return true, if successful
+     */
     private static boolean isJREValueType(@NonNull Class<?> type) {
         return type == String.class || type == Boolean.class || type == Character.class
                 || Number.class.isAssignableFrom(type);
     }
 
+    /**
+     * Checks if is final field or parameter.
+     *
+     * @return true, if successful
+     */
     boolean isFinalFieldOrParameter() {
         return field == null || isFinal(accessModifiers);
     }
 
+    /**
+     * Checks if is class initialization to be stubbed out.
+     *
+     * @return true, if successful
+     */
     boolean isClassInitializationToBeStubbedOut() {
         return mocked != null && mocked.stubOutClassInitialization();
     }
 
+    /**
+     * With instances to capture.
+     *
+     * @return true, if successful
+     */
     boolean withInstancesToCapture() {
         return getMaxInstancesToCapture() > 0;
     }
 
+    /**
+     * Gets the max instances to capture.
+     *
+     * @return the max instances to capture
+     */
     public int getMaxInstancesToCapture() {
         return capturing == null ? 0 : capturing.maxInstances();
     }

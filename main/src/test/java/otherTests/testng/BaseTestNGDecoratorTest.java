@@ -17,7 +17,16 @@ import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 
+/**
+ * The Class BaseTestNGDecoratorTest.
+ */
 public class BaseTestNGDecoratorTest implements IHookable {
+    /**
+     * Instantiates a new base test ng decorator test.
+     */
+    public BaseTestNGDecoratorTest() {
+    }
+
     // Makes sure TestNG integration works with test classes which implement IHookable.
     @Override
     public void run(IHookCallBack callBack, ITestResult testResult) {
@@ -25,19 +34,50 @@ public class BaseTestNGDecoratorTest implements IHookable {
     }
 
     // Lightweight test-only class to be mocked.
+    /**
+     * The Class SimpleComponent.
+     */
     public static class SimpleComponent {
+        /**
+         * Instantiates a new simple component.
+         */
+        public SimpleComponent() {
+        }
+
+        /**
+         * Gets the info.
+         *
+         * @return the info
+         */
         public String getInfo() {
             return null;
         }
     }
 
+    /**
+     * The Class FakeClass1.
+     */
     public static class FakeClass1 extends MockUp<SimpleComponent> {
+        /**
+         * Instantiates a new fake class1.
+         */
+        public FakeClass1() {
+        }
+
+        /**
+         * Gets the info.
+         *
+         * @return the info
+         */
         @Mock
         public String getInfo() {
             return "TEST1";
         }
     }
 
+    /**
+     * Before base.
+     */
     @BeforeMethod
     public final void beforeBase() {
         assertNull(new SimpleComponent().getInfo());
@@ -45,6 +85,9 @@ public class BaseTestNGDecoratorTest implements IHookable {
         assertEquals(new SimpleComponent().getInfo(), "TEST1");
     }
 
+    /**
+     * After base.
+     */
     @AfterMethod
     public final void afterBase() {
         assertEquals(new SimpleComponent().getInfo(), "TEST1");

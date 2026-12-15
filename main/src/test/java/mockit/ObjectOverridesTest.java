@@ -111,6 +111,12 @@ class ObjectOverridesTest {
     ClassWithObjectOverrides b;
 
     /**
+     * Instantiates a new object overrides test.
+     */
+    ObjectOverridesTest() {
+    }
+
+    /**
      * Call object methods in mock before every test.
      */
     @BeforeEach

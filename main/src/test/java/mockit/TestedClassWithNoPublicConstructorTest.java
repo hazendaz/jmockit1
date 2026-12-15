@@ -92,6 +92,12 @@ class TestedClassWithNoPublicConstructorTest {
      */
     static class Collaborator {
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Do something.
          */
         static void doSomething() {
@@ -113,6 +119,12 @@ class TestedClassWithNoPublicConstructorTest {
     /** The collaborator. */
     @Injectable
     Collaborator collaborator;
+
+    /**
+     * Instantiates a new tested class with no public constructor test.
+     */
+    TestedClassWithNoPublicConstructorTest() {
+    }
 
     /**
      * Verify instantiation of tested objects through injected constructors.

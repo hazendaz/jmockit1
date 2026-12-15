@@ -17,12 +17,32 @@ import mockit.internal.ClassFile;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ClassMetadataReaderTest.
+ */
 final class ClassMetadataReaderTest {
 
+    /**
+     * Instantiates a new class metadata reader test.
+     */
+    ClassMetadataReaderTest() {
+    }
+
+    /**
+     * Get bytes for.
+     *
+     * @param clazz
+     *            the clazz
+     *
+     * @return the byte[]
+     */
     private static byte[] getBytesFor(Class<?> clazz) {
         return ClassFile.readBytesFromClassFile(clazz);
     }
 
+    /**
+     * Read version of string class.
+     */
     @Test
     void readVersionOfStringClass() {
         byte[] code = getBytesFor(String.class);
@@ -30,6 +50,9 @@ final class ClassMetadataReaderTest {
         assertTrue(version >= 52, "Expected at least Java 8 bytecode version");
     }
 
+    /**
+     * Constructor with code only.
+     */
     @Test
     void constructorWithCodeOnly() {
         byte[] code = getBytesFor(String.class);
@@ -37,6 +60,9 @@ final class ClassMetadataReaderTest {
         assertNotNull(reader);
     }
 
+    /**
+     * Constructor with attributes.
+     */
     @Test
     void constructorWithAttributes() {
         byte[] code = getBytesFor(String.class);
@@ -45,6 +71,9 @@ final class ClassMetadataReaderTest {
         assertNotNull(reader);
     }
 
+    /**
+     * Gets the version for string class.
+     */
     @Test
     void getVersionForStringClass() {
         byte[] code = getBytesFor(String.class);
@@ -53,6 +82,9 @@ final class ClassMetadataReaderTest {
         assertTrue(version >= 52);
     }
 
+    /**
+     * Gets the access flags for string class.
+     */
     @Test
     void getAccessFlagsForStringClass() {
         byte[] code = getBytesFor(String.class);
@@ -61,6 +93,9 @@ final class ClassMetadataReaderTest {
         assertTrue(flags > 0);
     }
 
+    /**
+     * Gets the this class for string class.
+     */
     @Test
     void getThisClassForStringClass() {
         byte[] code = getBytesFor(String.class);
@@ -69,6 +104,9 @@ final class ClassMetadataReaderTest {
         assertEquals("java/lang/String", thisClass);
     }
 
+    /**
+     * Gets the super class for string class.
+     */
     @Test
     void getSuperClassForStringClass() {
         byte[] code = getBytesFor(String.class);
@@ -77,6 +115,9 @@ final class ClassMetadataReaderTest {
         assertEquals("java/lang/Object", superClass);
     }
 
+    /**
+     * Gets the interfaces for string class.
+     */
     @Test
     void getInterfacesForStringClass() {
         byte[] code = getBytesFor(String.class);
@@ -86,6 +127,9 @@ final class ClassMetadataReaderTest {
         assertTrue(interfaces.length > 0);
     }
 
+    /**
+     * Gets the fields for string class.
+     */
     @Test
     void getFieldsForStringClass() {
         byte[] code = getBytesFor(String.class);
@@ -95,6 +139,9 @@ final class ClassMetadataReaderTest {
         assertFalse(fields.isEmpty());
     }
 
+    /**
+     * Gets the methods for string class.
+     */
     @Test
     void getMethodsForStringClass() {
         byte[] code = getBytesFor(String.class);
@@ -104,6 +151,9 @@ final class ClassMetadataReaderTest {
         assertFalse(methods.isEmpty());
     }
 
+    /**
+     * Gets the annotations for deprecated class.
+     */
     @Test
     void getAnnotationsForDeprecatedClass() {
         byte[] code = getBytesFor(Deprecated.class);
@@ -113,6 +163,9 @@ final class ClassMetadataReaderTest {
         assertNotNull(annotations);
     }
 
+    /**
+     * Field info has name and desc.
+     */
     @Test
     void fieldInfoHasNameAndDesc() {
         byte[] code = getBytesFor(String.class);
@@ -125,6 +178,9 @@ final class ClassMetadataReaderTest {
         }
     }
 
+    /**
+     * Method info has name and desc.
+     */
     @Test
     void methodInfoHasNameAndDesc() {
         byte[] code = getBytesFor(String.class);
@@ -147,6 +203,9 @@ final class ClassMetadataReaderTest {
         assertTrue(hasMethod);
     }
 
+    /**
+     * Read class with signature attribute.
+     */
     @Test
     void readClassWithSignatureAttribute() {
         byte[] code = getBytesFor(java.util.ArrayList.class);
@@ -154,6 +213,9 @@ final class ClassMetadataReaderTest {
         assertNotNull(reader.getThisClass());
     }
 
+    /**
+     * Gets the methods with parameter names.
+     */
     @Test
     void getMethodsWithParameterNames() {
         byte[] code = getBytesFor(String.class);
@@ -164,6 +226,9 @@ final class ClassMetadataReaderTest {
         assertFalse(methods.isEmpty());
     }
 
+    /**
+     * Gets the super class of object is null.
+     */
     @Test
     void getSuperClassOfObjectIsNull() {
         byte[] code = getBytesFor(Object.class);

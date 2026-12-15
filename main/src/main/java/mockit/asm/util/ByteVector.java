@@ -36,6 +36,9 @@ public final class ByteVector {
 
     /**
      * Constructs a new ByteVector with the given initial size.
+     *
+     * @param initialSize
+     *            the initial size
      */
     public ByteVector(@NonNegative int initialSize) {
         data = new byte[initialSize];
@@ -43,6 +46,8 @@ public final class ByteVector {
 
     /**
      * Returns the byte {@link #data}.
+     *
+     * @return the data
      */
     @NonNull
     public byte[] getData() {
@@ -51,6 +56,8 @@ public final class ByteVector {
 
     /**
      * Returns the {@link #length} of this vector, in bytes.
+     *
+     * @return the length
      */
     @NonNegative
     public int getLength() {
@@ -59,6 +66,9 @@ public final class ByteVector {
 
     /**
      * Sets the {@link #length} of this vector, in bytes.
+     *
+     * @param length
+     *            the length
      */
     public void setLength(@NonNegative int length) {
         this.length = length;
@@ -66,6 +76,9 @@ public final class ByteVector {
 
     /**
      * Puts a byte into this byte vector. The byte vector is automatically enlarged if necessary.
+     *
+     * @param b
+     *            the b
      *
      * @return this byte vector
      */
@@ -78,6 +91,14 @@ public final class ByteVector {
         return this;
     }
 
+    /**
+     * Get length enlarging if needed.
+     *
+     * @param bytesToAdd
+     *            the bytes to add
+     *
+     * @return the int
+     */
     @NonNegative
     private int getLengthEnlargingIfNeeded(@NonNegative int bytesToAdd) {
         int len = length;
@@ -106,6 +127,11 @@ public final class ByteVector {
     /**
      * Puts two bytes into this byte vector. The byte vector is automatically enlarged if necessary.
      *
+     * @param b1
+     *            the b1
+     * @param b2
+     *            the b2
+     *
      * @return this byte vector
      */
     @NonNull
@@ -123,6 +149,9 @@ public final class ByteVector {
     /**
      * Puts a short into this byte vector. The byte vector is automatically enlarged if necessary.
      *
+     * @param s
+     *            the s
+     *
      * @return this byte vector
      */
     @NonNull
@@ -132,6 +161,11 @@ public final class ByteVector {
 
     /**
      * Puts a byte and a short into this byte vector. The byte vector is automatically enlarged if necessary.
+     *
+     * @param b
+     *            the b
+     * @param s
+     *            the s
      *
      * @return this byte vector
      */
@@ -151,6 +185,9 @@ public final class ByteVector {
 
     /**
      * Puts an int into this byte vector. The byte vector is automatically enlarged if necessary.
+     *
+     * @param i
+     *            the i
      *
      * @return this byte vector
      */
@@ -172,6 +209,9 @@ public final class ByteVector {
 
     /**
      * Puts a long into this byte vector. The byte vector is automatically enlarged if necessary.
+     *
+     * @param l
+     *            the l
      */
     public void putLong(long l) {
         int i1 = (int) (l >>> 32);
@@ -252,6 +292,16 @@ public final class ByteVector {
         putEncodedCharacters(utf8String, startIndex);
     }
 
+    /**
+     * Compute byte length.
+     *
+     * @param utf8String
+     *            the utf8 string
+     * @param startIndex
+     *            the start index
+     *
+     * @return the int
+     */
     @NonNegative
     private static int computeByteLength(@NonNull String utf8String, @NonNegative int startIndex) {
         int byteLength = startIndex;
@@ -271,6 +321,14 @@ public final class ByteVector {
         return byteLength;
     }
 
+    /**
+     * Put encoded characters.
+     *
+     * @param utf8String
+     *            the utf8 string
+     * @param startIndex
+     *            the start index
+     */
     private void putEncodedCharacters(@NonNull String utf8String, @NonNegative int startIndex) {
         byte[] characters = data;
         int len = length;
@@ -314,10 +372,19 @@ public final class ByteVector {
         length += numBytes;
     }
 
+    /**
+     * Put byte vector.
+     *
+     * @param another
+     *            the another
+     */
     public void putByteVector(@NonNull ByteVector another) {
         putByteArray(another.data, 0, another.length);
     }
 
+    /**
+     * Round up length.
+     */
     public void roundUpLength() {
         int newLength = (4 - length % 4) % 4;
         getLengthEnlargingIfNeeded(newLength);

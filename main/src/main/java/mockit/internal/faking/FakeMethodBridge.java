@@ -18,10 +18,17 @@ import mockit.internal.state.TestRun;
 import mockit.internal.util.DefaultValues;
 import mockit.internal.util.TypeDescriptor;
 
+/**
+ * The Class FakeMethodBridge.
+ */
 public final class FakeMethodBridge extends ClassLoadingBridge {
+    /** The mb. */
     @NonNull
     public static final ClassLoadingBridge MB = new FakeMethodBridge();
 
+    /**
+     * Instantiates a new fake method bridge.
+     */
     private FakeMethodBridge() {
         super("$FMB");
     }
@@ -46,6 +53,29 @@ public final class FakeMethodBridge extends ClassLoadingBridge {
         return callFake(fakedInstance, fake, fakedClassDesc, fakeName, fakeDesc, fakeStateIndex, fakeArgs);
     }
 
+    /**
+     * Call fake.
+     *
+     * @param fakedInstance
+     *            the faked instance
+     * @param fake
+     *            the fake
+     * @param fakedClassDesc
+     *            the faked class desc
+     * @param fakeOrFakedName
+     *            the fake or faked name
+     * @param fakeOrFakedDesc
+     *            the fake or faked desc
+     * @param fakeStateIndex
+     *            the fake state index
+     * @param fakeArgs
+     *            the fake args
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     private static Object callFake(@Nullable Object fakedInstance, @NonNull Object fake, @NonNull String fakedClassDesc,
             @NonNull String fakeOrFakedName, @NonNull String fakeOrFakedDesc, int fakeStateIndex,
@@ -70,6 +100,25 @@ public final class FakeMethodBridge extends ClassLoadingBridge {
                 fakeOrFakedName, fakeOrFakedDesc, fakeArgs);
     }
 
+    /**
+     * Execute simple fake method.
+     *
+     * @param fakeClass
+     *            the fake class
+     * @param fake
+     *            the fake
+     * @param fakeOrFakedName
+     *            the fake or faked name
+     * @param fakeOrFakedDesc
+     *            the fake or faked desc
+     * @param fakeArgs
+     *            the fake args
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     private static Object executeSimpleFakeMethod(@NonNull Class<?> fakeClass, @Nullable Object fake,
             @NonNull String fakeOrFakedName, @NonNull String fakeOrFakedDesc, @NonNull Object[] fakeArgs)
@@ -78,6 +127,25 @@ public final class FakeMethodBridge extends ClassLoadingBridge {
         return MethodReflection.invokeWithCheckedThrows(fakeClass, fake, fakeOrFakedName, paramClasses, fakeArgs);
     }
 
+    /**
+     * Execute fake method without invocation argument.
+     *
+     * @param fakeState
+     *            the fake state
+     * @param fakeClass
+     *            the fake class
+     * @param fake
+     *            the fake
+     * @param fakeOrFakedDesc
+     *            the fake or faked desc
+     * @param fakeArgs
+     *            the fake args
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     private static Object executeFakeMethodWithoutInvocationArgument(@NonNull FakeState fakeState,
             @NonNull Class<?> fakeClass, @Nullable Object fake, @NonNull String fakeOrFakedDesc,
@@ -87,6 +155,31 @@ public final class FakeMethodBridge extends ClassLoadingBridge {
         return MethodReflection.invokeWithCheckedThrows(fake, fakeMethod, fakeArgs);
     }
 
+    /**
+     * Execute fake method with invocation argument.
+     *
+     * @param fakeState
+     *            the fake state
+     * @param fakeClass
+     *            the fake class
+     * @param fake
+     *            the fake
+     * @param fakedInstance
+     *            the faked instance
+     * @param fakedClassDesc
+     *            the faked class desc
+     * @param fakedName
+     *            the faked name
+     * @param fakedDesc
+     *            the faked desc
+     * @param fakeArgs
+     *            the fake args
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     private static Object executeFakeMethodWithInvocationArgument(@NonNull FakeState fakeState,
             @NonNull Class<?> fakeClass, @Nullable Object fake, @Nullable Object fakedInstance,

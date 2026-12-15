@@ -10,24 +10,72 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.util.Iterator;
 
+/**
+ * The Class InvocationResult.
+ */
 class InvocationResult {
+    /** The next. */
     InvocationResult next;
 
+    /**
+     * Instantiates a new invocation result.
+     */
+    InvocationResult() {
+    }
+
+    /**
+     * Produce result.
+     *
+     * @param args
+     *            the args
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     Object produceResult(@NonNull Object[] args) throws Throwable {
         return null;
     }
 
+    /**
+     * Produce result.
+     *
+     * @param invokedObject
+     *            the invoked object
+     * @param invocation
+     *            the invocation
+     * @param constraints
+     *            the constraints
+     * @param args
+     *            the args
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     Object produceResult(@Nullable Object invokedObject, @NonNull ExpectedInvocation invocation,
             @NonNull InvocationConstraints constraints, @NonNull Object[] args) throws Throwable {
         return produceResult(args);
     }
 
+    /**
+     * The Class ReturnValueResult.
+     */
     static final class ReturnValueResult extends InvocationResult {
+        /** The return value. */
         @Nullable
         private final Object returnValue;
 
+        /**
+         * Instantiates a new return value result.
+         *
+         * @param returnValue
+         *            the return value
+         */
         ReturnValueResult(@Nullable Object returnValue) {
             this.returnValue = returnValue;
         }
@@ -39,10 +87,20 @@ class InvocationResult {
         }
     }
 
+    /**
+     * The Class ThrowableResult.
+     */
     static final class ThrowableResult extends InvocationResult {
+        /** The throwable. */
         @NonNull
         private final Throwable throwable;
 
+        /**
+         * Instantiates a new throwable result.
+         *
+         * @param throwable
+         *            the throwable
+         */
         ThrowableResult(@NonNull Throwable throwable) {
             this.throwable = throwable;
         }
@@ -55,10 +113,20 @@ class InvocationResult {
         }
     }
 
+    /**
+     * The Class DeferredResults.
+     */
     static final class DeferredResults extends InvocationResult {
+        /** The values. */
         @NonNull
         private final Iterator<?> values;
 
+        /**
+         * Instantiates a new deferred results.
+         *
+         * @param values
+         *            the values
+         */
         DeferredResults(@NonNull Iterator<?> values) {
             this.values = values;
         }

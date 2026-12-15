@@ -18,10 +18,28 @@ import java.lang.reflect.InvocationTargetException;
 
 import org.objenesis.instantiator.sun.SunReflectionFactoryInstantiator;
 
+/**
+ * The Class ConstructorReflection.
+ */
 public final class ConstructorReflection {
+    /**
+     * Instantiates a new constructor reflection.
+     */
     private ConstructorReflection() {
     }
 
+    /**
+     * Find specified constructor.
+     *
+     * @param <T>
+     *            the t
+     * @param theClass
+     *            the the class
+     * @param paramTypes
+     *            the param types
+     *
+     * @return the constructor
+     */
     @NonNull
     static <T> Constructor<T> findSpecifiedConstructor(@NonNull Class<?> theClass, @NonNull Class<?>[] paramTypes) {
         for (Constructor<?> declaredConstructor : theClass.getDeclaredConstructors()) {
@@ -41,6 +59,18 @@ public final class ConstructorReflection {
                 "Specified constructor not found: " + theClass.getSimpleName() + paramTypesDesc);
     }
 
+    /**
+     * Invoke accessible.
+     *
+     * @param <T>
+     *            the t
+     * @param constructor
+     *            the constructor
+     * @param initArgs
+     *            the init args
+     *
+     * @return the t
+     */
     @NonNull
     public static <T> T invokeAccessible(@NonNull Constructor<T> constructor, @NonNull Object... initArgs) {
         if (!constructor.isAccessible()) {
@@ -62,6 +92,17 @@ public final class ConstructorReflection {
         }
     }
 
+    /**
+     * New instance using compatible constructor.
+     *
+     * @param aClass
+     *            the a class
+     * @param argument
+     *            the argument
+     *
+     * @throws ReflectiveOperationException
+     *             the reflective operation exception
+     */
     public static void newInstanceUsingCompatibleConstructor(@NonNull Class<?> aClass, @NonNull String argument)
             throws ReflectiveOperationException {
         Constructor<?> constructor = aClass.getDeclaredConstructor(String.class);
@@ -69,6 +110,16 @@ public final class ConstructorReflection {
         constructor.newInstance(argument);
     }
 
+    /**
+     * New instance using default constructor.
+     *
+     * @param <T>
+     *            the t
+     * @param aClass
+     *            the a class
+     *
+     * @return the t
+     */
     @NonNull
     public static <T> T newInstanceUsingDefaultConstructor(@NonNull Class<T> aClass) {
         try {
@@ -82,6 +133,16 @@ public final class ConstructorReflection {
         }
     }
 
+    /**
+     * New instance using default constructor if available.
+     *
+     * @param <T>
+     *            the t
+     * @param aClass
+     *            the a class
+     *
+     * @return the t
+     */
     @Nullable
     public static <T> T newInstanceUsingDefaultConstructorIfAvailable(@NonNull Class<T> aClass) {
         try {
@@ -93,6 +154,20 @@ public final class ConstructorReflection {
         }
     }
 
+    /**
+     * New instance using public constructor if available.
+     *
+     * @param <T>
+     *            the t
+     * @param aClass
+     *            the a class
+     * @param parameterTypes
+     *            the parameter types
+     * @param initArgs
+     *            the init args
+     *
+     * @return the t
+     */
     @Nullable
     public static <T> T newInstanceUsingPublicConstructorIfAvailable(@NonNull Class<T> aClass,
             @NonNull Class<?>[] parameterTypes, @NonNull Object... initArgs) {
@@ -106,6 +181,16 @@ public final class ConstructorReflection {
         return invokeAccessible(publicConstructor, initArgs);
     }
 
+    /**
+     * New instance using public default constructor.
+     *
+     * @param <T>
+     *            the t
+     * @param aClass
+     *            the a class
+     *
+     * @return the t
+     */
     @NonNull
     public static <T> T newInstanceUsingPublicDefaultConstructor(@NonNull Class<T> aClass) {
         Constructor<T> publicConstructor;
@@ -118,6 +203,16 @@ public final class ConstructorReflection {
         return invokeAccessible(publicConstructor);
     }
 
+    /**
+     * New uninitialized instance.
+     *
+     * @param <T>
+     *            the t
+     * @param aClass
+     *            the a class
+     *
+     * @return the t
+     */
     @NonNull
     public static <T> T newUninitializedInstance(@NonNull Class<T> aClass) {
         SunReflectionFactoryInstantiator<T> ref = new SunReflectionFactoryInstantiator<>(aClass);

@@ -21,6 +21,12 @@ final class DynamicMockingInBeforeMethodTest {
      */
     static final class MockedClass {
         /**
+         * Instantiates a new mocked class.
+         */
+        MockedClass() {
+        }
+
+        /**
          * Do something.
          *
          * @param i
@@ -35,6 +41,12 @@ final class DynamicMockingInBeforeMethodTest {
 
     /** The an instance. */
     final MockedClass anInstance = new MockedClass();
+
+    /**
+     * Instantiates a new dynamic mocking in before method test.
+     */
+    DynamicMockingInBeforeMethodTest() {
+    }
 
     /**
      * Record expectations on dynamically mocked class.

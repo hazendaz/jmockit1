@@ -29,9 +29,25 @@ import mockit.internal.util.ObjectMethods;
  * (as defined in {@linkplain DefaultValues}).
  */
 public final class MockInvocationHandler implements InvocationHandler {
+    /** The instance. */
     public static final InvocationHandler INSTANCE = new MockInvocationHandler();
+    /** The constructor parameters for proxy class. */
     private static final Class<?>[] CONSTRUCTOR_PARAMETERS_FOR_PROXY_CLASS = { InvocationHandler.class };
 
+    /**
+     * Instantiates a new mock invocation handler.
+     */
+    public MockInvocationHandler() {
+    }
+
+    /**
+     * New mocked instance.
+     *
+     * @param proxyClass
+     *            the proxy class
+     *
+     * @return the object
+     */
     @NonNull
     public static Object newMockedInstance(@NonNull Class<?> proxyClass) {
         Constructor<?> publicConstructor;

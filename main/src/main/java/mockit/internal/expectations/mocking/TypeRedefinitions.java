@@ -14,16 +14,30 @@ import java.util.List;
 
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class TypeRedefinitions.
+ */
 public class TypeRedefinitions {
+    /** The target classes. */
     @NonNull
     private final List<Class<?>> targetClasses;
+    /** The capture of new instances. */
     @Nullable
     protected CaptureOfNewInstances captureOfNewInstances;
 
+    /**
+     * Instantiates a new type redefinitions.
+     */
     TypeRedefinitions() {
         targetClasses = new ArrayList<>(2);
     }
 
+    /**
+     * Add target class.
+     *
+     * @param mockedType
+     *            the mocked type
+     */
     final void addTargetClass(@NonNull MockedType mockedType) {
         Class<?> targetClass = mockedType.getClassType();
 
@@ -32,20 +46,41 @@ public class TypeRedefinitions {
         }
     }
 
+    /**
+     * Gets the target classes.
+     *
+     * @return the target classes
+     */
     @NonNull
     public final List<Class<?>> getTargetClasses() {
         return targetClasses;
     }
 
+    /**
+     * Gets the capture of new instances.
+     *
+     * @return the capture of new instances
+     */
     @Nullable
     public final CaptureOfNewInstances getCaptureOfNewInstances() {
         return captureOfNewInstances;
     }
 
+    /**
+     * Register mock.
+     *
+     * @param mockedType
+     *            the mocked type
+     * @param mock
+     *            the mock
+     */
     static void registerMock(@NonNull MockedType mockedType, @NonNull Object mock) {
         TestRun.getExecutingTest().registerMock(mockedType, mock);
     }
 
+    /**
+     * Clean up.
+     */
     public void cleanUp() {
         if (captureOfNewInstances != null) {
             captureOfNewInstances.cleanUp();

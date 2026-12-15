@@ -16,7 +16,16 @@ import mockit.asm.util.BytecodeReader;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class AnnotationReader.
+ */
 public final class AnnotationReader extends BytecodeReader {
+    /**
+     * Instantiates a new annotation reader.
+     *
+     * @param br
+     *            the br
+     */
     public AnnotationReader(@NonNull BytecodeReader br) {
         super(br);
     }
@@ -39,11 +48,29 @@ public final class AnnotationReader extends BytecodeReader {
         return codeIndex;
     }
 
+    /**
+     * Read annotation values.
+     *
+     * @param named
+     *            the named
+     * @param av
+     *            the av
+     */
     private void readAnnotationValues(boolean named, @Nullable AnnotationVisitor av) {
         int valueCount = readUnsignedShort();
         readAnnotationValues(valueCount, named, av);
     }
 
+    /**
+     * Read annotation values.
+     *
+     * @param valueCount
+     *            the value count
+     * @param named
+     *            the named
+     * @param av
+     *            the av
+     */
     private void readAnnotationValues(@NonNegative int valueCount, boolean named, @Nullable AnnotationVisitor av) {
         while (valueCount > 0) {
             String name = named ? readNonnullUTF8() : null;
@@ -56,6 +83,14 @@ public final class AnnotationReader extends BytecodeReader {
         }
     }
 
+    /**
+     * Read annotation value.
+     *
+     * @param name
+     *            the name
+     * @param av
+     *            the av
+     */
     private void readAnnotationValue(@Nullable String name, @Nullable AnnotationVisitor av) {
         int typeCode = readUnsignedByte();
 
@@ -85,6 +120,12 @@ public final class AnnotationReader extends BytecodeReader {
         }
     }
 
+    /**
+     * Read annotation value.
+     *
+     * @param typeCode
+     *            the type code
+     */
     private void readAnnotationValue(@NonNegative int typeCode) {
         switch (typeCode) {
             case 'e':
@@ -102,6 +143,14 @@ public final class AnnotationReader extends BytecodeReader {
         }
     }
 
+    /**
+     * Read annotation value if primitive or string.
+     *
+     * @param typeCode
+     *            the type code
+     *
+     * @return the object
+     */
     @Nullable
     @SuppressWarnings({ "NumericCastThatLosesPrecision", "SwitchStatementWithoutDefaultBranch" })
     private Object readAnnotationValueIfPrimitiveOrString(@NonNegative int typeCode) {
@@ -126,30 +175,67 @@ public final class AnnotationReader extends BytecodeReader {
         return null;
     }
 
+    /**
+     * Read value of one or two bytes.
+     *
+     * @return the int
+     */
     private int readValueOfOneOrTwoBytes() {
         int itemIndex = readUnsignedShort();
         int valueCodeIndex = items[itemIndex];
         return readInt(valueCodeIndex);
     }
 
+    /**
+     * Read enum const value.
+     *
+     * @param name
+     *            the name
+     * @param av
+     *            the av
+     */
     private void readEnumConstValue(@Nullable String name, @NonNull AnnotationVisitor av) {
         String enumDesc = readNonnullUTF8();
         String enumValue = readNonnullUTF8();
         av.visitEnum(name, enumDesc, enumValue);
     }
 
+    /**
+     * Read class info.
+     *
+     * @param name
+     *            the name
+     * @param av
+     *            the av
+     */
     private void readClassInfo(@Nullable String name, @NonNull AnnotationVisitor av) {
         String typeDesc = readNonnullUTF8();
         JavaType value = JavaType.getType(typeDesc);
         av.visit(name, value);
     }
 
+    /**
+     * Read nested annotation.
+     *
+     * @param name
+     *            the name
+     * @param av
+     *            the av
+     */
     private void readNestedAnnotation(@Nullable String name, @NonNull AnnotationVisitor av) {
         String desc = readNonnullUTF8();
         AnnotationVisitor nestedVisitor = av.visitAnnotation(name, desc);
         readAnnotationValues(true, nestedVisitor);
     }
 
+    /**
+     * Read array value.
+     *
+     * @param name
+     *            the name
+     * @param av
+     *            the av
+     */
     private void readArrayValue(@Nullable String name, @NonNull AnnotationVisitor av) {
         int valueCount = readUnsignedShort();
 
@@ -176,6 +262,16 @@ public final class AnnotationReader extends BytecodeReader {
         codeIndex--;
     }
 
+    /**
+     * Fill array elements.
+     *
+     * @param length
+     *            the length
+     * @param typeCode
+     *            the type code
+     * @param array
+     *            the array
+     */
     private void fillArrayElements(@NonNegative int length, @NonNegative int typeCode, @NonNull Object array) {
         for (int i = 0; i < length; i++) {
             int itemIndex = readUnsignedShort();
@@ -186,6 +282,16 @@ public final class AnnotationReader extends BytecodeReader {
         }
     }
 
+    /**
+     * Get array element value.
+     *
+     * @param typeCode
+     *            the type code
+     * @param valueCodeIndex
+     *            the value code index
+     *
+     * @return the object
+     */
     @NonNull
     private Object getArrayElementValue(@NonNegative int typeCode, @NonNegative int valueCodeIndex) {
         switch (typeCode) {

@@ -12,7 +12,18 @@ import mockit.internal.injection.InjectionState;
 import mockit.internal.injection.Injector;
 import mockit.internal.injection.full.FullInjection;
 
+/**
+ * The Class FieldInjection.
+ */
 public final class FieldInjection extends Injector {
+    /**
+     * Instantiates a new field injection.
+     *
+     * @param injectionState
+     *            the injection state
+     * @param fullInjection
+     *            the full injection
+     */
     public FieldInjection(@NonNull InjectionState injectionState, @Nullable FullInjection fullInjection) {
         super(injectionState, fullInjection);
     }

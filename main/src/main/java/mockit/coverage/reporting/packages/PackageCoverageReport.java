@@ -18,14 +18,32 @@ import mockit.coverage.data.FileCoverageData;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class PackageCoverageReport.
+ */
 final class PackageCoverageReport extends ListWithFilesAndPercentages {
+    /** The files to file data. */
     @NonNull
     private final Map<String, FileCoverageData> filesToFileData;
+    /** The source files not found. */
     @Nullable
     private final Collection<String> sourceFilesNotFound;
+    /** The file name with spaces. */
     @NonNull
     private final char[] fileNameWithSpaces;
 
+    /**
+     * Instantiates a new package coverage report.
+     *
+     * @param output
+     *            the output
+     * @param sourceFilesNotFound
+     *            the source files not found
+     * @param filesToFileData
+     *            the files to file data
+     * @param allSourceFileNames
+     *            the all source file names
+     */
     PackageCoverageReport(@NonNull PrintWriter output, @Nullable Collection<String> sourceFilesNotFound,
             @NonNull Map<String, FileCoverageData> filesToFileData,
             @NonNull Collection<List<String>> allSourceFileNames) {
@@ -35,6 +53,14 @@ final class PackageCoverageReport extends ListWithFilesAndPercentages {
         fileNameWithSpaces = new char[maximumSourceFileNameLength(allSourceFileNames)];
     }
 
+    /**
+     * Maximum source file name length.
+     *
+     * @param allSourceFileNames
+     *            the all source file names
+     *
+     * @return the int
+     */
     @NonNegative
     private static int maximumSourceFileNameLength(@NonNull Collection<List<String>> allSourceFileNames) {
         int maxLength = 0;
@@ -69,6 +95,14 @@ final class PackageCoverageReport extends ListWithFilesAndPercentages {
         writeRowClose();
     }
 
+    /**
+     * Build file name with trailing spaces.
+     *
+     * @param fileName
+     *            the file name
+     *
+     * @return the int
+     */
     @NonNegative
     private int buildFileNameWithTrailingSpaces(@NonNull String fileName) {
         int n = fileName.length();
@@ -79,6 +113,14 @@ final class PackageCoverageReport extends ListWithFilesAndPercentages {
         return n;
     }
 
+    /**
+     * Write table cell with file name.
+     *
+     * @param filePath
+     *            the file path
+     * @param fileNameLen
+     *            the file name len
+     */
     private void writeTableCellWithFileName(@NonNull String filePath, @NonNegative int fileNameLen) {
         if (sourceFilesNotFound == null || sourceFilesNotFound.contains(filePath)) {
             output.write(fileNameWithSpaces);
@@ -95,6 +137,12 @@ final class PackageCoverageReport extends ListWithFilesAndPercentages {
         output.println("</td>");
     }
 
+    /**
+     * Write code coverage metric for file.
+     *
+     * @param coverageInfo
+     *            the coverage info
+     */
     private void writeCodeCoverageMetricForFile(@NonNull FileCoverageData coverageInfo) {
         int percentage = coverageInfo.getCoveragePercentage();
         int covered = coverageInfo.getCoveredItems();

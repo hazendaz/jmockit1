@@ -13,14 +13,29 @@ import mockit.asm.jvmConstants.ConstantPoolTypes;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class DynamicItemTest.
+ */
 final class DynamicItemTest {
 
+    /**
+     * Instantiates a new dynamic item test.
+     */
+    DynamicItemTest() {
+    }
+
+    /**
+     * Constructor with index.
+     */
     @Test
     void constructorWithIndex() {
         DynamicItem item = new DynamicItem(1);
         assertEquals(1, item.index);
     }
 
+    /**
+     * Copy constructor.
+     */
     @Test
     void copyConstructor() {
         DynamicItem original = new DynamicItem(1);
@@ -33,6 +48,9 @@ final class DynamicItemTest {
         assertEquals("(I)V", copy.desc);
     }
 
+    /**
+     * Set updates all fields.
+     */
     @Test
     void setUpdatesAllFields() {
         DynamicItem item = new DynamicItem(1);
@@ -43,6 +61,9 @@ final class DynamicItemTest {
         assertEquals(5, item.bsmIndex);
     }
 
+    /**
+     * Checks if is equal to with same values.
+     */
     @Test
     void isEqualToWithSameValues() {
         DynamicItem item1 = new DynamicItem(1);
@@ -55,6 +76,9 @@ final class DynamicItemTest {
         assertTrue(item1.isEqualTo((Item) item2));
     }
 
+    /**
+     * Checks if is equal to with different bsm index.
+     */
     @Test
     void isEqualToWithDifferentBsmIndex() {
         DynamicItem item1 = new DynamicItem(1);
@@ -67,6 +91,9 @@ final class DynamicItemTest {
         assertFalse(item1.isEqualTo((Item) item2));
     }
 
+    /**
+     * Checks if is equal to with different name.
+     */
     @Test
     void isEqualToWithDifferentName() {
         DynamicItem item1 = new DynamicItem(1);

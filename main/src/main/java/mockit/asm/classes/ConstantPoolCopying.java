@@ -46,21 +46,39 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * Copies the constant pool data from a {@link ClassReader} into a {@link ClassWriter}.
  */
 final class ConstantPoolCopying {
+    /** The source. */
     @NonNull
     private final ClassReader source;
+    /** The destination. */
     @NonNull
     private final ClassWriter destination;
+    /** The new items. */
     @NonNull
     private final Item[] newItems;
+    /** The item index. */
     @NonNegative
     private int itemIndex;
 
+    /**
+     * Instantiates a new constant pool copying.
+     *
+     * @param source
+     *            the source
+     * @param destination
+     *            the destination
+     */
     ConstantPoolCopying(@NonNull ClassReader source, @NonNull ClassWriter destination) {
         this.source = source;
         this.destination = destination;
         newItems = new Item[source.items.length];
     }
 
+    /**
+     * Copy pool.
+     *
+     * @param bootstrapMethods
+     *            the bootstrap methods
+     */
     void copyPool(@Nullable BootstrapMethodsWriter bootstrapMethods) {
         if (bootstrapMethods != null) {
             bootstrapMethods.copyBootstrapMethods(source, newItems);
@@ -81,6 +99,14 @@ final class ConstantPoolCopying {
         destination.getConstantPoolGeneration().copy(source.code, off, source.header, newItems);
     }
 
+    /**
+     * Copy item.
+     *
+     * @param itemType
+     *            the item type
+     *
+     * @return the item
+     */
     @NonNull
     @SuppressWarnings("OverlyComplexMethod")
     private Item copyItem(int itemType) {
@@ -119,6 +145,11 @@ final class ConstantPoolCopying {
         }
     }
 
+    /**
+     * Copy int item.
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyIntItem() {
         int itemValue = source.readInt();
@@ -127,6 +158,11 @@ final class ConstantPoolCopying {
         return item;
     }
 
+    /**
+     * Copy long item.
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyLongItem() {
         long itemValue = source.readLong();
@@ -136,6 +172,11 @@ final class ConstantPoolCopying {
         return item;
     }
 
+    /**
+     * Copy float item.
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyFloatItem() {
         float itemValue = source.readFloat();
@@ -144,6 +185,11 @@ final class ConstantPoolCopying {
         return item;
     }
 
+    /**
+     * Copy double item.
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyDoubleItem() {
         double itemValue = source.readDouble();
@@ -153,18 +199,36 @@ final class ConstantPoolCopying {
         return item;
     }
 
+    /**
+     * Copy utf8 item.
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyUTF8Item() {
         String strVal = source.readString(itemIndex);
         return new StringItem(itemIndex, UTF8, strVal);
     }
 
+    /**
+     * Copy name reference item.
+     *
+     * @param type
+     *            the type
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyNameReferenceItem(int type) {
         String strVal = source.readNonnullUTF8();
         return new StringItem(itemIndex, type, strVal);
     }
 
+    /**
+     * Copy name and type item.
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyNameAndTypeItem() {
         String name = source.readNonnullUTF8();
@@ -175,6 +239,14 @@ final class ConstantPoolCopying {
         return item;
     }
 
+    /**
+     * Copy field or method reference item.
+     *
+     * @param type
+     *            the type
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyFieldOrMethodReferenceItem(int type) {
         String classDesc = source.readNonnullClass();
@@ -187,6 +259,11 @@ final class ConstantPoolCopying {
         return item;
     }
 
+    /**
+     * Copy handle item.
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyHandleItem() {
         int tag = source.readUnsignedByte();
@@ -204,6 +281,14 @@ final class ConstantPoolCopying {
         return item;
     }
 
+    /**
+     * Copy dynamic item.
+     *
+     * @param type
+     *            the type
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyDynamicItem(int type) {
         int bsmIndex = source.readUnsignedShort();
@@ -216,6 +301,11 @@ final class ConstantPoolCopying {
         return item;
     }
 
+    /**
+     * Copy module.
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyModule() {
         int nameIndex = source.readItem();
@@ -223,6 +313,11 @@ final class ConstantPoolCopying {
         return new ModuleItem(itemIndex, MODULE, name);
     }
 
+    /**
+     * Copy package.
+     *
+     * @return the item
+     */
     @NonNull
     private Item copyPackage() {
         int nameIndex = source.readItem();

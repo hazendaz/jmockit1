@@ -12,10 +12,23 @@ import mockit.Mocked;
 
 import org.junit.Test;
 
+/**
+ * The Class MockDependencyTest.
+ */
 public final class MockDependencyTest {
+    /** The mock. */
     @Mocked
     Dependency mock;
 
+    /**
+     * Instantiates a new mock dependency test.
+     */
+    public MockDependencyTest() {
+    }
+
+    /**
+     * Use mocked dependencies.
+     */
     @Test
     public void useMockedDependencies() {
         assertFalse(Dependency.alwaysTrue());

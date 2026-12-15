@@ -43,33 +43,53 @@ import mockit.internal.injection.TestedObjectCreation;
  * Responsible for recursive injection of dependencies into a <code>@Tested(fullyInitialized = true)</code> object.
  */
 public final class FullInjection {
+    /** The invalid types. */
     private static final int INVALID_TYPES = Access.ABSTRACT + Access.ANNOTATION + Access.ENUM;
 
+    /** The injection state. */
     @NonNull
     private final InjectionState injectionState;
 
+    /** The tested class name. */
     @NonNull
     private final String testedClassName;
 
+    /** The tested name. */
     @NonNull
     private final String testedName;
 
+    /** The servlet jakarta dependencies. */
     @Nullable
     private final ServletJakartaDependencies servletJakartaDependencies;
+    /** The servlet javax dependencies. */
     @Nullable
     private final ServletJavaxDependencies servletJavaxDependencies;
 
+    /** The jpa jakarta dependencies. */
     @Nullable
     private final JPAJakartaDependencies jpaJakartaDependencies;
+    /** The jpa javax dependencies. */
     @Nullable
     private final JPAJavaxDependencies jpaJavaxDependencies;
 
+    /** The dependency class. */
     @Nullable
     private Class<?> dependencyClass;
 
+    /** The parent injection provider. */
     @Nullable
     private InjectionProvider parentInjectionProvider;
 
+    /**
+     * Instantiates a new full injection.
+     *
+     * @param injectionState
+     *            the injection state
+     * @param testedClass
+     *            the tested class
+     * @param testedName
+     *            the tested name
+     */
     public FullInjection(@NonNull InjectionState injectionState, @NonNull Class<?> testedClass,
             @NonNull String testedName) {
         this.injectionState = injectionState;
@@ -83,6 +103,20 @@ public final class FullInjection {
         jpaJavaxDependencies = JAVAX_PERSISTENCE_UNIT_CLASS == null ? null : new JPAJavaxDependencies(injectionState);
     }
 
+    /**
+     * Create or reuse instance.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param injector
+     *            the injector
+     * @param injectionProvider
+     *            the injection provider
+     * @param qualifiedName
+     *            the qualified name
+     *
+     * @return the object
+     */
     @Nullable
     public Object createOrReuseInstance(@NonNull TestedClass testedClass, @NonNull Injector injector,
             @Nullable InjectionProvider injectionProvider, @Nullable String qualifiedName) {
@@ -108,6 +142,12 @@ public final class FullInjection {
         return createInstance(testedClass, injector, injectionProvider, injectionPoint);
     }
 
+    /**
+     * Sets the injection provider.
+     *
+     * @param injectionProvider
+     *            the injection provider
+     */
     public void setInjectionProvider(@Nullable InjectionProvider injectionProvider) {
         if (injectionProvider != null) {
             injectionProvider.parent = parentInjectionProvider;
@@ -116,6 +156,18 @@ public final class FullInjection {
         parentInjectionProvider = injectionProvider;
     }
 
+    /**
+     * Get injection point.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param injectionProvider
+     *            the injection provider
+     * @param qualifiedName
+     *            the qualified name
+     *
+     * @return the injection point
+     */
     @NonNull
     private InjectionPoint getInjectionPoint(@NonNull TestedClass testedClass,
             @Nullable InjectionProvider injectionProvider, @Nullable String qualifiedName) {
@@ -160,6 +212,14 @@ public final class FullInjection {
         return new InjectionPoint(dependencyType, injectionProvider.getName(), false);
     }
 
+    /**
+     * Create logger.
+     *
+     * @param testedClass
+     *            the tested class
+     *
+     * @return the object
+     */
     @NonNull
     private static Object createLogger(@NonNull TestedClass testedClass) {
         TestedClass testedClassWithLogger = testedClass.parent;
@@ -167,6 +227,14 @@ public final class FullInjection {
         return Logger.getLogger(testedClassWithLogger.nameOfTestedClass);
     }
 
+    /**
+     * Is instantiable type.
+     *
+     * @param type
+     *            the type
+     *
+     * @return true, if successful
+     */
     public static boolean isInstantiableType(@NonNull Class<?> type) {
         if (type.isPrimitive() || type.isArray() || type.isAnnotation()) {
             return false;
@@ -185,6 +253,20 @@ public final class FullInjection {
         return type.getClassLoader() != null;
     }
 
+    /**
+     * Create instance.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param injector
+     *            the injector
+     * @param injectionProvider
+     *            the injection provider
+     * @param injectionPoint
+     *            the injection point
+     *
+     * @return the object
+     */
     @Nullable
     private Object createInstance(@NonNull TestedClass testedClass, @NonNull Injector injector,
             @Nullable InjectionProvider injectionProvider, @NonNull InjectionPoint injectionPoint) {
@@ -216,6 +298,20 @@ public final class FullInjection {
         return dependency;
     }
 
+    /**
+     * Create instance of supported interface if applicable.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param typeToInject
+     *            the type to inject
+     * @param injectionPoint
+     *            the injection point
+     * @param injectionProvider
+     *            the injection provider
+     *
+     * @return the object
+     */
     @Nullable
     private Object createInstanceOfSupportedInterfaceIfApplicable(@NonNull TestedClass testedClass,
             @NonNull Class<?> typeToInject, @NonNull InjectionPoint injectionPoint,
@@ -250,6 +346,18 @@ public final class FullInjection {
         return dependency;
     }
 
+    /**
+     * Create and register data source.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param injectionPoint
+     *            the injection point
+     * @param injectionProvider
+     *            the injection provider
+     *
+     * @return the object
+     */
     @Nullable
     private Object createAndRegisterDataSource(@NonNull TestedClass testedClass, @NonNull InjectionPoint injectionPoint,
             @Nullable InjectionProvider injectionProvider) {
@@ -273,6 +381,14 @@ public final class FullInjection {
         return null;
     }
 
+    /**
+     * Create provider jakarta instance.
+     *
+     * @param injectionProvider
+     *            the injection provider
+     *
+     * @return the object
+     */
     @NonNull
     private Object createProviderJakartaInstance(@NonNull InjectionProvider injectionProvider) {
         ParameterizedType genericType = (ParameterizedType) injectionProvider.getDeclaredType();
@@ -280,6 +396,7 @@ public final class FullInjection {
 
         if (providedClass.isAnnotationPresent(jakarta.inject.Singleton.class)) {
             return new jakarta.inject.Provider<Object>() {
+                /** The dependency. */
                 private Object dependency;
 
                 @Override
@@ -296,6 +413,14 @@ public final class FullInjection {
         return (jakarta.inject.Provider<Object>) () -> createNewInstance(providedClass, false);
     }
 
+    /**
+     * Create provider javax instance.
+     *
+     * @param injectionProvider
+     *            the injection provider
+     *
+     * @return the object
+     */
     @NonNull
     private Object createProviderJavaxInstance(@NonNull InjectionProvider injectionProvider) {
         ParameterizedType genericType = (ParameterizedType) injectionProvider.getDeclaredType();
@@ -303,6 +428,7 @@ public final class FullInjection {
 
         if (providedClass.isAnnotationPresent(javax.inject.Singleton.class)) {
             return new javax.inject.Provider<Object>() {
+                /** The dependency. */
                 private Object dependency;
 
                 @Override
@@ -319,6 +445,16 @@ public final class FullInjection {
         return (javax.inject.Provider<Object>) () -> createNewInstance(providedClass, false);
     }
 
+    /**
+     * Create new instance.
+     *
+     * @param classToInstantiate
+     *            the class to instantiate
+     * @param required
+     *            the required
+     *
+     * @return the object
+     */
     @Nullable
     private Object createNewInstance(@NonNull Class<?> classToInstantiate, boolean required) {
         if (classToInstantiate.isInterface()) {
@@ -332,6 +468,11 @@ public final class FullInjection {
         return new TestedObjectCreation(injectionState, this, classToInstantiate).create(required, false);
     }
 
+    /**
+     * Create and register conversation jakarta instance.
+     *
+     * @return the object
+     */
     @NonNull
     private Object createAndRegisterConversationJakartaInstance() {
         jakarta.enterprise.context.Conversation conversation = new TestConversationJakarta();
@@ -341,6 +482,11 @@ public final class FullInjection {
         return conversation;
     }
 
+    /**
+     * Create and register conversation javax instance.
+     *
+     * @return the object
+     */
     @NonNull
     private Object createAndRegisterConversationJavaxInstance() {
         javax.enterprise.context.Conversation conversation = new TestConversationJavax();
@@ -350,6 +496,22 @@ public final class FullInjection {
         return conversation;
     }
 
+    /**
+     * Create and register new instance.
+     *
+     * @param typeToInstantiate
+     *            the type to instantiate
+     * @param testedClass
+     *            the tested class
+     * @param injector
+     *            the injector
+     * @param injectionPoint
+     *            the injection point
+     * @param injectionProvider
+     *            the injection provider
+     *
+     * @return the object
+     */
     @Nullable
     private Object createAndRegisterNewInstance(@NonNull Class<?> typeToInstantiate, @NonNull TestedClass testedClass,
             @NonNull Injector injector, @NonNull InjectionPoint injectionPoint,
@@ -369,6 +531,18 @@ public final class FullInjection {
         return dependency;
     }
 
+    /**
+     * Register new instance.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param injector
+     *            the injector
+     * @param injectionPoint
+     *            the injection point
+     * @param dependency
+     *            the dependency
+     */
     private void registerNewInstance(@NonNull TestedClass testedClass, @NonNull Injector injector,
             @NonNull InjectionPoint injectionPoint, @NonNull Object dependency) {
         injectionState.saveInstantiatedDependency(injectionPoint, dependency);
@@ -397,6 +571,9 @@ public final class FullInjection {
         return description;
     }
 
+    /**
+     * Clear.
+     */
     public void clear() {
         parentInjectionProvider = null;
     }

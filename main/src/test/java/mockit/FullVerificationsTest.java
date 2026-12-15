@@ -25,6 +25,12 @@ class FullVerificationsTest {
     public static class Dependency {
 
         /**
+         * Instantiates a new dependency.
+         */
+        public Dependency() {
+        }
+
+        /**
          * Sets the something.
          *
          * @param value
@@ -73,6 +79,12 @@ class FullVerificationsTest {
     /** The mock. */
     @Mocked
     Dependency mock;
+
+    /**
+     * Instantiates a new full verifications test.
+     */
+    FullVerificationsTest() {
+    }
 
     /**
      * Exercise code under test.

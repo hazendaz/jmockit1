@@ -42,12 +42,24 @@ final class MoreFakingTest {
     boolean fakeExecuted;
 
     /**
+     * Instantiates a new more faking test.
+     */
+    MoreFakingTest() {
+    }
+
+    /**
      * The Class CodeUnderTest.
      */
     static class CodeUnderTest {
 
         /** The dependency. */
         private final Collaborator dependency = new Collaborator();
+
+        /**
+         * Instantiates a new code under test.
+         */
+        CodeUnderTest() {
+        }
 
         /**
          * Do something.
@@ -152,6 +164,12 @@ final class MoreFakingTest {
     static class FakeCollaborator1 extends MockUp<Collaborator> {
 
         /**
+         * Instantiates a new fake collaborator1.
+         */
+        FakeCollaborator1() {
+        }
+
+        /**
          * Provide some service.
          */
         @Mock
@@ -188,6 +206,12 @@ final class MoreFakingTest {
     class FakeCollaborator4 extends MockUp<Collaborator> {
 
         /**
+         * Instantiates a new fake collaborator4.
+         */
+        FakeCollaborator4() {
+        }
+
+        /**
          * $init.
          */
         @Mock
@@ -219,6 +243,12 @@ final class MoreFakingTest {
      * The Class FakeCollaboratorWithReentrantFakeMethod.
      */
     static class FakeCollaboratorWithReentrantFakeMethod extends MockUp<Collaborator> {
+
+        /**
+         * Instantiates a new fake collaborator with reentrant fake method.
+         */
+        FakeCollaboratorWithReentrantFakeMethod() {
+        }
 
         /**
          * Gets the value.
@@ -282,6 +312,12 @@ final class MoreFakingTest {
         boolean[] mockCalled = { false };
 
         new MockUp<PrintWriter>() {
+            /**
+             * Init.
+             *
+             * @param fileName
+             *            the file name
+             */
             @Mock
             void $init(String fileName) {
                 mockCalled[0] = true;
@@ -304,6 +340,12 @@ final class MoreFakingTest {
         boolean[] mockCalled = { false };
 
         new MockUp<PrintWriter>() {
+            /**
+             * Init.
+             *
+             * @param fileName
+             *            the file name
+             */
             @Mock
             void $init(String fileName) {
                 mockCalled[0] = true;
@@ -335,6 +377,12 @@ final class MoreFakingTest {
         boolean[] mockCalled = { false };
 
         new MockUp<PrintWriter>() {
+            /**
+             * Init.
+             *
+             * @param fileName
+             *            the file name
+             */
             @Mock
             void $init(String fileName) {
                 mockCalled[0] = true;
@@ -379,18 +427,40 @@ final class MoreFakingTest {
     @Test
     void applyFakeForClassHierarchy() {
         new MockUp<SubCollaborator>() {
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             */
             @Mock
             void $init(Invocation inv, int i) {
                 assertNotNull(inv.getInvokedInstance());
                 assertTrue(i > 0);
             }
 
+            /**
+             * Provide some service.
+             *
+             * @param inv
+             *            the inv
+             */
             @Mock
             void provideSomeService(Invocation inv) {
                 SubCollaborator it = inv.getInvokedInstance();
                 it.value = 45;
             }
 
+            /**
+             * Get value.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the int
+             */
             @Mock
             int getValue(Invocation inv) {
                 SubCollaborator it = inv.getInvokedInstance();
@@ -426,6 +496,12 @@ final class MoreFakingTest {
         boolean interrupted;
 
         /**
+         * Instantiates a new fake thread.
+         */
+        public FakeThread() {
+        }
+
+        /**
          * Interrupt.
          */
         @Mock
@@ -440,6 +516,9 @@ final class MoreFakingTest {
     @Test
     void fakeStaticInitializer() {
         new MockUp<AccessibleState>() {
+            /**
+             * Clinit.
+             */
             @Mock
             void $clinit() {
             }
@@ -452,6 +531,12 @@ final class MoreFakingTest {
      * The Class AnAbstractClass.
      */
     abstract static class AnAbstractClass {
+        /**
+         * Instantiates a new an abstract class.
+         */
+        AnAbstractClass() {
+        }
+
         /**
          * Do something.
          *
@@ -476,6 +561,14 @@ final class MoreFakingTest {
         };
 
         new MockUp<A>() {
+            /**
+             * Do something.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the int
+             */
             @Mock
             int doSomething(Invocation inv) {
                 assertSame(obj, inv.getInvokedInstance());
@@ -496,6 +589,12 @@ final class MoreFakingTest {
      */
     static class GenericClass<T> {
         /**
+         * Instantiates a new generic class.
+         */
+        GenericClass() {
+        }
+
+        /**
          * Do something.
          *
          * @return the t
@@ -511,6 +610,14 @@ final class MoreFakingTest {
     @Test
     void fakeGenericClassWithFakeHavingInvocationParameter() {
         new MockUp<GenericClass<String>>() {
+            /**
+             * Do something.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the string
+             */
             @Mock
             String doSomething(Invocation inv) {
                 return "faked";
@@ -531,6 +638,14 @@ final class MoreFakingTest {
     @SuppressWarnings("MethodWithMultipleLoops")
     void concurrentFake() throws Exception {
         new MockUp<Collaborator>() {
+            /**
+             * Get thread specific value.
+             *
+             * @param i
+             *            the i
+             *
+             * @return the long
+             */
             @Mock
             long getThreadSpecificValue(int i) {
                 return Thread.currentThread().getId() + 123;
@@ -582,6 +697,12 @@ final class MoreFakingTest {
     static class FakeForSubclass extends MockUp<SubCollaborator> {
 
         /**
+         * Instantiates a new fake for subclass.
+         */
+        FakeForSubclass() {
+        }
+
+        /**
          * $init.
          *
          * @param i
@@ -618,6 +739,13 @@ final class MoreFakingTest {
     public static final class ClassWithNested {
 
         /**
+         * Instantiates a new class with nested.
+         */
+        private ClassWithNested() {
+            // Do not allow 'public' instantiation.
+        }
+
+        /**
          * Do something.
          */
         public static void doSomething() {
@@ -627,6 +755,12 @@ final class MoreFakingTest {
          * The Class Nested.
          */
         public static final class Nested {
+
+            /**
+             * Instantiates a new nested.
+             */
+            public Nested() {
+            }
         }
     }
 
@@ -636,6 +770,9 @@ final class MoreFakingTest {
     @Test
     void fakeAClassHavingANestedClass() {
         new MockUp<ClassWithNested>() {
+            /**
+             * Do something.
+             */
             @Mock
             void doSomething() {
             }

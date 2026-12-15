@@ -13,10 +13,26 @@ import mockit.internal.injection.BeanExporter;
 import org.springframework.beans.factory.BeanNotOfRequiredTypeException;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 
+/**
+ * The Class BeanLookup.
+ */
 final class BeanLookup {
+    /**
+     * Instantiates a new bean lookup.
+     */
     private BeanLookup() {
     }
 
+    /**
+     * Get bean.
+     *
+     * @param beanExporter
+     *            the bean exporter
+     * @param name
+     *            the name
+     *
+     * @return the object
+     */
     @NonNull
     static Object getBean(@NonNull BeanExporter beanExporter, @NonNull String name) {
         Object bean = beanExporter.getBean(name);
@@ -28,6 +44,20 @@ final class BeanLookup {
         return bean;
     }
 
+    /**
+     * Get bean.
+     *
+     * @param <T>
+     *            the t
+     * @param beanExporter
+     *            the bean exporter
+     * @param name
+     *            the name
+     * @param requiredType
+     *            the required type
+     *
+     * @return the t
+     */
     @NonNull
     @SuppressWarnings("unchecked")
     static <T> T getBean(@NonNull BeanExporter beanExporter, @NonNull String name, @Nullable Class<T> requiredType) {
@@ -54,6 +84,18 @@ final class BeanLookup {
         return bean;
     }
 
+    /**
+     * Get bean.
+     *
+     * @param <T>
+     *            the t
+     * @param beanExporter
+     *            the bean exporter
+     * @param requiredType
+     *            the required type
+     *
+     * @return the t
+     */
     @NonNull
     static <T> T getBean(@NonNull BeanExporter beanExporter, @NonNull Class<T> requiredType) {
         T bean = beanExporter.getBean(requiredType);

@@ -18,10 +18,28 @@ import java.lang.reflect.Type;
 import mockit.internal.util.AutoBoxing;
 import mockit.internal.util.Utilities;
 
+/**
+ * The Class FieldReflection.
+ */
 public final class FieldReflection {
+    /**
+     * Instantiates a new field reflection.
+     */
     private FieldReflection() {
     }
 
+    /**
+     * Get field value.
+     *
+     * @param <T>
+     *            the t
+     * @param field
+     *            the field
+     * @param targetObject
+     *            the target object
+     *
+     * @return the t
+     */
     @Nullable
     public static <T> T getFieldValue(@NonNull Field field, @Nullable Object targetObject) {
         ensureThatMemberIsAccessible(field);
@@ -39,12 +57,40 @@ public final class FieldReflection {
         }
     }
 
+    /**
+     * Get field.
+     *
+     * @param <T>
+     *            the t
+     * @param theClass
+     *            the the class
+     * @param fieldName
+     *            the field name
+     * @param targetObject
+     *            the target object
+     *
+     * @return the t
+     */
     @Nullable
     public static <T> T getField(@NonNull Class<?> theClass, @NonNull String fieldName, @Nullable Object targetObject) {
         Field field = getDeclaredField(theClass, fieldName, targetObject != null);
         return getFieldValue(field, targetObject);
     }
 
+    /**
+     * Get field.
+     *
+     * @param <T>
+     *            the t
+     * @param theClass
+     *            the the class
+     * @param fieldType
+     *            the field type
+     * @param targetObject
+     *            the target object
+     *
+     * @return the t
+     */
     @Nullable
     public static <T> T getField(@NonNull Class<?> theClass, @NonNull Class<T> fieldType,
             @Nullable Object targetObject) {
@@ -52,6 +98,18 @@ public final class FieldReflection {
         return getFieldValue(field, targetObject);
     }
 
+    /**
+     * Set field.
+     *
+     * @param theClass
+     *            the the class
+     * @param targetObject
+     *            the target object
+     * @param fieldName
+     *            the field name
+     * @param fieldValue
+     *            the field value
+     */
     public static void setField(@NonNull Class<?> theClass, @Nullable Object targetObject, @Nullable String fieldName,
             @Nullable Object fieldValue) {
         boolean instanceField = targetObject != null;
@@ -68,6 +126,18 @@ public final class FieldReflection {
         setFieldValue(field, targetObject, fieldValue);
     }
 
+    /**
+     * Get declared field.
+     *
+     * @param theClass
+     *            the the class
+     * @param fieldName
+     *            the field name
+     * @param instanceField
+     *            the instance field
+     *
+     * @return the field
+     */
     @NonNull
     public static Field getDeclaredField(@NonNull Class<?> theClass, @NonNull String fieldName, boolean instanceField) {
         try {
@@ -86,6 +156,20 @@ public final class FieldReflection {
         }
     }
 
+    /**
+     * Get declared field.
+     *
+     * @param theClass
+     *            the the class
+     * @param desiredType
+     *            the desired type
+     * @param instanceField
+     *            the instance field
+     * @param forAssignment
+     *            the for assignment
+     *
+     * @return the field
+     */
     @NonNull
     private static Field getDeclaredField(@NonNull Class<?> theClass, @NonNull Type desiredType, boolean instanceField,
             boolean forAssignment) {
@@ -108,6 +192,20 @@ public final class FieldReflection {
         return found;
     }
 
+    /**
+     * Get declared field in single class.
+     *
+     * @param theClass
+     *            the the class
+     * @param desiredType
+     *            the desired type
+     * @param instanceField
+     *            the instance field
+     * @param forAssignment
+     *            the for assignment
+     *
+     * @return the field
+     */
     @Nullable
     private static Field getDeclaredFieldInSingleClass(@NonNull Class<?> theClass, @NonNull Type desiredType,
             boolean instanceField, boolean forAssignment) {
@@ -133,6 +231,18 @@ public final class FieldReflection {
         return found;
     }
 
+    /**
+     * Is compatible field type.
+     *
+     * @param fieldType
+     *            the field type
+     * @param desiredType
+     *            the desired type
+     * @param forAssignment
+     *            the for assignment
+     *
+     * @return true, if successful
+     */
     private static boolean isCompatibleFieldType(@NonNull Type fieldType, @NonNull Type desiredType,
             boolean forAssignment) {
         Class<?> fieldClass = Utilities.getClassType(fieldType);
@@ -149,6 +259,22 @@ public final class FieldReflection {
         return desiredClass.isAssignableFrom(fieldClass) || fieldClass.isAssignableFrom(desiredClass);
     }
 
+    /**
+     * Error message for more than one field found.
+     *
+     * @param desiredFieldType
+     *            the desired field type
+     * @param instanceField
+     *            the instance field
+     * @param forAssignment
+     *            the for assignment
+     * @param firstField
+     *            the first field
+     * @param secondField
+     *            the second field
+     *
+     * @return the string
+     */
     private static String errorMessageForMoreThanOneFieldFound(@NonNull Type desiredFieldType, boolean instanceField,
             boolean forAssignment, @NonNull Field firstField, @NonNull Field secondField) {
         return "More than one " + (instanceField ? "instance" : "static") + " field " + (forAssignment ? "to" : "from")
@@ -157,6 +283,14 @@ public final class FieldReflection {
                 + secondField.getDeclaringClass() + ": " + firstField.getName() + ", " + secondField.getName();
     }
 
+    /**
+     * Get type name.
+     *
+     * @param type
+     *            the type
+     *
+     * @return the string
+     */
     @NonNull
     private static String getTypeName(@NonNull Type type) {
         Class<?> classType = Utilities.getClassType(type);
@@ -170,6 +304,16 @@ public final class FieldReflection {
         return name.startsWith("java.lang.") ? name.substring(10) : name;
     }
 
+    /**
+     * Set field value.
+     *
+     * @param field
+     *            the field
+     * @param targetObject
+     *            the target object
+     * @param value
+     *            the value
+     */
     public static void setFieldValue(@NonNull Field field, @Nullable Object targetObject, @Nullable Object value) {
         ensureThatMemberIsAccessible(field);
 

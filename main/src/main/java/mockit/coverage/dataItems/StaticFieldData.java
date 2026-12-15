@@ -12,18 +12,35 @@ import java.util.Map;
 
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class StaticFieldData.
+ */
 public final class StaticFieldData extends FieldData {
+    /** The serial version uid. */
     private static final long serialVersionUID = -6596622341651601060L;
 
+    /** The test ids to assignments. */
     @NonNull
     private final transient Map<Integer, Boolean> testIdsToAssignments = new HashMap<>();
 
+    /**
+     * Instantiates a new static field data.
+     */
+    public StaticFieldData() {
+    }
+
+    /**
+     * Register assignment.
+     */
     void registerAssignment() {
         int testId = TestRun.getTestId();
         testIdsToAssignments.put(testId, Boolean.TRUE);
         writeCount++;
     }
 
+    /**
+     * Register read.
+     */
     void registerRead() {
         int testId = TestRun.getTestId();
         testIdsToAssignments.put(testId, null);

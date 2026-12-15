@@ -26,6 +26,12 @@ class AssertionErrorMessagesTest {
     static class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Do something.
          */
         void doSomething() {
@@ -58,6 +64,12 @@ class AssertionErrorMessagesTest {
     /** The mock. */
     @Mocked
     Collaborator mock;
+
+    /**
+     * Instantiates a new assertion error messages test.
+     */
+    AssertionErrorMessagesTest() {
+    }
 
     /**
      * Unexpected invocation for recorded expectation.

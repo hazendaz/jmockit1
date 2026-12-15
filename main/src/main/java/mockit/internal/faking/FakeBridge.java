@@ -13,10 +13,17 @@ import java.lang.reflect.Method;
 import mockit.internal.ClassLoadingBridge;
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class FakeBridge.
+ */
 public final class FakeBridge extends ClassLoadingBridge {
+    /** The mb. */
     @NonNull
     public static final ClassLoadingBridge MB = new FakeBridge();
 
+    /**
+     * Instantiates a new fake bridge.
+     */
     private FakeBridge() {
         super("$FB");
     }

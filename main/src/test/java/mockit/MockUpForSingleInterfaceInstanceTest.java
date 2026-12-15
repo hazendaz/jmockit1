@@ -17,35 +17,88 @@ import org.junit.jupiter.api.Timeout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The Class MockUpForSingleInterfaceInstanceTest.
+ */
 class MockUpForSingleInterfaceInstanceTest {
 
     /** The logger. */
     private static final Logger logger = LoggerFactory.getLogger(MockUpForSingleInterfaceInstanceTest.class);
 
+    /**
+     * Instantiates a new mock up for single interface instance test.
+     */
+    MockUpForSingleInterfaceInstanceTest() {
+    }
+
+    /**
+     * The Interface APublicInterface.
+     */
     public interface APublicInterface {
+        /**
+         * Gets the numeric value.
+         *
+         * @return the numeric value
+         */
         int getNumericValue();
 
+        /**
+         * Gets the text value.
+         *
+         * @return the text value
+         */
         String getTextValue();
 
+        /**
+         * Gets the some other value.
+         *
+         * @return the some other value
+         */
         int getSomeOtherValue();
     }
 
+    /**
+     * Multiple mock up instances for a public interface with a single mock instance each.
+     */
     @Test
     void multipleMockUpInstancesForAPublicInterfaceWithASingleMockInstanceEach() {
+        /**
+         * The Class AnInterfaceMockUp.
+         */
         final class AnInterfaceMockUp extends MockUp<APublicInterface> {
+            /** The number. */
             private final int number;
+            /** The text. */
             private final String text;
 
+            /**
+             * Instantiates a new an interface mock up.
+             *
+             * @param number
+             *            the number
+             * @param text
+             *            the text
+             */
             AnInterfaceMockUp(int number, String text) {
                 this.number = number;
                 this.text = text;
             }
 
+            /**
+             * Gets the numeric value.
+             *
+             * @return the numeric value
+             */
             @Mock
             int getNumericValue() {
                 return number;
             }
 
+            /**
+             * Gets the text value.
+             *
+             * @return the text value
+             */
             @Mock
             String getTextValue() {
                 return text;
@@ -69,16 +122,34 @@ class MockUpForSingleInterfaceInstanceTest {
         // assertEquals(0, mock2.getSomeOtherValue());
     }
 
+    /**
+     * Multiple mock up instances for public interface passing interface to mock up constructor.
+     */
     @Test
     void multipleMockUpInstancesForPublicInterfacePassingInterfaceToMockUpConstructor() {
+        /**
+         * The Class AnInterfaceMockUp.
+         */
         final class AnInterfaceMockUp extends MockUp<APublicInterface> {
+            /** The number. */
             private final int number;
 
+            /**
+             * Instantiates a new an interface mock up.
+             *
+             * @param number
+             *            the number
+             */
             AnInterfaceMockUp(int number) {
                 super(APublicInterface.class);
                 this.number = number;
             }
 
+            /**
+             * Gets the numeric value.
+             *
+             * @return the numeric value
+             */
             @Mock
             int getNumericValue() {
                 return number;
@@ -97,17 +168,35 @@ class MockUpForSingleInterfaceInstanceTest {
         assertEquals(2, mock2.getNumericValue());
     }
 
+    /**
+     * Instantiate same mock up for public interface many times but apply only once.
+     */
     @Test
     @Timeout(500)
     @SuppressWarnings("MethodWithMultipleLoops")
     void instantiateSameMockUpForPublicInterfaceManyTimesButApplyOnlyOnce() {
+        /**
+         * The Class InterfaceMockUp.
+         */
         class InterfaceMockUp extends MockUp<APublicInterface> {
+            /** The value. */
             final int value;
 
+            /**
+             * Instantiates a new interface mock up.
+             *
+             * @param value
+             *            the value
+             */
             InterfaceMockUp(int value) {
                 this.value = value;
             }
 
+            /**
+             * Gets the numeric value.
+             *
+             * @return the numeric value
+             */
             @Mock
             int getNumericValue() {
                 return value;
@@ -147,15 +236,36 @@ class MockUpForSingleInterfaceInstanceTest {
         }
     }
 
+    /**
+     * The Interface ANonPublicInterface.
+     */
     interface ANonPublicInterface {
+        /**
+         * Gets the value.
+         *
+         * @return the value
+         */
         int getValue();
     }
 
+    /**
+     * Multiple mock up instances for a non public interface with a single mock instance each.
+     */
     @Test
     void multipleMockUpInstancesForANonPublicInterfaceWithASingleMockInstanceEach() {
+        /**
+         * The Class AnotherInterfaceMockUp.
+         */
         class AnotherInterfaceMockUp extends MockUp<ANonPublicInterface> implements ANonPublicInterface {
+            /** The value. */
             private final int value;
 
+            /**
+             * Instantiates a new another interface mock up.
+             *
+             * @param value
+             *            the value
+             */
             AnotherInterfaceMockUp(int value) {
                 this.value = value;
             }
@@ -179,9 +289,17 @@ class MockUpForSingleInterfaceInstanceTest {
         assertEquals(2, mock2.getValue());
     }
 
+    /**
+     * Apply different mock ups to same interface.
+     */
     @Test
     void applyDifferentMockUpsToSameInterface() {
         APublicInterface mock1 = new MockUp<APublicInterface>() {
+            /**
+             * Gets the text value.
+             *
+             * @return the text value
+             */
             @Mock
             String getTextValue() {
                 return "test";
@@ -189,6 +307,11 @@ class MockUpForSingleInterfaceInstanceTest {
         }.getMockInstance();
 
         APublicInterface mock2 = new MockUp<APublicInterface>() {
+            /**
+             * Gets the numeric value.
+             *
+             * @return the numeric value
+             */
             @Mock
             int getNumericValue() {
                 return 123;
@@ -202,6 +325,9 @@ class MockUpForSingleInterfaceInstanceTest {
         // assertNull(mock2.getTextValue());
     }
 
+    /**
+     * Apply mock up with given interface instance.
+     */
     @Test
     void applyMockUpWithGivenInterfaceInstance() {
         APublicInterface realInstance = new APublicInterface() {
@@ -222,6 +348,11 @@ class MockUpForSingleInterfaceInstanceTest {
         };
 
         MockUp<APublicInterface> mockUp = new MockUp<APublicInterface>(realInstance) {
+            /**
+             * Gets the numeric value.
+             *
+             * @return the numeric value
+             */
             @Mock
             int getNumericValue() {
                 return 3;

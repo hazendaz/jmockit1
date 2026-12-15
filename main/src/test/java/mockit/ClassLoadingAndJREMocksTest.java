@@ -43,6 +43,18 @@ class ClassLoadingAndJREMocksTest {
      * The Class Foo.
      */
     static class Foo {
+
+        /**
+         * Instantiates a new foo.
+         */
+        Foo() {
+        }
+    }
+
+    /**
+     * Instantiates a new class loading and jre mocks test.
+     */
+    ClassLoadingAndJREMocksTest() {
     }
 
     /**
@@ -51,10 +63,21 @@ class ClassLoadingAndJREMocksTest {
     @Test
     void fakeFile() {
         new MockUp<File>() {
+            /**
+             * Init.
+             *
+             * @param name
+             *            the name
+             */
             @Mock
             void $init(String name) {
             } // not necessary, except to verify non-occurrence of NPE
 
+            /**
+             * Exists.
+             *
+             * @return true, if successful
+             */
             @Mock
             boolean exists() {
                 return true;
@@ -71,6 +94,14 @@ class ClassLoadingAndJREMocksTest {
     @Test
     void fakeFileSafelyUsingReentrantFakeMethod() {
         new MockUp<File>() {
+            /**
+             * Exists.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return true, if successful
+             */
             @Mock
             boolean exists(Invocation inv) {
                 File it = inv.getInvokedInstance();
@@ -97,6 +128,14 @@ class ClassLoadingAndJREMocksTest {
     @Test
     void fakeFileSafelyUsingProceed() {
         new MockUp<File>() {
+            /**
+             * Exists.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return true, if successful
+             */
             @Mock
             boolean exists(Invocation inv) {
                 File it = inv.getInvokedInstance();
@@ -266,10 +305,25 @@ class ClassLoadingAndJREMocksTest {
     void fakeURLUsingInjectableURLConnection(@Injectable final URLConnection urlConnection) throws Exception {
         final String testContent = recordURLConnectionToReturnContent(urlConnection);
         new MockUp<URL>() {
+            /**
+             * Init.
+             *
+             * @param context
+             *            the context
+             * @param spec
+             *            the spec
+             * @param handler
+             *            the handler
+             */
             @Mock
             void $init(URL context, String spec, URLStreamHandler handler) {
             }
 
+            /**
+             * Open connection.
+             *
+             * @return the url connection
+             */
             @Mock
             URLConnection openConnection() {
                 return urlConnection;

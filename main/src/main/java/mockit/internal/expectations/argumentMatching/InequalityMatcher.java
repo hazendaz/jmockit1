@@ -8,7 +8,16 @@ package mockit.internal.expectations.argumentMatching;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
+/**
+ * The Class InequalityMatcher.
+ */
 public final class InequalityMatcher extends EqualityMatcher {
+    /**
+     * Instantiates a new inequality matcher.
+     *
+     * @param notEqualArg
+     *            the not equal arg
+     */
     public InequalityMatcher(@Nullable Object notEqualArg) {
         super(notEqualArg);
     }

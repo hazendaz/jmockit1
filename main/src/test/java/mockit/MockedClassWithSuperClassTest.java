@@ -27,6 +27,12 @@ class MockedClassWithSuperClassTest {
      * The Class SubclassOfJREClass.
      */
     static class SubclassOfJREClass extends Writer {
+        /**
+         * Instantiates a new subclass of jre class.
+         */
+        SubclassOfJREClass() {
+        }
+
         @Override
         public void write(@NonNull char[] cbuf, int off, int len) {
         }
@@ -45,6 +51,12 @@ class MockedClassWithSuperClassTest {
      * The Class BaseClass.
      */
     static class BaseClass {
+
+        /**
+         * Instantiates a new base class.
+         */
+        BaseClass() {
+        }
 
         /**
          * Do something.
@@ -70,6 +82,12 @@ class MockedClassWithSuperClassTest {
      */
     public static class Subclass extends BaseClass {
         /**
+         * Instantiates a new subclass.
+         */
+        public Subclass() {
+        }
+
+        /**
          * Gets the single instance of Subclass.
          *
          * @return single instance of Subclass
@@ -77,6 +95,12 @@ class MockedClassWithSuperClassTest {
         BaseClass getInstance() {
             return this;
         }
+    }
+
+    /**
+     * Instantiates a new mocked class with super class test.
+     */
+    MockedClassWithSuperClassTest() {
     }
 
     /**
@@ -240,6 +264,12 @@ class MockedClassWithSuperClassTest {
      * The Class Subclass2.
      */
     static class Subclass2 extends BaseClass {
+
+        /**
+         * Instantiates a new subclass2.
+         */
+        Subclass2() {
+        }
     }
 
     /**
@@ -328,6 +358,12 @@ class MockedClassWithSuperClassTest {
      * The Class SecondLevelSubclass1.
      */
     static final class SecondLevelSubclass1 extends SubclassWithOneConstructor {
+
+        /**
+         * Instantiates a new second level subclass1.
+         */
+        SecondLevelSubclass1() {
+        }
     }
 
     /**
@@ -347,6 +383,12 @@ class MockedClassWithSuperClassTest {
      * The Class SecondLevelSubclass2.
      */
     static final class SecondLevelSubclass2 extends SubclassWithOneConstructor {
+
+        /**
+         * Instantiates a new second level subclass2.
+         */
+        SecondLevelSubclass2() {
+        }
     }
 
     /**

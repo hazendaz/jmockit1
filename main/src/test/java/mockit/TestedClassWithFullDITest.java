@@ -76,6 +76,12 @@ class TestedClassWithFullDITest {
 
         /** The not to be injected. */
         volatile CommonDependency notToBeInjected;
+
+        /**
+         * Instantiates a new tested class.
+         */
+        public TestedClass() {
+        }
     }
 
     /**
@@ -94,6 +100,12 @@ class TestedClassWithFullDITest {
 
         /** The dependency to be mocked. */
         Runnable dependencyToBeMocked;
+
+        /**
+         * Instantiates a new first level dependency.
+         */
+        public FirstLevelDependency() {
+        }
     }
 
     /**
@@ -102,12 +114,24 @@ class TestedClassWithFullDITest {
     public static class SecondLevelDependency {
         /** The common dependency. */
         CommonDependency commonDependency;
+
+        /**
+         * Instantiates a new second level dependency.
+         */
+        public SecondLevelDependency() {
+        }
     }
 
     /**
      * The Class CommonDependency.
      */
     public static class CommonDependency {
+
+        /**
+         * Instantiates a new common dependency.
+         */
+        public CommonDependency() {
+        }
     }
 
     /**
@@ -123,6 +147,12 @@ class TestedClassWithFullDITest {
      * The Class YetAnotherTestedClass.
      */
     public static class YetAnotherTestedClass {
+
+        /**
+         * Instantiates a new yet another tested class.
+         */
+        public YetAnotherTestedClass() {
+        }
     }
 
     /** The tested 3. */
@@ -180,6 +210,12 @@ class TestedClassWithFullDITest {
     public static class AnotherTestedClass {
         /** The sub obj. */
         YetAnotherTestedClass subObj;
+
+        /**
+         * Instantiates a new another tested class.
+         */
+        public AnotherTestedClass() {
+        }
     }
 
     /** The tested 2. */
@@ -214,6 +250,12 @@ class TestedClassWithFullDITest {
      * The Class DependencyImpl.
      */
     static class DependencyImpl implements Dependency {
+
+        /**
+         * Instantiates a new dependency impl.
+         */
+        DependencyImpl() {
+        }
     }
 
     /**
@@ -222,6 +264,12 @@ class TestedClassWithFullDITest {
     static class ClassWithDependencyOfAbstractType {
         /** The dependency. */
         Dependency dependency;
+
+        /**
+         * Instantiates a new class with dependency of abstract type.
+         */
+        ClassWithDependencyOfAbstractType() {
+        }
     }
 
     /**
@@ -238,6 +286,12 @@ class TestedClassWithFullDITest {
     static class A {
         /** The b 1. */
         B b1;
+
+        /**
+         * Instantiates a new a.
+         */
+        A() {
+        }
     }
 
     /**
@@ -246,11 +300,23 @@ class TestedClassWithFullDITest {
     static class B {
         /** The b 2. */
         B b2;
+
+        /**
+         * Instantiates a new b.
+         */
+        B() {
+        }
     }
 
     /** The a. */
     @Tested(fullyInitialized = true)
     A a;
+
+    /**
+     * Instantiates a new tested class with full di test.
+     */
+    TestedClassWithFullDITest() {
+    }
 
     /**
      * Instantiate class dependent on another having field of its own type.
@@ -270,6 +336,12 @@ class TestedClassWithFullDITest {
      */
     @Entity
     static class Person {
+
+        /**
+         * Instantiates a new person.
+         */
+        Person() {
+        }
     }
 
     /**
@@ -278,6 +350,12 @@ class TestedClassWithFullDITest {
     static class ClassWithJPAEntityField {
         /** The person. */
         Person person;
+
+        /**
+         * Instantiates a new class with jpa entity field.
+         */
+        ClassWithJPAEntityField() {
+        }
     }
 
     /**
@@ -297,6 +375,12 @@ class TestedClassWithFullDITest {
     static class ClassWithDataSourceField {
         /** The ds. */
         DataSource ds;
+
+        /**
+         * Instantiates a new class with data source field.
+         */
+        ClassWithDataSourceField() {
+        }
     }
 
     /**
@@ -319,6 +403,12 @@ class TestedClassWithFullDITest {
         EntityManagerFactory emFactory;
         /** The em. */
         EntityManager em;
+
+        /**
+         * Instantiates a new class with jpa fields.
+         */
+        ClassWithJPAFields() {
+        }
     }
 
     /**
@@ -357,6 +447,12 @@ class TestedClassWithFullDITest {
     static class ClassWithFieldToInject {
         /** The dependency. */
         ClassWithUnsatisfiableConstructor dependency;
+
+        /**
+         * Instantiates a new class with field to inject.
+         */
+        ClassWithFieldToInject() {
+        }
     }
 
     /**

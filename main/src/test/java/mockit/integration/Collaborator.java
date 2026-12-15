@@ -5,7 +5,19 @@
  */
 package mockit.integration;
 
+/**
+ * The Class Collaborator.
+ */
 public class Collaborator {
+    /**
+     * Instantiates a new collaborator.
+     */
+    public Collaborator() {
+    }
+
+    /**
+     * Do something.
+     */
     public void doSomething() {
     }
 }

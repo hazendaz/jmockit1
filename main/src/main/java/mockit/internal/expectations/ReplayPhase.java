@@ -16,16 +16,31 @@ import mockit.internal.expectations.invocation.ExpectedInvocation;
 import mockit.internal.expectations.invocation.InvocationConstraints;
 import mockit.internal.expectations.invocation.UnexpectedInvocation;
 
+/**
+ * The Class ReplayPhase.
+ */
 final class ReplayPhase extends Phase {
+    /** The failure state. */
     @NonNull
     final FailureState failureState;
+    /** The invocations. */
     @NonNull
     final List<Expectation> invocations;
+    /** The invocation instances. */
     @NonNull
     final List<Object> invocationInstances;
+    /** The invocation arguments. */
     @NonNull
     final List<Object[]> invocationArguments;
 
+    /**
+     * Instantiates a new replay phase.
+     *
+     * @param executionState
+     *            the execution state
+     * @param failureState
+     *            the failure state
+     */
     ReplayPhase(@NonNull PhasedExecutionState executionState, @NonNull FailureState failureState) {
         super(executionState);
         this.failureState = failureState;
@@ -58,6 +73,24 @@ final class ReplayPhase extends Phase {
         return produceResult(expectation, mock, withRealImpl, args);
     }
 
+    /**
+     * Create expectation.
+     *
+     * @param mock
+     *            the mock
+     * @param mockAccess
+     *            the mock access
+     * @param mockClassDesc
+     *            the mock class desc
+     * @param mockNameAndDesc
+     *            the mock name and desc
+     * @param genericSignature
+     *            the generic signature
+     * @param args
+     *            the args
+     *
+     * @return the expectation
+     */
     @NonNull
     private Expectation createExpectation(@Nullable Object mock, int mockAccess, @NonNull String mockClassDesc,
             @NonNull String mockNameAndDesc, @Nullable String genericSignature, @NonNull Object[] args) {
@@ -68,6 +101,14 @@ final class ReplayPhase extends Phase {
         return expectation;
     }
 
+    /**
+     * Register new instance as equivalent to one from recorded constructor invocation.
+     *
+     * @param mock
+     *            the mock
+     * @param invocation
+     *            the invocation
+     */
     private void registerNewInstanceAsEquivalentToOneFromRecordedConstructorInvocation(@Nullable Object mock,
             @NonNull ExpectedInvocation invocation) {
         if (mock != null && invocation.isConstructor()) {
@@ -76,6 +117,23 @@ final class ReplayPhase extends Phase {
         }
     }
 
+    /**
+     * Produce result.
+     *
+     * @param expectation
+     *            the expectation
+     * @param mock
+     *            the mock
+     * @param withRealImpl
+     *            the with real impl
+     * @param args
+     *            the args
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     private Object produceResult(@NonNull Expectation expectation, @Nullable Object mock, boolean withRealImpl,
             @NonNull Object[] args) throws Throwable {
@@ -95,11 +153,21 @@ final class ReplayPhase extends Phase {
         return expectation.produceResult(mock, args);
     }
 
+    /**
+     * End execution.
+     *
+     * @return the error
+     */
     @Nullable
     Error endExecution() {
         return getErrorForFirstExpectationThatIsMissing();
     }
 
+    /**
+     * Gets the error for first expectation that is missing.
+     *
+     * @return the error for first expectation that is missing
+     */
     @Nullable
     private Error getErrorForFirstExpectationThatIsMissing() {
         List<Expectation> notStrictExpectations = executionState.expectations;
@@ -117,6 +185,14 @@ final class ReplayPhase extends Phase {
         return null;
     }
 
+    /**
+     * Get non matching invocations.
+     *
+     * @param unsatisfiedExpectation
+     *            the unsatisfied expectation
+     *
+     * @return the list
+     */
     @NonNull
     private List<ExpectedInvocation> getNonMatchingInvocations(@NonNull Expectation unsatisfiedExpectation) {
         ExpectedInvocation unsatisfiedInvocation = unsatisfiedExpectation.invocation;

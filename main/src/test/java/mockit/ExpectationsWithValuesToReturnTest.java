@@ -41,6 +41,12 @@ class ExpectationsWithValuesToReturnTest {
     static class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Do internal.
          *
          * @return the string
@@ -426,6 +432,12 @@ class ExpectationsWithValuesToReturnTest {
         String[][] getString2Array() {
             return null;
         }
+    }
+
+    /**
+     * Instantiates a new expectations with values to return test.
+     */
+    ExpectationsWithValuesToReturnTest() {
     }
 
     /**

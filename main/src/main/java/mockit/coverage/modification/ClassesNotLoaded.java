@@ -21,15 +21,26 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * Finds and loads all classes that should also be measured, but were not loaded until now.
  */
 public final class ClassesNotLoaded {
+    /** The class modification. */
     @NonNull
     private final ClassModification classModification;
+    /** The first pos after parent dir. */
     @NonNegative
     private int firstPosAfterParentDir;
 
+    /**
+     * Instantiates a new classes not loaded.
+     *
+     * @param classModification
+     *            the class modification
+     */
     public ClassesNotLoaded(@NonNull ClassModification classModification) {
         this.classModification = classModification;
     }
 
+    /**
+     * Gather coverage data.
+     */
     public void gatherCoverageData() {
         Set<ProtectionDomain> protectionDomainsSoFar = new HashSet<>(
                 classModification.protectionDomainsWithUniqueLocations);
@@ -50,6 +61,14 @@ public final class ClassesNotLoaded {
         }
     }
 
+    /**
+     * Load additional classes.
+     *
+     * @param classPathEntry
+     *            the class path entry
+     * @param protectionDomain
+     *            the protection domain
+     */
     private void loadAdditionalClasses(@NonNull File classPathEntry, @NonNull ProtectionDomain protectionDomain) {
         File[] filesInDir = classPathEntry.listFiles();
 
@@ -64,6 +83,14 @@ public final class ClassesNotLoaded {
         }
     }
 
+    /**
+     * Load additional class.
+     *
+     * @param filePath
+     *            the file path
+     * @param protectionDomain
+     *            the protection domain
+     */
     private void loadAdditionalClass(@NonNull String filePath, @NonNull ProtectionDomain protectionDomain) {
         int p = filePath.lastIndexOf(".class");
 
@@ -77,6 +104,14 @@ public final class ClassesNotLoaded {
         }
     }
 
+    /**
+     * Load class.
+     *
+     * @param className
+     *            the class name
+     * @param protectionDomain
+     *            the protection domain
+     */
     private static void loadClass(@NonNull String className, @NonNull ProtectionDomain protectionDomain) {
         try {
             Class.forName(className, false, protectionDomain.getClassLoader());

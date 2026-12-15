@@ -26,26 +26,59 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class UtilitiesTest.
+ */
 final class UtilitiesTest {
 
+    /**
+     * The Annotation TestAnnotation.
+     */
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.METHOD)
     @interface TestAnnotation {
     }
 
+    /**
+     * The Class AnnotatedClass.
+     */
     static class AnnotatedClass {
+        /**
+         * Instantiates a new annotated class.
+         */
+        AnnotatedClass() {
+        }
+
+        /**
+         * Annotated method.
+         */
         @TestAnnotation
         public void annotatedMethod() {
         }
 
+        /**
+         * Unannotated method.
+         */
         public void unannotatedMethod() {
         }
 
+        /**
+         * Private annotated method.
+         */
         @TestAnnotation
         private void privateAnnotatedMethod() {
         }
     }
 
+    /**
+     * Instantiates a new utilities test.
+     */
+    UtilitiesTest() {
+    }
+
+    /**
+     * Gets the annotated method finds public annotated method.
+     */
     @Test
     void getAnnotatedMethodFindsPublicAnnotatedMethod() {
         Method method = Utilities.getAnnotatedMethod(AnnotatedClass.class, TestAnnotation.class);
@@ -53,12 +86,18 @@ final class UtilitiesTest {
         assertEquals("annotatedMethod", method.getName());
     }
 
+    /**
+     * Gets the annotated method returns null when not found.
+     */
     @Test
     void getAnnotatedMethodReturnsNullWhenNotFound() {
         Method method = Utilities.getAnnotatedMethod(AnnotatedClass.class, Deprecated.class);
         assertNull(method);
     }
 
+    /**
+     * Gets the annotated declared method finds declared annotated method.
+     */
     @Test
     void getAnnotatedDeclaredMethodFindsDeclaredAnnotatedMethod() {
         Method method = Utilities.getAnnotatedDeclaredMethod(AnnotatedClass.class, TestAnnotation.class);
@@ -67,18 +106,30 @@ final class UtilitiesTest {
         assertNotNull(method.getAnnotation(TestAnnotation.class));
     }
 
+    /**
+     * Gets the annotated declared method returns null when not found.
+     */
     @Test
     void getAnnotatedDeclaredMethodReturnsNullWhenNotFound() {
         Method method = Utilities.getAnnotatedDeclaredMethod(AnnotatedClass.class, Deprecated.class);
         assertNull(method);
     }
 
+    /**
+     * Gets the class type from class.
+     */
     @Test
     void getClassTypeFromClass() {
         Class<?> type = Utilities.getClassType(String.class);
         assertEquals(String.class, type);
     }
 
+    /**
+     * Gets the class type from parameterized type.
+     *
+     * @throws NoSuchMethodException
+     *             the no such method exception
+     */
     @Test
     void getClassTypeFromParameterizedType() throws NoSuchMethodException {
         // Get a ParameterizedType from a method return type
@@ -89,6 +140,12 @@ final class UtilitiesTest {
         assertEquals(List.class, type);
     }
 
+    /**
+     * Gets the class type from generic array type.
+     *
+     * @throws NoSuchMethodException
+     *             the no such method exception
+     */
     @Test
     void getClassTypeFromGenericArrayType() throws NoSuchMethodException {
         // Get a GenericArrayType
@@ -99,6 +156,12 @@ final class UtilitiesTest {
         assertEquals(Object.class, type);
     }
 
+    /**
+     * Gets the class type from type variable.
+     *
+     * @throws NoSuchMethodException
+     *             the no such method exception
+     */
     @Test
     void getClassTypeFromTypeVariable() throws NoSuchMethodException {
         // Get a TypeVariable
@@ -109,6 +172,12 @@ final class UtilitiesTest {
         assertNotNull(type);
     }
 
+    /**
+     * Gets the class type from wildcard type.
+     *
+     * @throws NoSuchMethodException
+     *             the no such method exception
+     */
     @Test
     void getClassTypeFromWildcardType() throws NoSuchMethodException {
         // Get a WildcardType from a bounded generic parameter
@@ -122,6 +191,9 @@ final class UtilitiesTest {
         assertEquals(Number.class, type);
     }
 
+    /**
+     * Contains reference returns true when found.
+     */
     @Test
     void containsReferenceReturnsTrueWhenFound() {
         Object obj = new Object();
@@ -129,6 +201,9 @@ final class UtilitiesTest {
         assertTrue(Utilities.containsReference(list, obj));
     }
 
+    /**
+     * Contains reference returns false when not found.
+     */
     @Test
     void containsReferenceReturnsFalseWhenNotFound() {
         Object obj = new Object();
@@ -139,12 +214,18 @@ final class UtilitiesTest {
         assertEquals(false, result);
     }
 
+    /**
+     * Contains reference returns true for null in list.
+     */
     @Test
     void containsReferenceReturnsTrueForNullInList() {
         List<Object> list = Arrays.asList(null, new Object());
         assertTrue(Utilities.containsReference(list, null));
     }
 
+    /**
+     * Gets the class file location path from class.
+     */
     @Test
     void getClassFileLocationPathFromClass() {
         // Use a class that has a code source (from a jar or classpath)
@@ -153,6 +234,12 @@ final class UtilitiesTest {
         assertFalse(path.isEmpty());
     }
 
+    /**
+     * Gets the class file location path from code source.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void getClassFileLocationPathFromCodeSource() throws Exception {
         CodeSource codeSource = UtilitiesTest.class.getProtectionDomain().getCodeSource();
@@ -163,32 +250,86 @@ final class UtilitiesTest {
         }
     }
 
+    /**
+     * Assert false.
+     *
+     * @param b
+     *            the b
+     */
     static void assertFalse(boolean b) {
         assertEquals(false, b);
     }
 
+    /**
+     * Is empty.
+     *
+     * @param s
+     *            the s
+     *
+     * @return true, if successful
+     */
     static boolean isEmpty(String s) {
         return s == null || s.isEmpty();
     }
 
+    /**
+     * Is empty.
+     *
+     * @param arr
+     *            the arr
+     *
+     * @return true, if successful
+     */
     static boolean isEmpty(String[] arr) {
         return arr == null || arr.length == 0;
     }
 }
 
+/**
+ * The Class AnnotatedWithGeneric.
+ *
+ * @param <T>
+ *            the t
+ */
 class AnnotatedWithGeneric<T> {
+    /**
+     * Instantiates a new annotated with generic.
+     */
+    AnnotatedWithGeneric() {
+    }
+
+    /**
+     * Gets the list.
+     *
+     * @return the list
+     */
     public List<String> getList() {
         return null;
     }
 
+    /**
+     * Gets the array.
+     *
+     * @return the array
+     */
     public T[] getArray() {
         return null;
     }
 
+    /**
+     * Gets the t.
+     *
+     * @return the t
+     */
     public T getT() {
         return null;
     }
 
+    /**
+     * Gets the wildcard.
+     *
+     * @return the wildcard
+     */
     public List<? extends Number> getWildcard() {
         return null;
     }

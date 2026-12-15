@@ -13,14 +13,32 @@ import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class MethodHandleItem.
+ */
 public final class MethodHandleItem extends Item {
+    /** The method handle. */
     private MethodHandle methodHandle;
 
+    /**
+     * Instantiates a new method handle item.
+     *
+     * @param index
+     *            the index
+     */
     public MethodHandleItem(@NonNegative int index) {
         super(index);
         type = HANDLE_BASE;
     }
 
+    /**
+     * Instantiates a new method handle item.
+     *
+     * @param index
+     *            the index
+     * @param item
+     *            the item
+     */
     MethodHandleItem(@NonNegative int index, @NonNull MethodHandleItem item) {
         super(index, item);
         methodHandle = item.methodHandle;
@@ -28,6 +46,9 @@ public final class MethodHandleItem extends Item {
 
     /**
      * Sets the type and hash code of this method handle item.
+     *
+     * @param methodHandle
+     *            the method handle
      */
     public void set(@NonNull MethodHandle methodHandle) {
         this.methodHandle = methodHandle;

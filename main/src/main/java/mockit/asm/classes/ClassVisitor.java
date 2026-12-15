@@ -21,6 +21,9 @@ import mockit.asm.types.JavaType;
  * <code>visitMethod</code>)* <code>visitEnd</code>.
  */
 public class ClassVisitor extends BaseWriter {
+    /**
+     * Instantiates a new class visitor.
+     */
     protected ClassVisitor() {
     }
 
@@ -111,6 +114,8 @@ public class ClassVisitor extends BaseWriter {
 
     /**
      * Returns the bytecode of the class that was built with this class visitor.
+     *
+     * @return the byte[]
      */
     public byte[] toByteArray() {
         return null;

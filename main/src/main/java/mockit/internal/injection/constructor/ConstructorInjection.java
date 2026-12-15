@@ -37,10 +37,24 @@ import mockit.internal.state.TestRun;
 import mockit.internal.util.MethodFormatter;
 import mockit.internal.util.StackTrace;
 
+/**
+ * The Class ConstructorInjection.
+ */
 public final class ConstructorInjection extends Injector {
+    /** The constructor. */
     @NonNull
     private final Constructor<?> constructor;
 
+    /**
+     * Instantiates a new constructor injection.
+     *
+     * @param injectionState
+     *            the injection state
+     * @param fullInjection
+     *            the full injection
+     * @param constructor
+     *            the constructor
+     */
     public ConstructorInjection(@NonNull InjectionState injectionState, @Nullable FullInjection fullInjection,
             @NonNull Constructor<?> constructor) {
         super(injectionState, fullInjection);
@@ -48,6 +62,20 @@ public final class ConstructorInjection extends Injector {
         this.constructor = constructor;
     }
 
+    /**
+     * Instantiate.
+     *
+     * @param parameterProviders
+     *            the parameter providers
+     * @param testedClass
+     *            the tested class
+     * @param required
+     *            the required
+     * @param needToConstruct
+     *            the need to construct
+     *
+     * @return the object
+     */
     @Nullable
     public Object instantiate(@NonNull List<InjectionProvider> parameterProviders, @NonNull TestedClass testedClass,
             boolean required, boolean needToConstruct) {
@@ -95,6 +123,16 @@ public final class ConstructorInjection extends Injector {
         return invokeConstructor(arguments);
     }
 
+    /**
+     * Create or reuse argument value.
+     *
+     * @param constructorParameter
+     *            the constructor parameter
+     * @param required
+     *            the required
+     *
+     * @return the object
+     */
     @Nullable
     private Object createOrReuseArgumentValue(@NonNull ConstructorParameter constructorParameter, boolean required) {
         Object givenValue = constructorParameter.getValue(null);
@@ -133,6 +171,16 @@ public final class ConstructorInjection extends Injector {
         return newOrReusedValue;
     }
 
+    /**
+     * Get argument value to inject.
+     *
+     * @param injectable
+     *            the injectable
+     * @param parameterIndex
+     *            the parameter index
+     *
+     * @return the object
+     */
     @NonNull
     private Object getArgumentValueToInject(@NonNull InjectionProvider injectable, int parameterIndex) {
         Object argument = injectionState.getValueToInject(injectable);
@@ -153,16 +201,36 @@ public final class ConstructorInjection extends Injector {
         return argument;
     }
 
+    /**
+     * Gets the class desc.
+     *
+     * @return the class desc
+     */
     @NonNull
     private String getClassDesc() {
         return JavaType.getInternalName(constructor.getDeclaringClass());
     }
 
+    /**
+     * Gets the constructor desc.
+     *
+     * @return the constructor desc
+     */
     @NonNull
     private String getConstructorDesc() {
         return "<init>" + JavaType.getConstructorDescriptor(constructor);
     }
 
+    /**
+     * Obtain injected varargs array.
+     *
+     * @param parameterType
+     *            the parameter type
+     * @param testedClass
+     *            the tested class
+     *
+     * @return the object
+     */
     @NonNull
     private Object obtainInjectedVarargsArray(@NonNull Type parameterType, @NonNull TestedClass testedClass) {
         Type varargsElementType = getTypeOfInjectionPointFromVarargsParameter(parameterType);
@@ -185,6 +253,16 @@ public final class ConstructorInjection extends Injector {
         return newArrayFromList(varargsElementType, varargValues);
     }
 
+    /**
+     * New array from list.
+     *
+     * @param elementType
+     *            the element type
+     * @param values
+     *            the values
+     *
+     * @return the object
+     */
     @NonNull
     private static Object newArrayFromList(@NonNull Type elementType, @NonNull List<Object> values) {
         Class<?> componentType = getClassType(elementType);
@@ -198,6 +276,14 @@ public final class ConstructorInjection extends Injector {
         return array;
     }
 
+    /**
+     * Missing value description.
+     *
+     * @param name
+     *            the name
+     *
+     * @return the string
+     */
     @NonNull
     private String missingValueDescription(@NonNull String name) {
         String classDesc = getClassDesc();
@@ -210,6 +296,14 @@ public final class ConstructorInjection extends Injector {
         return " for parameter \"" + name + "\" in constructor " + friendlyConstructorDesc;
     }
 
+    /**
+     * Invoke constructor.
+     *
+     * @param arguments
+     *            the arguments
+     *
+     * @return the object
+     */
     @NonNull
     private Object invokeConstructor(@NonNull Object[] arguments) {
         TestRun.exitNoMockingZone();

@@ -17,14 +17,28 @@ import mockit.internal.util.TestMethod;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class ParameterTypeRedefinitions.
+ */
 public final class ParameterTypeRedefinitions extends TypeRedefinitions {
+    /** The test method. */
     @NonNull
     private final TestMethod testMethod;
+    /** The mock parameters. */
     @NonNull
     private final MockedType[] mockParameters;
+    /** The injectable parameters. */
     @NonNull
     private final List<MockedType> injectableParameters;
 
+    /**
+     * Instantiates a new parameter type redefinitions.
+     *
+     * @param testMethod
+     *            the test method
+     * @param parameterValues
+     *            the parameter values
+     */
     public ParameterTypeRedefinitions(@NonNull TestMethod testMethod, @NonNull Object[] parameterValues) {
         this.testMethod = testMethod;
         int n = testMethod.getParameterCount();
@@ -40,6 +54,14 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
         instantiateMockedTypes(instanceFactories);
     }
 
+    /**
+     * Create mocked type from mock parameter declaration.
+     *
+     * @param parameterIndex
+     *            the parameter index
+     * @param mock
+     *            the mock
+     */
     private void createMockedTypeFromMockParameterDeclaration(@NonNegative int parameterIndex, @Nullable Object mock) {
         Type parameterType = testMethod.getParameterType(parameterIndex);
         Annotation[] annotationsOnParameter = testMethod.getParameterAnnotations(parameterIndex);
@@ -57,6 +79,11 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
         }
     }
 
+    /**
+     * Redefine mocked types.
+     *
+     * @return the instance factory[]
+     */
     @NonNull
     private InstanceFactory[] redefineMockedTypes() {
         int n = mockParameters.length;
@@ -73,6 +100,14 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
         return instanceFactories;
     }
 
+    /**
+     * Redefine mocked type.
+     *
+     * @param mockedType
+     *            the mocked type
+     *
+     * @return the instance factory
+     */
     @Nullable
     private InstanceFactory redefineMockedType(@NonNull MockedType mockedType) {
         TypeRedefinition typeRedefinition = new TypeRedefinition(mockedType);
@@ -85,6 +120,14 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
         return instanceFactory;
     }
 
+    /**
+     * Register capture of new instances.
+     *
+     * @param mockedType
+     *            the mocked type
+     * @param originalInstance
+     *            the original instance
+     */
     private void registerCaptureOfNewInstances(@NonNull MockedType mockedType, @NonNull Object originalInstance) {
         if (captureOfNewInstances == null) {
             captureOfNewInstances = new CaptureOfNewInstances();
@@ -94,6 +137,12 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
         captureOfNewInstances.makeSureAllSubtypesAreModified(mockedType);
     }
 
+    /**
+     * Instantiate mocked types.
+     *
+     * @param instanceFactories
+     *            the instance factories
+     */
     private void instantiateMockedTypes(@NonNull InstanceFactory[] instanceFactories) {
         for (int paramIndex = 0; paramIndex < instanceFactories.length; paramIndex++) {
             InstanceFactory instanceFactory = instanceFactories[paramIndex];
@@ -108,6 +157,18 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
         }
     }
 
+    /**
+     * Instantiate mocked type.
+     *
+     * @param mockedType
+     *            the mocked type
+     * @param instanceFactory
+     *            the instance factory
+     * @param paramIndex
+     *            the param index
+     *
+     * @return the object
+     */
     @NonNull
     private Object instantiateMockedType(@NonNull MockedType mockedType, @NonNull InstanceFactory instanceFactory,
             @NonNegative int paramIndex) {
@@ -126,6 +187,11 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
         return mock;
     }
 
+    /**
+     * Gets the injectable parameters.
+     *
+     * @return the injectable parameters
+     */
     @NonNull
     public List<MockedType> getInjectableParameters() {
         return injectableParameters;

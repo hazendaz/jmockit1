@@ -42,13 +42,24 @@ final class XmlFile {
     /** The logger. */
     private static final Logger logger = LoggerFactory.getLogger(XmlFile.class);
 
+    /** The src dir. */
     @NonNull
     private final String srcDir;
+    /** The output file. */
     @NonNull
     private final File outputFile;
+    /** The coverage data. */
     @NonNull
     private final CoverageData coverageData;
 
+    /**
+     * Instantiates a new xml file.
+     *
+     * @param outputDir
+     *            the output dir
+     * @param coverageData
+     *            the coverage data
+     */
     XmlFile(@NonNull String outputDir, @NonNull CoverageData coverageData) {
         // noinspection DynamicRegexReplaceableByCompiledPattern
         String firstSrcDir = Configuration.getProperty("srcDirs", "").split("\\s*,\\s*")[0];
@@ -59,6 +70,12 @@ final class XmlFile {
         this.coverageData = coverageData;
     }
 
+    /**
+     * Generate.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     void generate() throws IOException {
         try (Writer out = Files.newBufferedWriter(outputFile.toPath(), StandardCharsets.UTF_8)) {
             out.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -80,6 +97,17 @@ final class XmlFile {
         logger.info("JMockit: Coverage data written to {}", outputFile.getCanonicalPath());
     }
 
+    /**
+     * Write opening xml element for source file.
+     *
+     * @param out
+     *            the out
+     * @param sourceFileName
+     *            the source file name
+     *
+     * @throws IOException
+     *             the io exception
+     */
     private void writeOpeningXmlElementForSourceFile(@NonNull Writer out, @NonNull String sourceFileName)
             throws IOException {
         out.write("\t<file path=\"");
@@ -88,6 +116,17 @@ final class XmlFile {
         out.write("\">\n");
     }
 
+    /**
+     * Write xml elements for executable lines.
+     *
+     * @param out
+     *            the out
+     * @param lineInfo
+     *            the line info
+     *
+     * @throws IOException
+     *             the io exception
+     */
     private static void writeXmlElementsForExecutableLines(@NonNull Writer out, @NonNull PerFileLineCoverage lineInfo)
             throws IOException {
         int lineCount = lineInfo.getLineCount();
@@ -113,6 +152,17 @@ final class XmlFile {
         }
     }
 
+    /**
+     * Write number.
+     *
+     * @param out
+     *            the out
+     * @param value
+     *            the value
+     *
+     * @throws IOException
+     *             the io exception
+     */
     private static void writeNumber(@NonNull Writer out, @NonNegative int value) throws IOException {
         out.write(Integer.toString(value));
     }

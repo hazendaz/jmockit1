@@ -18,9 +18,18 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * compiled.
  */
 final class SourceFileWriter extends AttributeWriter {
+    /** The source file index. */
     @NonNegative
     private final int sourceFileIndex;
 
+    /**
+     * Instantiates a new source file writer.
+     *
+     * @param cp
+     *            the cp
+     * @param fileName
+     *            the file name
+     */
     SourceFileWriter(@NonNull ConstantPoolGeneration cp, @NonNull String fileName) {
         super(cp, "SourceFile");
         sourceFileIndex = cp.newUTF8(fileName);

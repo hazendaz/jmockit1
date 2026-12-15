@@ -9,9 +9,20 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import mockit.internal.util.StackTrace;
 
+/**
+ * The Class ExpectationError.
+ */
 final class ExpectationError extends AssertionError {
+    /** The serial version uid. */
     private static final long serialVersionUID = 1L;
+    /** The message. */
     private String message;
+
+    /**
+     * Instantiates a new expectation error.
+     */
+    ExpectationError() {
+    }
 
     @NonNull
     @Override
@@ -19,6 +30,14 @@ final class ExpectationError extends AssertionError {
         return message;
     }
 
+    /**
+     * Define cause.
+     *
+     * @param title
+     *            the title
+     * @param error
+     *            the error
+     */
     void defineCause(@NonNull String title, @NonNull Throwable error) {
         message = title;
         StackTrace.filterStackTrace(this);

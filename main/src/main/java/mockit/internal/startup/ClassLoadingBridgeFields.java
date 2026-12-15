@@ -27,10 +27,22 @@ import mockit.internal.expectations.mocking.MockedBridge;
 import mockit.internal.faking.FakeBridge;
 import mockit.internal.faking.FakeMethodBridge;
 
+/**
+ * The Class ClassLoadingBridgeFields.
+ */
 final class ClassLoadingBridgeFields {
+    /**
+     * Instantiates a new class loading bridge fields.
+     */
     private ClassLoadingBridgeFields() {
     }
 
+    /**
+     * Create synthetic fields in jre class to hold class loading bridges.
+     *
+     * @param instrumentation
+     *            the instrumentation
+     */
     static void createSyntheticFieldsInJREClassToHoldClassLoadingBridges(@NonNull Instrumentation instrumentation) {
         FieldAdditionTransformer fieldAdditionTransformer = new FieldAdditionTransformer(instrumentation);
         instrumentation.addTransformer(fieldAdditionTransformer);
@@ -47,12 +59,24 @@ final class ClassLoadingBridgeFields {
         ClassLoadingBridge.hostJREClassName = hostClassName;
     }
 
+    /**
+     * The Class FieldAdditionTransformer.
+     */
     private static final class FieldAdditionTransformer implements ClassFileTransformer {
+        /** The field access. */
         private static final int FIELD_ACCESS = PUBLIC + STATIC + Access.SYNTHETIC;
+        /** The instrumentation. */
         @NonNull
         private final Instrumentation instrumentation;
+        /** The host class name. */
         String hostClassName;
 
+        /**
+         * Instantiates a new field addition transformer.
+         *
+         * @param instrumentation
+         *            the instrumentation
+         */
         FieldAdditionTransformer(@NonNull Instrumentation instrumentation) {
             this.instrumentation = instrumentation;
         }
@@ -76,6 +100,14 @@ final class ClassLoadingBridgeFields {
             return null;
         }
 
+        /**
+         * Get modified jre class with added fields.
+         *
+         * @param classReader
+         *            the class reader
+         *
+         * @return the byte[]
+         */
         @NonNull
         private static byte[] getModifiedJREClassWithAddedFields(@NonNull ClassReader classReader) {
             ClassWriter cw = new ClassWriter(classReader);
@@ -88,6 +120,12 @@ final class ClassLoadingBridgeFields {
                     addField(FakeMethodBridge.MB);
                 }
 
+                /**
+                 * Add field.
+                 *
+                 * @param mb
+                 *            the mb
+                 */
                 private void addField(@NonNull ClassLoadingBridge mb) {
                     cw.visitField(FIELD_ACCESS, mb.id, "Ljava/lang/reflect/InvocationHandler;", null, null);
                 }

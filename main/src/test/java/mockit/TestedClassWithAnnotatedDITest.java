@@ -75,6 +75,12 @@ class TestedClassWithAnnotatedDITest {
         /** The a long value. */
         @Value("${propertyWithDefault:12345}")
         long aLongValue; // default value is ignored, left as 0 if no @Injectable or @Tested is found
+
+        /**
+         * Instantiates a new tested class1.
+         */
+        TestedClass1() {
+        }
     }
 
     /**
@@ -152,6 +158,12 @@ class TestedClassWithAnnotatedDITest {
     /** The action 3. */
     @Injectable
     Runnable action3; // matches @Resource(name = "thirdAction") by field name, after failing to match on "thirdAction"
+
+    /**
+     * Instantiates a new tested class with annotated di test.
+     */
+    TestedClassWithAnnotatedDITest() {
+    }
 
     /**
      * Inject all annotated injection points.

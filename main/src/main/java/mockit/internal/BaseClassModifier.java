@@ -54,10 +54,16 @@ import mockit.internal.util.TypeConversionBytecode;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class BaseClassModifier.
+ */
 public class BaseClassModifier extends WrappingClassVisitor {
+    /** The method access mask. */
     private static final int METHOD_ACCESS_MASK = 0xFFFF - Access.ABSTRACT - Access.NATIVE;
+    /** The void type. */
     protected static final JavaType VOID_TYPE = ObjectType.create("java/lang/Void");
 
+    /** The method annotations visitor. */
     @NonNull
     protected final MethodVisitor methodAnnotationsVisitor = new MethodVisitor() {
         @Override
@@ -66,18 +72,37 @@ public class BaseClassModifier extends WrappingClassVisitor {
         }
     };
 
+    /** The mw. */
     protected MethodWriter mw;
+    /** The use class loading bridge. */
     protected boolean useClassLoadingBridge;
+    /** The super class name. */
     protected String superClassName;
+    /** The class desc. */
     protected String classDesc;
+    /** The method access. */
     protected int methodAccess;
+    /** The method name. */
     protected String methodName;
+    /** The method desc. */
     protected String methodDesc;
 
+    /**
+     * Instantiates a new base class modifier.
+     *
+     * @param classReader
+     *            the class reader
+     */
     protected BaseClassModifier(@NonNull ClassReader classReader) {
         super(new ClassWriter(classReader));
     }
 
+    /**
+     * Sets the use class loading bridge.
+     *
+     * @param classLoader
+     *            the class loader
+     */
     protected final void setUseClassLoadingBridge(@Nullable ClassLoader classLoader) {
         useClassLoadingBridge = ClassLoad.isClassLoaderWithNoDirectAccess(classLoader);
     }
@@ -103,6 +128,17 @@ public class BaseClassModifier extends WrappingClassVisitor {
      * Just creates a new MethodWriter which will write out the method bytecode when visited.
      * <p>
      * Removes any "abstract" or "native" modifiers for the modified version.
+     *
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param signature
+     *            the signature
+     * @param exceptions
+     *            the exceptions
      */
     protected final void startModifiedMethodVersion(int access, @NonNull String name, @NonNull String desc,
             @Nullable String signature, @Nullable String[] exceptions) {
@@ -116,15 +152,50 @@ public class BaseClassModifier extends WrappingClassVisitor {
         }
     }
 
+    /**
+     * Was modified.
+     *
+     * @return true, if successful
+     */
     public final boolean wasModified() {
         return methodName != null;
     }
 
+    /**
+     * Generate direct call to handler.
+     *
+     * @param className
+     *            the class name
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param genericSignature
+     *            the generic signature
+     */
     protected final void generateDirectCallToHandler(@NonNull String className, int access, @NonNull String name,
             @NonNull String desc, @Nullable String genericSignature) {
         generateDirectCallToHandler(className, access, name, desc, genericSignature, ExecutionMode.Regular);
     }
 
+    /**
+     * Generate direct call to handler.
+     *
+     * @param className
+     *            the class name
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param genericSignature
+     *            the generic signature
+     * @param executionMode
+     *            the execution mode
+     */
     protected final void generateDirectCallToHandler(@NonNull String className, int access, @NonNull String name,
             @NonNull String desc, @Nullable String genericSignature, @NonNull ExecutionMode executionMode) {
         // First argument: the mock instance, if any.
@@ -161,6 +232,12 @@ public class BaseClassModifier extends WrappingClassVisitor {
                 false);
     }
 
+    /**
+     * Generate instruction to load nullable string.
+     *
+     * @param text
+     *            the text
+     */
     private void generateInstructionToLoadNullableString(@Nullable String text) {
         if (text == null) {
             mw.visitInsn(ACONST_NULL);
@@ -169,16 +246,35 @@ public class BaseClassModifier extends WrappingClassVisitor {
         }
     }
 
+    /**
+     * Generate return with object at top of the stack.
+     *
+     * @param mockedMethodDesc
+     *            the mocked method desc
+     */
     protected final void generateReturnWithObjectAtTopOfTheStack(@NonNull String mockedMethodDesc) {
         JavaType returnType = JavaType.getReturnType(mockedMethodDesc);
         TypeConversionBytecode.generateCastFromObject(mw, returnType);
         mw.visitInsn(returnType.getOpcode(IRETURN));
     }
 
+    /**
+     * Generate code to pass this or null if static method.
+     *
+     * @return true, if successful
+     */
     protected final boolean generateCodeToPassThisOrNullIfStaticMethod() {
         return generateCodeToPassThisOrNullIfStaticMethod(methodAccess);
     }
 
+    /**
+     * Generate code to pass this or null if static method.
+     *
+     * @param access
+     *            the access
+     *
+     * @return true, if successful
+     */
     private boolean generateCodeToPassThisOrNullIfStaticMethod(int access) {
         boolean isStatic = isStatic(access);
 
@@ -191,11 +287,27 @@ public class BaseClassModifier extends WrappingClassVisitor {
         return isStatic;
     }
 
+    /**
+     * Generate code to create array of object.
+     *
+     * @param arrayLength
+     *            the array length
+     */
     protected final void generateCodeToCreateArrayOfObject(@NonNegative int arrayLength) {
         mw.visitIntInsn(SIPUSH, arrayLength);
         mw.visitTypeInsn(ANEWARRAY, "java/lang/Object");
     }
 
+    /**
+     * Generate code to fill array with parameter values.
+     *
+     * @param parameterTypes
+     *            the parameter types
+     * @param initialArrayIndex
+     *            the initial array index
+     * @param initialParameterIndex
+     *            the initial parameter index
+     */
     protected final void generateCodeToFillArrayWithParameterValues(@NonNull JavaType[] parameterTypes,
             @NonNegative int initialArrayIndex, @NonNegative int initialParameterIndex) {
         int i = initialArrayIndex;
@@ -212,12 +324,26 @@ public class BaseClassModifier extends WrappingClassVisitor {
         }
     }
 
+    /**
+     * Generate code to obtain instance of class loading bridge.
+     *
+     * @param classLoadingBridge
+     *            the class loading bridge
+     */
     protected final void generateCodeToObtainInstanceOfClassLoadingBridge(
             @NonNull ClassLoadingBridge classLoadingBridge) {
         String hostClassName = ClassLoadingBridge.getHostClassName();
         mw.visitFieldInsn(GETSTATIC, hostClassName, classLoadingBridge.id, "Ljava/lang/reflect/InvocationHandler;");
     }
 
+    /**
+     * Generate code to fill array element.
+     *
+     * @param arrayIndex
+     *            the array index
+     * @param value
+     *            the value
+     */
     protected final void generateCodeToFillArrayElement(@NonNegative int arrayIndex, @Nullable Object value) {
         mw.visitInsn(DUP);
         mw.visitIntInsn(SIPUSH, arrayIndex);
@@ -234,6 +360,12 @@ public class BaseClassModifier extends WrappingClassVisitor {
         mw.visitInsn(AASTORE);
     }
 
+    /**
+     * Push default value for type.
+     *
+     * @param type
+     *            the type
+     */
     private void pushDefaultValueForType(@NonNull JavaType type) {
         if (type instanceof ArrayType) {
             generateCreationOfEmptyArray((ArrayType) type);
@@ -246,6 +378,12 @@ public class BaseClassModifier extends WrappingClassVisitor {
         }
     }
 
+    /**
+     * Generate creation of empty array.
+     *
+     * @param arrayType
+     *            the array type
+     */
     private void generateCreationOfEmptyArray(@NonNull ArrayType arrayType) {
         int dimensions = arrayType.getDimensions();
 
@@ -268,11 +406,20 @@ public class BaseClassModifier extends WrappingClassVisitor {
         }
     }
 
+    /**
+     * Generate call to invocation handler.
+     */
     protected final void generateCallToInvocationHandler() {
         mw.visitMethodInsn(INVOKEINTERFACE, "java/lang/reflect/InvocationHandler", "invoke",
                 "(Ljava/lang/Object;Ljava/lang/reflect/Method;[Ljava/lang/Object;)Ljava/lang/Object;", true);
     }
 
+    /**
+     * Generate empty implementation.
+     *
+     * @param desc
+     *            the desc
+     */
     protected final void generateEmptyImplementation(@NonNull String desc) {
         JavaType returnType = JavaType.getReturnType(desc);
         pushDefaultValueForType(returnType);
@@ -280,11 +427,19 @@ public class BaseClassModifier extends WrappingClassVisitor {
         mw.visitMaxStack(1);
     }
 
+    /**
+     * Generate empty implementation.
+     */
     protected final void generateEmptyImplementation() {
         mw.visitInsn(RETURN);
         mw.visitMaxStack(1);
     }
 
+    /**
+     * Copy original implementation with injected interception code.
+     *
+     * @return the method visitor
+     */
     @NonNull
     protected final MethodVisitor copyOriginalImplementationWithInjectedInterceptionCode() {
         if ("<init>".equals(methodName)) {
@@ -295,6 +450,9 @@ public class BaseClassModifier extends WrappingClassVisitor {
         return new DynamicModifier();
     }
 
+    /**
+     * Generate interception code.
+     */
     protected void generateInterceptionCode() {
     }
 
@@ -311,7 +469,13 @@ public class BaseClassModifier extends WrappingClassVisitor {
         mw.visitLabel(originalCodeLabel);
     }
 
+    /**
+     * The Class DynamicModifier.
+     */
     private class DynamicModifier extends WrappingMethodVisitor {
+        /**
+         * Instantiates a new dynamic modifier.
+         */
         DynamicModifier() {
             super(BaseClassModifier.this.mw);
         }
@@ -332,8 +496,13 @@ public class BaseClassModifier extends WrappingClassVisitor {
         }
     }
 
+    /**
+     * The Class DynamicConstructorModifier.
+     */
     private final class DynamicConstructorModifier extends DynamicModifier {
+        /** The pending call to constructor of same class. */
         private boolean pendingCallToConstructorOfSameClass;
+        /** The call to another constructor already copied. */
         private boolean callToAnotherConstructorAlreadyCopied;
 
         /**
@@ -342,6 +511,12 @@ public class BaseClassModifier extends WrappingClassVisitor {
          */
         @NonNull
         private final List<Runnable> pendingInstructions = new ArrayList<>();
+
+        /**
+         * Instantiates a new dynamic constructor modifier.
+         */
+        private DynamicConstructorModifier() {
+        }
 
         @Override
         public void visitInsn(int opcode) {
@@ -490,6 +665,9 @@ public class BaseClassModifier extends WrappingClassVisitor {
             }
         }
 
+        /**
+         * Flush pending instructions.
+         */
         private void flushPendingInstructions() {
             for (Runnable r : pendingInstructions) {
                 r.run();

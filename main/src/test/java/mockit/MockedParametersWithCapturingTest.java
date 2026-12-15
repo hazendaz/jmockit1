@@ -141,6 +141,12 @@ class MockedParametersWithCapturingTest {
     }
 
     /**
+     * Instantiates a new mocked parameters with capturing test.
+     */
+    MockedParametersWithCapturingTest() {
+    }
+
+    /**
      * Capture derived class.
      *
      * @param service
@@ -228,7 +234,13 @@ class MockedParametersWithCapturingTest {
         };
         impl2.doSomething();
 
+        /**
+         * The Class DerivedClass2.
+         */
         final class DerivedClass2 extends DerivedClass {
+            /**
+             * Instantiates a new derived class2.
+             */
             DerivedClass2() {
                 super("DeRiVed");
             }

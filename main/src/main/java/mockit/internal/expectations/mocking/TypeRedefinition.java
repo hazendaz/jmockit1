@@ -12,11 +12,25 @@ import java.lang.reflect.Type;
 
 import mockit.internal.expectations.MockingFilters;
 
+/**
+ * The Class TypeRedefinition.
+ */
 class TypeRedefinition extends BaseTypeRedefinition {
+    /**
+     * Instantiates a new type redefinition.
+     *
+     * @param typeMetadata
+     *            the type metadata
+     */
     TypeRedefinition(@NonNull MockedType typeMetadata) {
         super(typeMetadata);
     }
 
+    /**
+     * Redefine type.
+     *
+     * @return the instance factory
+     */
     @Nullable
     final InstanceFactory redefineType() {
         // noinspection ConstantConditions

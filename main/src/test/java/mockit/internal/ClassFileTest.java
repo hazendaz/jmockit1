@@ -16,8 +16,20 @@ import mockit.asm.classes.ClassReader;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ClassFileTest.
+ */
 final class ClassFileTest {
 
+    /**
+     * Instantiates a new class file test.
+     */
+    ClassFileTest() {
+    }
+
+    /**
+     * Create class reader with valid class.
+     */
     @Test
     void createClassReaderWithValidClass() {
         ClassLoader cl = ClassFileTest.class.getClassLoader();
@@ -25,6 +37,9 @@ final class ClassFileTest {
         assertNotNull(reader);
     }
 
+    /**
+     * Create class reader with non existent class returns null.
+     */
     @Test
     void createClassReaderWithNonExistentClassReturnsNull() {
         ClassLoader cl = ClassFileTest.class.getClassLoader();
@@ -33,12 +48,18 @@ final class ClassFileTest {
         assertTrue(reader == null);
     }
 
+    /**
+     * Create reader or get from cache for known class.
+     */
     @Test
     void createReaderOrGetFromCacheForKnownClass() {
         ClassReader reader = ClassFile.createReaderOrGetFromCache(String.class);
         assertNotNull(reader);
     }
 
+    /**
+     * Create reader or get from cache returns cached reader.
+     */
     @Test
     void createReaderOrGetFromCacheReturnsCachedReader() {
         // Call twice to test caching
@@ -48,6 +69,9 @@ final class ClassFileTest {
         assertNotNull(reader2);
     }
 
+    /**
+     * Create reader or get from cache for non cached class.
+     */
     @Test
     void createReaderOrGetFromCacheForNonCachedClass() {
         // Use a class that's unlikely to be in CachedClassfiles (test-only class)
@@ -58,6 +82,9 @@ final class ClassFileTest {
         assertNotNull(reader2);
     }
 
+    /**
+     * Gets the class file by name for known class.
+     */
     @Test
     void getClassFileByNameForKnownClass() {
         byte[] bytes = ClassFile.getClassFile("java/lang/String");
@@ -65,6 +92,9 @@ final class ClassFileTest {
         assertTrue(bytes.length > 0);
     }
 
+    /**
+     * Gets the class file by class for known class.
+     */
     @Test
     void getClassFileByClassForKnownClass() {
         byte[] bytes = ClassFile.getClassFile(String.class);
@@ -72,6 +102,9 @@ final class ClassFileTest {
         assertTrue(bytes.length > 0);
     }
 
+    /**
+     * Gets the class file by loader and name for known class.
+     */
     @Test
     void getClassFileByLoaderAndNameForKnownClass() {
         byte[] bytes = ClassFile.getClassFile(ClassFileTest.class.getClassLoader(), "mockit/internal/ClassFile");
@@ -79,6 +112,9 @@ final class ClassFileTest {
         assertTrue(bytes.length > 0);
     }
 
+    /**
+     * Read bytes from class file by name.
+     */
     @Test
     void readBytesFromClassFileByName() {
         byte[] bytes = ClassFile.readBytesFromClassFile("mockit/internal/ClassFile");
@@ -86,6 +122,9 @@ final class ClassFileTest {
         assertTrue(bytes.length > 0);
     }
 
+    /**
+     * Read bytes from class file by class.
+     */
     @Test
     void readBytesFromClassFileByClass() {
         byte[] bytes = ClassFile.readBytesFromClassFile(ClassFileTest.class);
@@ -93,11 +132,17 @@ final class ClassFileTest {
         assertTrue(bytes.length > 0);
     }
 
+    /**
+     * Read bytes from class file throws for unknown class.
+     */
     @Test
     void readBytesFromClassFileThrowsForUnknownClass() {
         assertThrows(RuntimeException.class, () -> ClassFile.readBytesFromClassFile("com/example/DoesNotExist"));
     }
 
+    /**
+     * Not found exception has correct message.
+     */
     @Test
     void notFoundExceptionHasCorrectMessage() {
         try {
@@ -107,6 +152,12 @@ final class ClassFileTest {
         }
     }
 
+    /**
+     * Create reader or get from cache with cache cleared forces saving in cache.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void createReaderOrGetFromCacheWithCacheClearedForcesSavingInCache() throws Exception {
         Field classFilesField = ClassFile.class.getDeclaredField("CLASS_FILES");
@@ -121,6 +172,12 @@ final class ClassFileTest {
         assertNotNull(reader);
     }
 
+    /**
+     * Create reader from last redefinition if any with non cached class.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void createReaderFromLastRedefinitionIfAnyWithNonCachedClass() throws Exception {
         Field classFilesField = ClassFile.class.getDeclaredField("CLASS_FILES");
@@ -135,6 +192,9 @@ final class ClassFileTest {
         assertNotNull(reader);
     }
 
+    /**
+     * Create reader from last redefinition if any.
+     */
     @Test
     void createReaderFromLastRedefinitionIfAny() {
         ClassReader reader = ClassFile.createReaderFromLastRedefinitionIfAny(String.class);

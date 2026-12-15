@@ -11,12 +11,27 @@ import mockit.asm.types.ArrayType;
 import mockit.asm.types.JavaType;
 import mockit.asm.types.PrimitiveType;
 
+/**
+ * The Class TypeDescriptor.
+ */
 public final class TypeDescriptor {
+    /** The no parameters. */
     private static final Class<?>[] NO_PARAMETERS = {};
 
+    /**
+     * Instantiates a new type descriptor.
+     */
     private TypeDescriptor() {
     }
 
+    /**
+     * Get parameter types.
+     *
+     * @param methodDesc
+     *            the method desc
+     *
+     * @return the class
+     */
     @NonNull
     public static Class<?>[] getParameterTypes(@NonNull String methodDesc) {
         JavaType[] paramTypes = JavaType.getArgumentTypes(methodDesc);
@@ -34,6 +49,14 @@ public final class TypeDescriptor {
         return paramClasses;
     }
 
+    /**
+     * Get return type.
+     *
+     * @param methodSignature
+     *            the method signature
+     *
+     * @return the class
+     */
     @NonNull
     public static Class<?> getReturnType(@NonNull String methodSignature) {
         String methodDesc = methodDescriptionWithoutTypeArguments(methodSignature);
@@ -41,6 +64,14 @@ public final class TypeDescriptor {
         return getClassForType(returnType);
     }
 
+    /**
+     * Method description without type arguments.
+     *
+     * @param methodSignature
+     *            the method signature
+     *
+     * @return the string
+     */
     @NonNull
     private static String methodDescriptionWithoutTypeArguments(@NonNull String methodSignature) {
         while (true) {
@@ -61,6 +92,14 @@ public final class TypeDescriptor {
         }
     }
 
+    /**
+     * Get class for type.
+     *
+     * @param type
+     *            the type
+     *
+     * @return the class
+     */
     @NonNull
     public static Class<?> getClassForType(@NonNull JavaType type) {
         if (type instanceof PrimitiveType) {

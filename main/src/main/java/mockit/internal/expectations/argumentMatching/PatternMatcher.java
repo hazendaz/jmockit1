@@ -10,10 +10,20 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.util.regex.Pattern;
 
+/**
+ * The Class PatternMatcher.
+ */
 public final class PatternMatcher implements ArgumentMatcher<PatternMatcher> {
+    /** The pattern. */
     @NonNull
     private final Pattern pattern;
 
+    /**
+     * Instantiates a new pattern matcher.
+     *
+     * @param regex
+     *            the regex
+     */
     public PatternMatcher(@NonNull String regex) {
         pattern = Pattern.compile(regex);
     }

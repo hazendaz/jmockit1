@@ -24,6 +24,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class NaturalOrderingTest {
 
     /**
+     * Instantiates a new natural ordering test.
+     */
+    NaturalOrderingTest() {
+    }
+
+    /**
      * Verify standard comparable behavior in mocked class.
      *
      * @param a

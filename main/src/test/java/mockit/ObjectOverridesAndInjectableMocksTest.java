@@ -30,6 +30,12 @@ class ObjectOverridesAndInjectableMocksTest {
     ClassWithObjectOverrides b;
 
     /**
+     * Instantiates a new object overrides and injectable mocks test.
+     */
+    ObjectOverridesAndInjectableMocksTest() {
+    }
+
+    /**
      * Verify standard behavior of overridden equals methods in mocked class.
      */
     @Test

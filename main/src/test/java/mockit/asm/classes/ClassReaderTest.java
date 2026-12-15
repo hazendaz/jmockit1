@@ -12,8 +12,20 @@ import mockit.internal.ClassFile;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ClassReaderTest.
+ */
 final class ClassReaderTest {
 
+    /**
+     * Instantiates a new class reader test.
+     */
+    ClassReaderTest() {
+    }
+
+    /**
+     * Accept visitor on annotation with enum and array values.
+     */
     @Test
     void acceptVisitorOnAnnotationWithEnumAndArrayValues() {
         byte[] code = ClassFile.readBytesFromClassFile(java.lang.annotation.Retention.class);
@@ -25,6 +37,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on annotation with target array.
+     */
     @Test
     void acceptVisitorOnAnnotationWithTargetArray() {
         byte[] code = ClassFile.readBytesFromClassFile(java.lang.annotation.Target.class);
@@ -36,6 +51,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on deprecated annotation.
+     */
     @Test
     void acceptVisitorOnDeprecatedAnnotation() {
         byte[] code = ClassFile.readBytesFromClassFile(Deprecated.class);
@@ -47,6 +65,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on class with multiple annotations.
+     */
     @Test
     void acceptVisitorOnClassWithMultipleAnnotations() {
         byte[] code = ClassFile.readBytesFromClassFile(java.lang.annotation.Documented.class);
@@ -58,6 +79,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on string class.
+     */
     @Test
     void acceptVisitorOnStringClass() {
         byte[] code = ClassFile.readBytesFromClassFile(String.class);
@@ -69,6 +93,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on interface with annotation.
+     */
     @Test
     void acceptVisitorOnInterfaceWithAnnotation() {
         byte[] code = ClassFile.readBytesFromClassFile(java.io.Serializable.class);
@@ -80,6 +107,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on enum class.
+     */
     @Test
     void acceptVisitorOnEnumClass() {
         byte[] code = ClassFile.readBytesFromClassFile(java.lang.annotation.RetentionPolicy.class);
@@ -91,6 +121,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Gets the version from class reader.
+     */
     @Test
     void getVersionFromClassReader() {
         byte[] code = ClassFile.readBytesFromClassFile(String.class);
@@ -99,6 +132,9 @@ final class ClassReaderTest {
         assertTrue(version >= 52);
     }
 
+    /**
+     * Gets the access from class reader.
+     */
     @Test
     void getAccessFromClassReader() {
         byte[] code = ClassFile.readBytesFromClassFile(String.class);
@@ -107,6 +143,9 @@ final class ClassReaderTest {
         assertTrue(access > 0);
     }
 
+    /**
+     * Gets the super name from class reader.
+     */
     @Test
     void getSuperNameFromClassReader() {
         byte[] code = ClassFile.readBytesFromClassFile(String.class);
@@ -115,6 +154,9 @@ final class ClassReaderTest {
         assertTrue("java/lang/Object".equals(superName) || superName != null);
     }
 
+    /**
+     * Gets the bytecode from class reader.
+     */
     @Test
     void getBytecodeFromClassReader() {
         byte[] code = ClassFile.readBytesFromClassFile(String.class);
@@ -124,6 +166,9 @@ final class ClassReaderTest {
         assertTrue(bytecode.length > 0);
     }
 
+    /**
+     * Accept visitor on class with primitive array annotation.
+     */
     @Test
     void acceptVisitorOnClassWithPrimitiveArrayAnnotation() {
         byte[] code = ClassFile
@@ -136,6 +181,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on class with empty array annotation.
+     */
     @Test
     void acceptVisitorOnClassWithEmptyArrayAnnotation() {
         byte[] code = ClassFile.readBytesFromClassFile(mockit.asm.annotations.testdata.AnnotatedWithEmptyArrays.class);
@@ -147,6 +195,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on complex class with switch statements.
+     */
     @Test
     void acceptVisitorOnComplexClassWithSwitchStatements() {
         byte[] code = ClassFile.readBytesFromClassFile(java.util.Calendar.class);
@@ -158,6 +209,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on hash map class.
+     */
     @Test
     void acceptVisitorOnHashMapClass() {
         byte[] code = ClassFile.readBytesFromClassFile(java.util.HashMap.class);
@@ -169,6 +223,9 @@ final class ClassReaderTest {
         assertTrue(result.length > 0);
     }
 
+    /**
+     * Accept visitor on character class.
+     */
     @Test
     void acceptVisitorOnCharacterClass() {
         byte[] code = ClassFile.readBytesFromClassFile(Character.class);
@@ -208,6 +265,13 @@ final class ClassReaderTest {
      * Structurally parses a class file down to its class-level attribute table and reports whether an attribute with
      * the given name is present there. Unlike a constant-pool scan, this reflects what the writer actually emitted, so
      * it distinguishes a preserved attribute from a merely-copied name entry.
+     *
+     * @param cf
+     *            the cf
+     * @param attributeName
+     *            the attribute name
+     *
+     * @return true, if successful
      */
     private static boolean hasClassAttribute(byte[] cf, String attributeName) {
         String[] utf8 = new String[readUnsignedShort(cf, 8)];
@@ -271,6 +335,13 @@ final class ClassReaderTest {
 
     /**
      * Skips a fields[] or methods[] table (both have identical member_info layout), returning the offset just past it.
+     *
+     * @param cf
+     *            the cf
+     * @param index
+     *            the index
+     *
+     * @return the int
      */
     private static int skipMembers(byte[] cf, int index) {
         int count = readUnsignedShort(cf, index);
@@ -291,10 +362,30 @@ final class ClassReaderTest {
         return index;
     }
 
+    /**
+     * Read unsigned short.
+     *
+     * @param b
+     *            the b
+     * @param i
+     *            the i
+     *
+     * @return the int
+     */
     private static int readUnsignedShort(byte[] b, int i) {
         return (b[i] & 0xFF) << 8 | b[i + 1] & 0xFF;
     }
 
+    /**
+     * Read int.
+     *
+     * @param b
+     *            the b
+     * @param i
+     *            the i
+     *
+     * @return the int
+     */
     private static int readInt(byte[] b, int i) {
         return (b[i] & 0xFF) << 24 | (b[i + 1] & 0xFF) << 16 | (b[i + 2] & 0xFF) << 8 | b[i + 3] & 0xFF;
     }

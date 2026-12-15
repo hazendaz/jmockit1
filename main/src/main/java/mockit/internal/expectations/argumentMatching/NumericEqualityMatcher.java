@@ -12,9 +12,19 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * Matches a decimal argument against another within a given margin of error.
  */
 public final class NumericEqualityMatcher implements ArgumentMatcher<NumericEqualityMatcher> {
+    /** The value. */
     private final double value;
+    /** The delta. */
     private final double delta;
 
+    /**
+     * Instantiates a new numeric equality matcher.
+     *
+     * @param value
+     *            the value
+     * @param delta
+     *            the delta
+     */
     public NumericEqualityMatcher(double value, double delta) {
         this.value = value;
         this.delta = delta;
@@ -32,6 +42,14 @@ public final class NumericEqualityMatcher implements ArgumentMatcher<NumericEqua
         return decimalValue instanceof Number && actualDelta((Number) decimalValue) <= delta;
     }
 
+    /**
+     * Actual delta.
+     *
+     * @param decimalValue
+     *            the decimal value
+     *
+     * @return the double
+     */
     private double actualDelta(@NonNull Number decimalValue) {
         return Math.abs(decimalValue.doubleValue() - value);
     }

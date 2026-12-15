@@ -13,12 +13,23 @@ import java.lang.reflect.Type;
 import mockit.internal.reflection.GenericTypeReflection;
 import mockit.internal.util.Utilities;
 
+/**
+ * The Class MockedTypeInfo.
+ */
 public final class MockedTypeInfo {
+    /** The generic type map. */
     @NonNull
     public final GenericTypeReflection genericTypeMap;
+    /** The implementation signature. */
     @NonNull
     public final String implementationSignature;
 
+    /**
+     * Instantiates a new mocked type info.
+     *
+     * @param mockedType
+     *            the mocked type
+     */
     public MockedTypeInfo(@NonNull Type mockedType) {
         Class<?> mockedClass = Utilities.getClassType(mockedType);
         genericTypeMap = new GenericTypeReflection(mockedClass, mockedType);
@@ -28,6 +39,14 @@ public final class MockedTypeInfo {
         implementationSignature = 'L' + classDesc + signature;
     }
 
+    /**
+     * Get generic class signature.
+     *
+     * @param mockedType
+     *            the mocked type
+     *
+     * @return the string
+     */
     @NonNull
     private static String getGenericClassSignature(@NonNull Type mockedType) {
         StringBuilder signature = new StringBuilder(100);

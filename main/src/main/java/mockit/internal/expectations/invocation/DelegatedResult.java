@@ -24,20 +24,38 @@ import mockit.internal.state.TestRun;
 import mockit.internal.util.MethodFormatter;
 import mockit.internal.util.TypeDescriptor;
 
+/**
+ * The Class DelegatedResult.
+ */
 final class DelegatedResult extends InvocationResult {
+    /** The no args. */
     private static final Object[] NO_ARGS = {};
 
+    /** The recorded invocation. */
     @NonNull
     private final ExpectedInvocation recordedInvocation;
+    /** The target object. */
     @NonNull
     private final Object targetObject;
+    /** The method to invoke. */
     @NonNull
     private final Method methodToInvoke;
+    /** The target return type. */
     @NonNull
     private final Class<?> targetReturnType;
+    /** The has invocation parameter. */
     private final boolean hasInvocationParameter;
+    /** The number of regular parameters. */
     private final int numberOfRegularParameters;
 
+    /**
+     * Instantiates a new delegated result.
+     *
+     * @param recordedInvocation
+     *            the recorded invocation
+     * @param delegate
+     *            the delegate
+     */
     DelegatedResult(@NonNull ExpectedInvocation recordedInvocation, @NonNull Delegate<?> delegate) {
         this.recordedInvocation = recordedInvocation;
         targetObject = delegate;
@@ -63,6 +81,22 @@ final class DelegatedResult extends InvocationResult {
                 : executeMethodToInvoke(delegateArgs);
     }
 
+    /**
+     * Invoke method with context.
+     *
+     * @param mockOrRealObject
+     *            the mock or real object
+     * @param expectedInvocation
+     *            the expected invocation
+     * @param constraints
+     *            the constraints
+     * @param invokedArgs
+     *            the invoked args
+     * @param delegateArgs
+     *            the delegate args
+     *
+     * @return the object
+     */
     @Nullable
     private Object invokeMethodWithContext(@Nullable Object mockOrRealObject,
             @NonNull ExpectedInvocation expectedInvocation, @NonNull InvocationConstraints constraints,
@@ -78,6 +112,14 @@ final class DelegatedResult extends InvocationResult {
                 : result;
     }
 
+    /**
+     * Execute method to invoke.
+     *
+     * @param args
+     *            the args
+     *
+     * @return the object
+     */
     @Nullable
     private Object executeMethodToInvoke(@NonNull Object[] args) {
         ReentrantLock reentrantLock = RecordAndReplayExecution.RECORD_OR_REPLAY_LOCK;
@@ -96,6 +138,14 @@ final class DelegatedResult extends InvocationResult {
         }
     }
 
+    /**
+     * Execute target method.
+     *
+     * @param args
+     *            the args
+     *
+     * @return the object
+     */
     @Nullable
     private Object executeTargetMethod(@NonNull Object[] args) {
         Object returnValue = invoke(targetObject, methodToInvoke, args);

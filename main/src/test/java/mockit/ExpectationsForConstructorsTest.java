@@ -70,6 +70,12 @@ class ExpectationsForConstructorsTest {
     }
 
     /**
+     * Instantiates a new expectations for constructors test.
+     */
+    ExpectationsForConstructorsTest() {
+    }
+
+    /**
      * Mock all constructors.
      *
      * @param unused
@@ -167,12 +173,24 @@ class ExpectationsForConstructorsTest {
      * The Class Base.
      */
     static class Base {
+
+        /**
+         * Instantiates a new base.
+         */
+        Base() {
+        }
     }
 
     /**
      * The Class Derived.
      */
     static class Derived extends Base {
+
+        /**
+         * Instantiates a new derived.
+         */
+        Derived() {
+        }
     }
 
     /**

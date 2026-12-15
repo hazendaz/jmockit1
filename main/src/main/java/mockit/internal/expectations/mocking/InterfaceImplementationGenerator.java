@@ -35,21 +35,42 @@ import mockit.internal.classGeneration.MockedTypeInfo;
 import mockit.internal.reflection.GenericTypeReflection;
 import mockit.internal.reflection.GenericTypeReflection.GenericSignature;
 
+/**
+ * The Class InterfaceImplementationGenerator.
+ */
 public final class InterfaceImplementationGenerator extends BaseClassModifier {
+    /** The class access. */
     private static final int CLASS_ACCESS = PUBLIC + FINAL;
+    /** The signature. */
     private static final EnumSet<Attribute> SIGNATURE = EnumSet.of(Attribute.Signature);
 
+    /** The mocked type info. */
     @NonNull
     private final MockedTypeInfo mockedTypeInfo;
+    /** The implementation class desc. */
     @NonNull
     private final String implementationClassDesc;
+    /** The implemented methods. */
     @NonNull
     private final List<String> implementedMethods;
+    /** The interface name. */
     private String interfaceName;
+    /** The method owner. */
     private String methodOwner;
+    /** The initial super interfaces. */
     @Nullable
     private String[] initialSuperInterfaces;
 
+    /**
+     * Instantiates a new interface implementation generator.
+     *
+     * @param cr
+     *            the cr
+     * @param mockedType
+     *            the mocked type
+     * @param implementationClassName
+     *            the implementation class name
+     */
     public InterfaceImplementationGenerator(@NonNull ClassReader cr, @NonNull Type mockedType,
             @NonNull String implementationClassName) {
         super(cr);
@@ -76,6 +97,9 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
         generateNoArgsConstructor();
     }
 
+    /**
+     * Generate no args constructor.
+     */
     private void generateNoArgsConstructor() {
         mw = cw.visitMethod(PUBLIC, "<init>", "()V", null, null);
         mw.visitVarInsn(ALOAD, 0);
@@ -110,6 +134,20 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
         return null;
     }
 
+    /**
+     * Generate method implementation.
+     *
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param signature
+     *            the signature
+     * @param exceptions
+     *            the exceptions
+     */
     private void generateMethodImplementation(int access, @NonNull String name, @NonNull String desc,
             @Nullable String signature, @Nullable String[] exceptions) {
         if (!isStatic(access)) {
@@ -122,6 +160,20 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate method body.
+     *
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param signature
+     *            the signature
+     * @param exceptions
+     *            the exceptions
+     */
     private void generateMethodBody(int access, @NonNull String name, @NonNull String desc, @Nullable String signature,
             @Nullable String[] exceptions) {
         mw = cw.visitMethod(PUBLIC, name, desc, signature, exceptions);
@@ -149,6 +201,18 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
         mw.visitMaxStack(1);
     }
 
+    /**
+     * Get sub interface override.
+     *
+     * @param genericTypeMap
+     *            the generic type map
+     * @param name
+     *            the name
+     * @param genericSignature
+     *            the generic signature
+     *
+     * @return the string
+     */
     @Nullable
     private String getSubInterfaceOverride(@NonNull GenericTypeReflection genericTypeMap, @NonNull String name,
             @NonNull String genericSignature) {
@@ -165,10 +229,30 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
         return null;
     }
 
+    /**
+     * Same method name.
+     *
+     * @param implementedMethod
+     *            the implemented method
+     * @param name
+     *            the name
+     *
+     * @return true, if successful
+     */
     private static boolean sameMethodName(@NonNull String implementedMethod, @NonNull String name) {
         return implementedMethod.startsWith(name) && implementedMethod.charAt(name.length()) == '(';
     }
 
+    /**
+     * Is override of method from super interface.
+     *
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     *
+     * @return true, if successful
+     */
     private boolean isOverrideOfMethodFromSuperInterface(@NonNull String name, @NonNull String desc) {
         if (!implementedMethods.isEmpty()) {
             int p = desc.lastIndexOf(')');
@@ -193,6 +277,12 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate implementations for interface methods recurring to super interfaces.
+     *
+     * @param anInterface
+     *            the an interface
+     */
     private void generateImplementationsForInterfaceMethodsRecurringToSuperInterfaces(@NonNull String anInterface) {
         methodOwner = anInterface;
 

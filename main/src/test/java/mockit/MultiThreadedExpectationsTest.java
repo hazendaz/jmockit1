@@ -33,6 +33,12 @@ class MultiThreadedExpectationsTest {
     static class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -51,6 +57,12 @@ class MultiThreadedExpectationsTest {
     /** The mock. */
     @Mocked
     Collaborator mock;
+
+    /**
+     * Instantiates a new multi threaded expectations test.
+     */
+    MultiThreadedExpectationsTest() {
+    }
 
     /**
      * Use mocked collaborator from worker thread.
@@ -141,6 +153,12 @@ class MultiThreadedExpectationsTest {
     static class Dependency {
 
         /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
+
+        /**
          * Do something.
          */
         void doSomething() {
@@ -216,6 +234,12 @@ class MultiThreadedExpectationsTest {
      * The Class AnAbstractClass.
      */
     public abstract static class AnAbstractClass {
+        /**
+         * Instantiates a new an abstract class.
+         */
+        public AnAbstractClass() {
+        }
+
         /**
          * Do something.
          *

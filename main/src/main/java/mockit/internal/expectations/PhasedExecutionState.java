@@ -16,18 +16,29 @@ import mockit.internal.expectations.invocation.InvocationArguments;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.GeneratedClasses;
 
+/**
+ * The Class PhasedExecutionState.
+ */
 final class PhasedExecutionState {
+    /** The expectations. */
     @NonNull
     final List<Expectation> expectations;
+    /** The verified expectations. */
     @NonNull
     final List<VerifiedExpectation> verifiedExpectations;
+    /** The equivalent instances. */
     @NonNull
     final EquivalentInstances equivalentInstances;
+    /** The instance based matching. */
     @NonNull
     final InstanceBasedMatching instanceBasedMatching;
+    /** The partially mocked instances. */
     @Nullable
     PartiallyMockedInstances partiallyMockedInstances;
 
+    /**
+     * Instantiates a new phased execution state.
+     */
     PhasedExecutionState() {
         expectations = new ArrayList<>();
         verifiedExpectations = new ArrayList<>();
@@ -35,6 +46,12 @@ final class PhasedExecutionState {
         instanceBasedMatching = new InstanceBasedMatching();
     }
 
+    /**
+     * Add expectation.
+     *
+     * @param expectation
+     *            the expectation
+     */
     void addExpectation(@NonNull Expectation expectation) {
         ExpectedInvocation invocation = expectation.invocation;
         forceMatchingOnMockInstanceIfRequired(invocation);
@@ -42,6 +59,12 @@ final class PhasedExecutionState {
         expectations.add(expectation);
     }
 
+    /**
+     * Force matching on mock instance if required.
+     *
+     * @param invocation
+     *            the invocation
+     */
     private void forceMatchingOnMockInstanceIfRequired(@NonNull ExpectedInvocation invocation) {
         if (!invocation.matchInstance
                 && isToBeMatchedOnInstance(invocation.instance, invocation.getMethodNameAndDescription())) {
@@ -49,6 +72,16 @@ final class PhasedExecutionState {
         }
     }
 
+    /**
+     * Is to be matched on instance.
+     *
+     * @param mock
+     *            the mock
+     * @param mockNameAndDesc
+     *            the mock name and desc
+     *
+     * @return true, if successful
+     */
     boolean isToBeMatchedOnInstance(@Nullable Object mock, @NonNull String mockNameAndDesc) {
         if (mock == null || mockNameAndDesc.charAt(0) == '<') {
             return false;
@@ -62,6 +95,12 @@ final class PhasedExecutionState {
         return TestRun.getExecutingTest().isInjectableMock(mock);
     }
 
+    /**
+     * Remove matching expectations created before.
+     *
+     * @param invocation
+     *            the invocation
+     */
     private void removeMatchingExpectationsCreatedBefore(@NonNull ExpectedInvocation invocation) {
         Expectation previousExpectation = findPreviousExpectation(invocation);
 
@@ -71,6 +110,14 @@ final class PhasedExecutionState {
         }
     }
 
+    /**
+     * Find previous expectation.
+     *
+     * @param newInvocation
+     *            the new invocation
+     *
+     * @return the expectation
+     */
     @Nullable
     private Expectation findPreviousExpectation(@NonNull ExpectedInvocation newInvocation) {
         int n = expectations.size();
@@ -96,6 +143,24 @@ final class PhasedExecutionState {
         return null;
     }
 
+    /**
+     * Is matching invocation.
+     *
+     * @param mock
+     *            the mock
+     * @param matchInstance
+     *            the match instance
+     * @param mockClassDesc
+     *            the mock class desc
+     * @param mockNameAndDesc
+     *            the mock name and desc
+     * @param constructorInvocation
+     *            the constructor invocation
+     * @param expectation
+     *            the expectation
+     *
+     * @return true, if successful
+     */
     private boolean isMatchingInvocation(@Nullable Object mock, @Nullable Boolean matchInstance,
             @NonNull String mockClassDesc, @NonNull String mockNameAndDesc, boolean constructorInvocation,
             @NonNull Expectation expectation) {
@@ -105,6 +170,16 @@ final class PhasedExecutionState {
                 && (constructorInvocation || mock == null || isMatchingInstance(mock, matchInstance, expectation));
     }
 
+    /**
+     * Is same mocked class.
+     *
+     * @param mock1
+     *            the mock1
+     * @param mock2
+     *            the mock2
+     *
+     * @return true, if successful
+     */
     private static boolean isSameMockedClass(@Nullable Object mock1, @Nullable Object mock2) {
         if (mock1 == mock2) {
             return true;
@@ -120,6 +195,16 @@ final class PhasedExecutionState {
         return false;
     }
 
+    /**
+     * Is with matching arguments.
+     *
+     * @param newInvocation
+     *            the new invocation
+     * @param previousInvocation
+     *            the previous invocation
+     *
+     * @return true, if successful
+     */
     private boolean isWithMatchingArguments(@NonNull ExpectedInvocation newInvocation,
             @NonNull ExpectedInvocation previousInvocation) {
         InvocationArguments newArguments = newInvocation.arguments;
@@ -132,6 +217,20 @@ final class PhasedExecutionState {
         return newArguments.hasEquivalentMatchers(previousArguments);
     }
 
+    /**
+     * Find expectation.
+     *
+     * @param mock
+     *            the mock
+     * @param mockClassDesc
+     *            the mock class desc
+     * @param mockNameAndDesc
+     *            the mock name and desc
+     * @param args
+     *            the args
+     *
+     * @return the expectation
+     */
     @Nullable
     Expectation findExpectation(@Nullable Object mock, @NonNull String mockClassDesc, @NonNull String mockNameAndDesc,
             @NonNull Object[] args) {
@@ -163,6 +262,18 @@ final class PhasedExecutionState {
         return replayExpectationFound;
     }
 
+    /**
+     * Is matching instance.
+     *
+     * @param invokedInstance
+     *            the invoked instance
+     * @param matchInstance
+     *            the match instance
+     * @param expectation
+     *            the expectation
+     *
+     * @return true, if successful
+     */
     private boolean isMatchingInstance(@NonNull Object invokedInstance, @Nullable Boolean matchInstance,
             @NonNull Expectation expectation) {
         ExpectedInvocation invocation = expectation.invocation;

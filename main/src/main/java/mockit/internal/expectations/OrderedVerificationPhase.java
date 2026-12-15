@@ -14,12 +14,23 @@ import mockit.internal.expectations.invocation.ExpectedInvocation;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class OrderedVerificationPhase.
+ */
 final class OrderedVerificationPhase extends BaseVerificationPhase {
+    /** The expectation count. */
     @NonNegative
     private final int expectationCount;
+    /** The index increment. */
     @NonNegative
     private int indexIncrement;
 
+    /**
+     * Instantiates a new ordered verification phase.
+     *
+     * @param replayPhase
+     *            the replay phase
+     */
     OrderedVerificationPhase(@NonNull ReplayPhase replayPhase) {
         super(replayPhase);
         discardExpectationsAndArgumentsAlreadyVerified(replayPhase.invocations);
@@ -27,6 +38,12 @@ final class OrderedVerificationPhase extends BaseVerificationPhase {
         indexIncrement = 1;
     }
 
+    /**
+     * Discard expectations and arguments already verified.
+     *
+     * @param expectationsInReplayOrder
+     *            the expectations in replay order
+     */
     private void discardExpectationsAndArgumentsAlreadyVerified(List<Expectation> expectationsInReplayOrder) {
         for (VerifiedExpectation verified : executionState.verifiedExpectations) {
             int i = expectationsInReplayOrder.indexOf(verified.expectation);
@@ -134,6 +151,16 @@ final class OrderedVerificationPhase extends BaseVerificationPhase {
         verifyMaxInvocations(verifying, maxInvocations);
     }
 
+    /**
+     * Matches current verification.
+     *
+     * @param invocation
+     *            the invocation
+     * @param replayExpectation
+     *            the replay expectation
+     *
+     * @return true, if successful
+     */
     private boolean matchesCurrentVerification(@NonNull ExpectedInvocation invocation,
             @NonNull Expectation replayExpectation) {
         Object mock = invocation.instance;
@@ -152,6 +179,14 @@ final class OrderedVerificationPhase extends BaseVerificationPhase {
         return matches(mock, mockClassDesc, mockNameAndDesc, args, replayExpectation, replayInstance, replayArgs);
     }
 
+    /**
+     * Verify max invocations.
+     *
+     * @param verifying
+     *            the verifying
+     * @param maxInvocations
+     *            the max invocations
+     */
     private void verifyMaxInvocations(@NonNull Expectation verifying, int maxInvocations) {
         if (maxInvocations >= 0) {
             int n = verifying.constraints.invocationCount - maxInvocations;

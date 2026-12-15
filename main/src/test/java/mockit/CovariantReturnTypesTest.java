@@ -27,6 +27,12 @@ class CovariantReturnTypesTest {
      */
     public static class SuperClass {
         /**
+         * Instantiates a new super class.
+         */
+        public SuperClass() {
+        }
+
+        /**
          * Gets the text field.
          *
          * @return the text field
@@ -40,10 +46,22 @@ class CovariantReturnTypesTest {
      * The Class SubClass.
      */
     public static final class SubClass extends SuperClass {
+        /**
+         * Instantiates a new sub class.
+         */
+        public SubClass() {
+        }
+
         @Override
         public JPasswordField getTextField() {
             return null;
         }
+    }
+
+    /**
+     * Instantiates a new covariant return types test.
+     */
+    CovariantReturnTypesTest() {
     }
 
     /**
@@ -91,6 +109,12 @@ class CovariantReturnTypesTest {
      * The Class ConcreteClass.
      */
     public static class ConcreteClass extends AbstractBaseClass {
+        /**
+         * Instantiates a new concrete class.
+         */
+        public ConcreteClass() {
+        }
+
         @Override
         public JFormattedTextField getTextField() {
             return null;

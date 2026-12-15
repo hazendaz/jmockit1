@@ -31,6 +31,7 @@ final class LocalVariableTableWriter extends AttributeWriter {
     @Nullable
     private ByteVector localVarTable;
 
+    /** The local var type attribute index. */
     @NonNegative
     private int localVarTypeAttributeIndex;
 
@@ -46,10 +47,34 @@ final class LocalVariableTableWriter extends AttributeWriter {
     @Nullable
     private ByteVector localVarTypeTable;
 
+    /**
+     * Instantiates a new local variable table writer.
+     *
+     * @param cp
+     *            the cp
+     */
     LocalVariableTableWriter(@NonNull ConstantPoolGeneration cp) {
         super(cp);
     }
 
+    /**
+     * Add local variable.
+     *
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param signature
+     *            the signature
+     * @param start
+     *            the start
+     * @param end
+     *            the end
+     * @param index
+     *            the index
+     *
+     * @return the int
+     */
     @NonNegative
     int addLocalVariable(@NonNull String name, @NonNull String desc, @Nullable String signature, @NonNull Label start,
             @NonNull Label end, @NonNegative int index) {
@@ -75,6 +100,22 @@ final class LocalVariableTableWriter extends AttributeWriter {
         return index + (c == 'J' || c == 'D' ? 2 : 1);
     }
 
+    /**
+     * Add attribute.
+     *
+     * @param attribute
+     *            the attribute
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param start
+     *            the start
+     * @param end
+     *            the end
+     * @param index
+     *            the index
+     */
     private void addAttribute(@NonNull ByteVector attribute, @NonNull String name, @NonNull String desc,
             @NonNull Label start, @NonNull Label end, @NonNegative int index) {
         attribute.putShort(start.position).putShort(end.position - start.position).putShort(cp.newUTF8(name))
@@ -87,11 +128,24 @@ final class LocalVariableTableWriter extends AttributeWriter {
         return getSize(localVarTable) + getSize(localVarTypeTable);
     }
 
+    /**
+     * Get size.
+     *
+     * @param attribute
+     *            the attribute
+     *
+     * @return the int
+     */
     @NonNegative
     private static int getSize(@Nullable ByteVector attribute) {
         return attribute == null ? 0 : 8 + attribute.getLength();
     }
 
+    /**
+     * Gets the attribute count.
+     *
+     * @return the attribute count
+     */
     @NonNegative
     int getAttributeCount() {
         return (localVarTable == null ? 0 : 1) + (localVarTypeTable == null ? 0 : 1);
@@ -104,6 +158,16 @@ final class LocalVariableTableWriter extends AttributeWriter {
         put(out, localVarTypeTable, localVarTypeCount);
     }
 
+    /**
+     * Put.
+     *
+     * @param out
+     *            the out
+     * @param attribute
+     *            the attribute
+     * @param numEntries
+     *            the num entries
+     */
     private void put(@NonNull ByteVector out, @Nullable ByteVector attribute, @NonNegative int numEntries) {
         if (attribute != null) {
             put(out, 2 + attribute.getLength());

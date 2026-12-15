@@ -13,8 +13,20 @@ import mockit.asm.jvmConstants.ConstantPoolTypes;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class PackageItemTest.
+ */
 final class PackageItemTest {
 
+    /**
+     * Instantiates a new package item test.
+     */
+    PackageItemTest() {
+    }
+
+    /**
+     * Constructor with index type and value.
+     */
     @Test
     void constructorWithIndexTypeAndValue() {
         PackageItem item = new PackageItem(1, ConstantPoolTypes.PACKAGE, "java/lang");
@@ -22,12 +34,18 @@ final class PackageItemTest {
         assertEquals("java/lang", item.getValue());
     }
 
+    /**
+     * Default constructor has empty string.
+     */
     @Test
     void defaultConstructorHasEmptyString() {
         PackageItem item = new PackageItem();
         assertEquals("", item.getValue());
     }
 
+    /**
+     * Copy constructor.
+     */
     @Test
     void copyConstructor() {
         PackageItem original = new PackageItem(1, ConstantPoolTypes.PACKAGE, "java/lang");
@@ -36,6 +54,9 @@ final class PackageItemTest {
         assertEquals("java/lang", copy.getValue());
     }
 
+    /**
+     * Checks if is equal to with same value.
+     */
     @Test
     void isEqualToWithSameValue() {
         PackageItem item1 = new PackageItem(1, ConstantPoolTypes.PACKAGE, "java/lang");
@@ -43,6 +64,9 @@ final class PackageItemTest {
         assertTrue(item1.isEqualTo((Item) item2));
     }
 
+    /**
+     * Checks if is equal to with different value.
+     */
     @Test
     void isEqualToWithDifferentValue() {
         PackageItem item1 = new PackageItem(1, ConstantPoolTypes.PACKAGE, "java/lang");
@@ -50,6 +74,9 @@ final class PackageItemTest {
         assertFalse(item1.isEqualTo((Item) item2));
     }
 
+    /**
+     * Set updates value.
+     */
     @Test
     void setUpdatesValue() {
         PackageItem item = new PackageItem(1, ConstantPoolTypes.PACKAGE, "java/lang");

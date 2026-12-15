@@ -34,6 +34,12 @@ class MockInstanceMatchingTest {
         private int value;
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Gets the value.
          *
          * @return the value
@@ -56,6 +62,12 @@ class MockInstanceMatchingTest {
     /** The mock. */
     @Mocked
     Collaborator mock;
+
+    /**
+     * Instantiates a new mock instance matching test.
+     */
+    MockInstanceMatchingTest() {
+    }
 
     /**
      * Match on mock instance.
@@ -404,6 +416,12 @@ class MockInstanceMatchingTest {
      */
     static class BaseClass {
         /**
+         * Instantiates a new base class.
+         */
+        BaseClass() {
+        }
+
+        /**
          * Do something.
          */
         final void doSomething() {
@@ -415,6 +433,12 @@ class MockInstanceMatchingTest {
      */
     static final class SubclassA extends BaseClass {
         /**
+         * Instantiates a new subclass a.
+         */
+        SubclassA() {
+        }
+
+        /**
          * Do something else.
          */
         void doSomethingElse() {
@@ -425,6 +449,12 @@ class MockInstanceMatchingTest {
      * The Class SubclassB.
      */
     static final class SubclassB extends BaseClass {
+        /**
+         * Instantiates a new subclass b.
+         */
+        SubclassB() {
+        }
+
         /**
          * Do something else.
          */

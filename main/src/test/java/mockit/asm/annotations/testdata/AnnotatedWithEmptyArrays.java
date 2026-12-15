@@ -5,6 +5,15 @@
  */
 package mockit.asm.annotations.testdata;
 
+/**
+ * The Class AnnotatedWithEmptyArrays.
+ */
 @ComplexAnnotation(intValues = {}, boolValues = {}, stringValues = {})
 public final class AnnotatedWithEmptyArrays {
+
+    /**
+     * Instantiates a new annotated with empty arrays.
+     */
+    public AnnotatedWithEmptyArrays() {
+    }
 }

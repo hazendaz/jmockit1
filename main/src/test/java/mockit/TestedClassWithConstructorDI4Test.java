@@ -40,6 +40,12 @@ public final class TestedClassWithConstructorDI4Test {
      */
     static class GenericClass<T> {
         /**
+         * Instantiates a new generic class.
+         */
+        GenericClass() {
+        }
+
+        /**
          * Do something.
          *
          * @return the t
@@ -118,6 +124,7 @@ public final class TestedClassWithConstructorDI4Test {
     @Injectable
     final GenericClass<String> mockGO = new GenericClass<>(); // still mocked
 
+    /** The numbers. */
     @Injectable
     final List<Integer> numbers = asList(1, 2, 3); // not mocked when interface
 
@@ -240,6 +247,12 @@ public final class TestedClassWithConstructorDI4Test {
     /** The other dep. */
     @Injectable
     final GenericClass<Integer> otherDep = null;
+
+    /**
+     * Instantiates a new tested class with constructor di4 test.
+     */
+    public TestedClassWithConstructorDI4Test() {
+    }
 
     /**
      * Inject nulls through constructor parameters and into required field.

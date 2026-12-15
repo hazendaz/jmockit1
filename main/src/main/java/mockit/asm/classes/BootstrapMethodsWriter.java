@@ -24,13 +24,24 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * Generates the "BootstrapMethods" attribute in a class file being written by a {@link ClassWriter}.
  */
 final class BootstrapMethodsWriter extends AttributeWriter {
+    /** The bootstrap methods. */
     @NonNull
     private final ByteVector bootstrapMethods;
+    /** The bootstrap methods count. */
     @NonNegative
     private final int bootstrapMethodsCount;
+    /** The bsm start code index. */
     @NonNegative
     private final int bsmStartCodeIndex;
 
+    /**
+     * Instantiates a new bootstrap methods writer.
+     *
+     * @param cp
+     *            the cp
+     * @param cr
+     *            the cr
+     */
     BootstrapMethodsWriter(@NonNull ConstantPoolGeneration cp, @NonNull ClassReader cr) {
         super(cp);
 
@@ -44,6 +55,11 @@ final class BootstrapMethodsWriter extends AttributeWriter {
 
     /**
      * Copies the bootstrap method data from the given {@link ClassReader}.
+     *
+     * @param cr
+     *            the cr
+     * @param items
+     *            the items
      */
     void copyBootstrapMethods(@NonNull ClassReader cr, @NonNull Item[] items) {
         int previousCodeIndex = cr.codeIndex;
@@ -56,6 +72,16 @@ final class BootstrapMethodsWriter extends AttributeWriter {
         cr.codeIndex = previousCodeIndex;
     }
 
+    /**
+     * Copy bootstrap method.
+     *
+     * @param cr
+     *            the cr
+     * @param items
+     *            the items
+     * @param bsmIndex
+     *            the bsm index
+     */
     private void copyBootstrapMethod(@NonNull ClassReader cr, @NonNull Item[] items, @NonNegative int bsmIndex) {
         int position = cr.codeIndex - bsmStartCodeIndex;
         MethodHandle bsm = cr.readMethodHandle();
@@ -107,6 +133,16 @@ final class BootstrapMethodsWriter extends AttributeWriter {
         return cp.createDynamicItem(INVOKE_DYNAMIC, name, desc, bsmItem.index);
     }
 
+    /**
+     * Put bsm args.
+     *
+     * @param hashCode
+     *            the hash code
+     * @param bsmArgs
+     *            the bsm args
+     *
+     * @return the int
+     */
     private int putBSMArgs(int hashCode, @NonNull Object[] bsmArgs) {
         for (Object bsmArg : bsmArgs) {
             hashCode ^= bsmArg.hashCode();
@@ -118,6 +154,14 @@ final class BootstrapMethodsWriter extends AttributeWriter {
         return hashCode;
     }
 
+    /**
+     * Get bsm item.
+     *
+     * @param hashCode
+     *            the hash code
+     *
+     * @return the bootstrap method item
+     */
     @NonNull
     private BootstrapMethodItem getBSMItem(@NonNegative int hashCode) {
         Item item = cp.getItem(hashCode);

@@ -14,29 +14,58 @@ import mockit.internal.expectations.invocation.InvocationResults;
 import mockit.internal.expectations.invocation.ReturnTypeConversion;
 import mockit.internal.util.TypeDescriptor;
 
+/**
+ * The Class Expectation.
+ */
 final class Expectation {
+    /** The record phase. */
     @Nullable
     final RecordPhase recordPhase;
+    /** The invocation. */
     @NonNull
     final ExpectedInvocation invocation;
+    /** The constraints. */
     @NonNull
     final InvocationConstraints constraints;
+    /** The results. */
     @Nullable
     private InvocationResults results;
+    /** The executed real implementation. */
     boolean executedRealImplementation;
 
+    /**
+     * Instantiates a new expectation.
+     *
+     * @param invocation
+     *            the invocation
+     */
     Expectation(@NonNull ExpectedInvocation invocation) {
         recordPhase = null;
         this.invocation = invocation;
         constraints = new InvocationConstraints(true);
     }
 
+    /**
+     * Instantiates a new expectation.
+     *
+     * @param recordPhase
+     *            the record phase
+     * @param invocation
+     *            the invocation
+     * @param nonStrict
+     *            the non strict
+     */
     Expectation(@NonNull RecordPhase recordPhase, @NonNull ExpectedInvocation invocation, boolean nonStrict) {
         this.recordPhase = recordPhase;
         this.invocation = invocation;
         constraints = new InvocationConstraints(nonStrict);
     }
 
+    /**
+     * Gets the results.
+     *
+     * @return the results
+     */
     @NonNull
     InvocationResults getResults() {
         if (results == null) {
@@ -46,6 +75,19 @@ final class Expectation {
         return results;
     }
 
+    /**
+     * Produce result.
+     *
+     * @param invokedObject
+     *            the invoked object
+     * @param invocationArgs
+     *            the invocation args
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     Object produceResult(@Nullable Object invokedObject, @NonNull Object[] invocationArgs) throws Throwable {
         if (results == null) {
@@ -55,12 +97,23 @@ final class Expectation {
         return results.produceResult(invokedObject, invocationArgs);
     }
 
+    /**
+     * Gets the return type.
+     *
+     * @return the return type
+     */
     @NonNull
     Class<?> getReturnType() {
         String resolvedReturnType = invocation.getSignatureWithResolvedReturnType();
         return TypeDescriptor.getReturnType(resolvedReturnType);
     }
 
+    /**
+     * Add sequence of return values.
+     *
+     * @param values
+     *            the values
+     */
     void addSequenceOfReturnValues(@NonNull Object[] values) {
         int n = values.length - 1;
         Object firstValue = values[0];
@@ -75,6 +128,12 @@ final class Expectation {
         }
     }
 
+    /**
+     * Add result.
+     *
+     * @param value
+     *            the value
+     */
     @SuppressWarnings("UnnecessaryFullyQualifiedName")
     void addResult(@Nullable Object value) {
         InvocationResults invocationResults = getResults();
@@ -98,6 +157,20 @@ final class Expectation {
         }
     }
 
+    /**
+     * Verify constraints.
+     *
+     * @param replayInvocation
+     *            the replay invocation
+     * @param replayArgs
+     *            the replay args
+     * @param minInvocations
+     *            the min invocations
+     * @param maxInvocations
+     *            the max invocations
+     *
+     * @return the error
+     */
     @Nullable
     Error verifyConstraints(@NonNull ExpectedInvocation replayInvocation, @NonNull Object[] replayArgs,
             int minInvocations, int maxInvocations) {
@@ -110,6 +183,14 @@ final class Expectation {
         return constraints.verifyUpperLimit(replayInvocation, replayArgs, maxInvocations);
     }
 
+    /**
+     * Verify constraints.
+     *
+     * @param minInvocations
+     *            the min invocations
+     *
+     * @return the error
+     */
     @Nullable
     Error verifyConstraints(int minInvocations) {
         return constraints.verifyLowerLimit(invocation, minInvocations);

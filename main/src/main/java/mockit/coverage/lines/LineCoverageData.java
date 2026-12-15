@@ -20,18 +20,34 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * Coverage data gathered for a single executable line of code in a source file.
  */
 public final class LineCoverageData extends LineSegmentData {
+    /** The serial version uid. */
     private static final long serialVersionUID = -6233980722802474992L;
 
     // Static data:
+    /** The branches. */
     @NonNull
     private List<BranchCoverageData> branches;
+    /** The segments. */
     @NonNegative
     private transient int segments;
 
+    /**
+     * Instantiates a new line coverage data.
+     */
     LineCoverageData() {
         branches = List.of();
     }
 
+    /**
+     * Add branching point.
+     *
+     * @param jumpSource
+     *            the jump source
+     * @param jumpTarget
+     *            the jump target
+     *
+     * @return the int
+     */
     @NonNegative
     public int addBranchingPoint(@NonNull Label jumpSource, @NonNull Label jumpTarget) {
         int initialIndex = branches.size();
@@ -45,44 +61,101 @@ public final class LineCoverageData extends LineSegmentData {
         return initialIndex;
     }
 
+    /**
+     * Mark last segment as empty.
+     */
     void markLastSegmentAsEmpty() {
         BranchCoverageData lastBranch = branches.get(branches.size() - 1);
         lastBranch.markAsEmpty();
     }
 
+    /**
+     * No branches yet.
+     *
+     * @return true, if successful
+     */
     private boolean noBranchesYet() {
         return branches.isEmpty();
     }
 
+    /**
+     * Get branch data.
+     *
+     * @param index
+     *            the index
+     *
+     * @return the branch coverage data
+     */
     @NonNull
     public BranchCoverageData getBranchData(@NonNegative int index) {
         return branches.get(index);
     }
 
+    /**
+     * Accepts additional call points.
+     *
+     * @param branchIndex
+     *            the branch index
+     *
+     * @return true, if successful
+     */
     boolean acceptsAdditionalCallPoints(@NonNegative int branchIndex) {
         BranchCoverageData data = branches.get(branchIndex);
         return data.acceptsAdditionalCallPoints();
     }
 
+    /**
+     * Register execution.
+     *
+     * @param branchIndex
+     *            the branch index
+     * @param callPoint
+     *            the call point
+     *
+     * @return the int
+     */
     @NonNegative
     int registerExecution(@NonNegative int branchIndex, @Nullable CallPoint callPoint) {
         BranchCoverageData data = branches.get(branchIndex);
         return data.registerExecution(callPoint);
     }
 
+    /**
+     * Contains branches.
+     *
+     * @return true, if successful
+     */
     public boolean containsBranches() {
         return !noBranchesYet();
     }
 
+    /**
+     * Gets the branches.
+     *
+     * @return the branches
+     */
     @NonNull
     public List<BranchCoverageData> getBranches() {
         return branches;
     }
 
+    /**
+     * Is valid branch.
+     *
+     * @param branchIndex
+     *            the branch index
+     *
+     * @return true, if successful
+     */
     boolean isValidBranch(@NonNegative int branchIndex) {
         return branches.get(branchIndex) != BranchCoverageData.INVALID;
     }
 
+    /**
+     * Gets the number of segments.
+     *
+     * @return the number of segments
+     */
     @NonNegative
     public int getNumberOfSegments() {
         int previouslyCounted = segments;
@@ -116,6 +189,11 @@ public final class LineCoverageData extends LineSegmentData {
         return count;
     }
 
+    /**
+     * Gets the number of covered segments.
+     *
+     * @return the number of covered segments
+     */
     @NonNegative
     public int getNumberOfCoveredSegments() {
         int segmentsCovered = isCovered() ? 1 : 0;
@@ -145,6 +223,11 @@ public final class LineCoverageData extends LineSegmentData {
         return segmentsCovered;
     }
 
+    /**
+     * Gets the number of branching sources and targets.
+     *
+     * @return the number of branching sources and targets
+     */
     @NonNegative
     public int getNumberOfBranchingSourcesAndTargets() {
         int n = branches.size();
@@ -168,6 +251,11 @@ public final class LineCoverageData extends LineSegmentData {
         return count;
     }
 
+    /**
+     * Gets the number of covered branching sources and targets.
+     *
+     * @return the number of covered branching sources and targets
+     */
     @NonNegative
     public int getNumberOfCoveredBranchingSourcesAndTargets() {
         int n = branches.size();
@@ -198,6 +286,12 @@ public final class LineCoverageData extends LineSegmentData {
         return sourcesAndTargetsCovered;
     }
 
+    /**
+     * Add counts from previous test run.
+     *
+     * @param previousData
+     *            the previous data
+     */
     void addCountsFromPreviousTestRun(@NonNull LineCoverageData previousData) {
         addExecutionCountAndCallPointsFromPreviousTestRun(previousData);
 

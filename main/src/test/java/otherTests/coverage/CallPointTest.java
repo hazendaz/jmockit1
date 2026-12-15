@@ -22,6 +22,12 @@ import org.junit.jupiter.api.Test;
 final class CallPointTest {
 
     /**
+     * Instantiates a new call point test.
+     */
+    CallPointTest() {
+    }
+
+    /**
      * Capture call point.
      *
      * @return the call point

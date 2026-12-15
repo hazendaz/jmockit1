@@ -19,9 +19,18 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * sealed class keep the attribute the JVM requires to stay unchanged across redefinition.
  */
 final class PermittedSubclassesWriter extends AttributeWriter {
+    /** The permitted subclass indices. */
     @NonNegative
     private final int[] permittedSubclassIndices;
 
+    /**
+     * Instantiates a new permitted subclasses writer.
+     *
+     * @param cp
+     *            the cp
+     * @param permittedSubclassNames
+     *            the permitted subclass names
+     */
     PermittedSubclassesWriter(@NonNull ConstantPoolGeneration cp, @NonNull String[] permittedSubclassNames) {
         super(cp, "PermittedSubclasses");
 

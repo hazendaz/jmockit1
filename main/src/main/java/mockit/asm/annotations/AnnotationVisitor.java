@@ -65,6 +65,14 @@ public final class AnnotationVisitor {
     @Nullable
     private AnnotationVisitor prev;
 
+    /**
+     * Instantiates a new annotation visitor.
+     *
+     * @param cp
+     *            the cp
+     * @param typeDesc
+     *            the type desc
+     */
     public AnnotationVisitor(@NonNull ConstantPoolGeneration cp, @NonNull String typeDesc) {
         this.cp = cp;
         named = true;
@@ -74,6 +82,14 @@ public final class AnnotationVisitor {
         offset = 2;
     }
 
+    /**
+     * Instantiates a new annotation visitor.
+     *
+     * @param parent
+     *            the parent
+     * @param named
+     *            the named
+     */
     private AnnotationVisitor(@NonNull AnnotationVisitor parent, boolean named) {
         cp = parent.cp;
         this.named = named;
@@ -81,6 +97,11 @@ public final class AnnotationVisitor {
         offset = getByteLength() - 2;
     }
 
+    /**
+     * Gets the byte length.
+     *
+     * @return the byte length
+     */
     @NonNegative
     private int getByteLength() {
         return bv.getLength();
@@ -88,6 +109,9 @@ public final class AnnotationVisitor {
 
     /**
      * Sets the visitor to the {@link #next} annotation.
+     *
+     * @param next
+     *            the next
      */
     public void setNext(@Nullable AnnotationVisitor next) {
         this.next = next;
@@ -119,6 +143,12 @@ public final class AnnotationVisitor {
         }
     }
 
+    /**
+     * Put name.
+     *
+     * @param name
+     *            the name
+     */
     private void putName(@Nullable String name) {
         attributeCount++;
 
@@ -128,6 +158,14 @@ public final class AnnotationVisitor {
         }
     }
 
+    /**
+     * Put value when primitive.
+     *
+     * @param value
+     *            the value
+     *
+     * @return true, if successful
+     */
     private boolean putValueWhenPrimitive(@NonNull Object value) {
         if (value instanceof Boolean) {
             putBoolean((Boolean) value);
@@ -152,53 +190,125 @@ public final class AnnotationVisitor {
         return true;
     }
 
+    /**
+     * Put item.
+     *
+     * @param typeCode
+     *            the type code
+     * @param item
+     *            the item
+     */
     private void putItem(int typeCode, @NonNull Item item) {
         bv.put12(typeCode, item.index);
     }
 
+    /**
+     * Put boolean.
+     *
+     * @param value
+     *            the value
+     */
     private void putBoolean(boolean value) {
         putInteger('Z', value ? 1 : 0);
     }
 
+    /**
+     * Put integer.
+     *
+     * @param typeCode
+     *            the type code
+     * @param value
+     *            the value
+     */
     private void putInteger(int typeCode, int value) {
         Item item = cp.newInteger(value);
         putItem(typeCode, item);
     }
 
+    /**
+     * Put double.
+     *
+     * @param value
+     *            the value
+     */
     private void putDouble(double value) {
         Item item = cp.newDouble(value);
         putItem('D', item);
     }
 
+    /**
+     * Put float.
+     *
+     * @param value
+     *            the value
+     */
     private void putFloat(float value) {
         Item item = cp.newFloat(value);
         putItem('F', item);
     }
 
+    /**
+     * Put long.
+     *
+     * @param value
+     *            the value
+     */
     private void putLong(long value) {
         Item item = cp.newLong(value);
         putItem('J', item);
     }
 
+    /**
+     * Put type.
+     *
+     * @param type
+     *            the type
+     */
     private void putType(@NonNull JavaType type) {
         String typeDescriptor = type.getDescriptor();
         putString('c', typeDescriptor);
     }
 
+    /**
+     * Put string.
+     *
+     * @param b
+     *            the b
+     * @param value
+     *            the value
+     */
     private void putString(int b, @NonNull String value) {
         int itemIndex = cp.newUTF8(value);
         bv.put12(b, itemIndex);
     }
 
+    /**
+     * Put string.
+     *
+     * @param value
+     *            the value
+     */
     private void putString(@NonNull String value) {
         int itemIndex = cp.newUTF8(value);
         bv.putShort(itemIndex);
     }
 
+    /**
+     * Put array length.
+     *
+     * @param length
+     *            the length
+     */
     private void putArrayLength(@NonNegative int length) {
         bv.put12('[', length);
     }
 
+    /**
+     * Put element values when array.
+     *
+     * @param value
+     *            the value
+     */
     private void putElementValuesWhenArray(@NonNull Object value) {
         if (value instanceof byte[]) {
             putArrayElementValues('B', value);
@@ -219,6 +329,14 @@ public final class AnnotationVisitor {
         }
     }
 
+    /**
+     * Put array element values.
+     *
+     * @param elementType
+     *            the element type
+     * @param array
+     *            the array
+     */
     private void putArrayElementValues(char elementType, @NonNull Object array) {
         int length = Array.getLength(array);
         putArrayLength(length);
@@ -323,6 +441,8 @@ public final class AnnotationVisitor {
 
     /**
      * Returns the size of this annotation list.
+     *
+     * @return the size
      */
     @NonNegative
     public int getSize() {
@@ -339,6 +459,9 @@ public final class AnnotationVisitor {
 
     /**
      * Puts the annotations of this annotation writer list into the given byte vector.
+     *
+     * @param out
+     *            the out
      */
     public void put(@NonNull ByteVector out) {
         AnnotationVisitor aw = this;
@@ -359,6 +482,14 @@ public final class AnnotationVisitor {
         putFromLastToFirst(out, last);
     }
 
+    /**
+     * Put from last to first.
+     *
+     * @param out
+     *            the out
+     * @param aw
+     *            the aw
+     */
     private static void putFromLastToFirst(@NonNull ByteVector out, @Nullable AnnotationVisitor aw) {
         while (aw != null) {
             out.putByteVector(aw.bv);
@@ -368,6 +499,11 @@ public final class AnnotationVisitor {
 
     /**
      * Puts the given annotation lists into the given byte vector.
+     *
+     * @param out
+     *            the out
+     * @param anns
+     *            the anns
      */
     public static void put(@NonNull ByteVector out, @NonNull AnnotationVisitor[] anns) {
         putNumberAndSizeOfAnnotations(out, anns);
@@ -378,6 +514,14 @@ public final class AnnotationVisitor {
         }
     }
 
+    /**
+     * Put number and size of annotations.
+     *
+     * @param out
+     *            the out
+     * @param anns
+     *            the anns
+     */
     private static void putNumberAndSizeOfAnnotations(@NonNull ByteVector out, @NonNull AnnotationVisitor[] anns) {
         int numAnns = anns.length;
         int size = 1 + 2 * numAnns;
@@ -391,6 +535,16 @@ public final class AnnotationVisitor {
         out.putInt(size).putByte(numAnns);
     }
 
+    /**
+     * Put number of annotations.
+     *
+     * @param out
+     *            the out
+     * @param aw
+     *            the aw
+     *
+     * @return the annotation visitor
+     */
     @Nullable
     private static AnnotationVisitor putNumberOfAnnotations(@NonNull ByteVector out, @Nullable AnnotationVisitor aw) {
         AnnotationVisitor last = null;

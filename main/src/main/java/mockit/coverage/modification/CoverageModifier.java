@@ -31,39 +31,83 @@ import mockit.coverage.data.CoverageData;
 import mockit.coverage.data.FileCoverageData;
 import mockit.internal.ClassFile;
 
+/**
+ * The Class CoverageModifier.
+ */
 final class CoverageModifier extends WrappingClassVisitor {
+    /** The inner class modifiers. */
     private static final Map<String, CoverageModifier> INNER_CLASS_MODIFIERS = new HashMap<>();
+    /** The field modifiers to ignore. */
     private static final int FIELD_MODIFIERS_TO_IGNORE = FINAL + SYNTHETIC;
 
+    /**
+     * Recover modified byte code if available.
+     *
+     * @param innerClassName
+     *            the inner class name
+     *
+     * @return the byte[]
+     */
     @Nullable
     static byte[] recoverModifiedByteCodeIfAvailable(@NonNull String innerClassName) {
         CoverageModifier modifier = INNER_CLASS_MODIFIERS.remove(innerClassName);
         return modifier == null ? null : modifier.toByteArray();
     }
 
+    /** The internal class name. */
     @Nullable
     private String internalClassName;
+    /** The simple class name. */
     @Nullable
     private String simpleClassName;
+    /** The source file name. */
     @NonNull
     private String sourceFileName;
+    /** The file data. */
     @Nullable
     private FileCoverageData fileData;
+    /** The for inner class. */
     private final boolean forInnerClass;
+    /** The for enum class. */
     private boolean forEnumClass;
+    /** The kind of top level type. */
     @Nullable
     private String kindOfTopLevelType;
 
+    /**
+     * Instantiates a new coverage modifier.
+     *
+     * @param cr
+     *            the cr
+     */
     CoverageModifier(@NonNull ClassReader cr) {
         this(cr, false);
     }
 
+    /**
+     * Instantiates a new coverage modifier.
+     *
+     * @param cr
+     *            the cr
+     * @param forInnerClass
+     *            the for inner class
+     */
     private CoverageModifier(@NonNull ClassReader cr, boolean forInnerClass) {
         super(new ClassWriter(cr));
         sourceFileName = "";
         this.forInnerClass = forInnerClass;
     }
 
+    /**
+     * Instantiates a new coverage modifier.
+     *
+     * @param cr
+     *            the cr
+     * @param other
+     *            the other
+     * @param simpleClassName
+     *            the simple class name
+     */
     private CoverageModifier(@NonNull ClassReader cr, @NonNull CoverageModifier other,
             @Nullable String simpleClassName) {
         this(cr, true);
@@ -106,6 +150,16 @@ final class CoverageModifier extends WrappingClassVisitor {
         cw.visit(version, access, name, additionalInfo);
     }
 
+    /**
+     * Get kind of java type.
+     *
+     * @param typeModifiers
+     *            the type modifiers
+     * @param superName
+     *            the super name
+     *
+     * @return the string
+     */
     @NonNull
     private static String getKindOfJavaType(int typeModifiers, @NonNull String superName) {
         if ((typeModifiers & ANNOTATION) != 0) {
@@ -126,6 +180,14 @@ final class CoverageModifier extends WrappingClassVisitor {
         return "cls";
     }
 
+    /**
+     * Get source file debug name.
+     *
+     * @param additionalInfo
+     *            the additional info
+     *
+     * @return the string
+     */
     @NonNull
     private static String getSourceFileDebugName(@NonNull ClassInfo additionalInfo) {
         String sourceFileDebugName = additionalInfo.sourceFileName;
@@ -137,6 +199,12 @@ final class CoverageModifier extends WrappingClassVisitor {
         return sourceFileDebugName;
     }
 
+    /**
+     * Extract class and source file name.
+     *
+     * @param className
+     *            the class name
+     */
     private void extractClassAndSourceFileName(@NonNull String className) {
         internalClassName = className;
         int p = className.lastIndexOf('/');
@@ -150,12 +218,28 @@ final class CoverageModifier extends WrappingClassVisitor {
         }
     }
 
+    /**
+     * Register as inner class modifier if applicable.
+     *
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param nestedType
+     *            the nested type
+     */
     private void registerAsInnerClassModifierIfApplicable(int access, @NonNull String name, boolean nestedType) {
         if (!forEnumClass && (access & SUPER) != 0 && nestedType) {
             INNER_CLASS_MODIFIERS.put(name.replace('/', '.'), this);
         }
     }
 
+    /**
+     * Create file data.
+     *
+     * @param sourceFileDebugName
+     *            the source file debug name
+     */
     private void createFileData(@NonNull String sourceFileDebugName) {
         sourceFileName += sourceFileDebugName;
         fileData = CoverageData.instance().getOrAddFile(sourceFileName, kindOfTopLevelType);
@@ -185,10 +269,28 @@ final class CoverageModifier extends WrappingClassVisitor {
         }
     }
 
+    /**
+     * Is synthetic or enum class.
+     *
+     * @param access
+     *            the access
+     *
+     * @return true, if successful
+     */
     private static boolean isSyntheticOrEnumClass(int access) {
         return (access & SYNTHETIC) != 0 || access == STATIC + ENUM;
     }
 
+    /**
+     * Is nested inside class being modified.
+     *
+     * @param internalName
+     *            the internal name
+     * @param outerName
+     *            the outer name
+     *
+     * @return true, if successful
+     */
     private boolean isNestedInsideClassBeingModified(@NonNull String internalName, @Nullable String outerName) {
         String className = outerName == null ? internalName : outerName;
         int p = className.indexOf('$');

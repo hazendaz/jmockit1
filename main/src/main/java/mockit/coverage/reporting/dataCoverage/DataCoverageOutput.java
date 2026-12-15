@@ -17,26 +17,44 @@ import mockit.coverage.reporting.parsing.LineElement;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class DataCoverageOutput.
+ */
 public final class DataCoverageOutput {
+    /** The opening tag. */
     @NonNull
     private final StringBuilder openingTag;
+    /** The coverage info. */
     @NonNull
     private final PerFileDataCoverage coverageInfo;
+    /** The next field. */
     @NonNegative
     private int nextField;
+    /** The class and field names. */
     @Nullable
     private String classAndFieldNames;
+    /** The class name. */
     @Nullable
     private String className;
+    /** The field name. */
     @Nullable
     private String fieldName;
 
+    /**
+     * Instantiates a new data coverage output.
+     *
+     * @param coverageInfo
+     *            the coverage info
+     */
     public DataCoverageOutput(@NonNull PerFileDataCoverage coverageInfo) {
         openingTag = new StringBuilder(50);
         this.coverageInfo = coverageInfo;
         moveToNextField();
     }
 
+    /**
+     * Move to next field.
+     */
     private void moveToNextField() {
         if (nextField >= coverageInfo.allFields.size()) {
             classAndFieldNames = null;
@@ -53,6 +71,12 @@ public final class DataCoverageOutput {
         fieldName = classAndFieldNames.substring(p + 1);
     }
 
+    /**
+     * Write coverage info if line starts a new field declaration.
+     *
+     * @param fileParser
+     *            the file parser
+     */
     public void writeCoverageInfoIfLineStartsANewFieldDeclaration(@NonNull FileParser fileParser) {
         if (classAndFieldNames != null) {
             assert className != null;
@@ -72,6 +96,9 @@ public final class DataCoverageOutput {
         }
     }
 
+    /**
+     * Build opening tag for field wrapper.
+     */
     private void buildOpeningTagForFieldWrapper() {
         openingTag.setLength(0);
         openingTag.append("<span class='");
@@ -93,6 +120,12 @@ public final class DataCoverageOutput {
         openingTag.append("'>");
     }
 
+    /**
+     * Append access counts.
+     *
+     * @param fieldData
+     *            the field data
+     */
     private void appendAccessCounts(@NonNull FieldData fieldData) {
         openingTag.append("Reads: ").append(fieldData.getReadCount());
         openingTag.append(" Writes: ").append(fieldData.getWriteCount());

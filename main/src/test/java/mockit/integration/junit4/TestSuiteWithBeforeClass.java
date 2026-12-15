@@ -13,13 +13,31 @@ import org.junit.Ignore;
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 
+/**
+ * The Class TestSuiteWithBeforeClass.
+ */
 @Ignore
 @RunWith(Suite.class)
 @Suite.SuiteClasses({ MockDependencyTest.class, UseDependencyTest.class })
 public final class TestSuiteWithBeforeClass {
+    /**
+     * Instantiates a new test suite with before class.
+     */
+    private TestSuiteWithBeforeClass() {
+        // Do not allow 'public' instantiation.
+    }
+
+    /**
+     * Set up suite wide fakes.
+     */
     @BeforeClass
     public static void setUpSuiteWideFakes() {
         new MockUp<AnotherDependency>() {
+            /**
+             * Always true.
+             *
+             * @return true, if successful
+             */
             @Mock
             boolean alwaysTrue() {
                 return false;

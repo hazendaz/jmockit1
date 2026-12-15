@@ -23,24 +23,43 @@ import mockit.Tested;
 import mockit.asm.jvmConstants.Access;
 import mockit.internal.expectations.mocking.MockedType;
 
+/**
+ * The Class TestedClassInstantiations.
+ */
 public final class TestedClassInstantiations {
+    /** The field access mask. */
     private static final int FIELD_ACCESS_MASK = Access.SYNTHETIC + Access.STATIC;
+    /** The method access mask. */
     private static final int METHOD_ACCESS_MASK = Access.BRIDGE + Access.VARARGS + Access.NATIVE + Access.ABSTRACT
             + Access.SYNTHETIC;
 
+    /** The tested fields. */
     @NonNull
     private final List<TestedField> testedFields;
+    /** The injectable fields. */
     @NonNull
     private final List<InjectionProvider> injectableFields;
+    /** The injection state. */
     @NonNull
     final InjectionState injectionState;
 
+    /**
+     * Instantiates a new tested class instantiations.
+     */
     public TestedClassInstantiations() {
         testedFields = new LinkedList<>();
         injectableFields = new ArrayList<>();
         injectionState = new InjectionState();
     }
 
+    /**
+     * Find tested and injectable members.
+     *
+     * @param testClass
+     *            the test class
+     *
+     * @return true, if successful
+     */
     public boolean findTestedAndInjectableMembers(@NonNull Class<?> testClass) {
         findAllTestedAndInjectableMembersInTestClassHierarchy(testClass);
 
@@ -48,6 +67,12 @@ public final class TestedClassInstantiations {
                 || injectionState.interfaceResolution.canResolveInterfaces();
     }
 
+    /**
+     * Find all tested and injectable members in test class hierarchy.
+     *
+     * @param testClass
+     *            the test class
+     */
     private void findAllTestedAndInjectableMembersInTestClassHierarchy(@NonNull Class<?> testClass) {
         Class<?> superclass = testClass.getSuperclass();
 
@@ -59,6 +84,12 @@ public final class TestedClassInstantiations {
         examineMethods(testClass);
     }
 
+    /**
+     * Examine instance fields.
+     *
+     * @param testClass
+     *            the test class
+     */
     private void examineInstanceFields(@NonNull Class<?> testClass) {
         for (Field candidateField : testClass.getDeclaredFields()) {
             if ((candidateField.getModifiers() & FIELD_ACCESS_MASK) == 0) {
@@ -67,6 +98,12 @@ public final class TestedClassInstantiations {
         }
     }
 
+    /**
+     * Examine methods.
+     *
+     * @param testClass
+     *            the test class
+     */
     private void examineMethods(@NonNull Class<?> testClass) {
         for (Method candidateMethod : testClass.getDeclaredMethods()) {
             if ((candidateMethod.getModifiers() & METHOD_ACCESS_MASK) == 0) {
@@ -75,6 +112,12 @@ public final class TestedClassInstantiations {
         }
     }
 
+    /**
+     * Add as tested or injectable field if applicable.
+     *
+     * @param fieldFromTestClass
+     *            the field from test class
+     */
     private void addAsTestedOrInjectableFieldIfApplicable(@NonNull Field fieldFromTestClass) {
         for (Annotation fieldAnnotation : fieldFromTestClass.getDeclaredAnnotations()) {
             if (fieldAnnotation instanceof Injectable) {
@@ -93,6 +136,12 @@ public final class TestedClassInstantiations {
         }
     }
 
+    /**
+     * Add as tested method if applicable.
+     *
+     * @param methodFromTestClass
+     *            the method from test class
+     */
     private void addAsTestedMethodIfApplicable(@NonNull Method methodFromTestClass) {
         for (Annotation methodAnnotation : methodFromTestClass.getDeclaredAnnotations()) {
             Tested testedMetadata = getTestedAnnotationIfPresent(methodAnnotation);
@@ -104,6 +153,12 @@ public final class TestedClassInstantiations {
         }
     }
 
+    /**
+     * Add tested method if applicable.
+     *
+     * @param methodFromTestClass
+     *            the method from test class
+     */
     private void addTestedMethodIfApplicable(@NonNull Method methodFromTestClass) {
         Class<?> returnType = methodFromTestClass.getReturnType();
 
@@ -125,6 +180,12 @@ public final class TestedClassInstantiations {
         }
     }
 
+    /**
+     * Assign new instances to tested fields from base classes.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     */
     public void assignNewInstancesToTestedFieldsFromBaseClasses(@NonNull Object testClassInstance) {
         injectionState.setInjectables(testClassInstance, injectableFields);
 
@@ -137,6 +198,16 @@ public final class TestedClassInstantiations {
         }
     }
 
+    /**
+     * Assign new instances to tested fields.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param beforeSetup
+     *            the before setup
+     * @param injectableParameters
+     *            the injectable parameters
+     */
     public void assignNewInstancesToTestedFields(@NonNull Object testClassInstance, boolean beforeSetup,
             @NonNull List<? extends InjectionProvider> injectableParameters) {
         List<InjectionProvider> injectables = injectableFields;
@@ -155,6 +226,14 @@ public final class TestedClassInstantiations {
         }
     }
 
+    /**
+     * Instantiate tested object.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param testedObject
+     *            the tested object
+     */
     private void instantiateTestedObject(@NonNull Object testClassInstance, @NonNull TestedObject testedObject) {
         try {
             testedObject.instantiateWithInjectableValues(testClassInstance);
@@ -163,12 +242,21 @@ public final class TestedClassInstantiations {
         }
     }
 
+    /**
+     * Clear tested objects.
+     */
     public void clearTestedObjects() {
         injectionState.lifecycleMethods.executeTerminationMethodsIfAny();
         injectionState.clearTestedObjectsAndInstantiatedDependencies();
         resetTestedFields(false);
     }
 
+    /**
+     * Reset tested fields.
+     *
+     * @param duringTearDown
+     *            the during tear down
+     */
     private void resetTestedFields(boolean duringTearDown) {
         Object testClassInstance = injectionState.getCurrentTestClassInstance();
 
@@ -179,10 +267,18 @@ public final class TestedClassInstantiations {
         }
     }
 
+    /**
+     * Clear tested objects created during setup.
+     */
     public void clearTestedObjectsCreatedDuringSetup() {
         resetTestedFields(true);
     }
 
+    /**
+     * Gets the bean exporter.
+     *
+     * @return the bean exporter
+     */
     @NonNull
     public BeanExporter getBeanExporter() {
         return injectionState.getBeanExporter();

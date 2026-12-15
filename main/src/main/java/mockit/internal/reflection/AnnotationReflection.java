@@ -13,10 +13,26 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
+/**
+ * The Class AnnotationReflection.
+ */
 public final class AnnotationReflection {
+    /**
+     * Instantiates a new annotation reflection.
+     */
     private AnnotationReflection() {
     }
 
+    /**
+     * Read annotation attribute.
+     *
+     * @param annotationInstance
+     *            the annotation instance
+     * @param attributeName
+     *            the attribute name
+     *
+     * @return the string
+     */
     @NonNull
     public static String readAnnotationAttribute(@NonNull Object annotationInstance, @NonNull String attributeName) {
         try {
@@ -26,6 +42,16 @@ public final class AnnotationReflection {
         }
     }
 
+    /**
+     * Read annotation attribute if available.
+     *
+     * @param annotationInstance
+     *            the annotation instance
+     * @param attributeName
+     *            the attribute name
+     *
+     * @return the string
+     */
     @Nullable
     public static String readAnnotationAttributeIfAvailable(@NonNull Object annotationInstance,
             @NonNull String attributeName) {
@@ -36,6 +62,19 @@ public final class AnnotationReflection {
         }
     }
 
+    /**
+     * Read attribute.
+     *
+     * @param annotationInstance
+     *            the annotation instance
+     * @param attributeName
+     *            the attribute name
+     *
+     * @return the string
+     *
+     * @throws NoSuchMethodException
+     *             the no such method exception
+     */
     @NonNull
     private static String readAttribute(@NonNull Object annotationInstance, @NonNull String attributeName)
             throws NoSuchMethodException {

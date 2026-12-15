@@ -16,17 +16,28 @@ import java.util.Set;
 import mockit.internal.ClassIdentification;
 import mockit.internal.faking.FakeClasses;
 
+/**
+ * The Class SavePoint.
+ */
 public final class SavePoint {
+    /** The previous transformed classes. */
     @NonNull
     private final Set<ClassIdentification> previousTransformedClasses;
+    /** The previous redefined classes. */
     @NonNull
     private final Map<Class<?>, byte[]> previousRedefinedClasses;
+    /** The previous capture transformer count. */
     private final int previousCaptureTransformerCount;
+    /** The previous mocked classes. */
     @NonNull
     private final List<Class<?>> previousMockedClasses;
+    /** The previous fake classes. */
     @NonNull
     private final FakeClasses.SavePoint previousFakeClasses;
 
+    /**
+     * Instantiates a new save point.
+     */
     public SavePoint() {
         MockFixture mockFixture = TestRun.mockFixture();
         previousTransformedClasses = mockFixture.getTransformedClasses();
@@ -36,6 +47,9 @@ public final class SavePoint {
         previousFakeClasses = TestRun.getFakeClasses().new SavePoint();
     }
 
+    /**
+     * Rollback.
+     */
     public synchronized void rollback() {
         RECORD_OR_REPLAY_LOCK.lock();
 

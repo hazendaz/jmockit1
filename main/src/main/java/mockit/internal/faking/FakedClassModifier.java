@@ -55,14 +55,20 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * Any fields (static or not) in the real class remain untouched.
  */
 final class FakedClassModifier extends BaseClassModifier {
+    /** The abstract or synthetic. */
     private static final int ABSTRACT_OR_SYNTHETIC = Access.ABSTRACT + Access.SYNTHETIC;
 
+    /** The fake methods. */
     @NonNull
     private final FakeMethods fakeMethods;
+    /** The use class loading bridge for updating fake state. */
     private final boolean useClassLoadingBridgeForUpdatingFakeState;
+    /** The faked class. */
     @NonNull
     private final Class<?> fakedClass;
+    /** The fake method. */
     private FakeMethod fakeMethod;
+    /** The is constructor. */
     private boolean isConstructor;
 
     /**
@@ -95,6 +101,14 @@ final class FakedClassModifier extends BaseClassModifier {
         inferUseOfClassLoadingBridge(classLoaderOfRealClass, fake);
     }
 
+    /**
+     * Infer use of class loading bridge.
+     *
+     * @param classLoaderOfRealClass
+     *            the class loader of real class
+     * @param fake
+     *            the fake
+     */
     private void inferUseOfClassLoadingBridge(@Nullable ClassLoader classLoaderOfRealClass, @NonNull Object fake) {
         setUseClassLoadingBridge(classLoaderOfRealClass);
 
@@ -131,12 +145,34 @@ final class FakedClassModifier extends BaseClassModifier {
         return copyOriginalImplementationWithInjectedInterceptionCode();
     }
 
+    /**
+     * Has fake.
+     *
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param signature
+     *            the signature
+     *
+     * @return true, if successful
+     */
     private boolean hasFake(int access, @NonNull String name, @NonNull String desc, @Nullable String signature) {
         String fakeName = getCorrespondingFakeName(name);
         fakeMethod = fakeMethods.findMethod(access, fakeName, desc, signature);
         return fakeMethod != null;
     }
 
+    /**
+     * Get corresponding fake name.
+     *
+     * @param name
+     *            the name
+     *
+     * @return the string
+     */
     @NonNull
     private static String getCorrespondingFakeName(@NonNull String name) {
         if ("<init>".equals(name)) {
@@ -150,10 +186,18 @@ final class FakedClassModifier extends BaseClassModifier {
         return name;
     }
 
+    /**
+     * Checks if is faked superclass.
+     *
+     * @return true, if successful
+     */
     private boolean isFakedSuperclass() {
         return fakedClass != fakeMethods.getRealClass();
     }
 
+    /**
+     * Generate code for intercepted native method.
+     */
     private void generateCodeForInterceptedNativeMethod() {
         generateCallToUpdateFakeState();
         generateCallToFakeMethod();
@@ -185,6 +229,9 @@ final class FakedClassModifier extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate call to update fake state.
+     */
     private void generateCallToUpdateFakeState() {
         if (useClassLoadingBridgeForUpdatingFakeState) {
             generateCallToControlMethodThroughClassLoadingBridge();
@@ -199,6 +246,9 @@ final class FakedClassModifier extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate call to control method through class loading bridge.
+     */
     private void generateCallToControlMethodThroughClassLoadingBridge() {
         generateCodeToObtainInstanceOfClassLoadingBridge(FakeBridge.MB);
 
@@ -217,6 +267,12 @@ final class FakedClassModifier extends BaseClassModifier {
         generateCallToInvocationHandler();
     }
 
+    /**
+     * Generate conditional call for faked method.
+     *
+     * @param startOfRealImplementation
+     *            the start of real implementation
+     */
     private void generateConditionalCallForFakedMethod(@Nullable Label startOfRealImplementation) {
         if (startOfRealImplementation == null) {
             // noinspection AssignmentToMethodParameter
@@ -229,6 +285,9 @@ final class FakedClassModifier extends BaseClassModifier {
         mw.visitLabel(startOfRealImplementation);
     }
 
+    /**
+     * Generate conditional call for faked constructor.
+     */
     private void generateConditionalCallForFakedConstructor() {
         generateCallToFakeMethod();
 
@@ -301,6 +360,8 @@ final class FakedClassModifier extends BaseClassModifier {
     /**
      * Returns {@code true} when the direct superclass of the faked class declares a no-argument constructor. The result
      * determines whether an early fake check can be inserted for {@code this()}-delegation constructors.
+     *
+     * @return true, if successful
      */
     private boolean superClassHasNoArgConstructor() {
         Class<?> superClass = fakedClass.getSuperclass();
@@ -346,6 +407,9 @@ final class FakedClassModifier extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate call to fake method.
+     */
     private void generateCallToFakeMethod() {
         if (shouldUseClassLoadingBridge()) {
             generateCallToFakeMethodThroughClassLoadingBridge();
@@ -354,10 +418,18 @@ final class FakedClassModifier extends BaseClassModifier {
         }
     }
 
+    /**
+     * Should use class loading bridge.
+     *
+     * @return true, if successful
+     */
     private boolean shouldUseClassLoadingBridge() {
         return useClassLoadingBridge || !fakeMethod.isPublic();
     }
 
+    /**
+     * Generate call to fake method through class loading bridge.
+     */
     private void generateCallToFakeMethodThroughClassLoadingBridge() {
         generateCodeToObtainInstanceOfClassLoadingBridge(FakeMethodBridge.MB);
 
@@ -395,6 +467,9 @@ final class FakedClassModifier extends BaseClassModifier {
         generateCallToInvocationHandler();
     }
 
+    /**
+     * Generate direct call to fake method.
+     */
     private void generateDirectCallToFakeMethod() {
         String fakeClassDesc = fakeMethods.getFakeClassInternalName();
         int invokeOpcode;
@@ -415,6 +490,12 @@ final class FakedClassModifier extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate code to obtain fake instance.
+     *
+     * @param fakeClassDesc
+     *            the fake class desc
+     */
     private void generateCodeToObtainFakeInstance(@NonNull String fakeClassDesc) {
         mw.visitLdcInsn(fakeClassDesc);
         generateCodeToPassThisOrNullIfStaticMethod();
@@ -423,6 +504,11 @@ final class FakedClassModifier extends BaseClassModifier {
         mw.visitTypeInsn(CHECKCAST, fakeClassDesc);
     }
 
+    /**
+     * Generate arguments for fake method invocation.
+     *
+     * @return true, if successful
+     */
     private boolean generateArgumentsForFakeMethodInvocation() {
         String fakedDesc = fakeMethod.hasInvocationParameterOnly() ? methodDesc
                 : fakeMethod.fakeDescWithoutInvocationParameter;
@@ -447,6 +533,14 @@ final class FakedClassModifier extends BaseClassModifier {
         return canProceedIntoConstructor;
     }
 
+    /**
+     * Generate call to create new fake invocation.
+     *
+     * @param argTypes
+     *            the arg types
+     * @param initialParameterIndex
+     *            the initial parameter index
+     */
     private void generateCallToCreateNewFakeInvocation(@NonNull JavaType[] argTypes,
             @NonNegative int initialParameterIndex) {
         generateCodeToPassThisOrNullIfStaticMethod();
@@ -472,6 +566,14 @@ final class FakedClassModifier extends BaseClassModifier {
                 false);
     }
 
+    /**
+     * Pass arguments for fake method call.
+     *
+     * @param argTypes
+     *            the arg types
+     * @param varIndex
+     *            the var index
+     */
     private void passArgumentsForFakeMethodCall(@NonNull JavaType[] argTypes, @NonNegative int varIndex) {
         boolean forGenericMethod = fakeMethod.isForGenericMethod();
 
@@ -488,6 +590,9 @@ final class FakedClassModifier extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate method return.
+     */
     private void generateMethodReturn() {
         if (shouldUseClassLoadingBridge() || fakeMethod.isAdvice) {
             generateReturnWithObjectAtTopOfTheStack(methodDesc);

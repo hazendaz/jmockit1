@@ -16,28 +16,64 @@ import java.util.Set;
 
 import mockit.asm.classes.ClassReader;
 
+/**
+ * The Class ClassModification.
+ */
 public final class ClassModification {
+    /** The modified classes. */
     @NonNull
     private final Set<String> modifiedClasses;
+    /** The protection domains with unique locations. */
     @NonNull
     final List<ProtectionDomain> protectionDomainsWithUniqueLocations;
+    /** The class selection. */
     @NonNull
     private final ClassSelection classSelection;
 
+    /**
+     * Instantiates a new class modification.
+     */
     public ClassModification() {
         modifiedClasses = new HashSet<>();
         protectionDomainsWithUniqueLocations = new ArrayList<>();
         classSelection = new ClassSelection();
     }
 
+    /**
+     * Should consider classes not loaded.
+     *
+     * @return true, if successful
+     */
     public boolean shouldConsiderClassesNotLoaded() {
         return !classSelection.loadedOnly;
     }
 
+    /**
+     * Is to be considered for coverage.
+     *
+     * @param className
+     *            the class name
+     * @param protectionDomain
+     *            the protection domain
+     *
+     * @return true, if successful
+     */
     boolean isToBeConsideredForCoverage(@NonNull String className, @NonNull ProtectionDomain protectionDomain) {
         return !modifiedClasses.contains(className) && classSelection.isSelected(className, protectionDomain);
     }
 
+    /**
+     * Modify class.
+     *
+     * @param className
+     *            the class name
+     * @param protectionDomain
+     *            the protection domain
+     * @param originalClassfile
+     *            the original classfile
+     *
+     * @return the byte[]
+     */
     @Nullable
     public byte[] modifyClass(@NonNull String className, @NonNull ProtectionDomain protectionDomain,
             @NonNull byte[] originalClassfile) {
@@ -56,6 +92,16 @@ public final class ClassModification {
         return null;
     }
 
+    /**
+     * Modify class for coverage.
+     *
+     * @param className
+     *            the class name
+     * @param classBytecode
+     *            the class bytecode
+     *
+     * @return the byte[]
+     */
     @NonNull
     private static byte[] modifyClassForCoverage(@NonNull String className, @NonNull byte[] classBytecode) {
         byte[] modifiedBytecode = CoverageModifier.recoverModifiedByteCodeIfAvailable(className);
@@ -70,6 +116,14 @@ public final class ClassModification {
         return modifier.toByteArray();
     }
 
+    /**
+     * Register modified class.
+     *
+     * @param className
+     *            the class name
+     * @param pd
+     *            the pd
+     */
     private void registerModifiedClass(@NonNull String className, @NonNull ProtectionDomain pd) {
         modifiedClasses.add(className);
 
@@ -78,6 +132,12 @@ public final class ClassModification {
         }
     }
 
+    /**
+     * Add protection domain if has unique new path.
+     *
+     * @param newPD
+     *            the new pd
+     */
     private void addProtectionDomainIfHasUniqueNewPath(@NonNull ProtectionDomain newPD) {
         String newPath = newPD.getCodeSource().getLocation().getPath();
 

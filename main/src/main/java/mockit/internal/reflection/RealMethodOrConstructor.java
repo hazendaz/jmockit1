@@ -15,15 +15,41 @@ import java.lang.reflect.Method;
 import mockit.internal.util.ClassLoad;
 import mockit.internal.util.TypeDescriptor;
 
+/**
+ * The Class RealMethodOrConstructor.
+ */
 public final class RealMethodOrConstructor {
+    /** The member. */
     @NonNull
     public final Member member;
 
+    /**
+     * Instantiates a new real method or constructor.
+     *
+     * @param className
+     *            the class name
+     * @param memberNameAndDesc
+     *            the member name and desc
+     *
+     * @throws NoSuchMethodException
+     *             the no such method exception
+     */
     public RealMethodOrConstructor(@NonNull String className, @NonNull String memberNameAndDesc)
             throws NoSuchMethodException {
         this(ClassLoad.loadFromLoader(RealMethodOrConstructor.class.getClassLoader(), className), memberNameAndDesc);
     }
 
+    /**
+     * Instantiates a new real method or constructor.
+     *
+     * @param realClass
+     *            the real class
+     * @param memberNameAndDesc
+     *            the member name and desc
+     *
+     * @throws NoSuchMethodException
+     *             the no such method exception
+     */
     public RealMethodOrConstructor(@NonNull Class<?> realClass, @NonNull String memberNameAndDesc)
             throws NoSuchMethodException {
         int p = memberNameAndDesc.indexOf('(');
@@ -37,6 +63,19 @@ public final class RealMethodOrConstructor {
         }
     }
 
+    /**
+     * Instantiates a new real method or constructor.
+     *
+     * @param realClass
+     *            the real class
+     * @param memberName
+     *            the member name
+     * @param memberDesc
+     *            the member desc
+     *
+     * @throws NoSuchMethodException
+     *             the no such method exception
+     */
     public RealMethodOrConstructor(@NonNull Class<?> realClass, @NonNull String memberName, @NonNull String memberDesc)
             throws NoSuchMethodException {
         if (memberName.charAt(0) == '<') {
@@ -46,12 +85,37 @@ public final class RealMethodOrConstructor {
         }
     }
 
+    /**
+     * Find constructor.
+     *
+     * @param realClass
+     *            the real class
+     * @param constructorDesc
+     *            the constructor desc
+     *
+     * @return the constructor
+     */
     @NonNull
     private static Constructor<?> findConstructor(@NonNull Class<?> realClass, @NonNull String constructorDesc) {
         Class<?>[] parameterTypes = TypeDescriptor.getParameterTypes(constructorDesc);
         return ConstructorReflection.findSpecifiedConstructor(realClass, parameterTypes);
     }
 
+    /**
+     * Find method.
+     *
+     * @param realClass
+     *            the real class
+     * @param methodName
+     *            the method name
+     * @param methodDesc
+     *            the method desc
+     *
+     * @return the method
+     *
+     * @throws NoSuchMethodException
+     *             the no such method exception
+     */
     @NonNull
     private static Method findMethod(@NonNull Class<?> realClass, @NonNull String methodName,
             @NonNull String methodDesc) throws NoSuchMethodException {
@@ -84,6 +148,18 @@ public final class RealMethodOrConstructor {
         }
     }
 
+    /**
+     * Find interface method.
+     *
+     * @param aType
+     *            the a type
+     * @param methodName
+     *            the method name
+     * @param parameterTypes
+     *            the parameter types
+     *
+     * @return the method
+     */
     @Nullable
     private static Method findInterfaceMethod(@NonNull Class<?> aType, @NonNull String methodName,
             @NonNull Class<?>[] parameterTypes) {
@@ -97,6 +173,14 @@ public final class RealMethodOrConstructor {
         return null;
     }
 
+    /**
+     * Gets the member.
+     *
+     * @param <M>
+     *            the m
+     *
+     * @return the member
+     */
     @NonNull
     public <M extends Member> M getMember() {
         // noinspection unchecked

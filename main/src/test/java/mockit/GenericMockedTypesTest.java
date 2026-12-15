@@ -35,6 +35,12 @@ class GenericMockedTypesTest {
     Callable<Integer> mock2;
 
     /**
+     * Instantiates a new generic mocked types test.
+     */
+    GenericMockedTypesTest() {
+    }
+
+    /**
      * Mock generic interfaces.
      *
      * @param mock1
@@ -92,6 +98,12 @@ class GenericMockedTypesTest {
         assertEquals("mocked", mock.put(123, "test"));
     }
 
+    /**
+     * Mock raw map interface.
+     *
+     * @param rawMap
+     *            the raw map
+     */
     @Test
     public void mockRawMapInterface(@SuppressWarnings("rawtypes") @Mocked final Map rawMap) {
         new Expectations() {
@@ -214,7 +226,14 @@ class GenericMockedTypesTest {
      */
     static class Item implements Serializable {
 
+        /** The serial version uid. */
         private static final long serialVersionUID = 1L;
+
+        /**
+         * Instantiates a new item.
+         */
+        Item() {
+        }
     }
 
     /**
@@ -224,6 +243,12 @@ class GenericMockedTypesTest {
      *            the generic type
      */
     static class GenericContainer<T extends Serializable> {
+        /**
+         * Instantiates a new generic container.
+         */
+        GenericContainer() {
+        }
+
         /**
          * Gets the item.
          *
@@ -251,6 +276,12 @@ class GenericMockedTypesTest {
      * The Class Factory1.
      */
     static class Factory1 {
+        /**
+         * Instantiates a new factory1.
+         */
+        Factory1() {
+        }
+
         /**
          * Gets the container.
          *
@@ -282,12 +313,24 @@ class GenericMockedTypesTest {
      * The Class ConcreteContainer.
      */
     static class ConcreteContainer extends GenericContainer<Item> {
+
+        /**
+         * Instantiates a new concrete container.
+         */
+        ConcreteContainer() {
+        }
     }
 
     /**
      * The Class Factory2.
      */
     static class Factory2 {
+        /**
+         * Instantiates a new factory2.
+         */
+        Factory2() {
+        }
+
         /**
          * Gets the container.
          *
@@ -317,6 +360,12 @@ class GenericMockedTypesTest {
      */
     static class Collaborator {
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Do something.
          *
          * @return the runnable
@@ -330,6 +379,12 @@ class GenericMockedTypesTest {
      * The Class Collaborator2.
      */
     static class Collaborator2 {
+
+        /**
+         * Instantiates a new collaborator2.
+         */
+        Collaborator2() {
+        }
     }
 
     /**
@@ -409,6 +464,12 @@ class GenericMockedTypesTest {
      * The Class Abc.
      */
     static class Abc {
+
+        /**
+         * Instantiates a new abc.
+         */
+        Abc() {
+        }
     }
 
     /**
@@ -418,6 +479,12 @@ class GenericMockedTypesTest {
      *            the generic type
      */
     static class GenericBase<T> {
+        /**
+         * Instantiates a new generic base.
+         */
+        GenericBase() {
+        }
+
         /**
          * Do something.
          *
@@ -435,6 +502,12 @@ class GenericMockedTypesTest {
      *            the generic type
      */
     static class GenericSubclass<T> extends GenericBase<T> {
+        /**
+         * Instantiates a new generic subclass.
+         */
+        GenericSubclass() {
+        }
+
         /**
          * Gets the abc.
          *
@@ -514,6 +587,12 @@ class GenericMockedTypesTest {
      * The Class DerivedClass.
      */
     static final class DerivedClass extends GenericBase<Number[]> {
+
+        /**
+         * Instantiates a new derived class.
+         */
+        DerivedClass() {
+        }
     }
 
     /**
@@ -664,6 +743,12 @@ class GenericMockedTypesTest {
          */
         public abstract class Inner {
             /**
+             * Instantiates a new inner.
+             */
+            public Inner() {
+            }
+
+            /**
              * Gets the some value.
              *
              * @return the some value
@@ -675,6 +760,18 @@ class GenericMockedTypesTest {
          * The Class SubInner.
          */
         public abstract class SubInner extends Inner {
+
+            /**
+             * Instantiates a new sub inner.
+             */
+            public SubInner() {
+            }
+        }
+
+        /**
+         * Instantiates a new outer.
+         */
+        public Outer() {
         }
     }
 
@@ -706,12 +803,24 @@ class GenericMockedTypesTest {
      * The Class T1.
      */
     static class T1 {
+
+        /**
+         * Instantiates a new t1.
+         */
+        T1() {
+        }
     }
 
     /**
      * The Class T2.
      */
     static class T2 {
+
+        /**
+         * Instantiates a new t2.
+         */
+        T2() {
+        }
     }
 
     /**
@@ -733,6 +842,12 @@ class GenericMockedTypesTest {
      * The Class AClass.
      */
     static class AClass {
+
+        /**
+         * Instantiates a new a class.
+         */
+        AClass() {
+        }
 
         /**
          * Generic method.

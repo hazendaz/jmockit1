@@ -16,14 +16,30 @@ import mockit.coverage.testRedundancy.TestCoverage;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class TestRun.
+ */
 @SuppressWarnings("unused")
 public final class TestRun {
+    /** The lock. */
     private static final ReentrantLock LOCK = new ReentrantLock();
+    /** The terminated. */
     private static boolean terminated;
 
+    /**
+     * Instantiates a new test run.
+     */
     private TestRun() {
     }
 
+    /**
+     * Line executed.
+     *
+     * @param fileIndex
+     *            the file index
+     * @param line
+     *            the line
+     */
     public static void lineExecuted(@NonNegative int fileIndex, @NonNegative int line) {
         if (terminated) {
             return;
@@ -46,6 +62,12 @@ public final class TestRun {
         }
     }
 
+    /**
+     * Record new line or segment as covered if applicable.
+     *
+     * @param previousExecutionCount
+     *            the previous execution count
+     */
     private static void recordNewLineOrSegmentAsCoveredIfApplicable(@NonNegative int previousExecutionCount) {
         TestCoverage testCoverage = TestCoverage.INSTANCE;
 
@@ -54,6 +76,16 @@ public final class TestRun {
         }
     }
 
+    /**
+     * Branch executed.
+     *
+     * @param fileIndex
+     *            the file index
+     * @param line
+     *            the line
+     * @param branchIndex
+     *            the branch index
+     */
     public static void branchExecuted(@NonNegative int fileIndex, @NonNegative int line, @NonNegative int branchIndex) {
         if (terminated) {
             return;
@@ -79,6 +111,14 @@ public final class TestRun {
         }
     }
 
+    /**
+     * Field assigned.
+     *
+     * @param file
+     *            the file
+     * @param classAndFieldNames
+     *            the class and field names
+     */
     public static void fieldAssigned(@NonNull String file, @NonNull String classAndFieldNames) {
         if (terminated) {
             return;
@@ -94,6 +134,14 @@ public final class TestRun {
         }
     }
 
+    /**
+     * Field read.
+     *
+     * @param file
+     *            the file
+     * @param classAndFieldNames
+     *            the class and field names
+     */
     public static void fieldRead(@NonNull String file, @NonNull String classAndFieldNames) {
         if (terminated) {
             return;
@@ -109,6 +157,16 @@ public final class TestRun {
         }
     }
 
+    /**
+     * Field assigned.
+     *
+     * @param instance
+     *            the instance
+     * @param file
+     *            the file
+     * @param classAndFieldNames
+     *            the class and field names
+     */
     public static void fieldAssigned(@NonNull Object instance, @NonNull String file,
             @NonNull String classAndFieldNames) {
         if (terminated) {
@@ -125,6 +183,16 @@ public final class TestRun {
         }
     }
 
+    /**
+     * Field read.
+     *
+     * @param instance
+     *            the instance
+     * @param file
+     *            the file
+     * @param classAndFieldNames
+     *            the class and field names
+     */
     public static void fieldRead(@NonNull Object instance, @NonNull String file, @NonNull String classAndFieldNames) {
         if (terminated) {
             return;
@@ -140,10 +208,18 @@ public final class TestRun {
         }
     }
 
+    /**
+     * Terminate.
+     */
     static void terminate() {
         terminated = true;
     }
 
+    /**
+     * Checks if is terminated.
+     *
+     * @return true, if successful
+     */
     public static boolean isTerminated() {
         return terminated;
     }

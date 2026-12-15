@@ -16,15 +16,30 @@ import mockit.coverage.modification.ClassModification;
 import mockit.coverage.modification.ClassesNotLoaded;
 import mockit.internal.startup.Startup;
 
+/**
+ * The Class CodeCoverage.
+ */
 public final class CodeCoverage implements ClassFileTransformer {
+    /** The class modification. */
     @NonNull
     private final ClassModification classModification;
 
+    /**
+     * Main.
+     *
+     * @param args
+     *            the args
+     */
     public static void main(@NonNull String[] args) {
         OutputFileGenerator generator = createOutputFileGenerator();
         generator.generateAggregateReportFromInputFiles(args);
     }
 
+    /**
+     * Create output file generator.
+     *
+     * @return the output file generator
+     */
     @NonNull
     private static OutputFileGenerator createOutputFileGenerator() {
         OutputFileGenerator generator = new OutputFileGenerator();
@@ -32,6 +47,11 @@ public final class CodeCoverage implements ClassFileTransformer {
         return generator;
     }
 
+    /**
+     * Active.
+     *
+     * @return true, if successful
+     */
     public static boolean active() {
         String coverageOutput = Configuration.getProperty("output");
         String coverageClasses = Configuration.getProperty("classes");
@@ -39,6 +59,9 @@ public final class CodeCoverage implements ClassFileTransformer {
                 && !"none".equals(coverageClasses);
     }
 
+    /**
+     * Instantiates a new code coverage.
+     */
     public CodeCoverage() {
         classModification = new ClassModification();
         final OutputFileGenerator outputGenerator = createOutputFileGenerator();

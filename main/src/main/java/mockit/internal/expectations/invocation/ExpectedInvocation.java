@@ -27,23 +27,47 @@ import mockit.internal.util.StackTrace;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class ExpectedInvocation.
+ */
 @SuppressWarnings("OverlyComplexClass")
 public final class ExpectedInvocation {
+    /** The undefined default return. */
     @NonNull
     private static final Object UNDEFINED_DEFAULT_RETURN = new Object();
 
+    /** The instance. */
     @Nullable
     public final Object instance;
+    /** The replacement instance. */
     @Nullable
     public Object replacementInstance;
+    /** The match instance. */
     public boolean matchInstance;
+    /** The arguments. */
     @NonNull
     public final InvocationArguments arguments;
+    /** The invocation cause. */
     @Nullable
     private final ExpectationError invocationCause;
+    /** The default return value. */
     @Nullable
     Object defaultReturnValue;
 
+    /**
+     * Instantiates a new expected invocation.
+     *
+     * @param mock
+     *            the mock
+     * @param mockedClassDesc
+     *            the mocked class desc
+     * @param mockNameAndDesc
+     *            the mock name and desc
+     * @param genericSignature
+     *            the generic signature
+     * @param args
+     *            the args
+     */
     public ExpectedInvocation(@Nullable Object mock, @NonNull String mockedClassDesc, @NonNull String mockNameAndDesc,
             @Nullable String genericSignature, @NonNull Object[] args) {
         instance = mock;
@@ -52,6 +76,24 @@ public final class ExpectedInvocation {
         defaultReturnValue = determineDefaultReturnValueFromMethodSignature();
     }
 
+    /**
+     * Instantiates a new expected invocation.
+     *
+     * @param mock
+     *            the mock
+     * @param access
+     *            the access
+     * @param mockedClassDesc
+     *            the mocked class desc
+     * @param mockNameAndDesc
+     *            the mock name and desc
+     * @param matchInstance
+     *            the match instance
+     * @param genericSignature
+     *            the generic signature
+     * @param args
+     *            the args
+     */
     public ExpectedInvocation(@Nullable Object mock, int access, @NonNull String mockedClassDesc,
             @NonNull String mockNameAndDesc, boolean matchInstance, @Nullable String genericSignature,
             @NonNull Object[] args) {
@@ -62,11 +104,21 @@ public final class ExpectedInvocation {
         defaultReturnValue = determineDefaultReturnValueFromMethodSignature();
     }
 
+    /**
+     * Gets the invocation cause.
+     *
+     * @return the invocation cause
+     */
     @Nullable
     public AssertionError getInvocationCause() {
         return invocationCause;
     }
 
+    /**
+     * Determine default return value from method signature.
+     *
+     * @return the object
+     */
     @NonNull
     private Object determineDefaultReturnValueFromMethodSignature() {
         if (instance != null) {
@@ -83,30 +135,60 @@ public final class ExpectedInvocation {
     // Simple getters
     // //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Gets the class desc.
+     *
+     * @return the class desc
+     */
     @NonNull
     public String getClassDesc() {
         return arguments.classDesc;
     }
 
+    /**
+     * Gets the class name.
+     *
+     * @return the class name
+     */
     @NonNull
     public String getClassName() {
         return arguments.getClassName();
     }
 
+    /**
+     * Gets the method name and description.
+     *
+     * @return the method name and description
+     */
     @NonNull
     public String getMethodNameAndDescription() {
         return arguments.methodNameAndDesc;
     }
 
+    /**
+     * Gets the argument values.
+     *
+     * @return the argument values
+     */
     @NonNull
     public Object[] getArgumentValues() {
         return arguments.getValues();
     }
 
+    /**
+     * Checks if is constructor.
+     *
+     * @return true, if successful
+     */
     public boolean isConstructor() {
         return arguments.isForConstructor();
     }
 
+    /**
+     * Gets the signature with resolved return type.
+     *
+     * @return the signature with resolved return type
+     */
     @NonNull
     public String getSignatureWithResolvedReturnType() {
         String signature = arguments.genericSignature;
@@ -131,11 +213,33 @@ public final class ExpectedInvocation {
     // Matching based on instance or mocked type
     // ///////////////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Is match.
+     *
+     * @param mock
+     *            the mock
+     * @param invokedClassDesc
+     *            the invoked class desc
+     * @param invokedMethod
+     *            the invoked method
+     *
+     * @return true, if successful
+     */
     public boolean isMatch(@Nullable Object mock, @NonNull String invokedClassDesc, @NonNull String invokedMethod) {
         return (invokedClassDesc.equals(getClassDesc()) || mock != null && TestRun.mockFixture().isCaptured(mock))
                 && (isMatchingGenericMethod(mock, invokedMethod) || isMatchingMethod(invokedMethod));
     }
 
+    /**
+     * Is matching generic method.
+     *
+     * @param mock
+     *            the mock
+     * @param invokedMethod
+     *            the invoked method
+     *
+     * @return true, if successful
+     */
     private boolean isMatchingGenericMethod(@Nullable Object mock, @NonNull String invokedMethod) {
         if (mock != null && instance != null) {
             String genericSignature = arguments.genericSignature;
@@ -154,6 +258,14 @@ public final class ExpectedInvocation {
         return false;
     }
 
+    /**
+     * Is matching method.
+     *
+     * @param invokedMethod
+     *            the invoked method
+     *
+     * @return true, if successful
+     */
     private boolean isMatchingMethod(@NonNull String invokedMethod) {
         int returnTypeStartPos = getReturnTypePosition(invokedMethod);
 
@@ -170,6 +282,14 @@ public final class ExpectedInvocation {
         return isReturnTypeOfRecordedMethodAssignableToReturnTypeOfInvokedMethod(invokedMethod, returnTypeStartPos);
     }
 
+    /**
+     * Is matching method name.
+     *
+     * @param invokedMethod
+     *            the invoked method
+     *
+     * @return true, if successful
+     */
     private boolean isMatchingMethodName(@NonNull String invokedMethod) {
         int methodNameEndPos = invokedMethod.indexOf('(');
         String methodName = invokedMethod.substring(0, methodNameEndPos + 1);
@@ -177,6 +297,14 @@ public final class ExpectedInvocation {
     }
 
     // Returns -1 if the method names or parameters are different.
+    /**
+     * Get return type position.
+     *
+     * @param invokedMethod
+     *            the invoked method
+     *
+     * @return the int
+     */
     private int getReturnTypePosition(@NonNull String invokedMethod) {
         String recordedMethod = getMethodNameAndDescription();
         int i = 0;
@@ -196,6 +324,16 @@ public final class ExpectedInvocation {
         }
     }
 
+    /**
+     * Have same return types.
+     *
+     * @param invokedMethod
+     *            the invoked method
+     * @param returnTypeStartPos
+     *            the return type start pos
+     *
+     * @return true, if successful
+     */
     private boolean haveSameReturnTypes(@NonNull String invokedMethod, @NonNegative int returnTypeStartPos) {
         String recordedMethod = getMethodNameAndDescription();
         int n = invokedMethod.length();
@@ -221,6 +359,16 @@ public final class ExpectedInvocation {
         }
     }
 
+    /**
+     * Is return type of recorded method assignable to return type of invoked method.
+     *
+     * @param invokedMethod
+     *            the invoked method
+     * @param returnTypeStartPos
+     *            the return type start pos
+     *
+     * @return true, if successful
+     */
     private boolean isReturnTypeOfRecordedMethodAssignableToReturnTypeOfInvokedMethod(@NonNull String invokedMethod,
             @NonNegative int returnTypeStartPos) {
         String recordedMethod = getMethodNameAndDescription();
@@ -230,16 +378,48 @@ public final class ExpectedInvocation {
         return getClassForType(invokedRT).isAssignableFrom(getClassForType(recordedRT));
     }
 
+    /**
+     * Is match.
+     *
+     * @param other
+     *            the other
+     *
+     * @return true, if successful
+     */
     public boolean isMatch(@NonNull ExpectedInvocation other) {
         return isMatch(other.instance, other.getClassDesc(), other.getMethodNameAndDescription(), null);
     }
 
+    /**
+     * Is match.
+     *
+     * @param replayInstance
+     *            the replay instance
+     * @param invokedClassDesc
+     *            the invoked class desc
+     * @param invokedMethod
+     *            the invoked method
+     * @param replacementMap
+     *            the replacement map
+     *
+     * @return true, if successful
+     */
     public boolean isMatch(@Nullable Object replayInstance, @NonNull String invokedClassDesc,
             @NonNull String invokedMethod, @Nullable Map<Object, Object> replacementMap) {
         return isMatch(replayInstance, invokedClassDesc, invokedMethod) && (arguments.isForConstructor()
                 || !matchInstance || isEquivalentInstance(replayInstance, replacementMap));
     }
 
+    /**
+     * Is equivalent instance.
+     *
+     * @param mockedInstance
+     *            the mocked instance
+     * @param replacementMap
+     *            the replacement map
+     *
+     * @return true, if successful
+     */
     private boolean isEquivalentInstance(@Nullable Object mockedInstance,
             @Nullable Map<Object, Object> replacementMap) {
         return mockedInstance == instance || mockedInstance != null && instance != null && replacementMap != null
@@ -249,12 +429,27 @@ public final class ExpectedInvocation {
     // Creation of Error instances for invocation mismatch reporting
     // ///////////////////////////////////////////////////////////////////////
 
+    /**
+     * Error for unexpected invocation.
+     *
+     * @return the unexpected invocation
+     */
     @NonNull
     public UnexpectedInvocation errorForUnexpectedInvocation() {
         String initialMessage = "Unexpected invocation of " + this;
         return newUnexpectedInvocationWithCause("Unexpected invocation", initialMessage);
     }
 
+    /**
+     * New unexpected invocation with cause.
+     *
+     * @param titleForCause
+     *            the title for cause
+     * @param initialMessage
+     *            the initial message
+     *
+     * @return the unexpected invocation
+     */
     @NonNull
     private UnexpectedInvocation newUnexpectedInvocationWithCause(@NonNull String titleForCause,
             @NonNull String initialMessage) {
@@ -263,12 +458,28 @@ public final class ExpectedInvocation {
         return error;
     }
 
+    /**
+     * Set error as invocation cause.
+     *
+     * @param titleForCause
+     *            the title for cause
+     * @param error
+     *            the error
+     */
     private void setErrorAsInvocationCause(@NonNull String titleForCause, @NonNull Throwable error) {
         if (invocationCause != null) {
             invocationCause.defineCause(titleForCause, error);
         }
     }
 
+    /**
+     * Error for missing invocation.
+     *
+     * @param nonMatchingInvocations
+     *            the non matching invocations
+     *
+     * @return the missing invocation
+     */
     @NonNull
     public MissingInvocation errorForMissingInvocation(@NonNull List<ExpectedInvocation> nonMatchingInvocations) {
         StringBuilder errorMessage = new StringBuilder(200);
@@ -278,6 +489,16 @@ public final class ExpectedInvocation {
         return newMissingInvocationWithCause("Missing invocation", errorMessage.toString());
     }
 
+    /**
+     * Error for missing invocations.
+     *
+     * @param missingInvocations
+     *            the missing invocations
+     * @param nonMatchingInvocations
+     *            the non matching invocations
+     *
+     * @return the missing invocation
+     */
     @NonNull
     public MissingInvocation errorForMissingInvocations(@NonNegative int missingInvocations,
             @NonNull List<ExpectedInvocation> nonMatchingInvocations) {
@@ -289,6 +510,14 @@ public final class ExpectedInvocation {
         return newMissingInvocationWithCause("Missing invocations", errorMessage.toString());
     }
 
+    /**
+     * Append non matching invocations.
+     *
+     * @param errorMessage
+     *            the error message
+     * @param nonMatchingInvocations
+     *            the non matching invocations
+     */
     private void appendNonMatchingInvocations(@NonNull StringBuilder errorMessage,
             @NonNull List<ExpectedInvocation> nonMatchingInvocations) {
         if (!nonMatchingInvocations.isEmpty()) {
@@ -304,6 +533,16 @@ public final class ExpectedInvocation {
         }
     }
 
+    /**
+     * New missing invocation with cause.
+     *
+     * @param titleForCause
+     *            the title for cause
+     * @param initialMessage
+     *            the initial message
+     *
+     * @return the missing invocation
+     */
     @NonNull
     private MissingInvocation newMissingInvocationWithCause(@NonNull String titleForCause,
             @NonNull String initialMessage) {
@@ -312,17 +551,43 @@ public final class ExpectedInvocation {
         return error;
     }
 
+    /**
+     * Invocations to.
+     *
+     * @param invocations
+     *            the invocations
+     *
+     * @return the string
+     */
     @NonNull
     private static String invocationsTo(@NonNegative int invocations) {
         return invocations == 1 ? " invocation to:\n" : " invocations to:\n";
     }
 
+    /**
+     * Error for unexpected invocation.
+     *
+     * @param replayArgs
+     *            the replay args
+     *
+     * @return the unexpected invocation
+     */
     @NonNull
     public UnexpectedInvocation errorForUnexpectedInvocation(@NonNull Object[] replayArgs) {
         String message = "Unexpected invocation to:\n" + toString(replayArgs);
         return newUnexpectedInvocationWithCause("Unexpected invocation", message);
     }
 
+    /**
+     * Error for unexpected invocations.
+     *
+     * @param replayArgs
+     *            the replay args
+     * @param numUnexpected
+     *            the num unexpected
+     *
+     * @return the unexpected invocation
+     */
     @NonNull
     public UnexpectedInvocation errorForUnexpectedInvocations(@NonNull Object[] replayArgs, int numUnexpected) {
         String message = numUnexpected + " unexpected" + invocationsTo(numUnexpected) + toString(replayArgs);
@@ -336,6 +601,14 @@ public final class ExpectedInvocation {
         return toString((Object) null);
     }
 
+    /**
+     * To string.
+     *
+     * @param otherInstance
+     *            the other instance
+     *
+     * @return the string
+     */
     @NonNull
     public String toString(@Nullable Object otherInstance) {
         StringBuilder desc = new StringBuilder().append(arguments.toString());
@@ -347,6 +620,14 @@ public final class ExpectedInvocation {
         return desc.toString();
     }
 
+    /**
+     * To string.
+     *
+     * @param actualInvocationArguments
+     *            the actual invocation arguments
+     *
+     * @return the string
+     */
     @NonNull
     String toString(@NonNull Object[] actualInvocationArguments) {
         Object[] invocationArgs = arguments.getValues();
@@ -359,6 +640,12 @@ public final class ExpectedInvocation {
         return description;
     }
 
+    /**
+     * Print cause.
+     *
+     * @param errorMessage
+     *            the error message
+     */
     private void printCause(@NonNull Appendable errorMessage) {
         if (invocationCause != null) {
             try {
@@ -375,6 +662,11 @@ public final class ExpectedInvocation {
     // Default result
     // //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Gets the default value for return type.
+     *
+     * @return the default value for return type
+     */
     @Nullable
     public Object getDefaultValueForReturnType() {
         if (defaultReturnValue == UNDEFINED_DEFAULT_RETURN) {
@@ -411,6 +703,11 @@ public final class ExpectedInvocation {
         return defaultReturnValue;
     }
 
+    /**
+     * Gets the return type as resolved from class argument.
+     *
+     * @return the return type as resolved from class argument
+     */
     @Nullable
     private Class<?> getReturnTypeAsResolvedFromClassArgument() {
         String genericSignature = arguments.genericSignature;
@@ -431,6 +728,12 @@ public final class ExpectedInvocation {
         return null;
     }
 
+    /**
+     * Copy default return value.
+     *
+     * @param other
+     *            the other
+     */
     public void copyDefaultReturnValue(@NonNull ExpectedInvocation other) {
         defaultReturnValue = other.defaultReturnValue;
     }

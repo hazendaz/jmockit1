@@ -31,10 +31,24 @@ final class LineNumberTableWriter extends AttributeWriter {
     @Nullable
     private ByteVector lineNumbers;
 
+    /**
+     * Instantiates a new line number table writer.
+     *
+     * @param cp
+     *            the cp
+     */
     LineNumberTableWriter(@NonNull ConstantPoolGeneration cp) {
         super(cp);
     }
 
+    /**
+     * Add line number.
+     *
+     * @param line
+     *            the line
+     * @param start
+     *            the start
+     */
     void addLineNumber(@NonNegative int line, @NonNull Label start) {
         if (lineNumbers == null) {
             setAttribute("LineNumberTable");
@@ -46,6 +60,11 @@ final class LineNumberTableWriter extends AttributeWriter {
         lineNumbers.putShort(line);
     }
 
+    /**
+     * Has line numbers.
+     *
+     * @return true, if successful
+     */
     boolean hasLineNumbers() {
         return lineNumbers != null;
     }

@@ -21,8 +21,20 @@ import org.junit.jupiter.api.Test;
 // CoverageData.instance() singleton, so each test below uses its own uniquely named "source file" to avoid
 // interfering with other tests. TestRun.terminate() is intentionally never invoked here, since it permanently
 // disables coverage recording for the rest of the JVM with no way to reverse it.
+/**
+ * The Class TestRunTest.
+ */
 final class TestRunTest {
 
+    /**
+     * Instantiates a new test run test.
+     */
+    TestRunTest() {
+    }
+
+    /**
+     * Line executed increments the execution count for the given line.
+     */
     @Test
     void lineExecutedIncrementsTheExecutionCountForTheGivenLine() {
         FileCoverageData fileData = CoverageData.instance().getOrAddFile("mockit/coverage/TestRunTest$line.java",
@@ -35,6 +47,9 @@ final class TestRunTest {
         assertEquals(2, fileData.lineCoverageInfo.getExecutionCount(3));
     }
 
+    /**
+     * Branch executed increments the execution count for a valid branch.
+     */
     @Test
     void branchExecutedIncrementsTheExecutionCountForAValidBranch() {
         FileCoverageData fileData = CoverageData.instance().getOrAddFile("mockit/coverage/TestRunTest$branch.java",
@@ -53,6 +68,9 @@ final class TestRunTest {
         assertEquals(1, lineCoverage.getBranchData(7, branchIndex).getExecutionCount());
     }
 
+    /**
+     * Field assigned and read are registered for static fields.
+     */
     @Test
     void fieldAssignedAndReadAreRegisteredForStaticFields() {
         String file = "mockit/coverage/TestRunTest$staticField.java";
@@ -67,6 +85,9 @@ final class TestRunTest {
         assertTrue(dataCoverage.isCovered(classAndField));
     }
 
+    /**
+     * Field assigned and read are registered for instance fields.
+     */
     @Test
     void fieldAssignedAndReadAreRegisteredForInstanceFields() {
         String file = "mockit/coverage/TestRunTest$instanceField.java";
@@ -82,6 +103,9 @@ final class TestRunTest {
         assertTrue(dataCoverage.isCovered(classAndField));
     }
 
+    /**
+     * Checks if is terminated is false under normal test execution.
+     */
     @Test
     void isTerminatedIsFalseUnderNormalTestExecution() {
         assertFalse(TestRun.isTerminated());

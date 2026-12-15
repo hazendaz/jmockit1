@@ -33,6 +33,7 @@ public final class FieldVisitor extends BaseWriter {
     @NonNegative
     private final int descItemIndex;
 
+    /** The signature writer. */
     @Nullable
     private final SignatureWriter signatureWriter;
 
@@ -72,6 +73,8 @@ public final class FieldVisitor extends BaseWriter {
 
     /**
      * Returns the size of this field.
+     *
+     * @return the size
      */
     @NonNegative
     public int getSize() {
@@ -115,6 +118,11 @@ public final class FieldVisitor extends BaseWriter {
         putAnnotations(out);
     }
 
+    /**
+     * Gets the attribute count.
+     *
+     * @return the attribute count
+     */
     @NonNegative
     private int getAttributeCount() {
         int attributeCount = getMarkerAttributeCount();

@@ -15,7 +15,24 @@ import mockit.asm.jvmConstants.Access;
 import mockit.internal.classGeneration.BaseSubclassGenerator;
 import mockit.internal.util.ObjectMethods;
 
+/**
+ * The Class SubclassGenerationModifier.
+ */
 public final class SubclassGenerationModifier extends BaseSubclassGenerator {
+    /**
+     * Instantiates a new subclass generation modifier.
+     *
+     * @param baseClass
+     *            the base class
+     * @param mockedType
+     *            the mocked type
+     * @param cr
+     *            the cr
+     * @param subclassName
+     *            the subclass name
+     * @param copyConstructors
+     *            the copy constructors
+     */
     public SubclassGenerationModifier(@NonNull Class<?> baseClass, @NonNull Type mockedType, @NonNull ClassReader cr,
             @NonNull String subclassName, boolean copyConstructors) {
         super(baseClass, cr, mockedType, subclassName, copyConstructors);

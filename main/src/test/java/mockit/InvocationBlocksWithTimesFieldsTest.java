@@ -26,12 +26,24 @@ class InvocationBlocksWithTimesFieldsTest {
     private final CodeUnderTest codeUnderTest = new CodeUnderTest();
 
     /**
+     * Instantiates a new invocation blocks with times fields test.
+     */
+    InvocationBlocksWithTimesFieldsTest() {
+    }
+
+    /**
      * The Class CodeUnderTest.
      */
     static class CodeUnderTest {
 
         /** The dependency. */
         private final Collaborator dependency = new Collaborator();
+
+        /**
+         * Instantiates a new code under test.
+         */
+        CodeUnderTest() {
+        }
 
         /**
          * Do something.

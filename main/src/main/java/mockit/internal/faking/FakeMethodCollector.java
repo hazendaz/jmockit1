@@ -33,17 +33,33 @@ import mockit.internal.util.TypeDescriptor;
  * as {@link Mock fakes}.
  */
 final class FakeMethodCollector {
+    /** The invalid method accesses. */
     private static final int INVALID_METHOD_ACCESSES = BRIDGE + SYNTHETIC + ABSTRACT + NATIVE;
+    /** The annotations. */
     private static final EnumSet<Attribute> ANNOTATIONS = EnumSet.of(Attribute.Annotations);
 
+    /** The fake methods. */
     @NonNull
     private final FakeMethods fakeMethods;
+    /** The collecting from super class. */
     private boolean collectingFromSuperClass;
 
+    /**
+     * Instantiates a new fake method collector.
+     *
+     * @param fakeMethods
+     *            the fake methods
+     */
     FakeMethodCollector(@NonNull FakeMethods fakeMethods) {
         this.fakeMethods = fakeMethods;
     }
 
+    /**
+     * Collect fake methods.
+     *
+     * @param fakeClass
+     *            the fake class
+     */
     void collectFakeMethods(@NonNull Class<?> fakeClass) {
         ClassLoad.registerLoadedClass(fakeClass);
         fakeMethods.setFakeClassInternalName(JavaType.getInternalName(fakeClass));
@@ -61,6 +77,14 @@ final class FakeMethodCollector {
         } while (classToCollectFakesFrom != MockUp.class);
     }
 
+    /**
+     * Add fake methods.
+     *
+     * @param fakeClass
+     *            the fake class
+     * @param methods
+     *            the methods
+     */
     private void addFakeMethods(@NonNull Class<?> fakeClass, @NonNull List<MethodInfo> methods) {
         for (MethodInfo method : methods) {
             int access = method.accessFlags;
@@ -77,6 +101,14 @@ final class FakeMethodCollector {
         }
     }
 
+    /**
+     * Create fake state if required.
+     *
+     * @param fakeMethod
+     *            the fake method
+     *
+     * @return the fake state
+     */
     @Nullable
     private FakeState createFakeStateIfRequired(@NonNull FakeMethod fakeMethod) {
         if (!fakeMethod.requiresFakeState()) {
@@ -88,6 +120,18 @@ final class FakeMethodCollector {
         return fakeState;
     }
 
+    /**
+     * Apply invocation constraints if any.
+     *
+     * @param fakeClass
+     *            the fake class
+     * @param methodInfo
+     *            the method info
+     * @param fakeMethod
+     *            the fake method
+     * @param existingFakeState
+     *            the existing fake state
+     */
     private void applyInvocationConstraintsIfAny(@NonNull Class<?> fakeClass, @NonNull MethodInfo methodInfo,
             @NonNull FakeMethod fakeMethod, @Nullable FakeState existingFakeState) {
         Method javaMethod = findJavaMethod(fakeClass, methodInfo);
@@ -130,6 +174,16 @@ final class FakeMethodCollector {
         }
     }
 
+    /**
+     * Find java method.
+     *
+     * @param fakeClass
+     *            the fake class
+     * @param methodInfo
+     *            the method info
+     *
+     * @return the method
+     */
     @NonNull
     private Method findJavaMethod(@NonNull Class<?> fakeClass, @NonNull MethodInfo methodInfo) {
         Class<?>[] parameterTypes = TypeDescriptor.getParameterTypes(methodInfo.desc);

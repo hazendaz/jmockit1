@@ -17,51 +17,103 @@ import mockit.asm.jvmConstants.Access;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class ClassMetadataReader.
+ */
 public final class ClassMetadataReader extends ObjectWithAttributes {
+    /** The utf8. */
     private static final Charset UTF8 = Charset.forName("UTF-8");
+    /** The constant pool tags. */
     private static final ConstantPoolTag[] CONSTANT_POOL_TAGS = ConstantPoolTag.values();
 
+    /**
+     * The Enum ConstantPoolTag.
+     */
     enum ConstantPoolTag { // values from JVM spec Table 4.4.A
+        /** The no0. */
         No0, // 0
+        /** The utf8. */
         Utf8(2), // 1 (has variable size)
+        /** The no2. */
         No2, // 2
+        /** The integer. */
         Integer(4), // 3
+        /** The float. */
         Float(4), // 4
+        /** The long. */
         Long(8), // 5
+        /** The double. */
         Double(8), // 6
+        /** The class. */
         Class(2), // 7
+        /** The string. */
         String(2), // 8
+        /** The field ref. */
         FieldRef(4), // 9
+        /** The method ref. */
         MethodRef(4), // 10
+        /** The interface method ref. */
         InterfaceMethodRef(4), // 11
+        /** The name and type. */
         NameAndType(4), // 12
-        No13, No14, MethodHandle(3), // 15, added in Java 7
+        /** The no13. */
+        No13,
+        /** The no14. */
+        No14,
+        /** The method handle. */
+        MethodHandle(3), // 15, added in Java 7
+        /** The method type. */
         MethodType(2), // 16, added in Java 7
+        /** The constant dynamic. */
         ConstantDynamic(4), // 17, added in Java 11
+        /** The invoke dynamic. */
         InvokeDynamic(4), // 18, added in Java 7
+        /** The module. */
         Module(2), // 19, added in Java 9
+        /** The package. */
         Package(2); // 20, added in Java 9
 
+        /** The item size. */
         @NonNegative
         final int itemSize;
 
+        /**
+         * Instantiates a new constant pool tag.
+         */
         ConstantPoolTag() {
             itemSize = 0;
         }
 
+        /**
+         * Instantiates a new constant pool tag.
+         *
+         * @param itemSize
+         *            the item size
+         */
         ConstantPoolTag(@NonNegative int itemSize) {
             this.itemSize = itemSize;
         }
     }
 
+    /**
+     * The Enum Attribute.
+     */
     public enum Attribute {
-        Annotations, Parameters, Signature
+        /** The annotations. */
+        Annotations,
+        /** The parameters. */
+        Parameters,
+        /** The signature. */
+        Signature
     }
 
+    /** The code. */
     @NonNull
     private final byte[] code;
+    /** The cp item code indexes. */
     @NonNull
     private final int[] cpItemCodeIndexes;
+    /** The attributes to read. */
     @Nullable
     private final EnumSet<Attribute> attributesToRead;
 
@@ -72,11 +124,21 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
     @NonNegative
     private final int cpEndIndex;
 
+    /** The fields end index. */
     @NonNegative
     private int fieldsEndIndex;
+    /** The methods end index. */
     @NonNegative
     private int methodsEndIndex;
 
+    /**
+     * Read version.
+     *
+     * @param code
+     *            the code
+     *
+     * @return the int
+     */
     @NonNegative
     public static int readVersion(@NonNull byte[] code) {
         int byte0 = (code[4] & 0xFF) << 24;
@@ -86,10 +148,24 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return byte0 | byte1 | byte2 | byte3;
     }
 
+    /**
+     * Instantiates a new class metadata reader.
+     *
+     * @param code
+     *            the code
+     */
     public ClassMetadataReader(@NonNull byte[] code) {
         this(code, null);
     }
 
+    /**
+     * Instantiates a new class metadata reader.
+     *
+     * @param code
+     *            the code
+     * @param attributesToRead
+     *            the attributes to read
+     */
     public ClassMetadataReader(@NonNull byte[] code, @Nullable EnumSet<Attribute> attributesToRead) {
         this.code = code;
         int cpItemCount = readUnsignedShort(8);
@@ -99,6 +175,14 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         cpEndIndex = findEndIndexOfConstantPoolTable(cpTable);
     }
 
+    /**
+     * Read unsigned short.
+     *
+     * @param codeIndex
+     *            the code index
+     *
+     * @return the int
+     */
     @NonNegative
     private int readUnsignedShort(@NonNegative int codeIndex) {
         byte[] b = code;
@@ -109,6 +193,14 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return byte0 | byte1;
     }
 
+    /**
+     * Read int.
+     *
+     * @param codeIndex
+     *            the code index
+     *
+     * @return the int
+     */
     private int readInt(@NonNegative int codeIndex) {
         byte[] b = code;
         int i = codeIndex;
@@ -122,6 +214,14 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return byte0 | byte1 | byte2 | byte3;
     }
 
+    /**
+     * Find end index of constant pool table.
+     *
+     * @param cpTable
+     *            the cp table
+     *
+     * @return the int
+     */
     @NonNegative
     private int findEndIndexOfConstantPoolTable(@NonNull int[] cpTable) {
         byte[] b = code;
@@ -149,22 +249,45 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return codeIndex;
     }
 
+    /**
+     * Gets the version.
+     *
+     * @return the version
+     */
     @NonNegative
     public int getVersion() {
         return readVersion(code);
     }
 
+    /**
+     * Gets the access flags.
+     *
+     * @return the access flags
+     */
     @NonNegative
     public int getAccessFlags() {
         return readUnsignedShort(cpEndIndex);
     }
 
+    /**
+     * Gets the this class.
+     *
+     * @return the this class
+     */
     @NonNull
     public String getThisClass() {
         int cpClassIndex = readUnsignedShort(cpEndIndex + 2);
         return getTypeDescription(cpClassIndex);
     }
 
+    /**
+     * Get type description.
+     *
+     * @param cpClassIndex
+     *            the cp class index
+     *
+     * @return the string
+     */
     @NonNull
     private String getTypeDescription(@NonNegative int cpClassIndex) {
         int cpClassCodeIndex = cpItemCodeIndexes[cpClassIndex];
@@ -172,6 +295,14 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return getString(cpDescriptionIndex);
     }
 
+    /**
+     * Get string.
+     *
+     * @param cpStringIndex
+     *            the cp string index
+     *
+     * @return the string
+     */
     @NonNull
     private String getString(@NonNegative int cpStringIndex) {
         int codeIndex = cpItemCodeIndexes[cpStringIndex];
@@ -179,6 +310,11 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return new String(code, codeIndex + 2, stringLength, UTF8);
     }
 
+    /**
+     * Gets the super class.
+     *
+     * @return the super class
+     */
     @Nullable
     public String getSuperClass() {
         int cpClassIndex = readUnsignedShort(cpEndIndex + 4);
@@ -190,6 +326,11 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return getTypeDescription(cpClassIndex);
     }
 
+    /**
+     * Gets the interfaces.
+     *
+     * @return the interfaces
+     */
     @Nullable
     public String[] getInterfaces() {
         int codeIndex = cpEndIndex + 6;
@@ -212,16 +353,35 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return interfaces;
     }
 
+    /**
+     * The Class MemberInfo.
+     */
     private static class MemberInfo extends ObjectWithAttributes {
+        /** The access flags. */
         @NonNegative
         public final int accessFlags;
+        /** The name. */
         @NonNull
         public final String name;
+        /** The desc. */
         @NonNull
         public final String desc;
+        /** The signature. */
         @Nullable
         public String signature;
 
+        /**
+         * Instantiates a new member info.
+         *
+         * @param accessFlags
+         *            the access flags
+         * @param name
+         *            the name
+         * @param desc
+         *            the desc
+         * @param attributeCount
+         *            the attribute count
+         */
         MemberInfo(@NonNegative int accessFlags, @NonNull String name, @NonNull String desc,
                 @NonNegative int attributeCount) {
             this.accessFlags = accessFlags;
@@ -229,25 +389,60 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
             this.desc = desc;
         }
 
+        /**
+         * Checks if is static.
+         *
+         * @return true, if successful
+         */
         public final boolean isStatic() {
             return (accessFlags & Access.STATIC) != 0;
         }
 
+        /**
+         * Checks if is abstract.
+         *
+         * @return true, if successful
+         */
         public final boolean isAbstract() {
             return (accessFlags & Access.ABSTRACT) != 0;
         }
 
+        /**
+         * Checks if is synthetic.
+         *
+         * @return true, if successful
+         */
         public final boolean isSynthetic() {
             return (accessFlags & Access.SYNTHETIC) != 0;
         }
     }
 
+    /**
+     * The Class FieldInfo.
+     */
     public static final class FieldInfo extends MemberInfo {
+        /**
+         * Instantiates a new field info.
+         *
+         * @param accessFlags
+         *            the access flags
+         * @param name
+         *            the name
+         * @param desc
+         *            the desc
+         * @param attributeCount
+         *            the attribute count
+         */
         FieldInfo(int accessFlags, @NonNull String name, @NonNull String desc, @NonNegative int attributeCount) {
             super(accessFlags, name, desc, attributeCount);
         }
     }
 
+    /**
+     * Gets the fields.
+     *
+     * @return the fields
+     */
     @NonNull
     public List<FieldInfo> getFields() {
         int codeIndex = cpEndIndex + 6;
@@ -289,6 +484,18 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return fields;
     }
 
+    /**
+     * Read attributes.
+     *
+     * @param attributeCount
+     *            the attribute count
+     * @param attributeOwner
+     *            the attribute owner
+     * @param codeIndex
+     *            the code index
+     *
+     * @return the int
+     */
     @NonNegative
     private int readAttributes(@NonNegative int attributeCount, @Nullable ObjectWithAttributes attributeOwner,
             @NonNegative int codeIndex) {
@@ -328,15 +535,33 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return codeIndex;
     }
 
+    /**
+     * The Class AnnotationInfo.
+     */
     public static final class AnnotationInfo {
+        /** The name. */
         @NonNull
         public final String name;
 
+        /**
+         * Instantiates a new annotation info.
+         *
+         * @param name
+         *            the name
+         */
         AnnotationInfo(@NonNull String name) {
             this.name = name;
         }
     }
 
+    /**
+     * Read annotations.
+     *
+     * @param codeIndex
+     *            the code index
+     *
+     * @return the list
+     */
     @NonNull
     private List<AnnotationInfo> readAnnotations(@NonNegative int codeIndex) {
         int numAnnotations = readUnsignedShort(codeIndex);
@@ -351,6 +576,16 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return annotationInfos;
     }
 
+    /**
+     * Read annotation.
+     *
+     * @param currentAnnotations
+     *            the current annotations
+     * @param codeIndex
+     *            the code index
+     *
+     * @return the int
+     */
     @NonNegative
     private int readAnnotation(@NonNull List<AnnotationInfo> currentAnnotations, @NonNegative int codeIndex) {
         int cpTypeIndex = readUnsignedShort(codeIndex);
@@ -375,6 +610,11 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return codeIndex;
     }
 
+    /**
+     * Gets the fields end index.
+     *
+     * @return the fields end index
+     */
     @NonNegative
     private int getFieldsEndIndex() {
         int codeIndex = fieldsEndIndex;
@@ -402,22 +642,56 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return codeIndex;
     }
 
+    /**
+     * The Class MethodInfo.
+     */
     public final class MethodInfo extends MemberInfo {
+        /** The parameters. */
         @Nullable
         public String[] parameters;
 
+        /**
+         * Instantiates a new method info.
+         *
+         * @param accessFlags
+         *            the access flags
+         * @param name
+         *            the name
+         * @param desc
+         *            the desc
+         * @param attributeCount
+         *            the attribute count
+         */
         MethodInfo(int accessFlags, @NonNull String name, @NonNull String desc, @NonNegative int attributeCount) {
             super(accessFlags, name, desc, attributeCount);
         }
 
+        /**
+         * Checks if is method.
+         *
+         * @return true, if successful
+         */
         public boolean isMethod() {
             return name.charAt(0) != '<';
         }
 
+        /**
+         * Checks if is constructor.
+         *
+         * @return true, if successful
+         */
         public boolean isConstructor() {
             return "<init>".equals(name);
         }
 
+        /**
+         * Read attributes.
+         *
+         * @param attributeName
+         *            the attribute name
+         * @param codeIndex
+         *            the code index
+         */
         void readAttributes(@NonNull String attributeName, @NonNegative int codeIndex) {
             assert attributesToRead != null;
 
@@ -430,6 +704,12 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
             }
         }
 
+        /**
+         * Read parameters.
+         *
+         * @param codeIndex
+         *            the code index
+         */
         private void readParameters(@NonNegative int codeIndex) {
             codeIndex += 4;
 
@@ -445,6 +725,14 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
             readParameters(attributeCount, codeIndex);
         }
 
+        /**
+         * Read parameters.
+         *
+         * @param attributeCount
+         *            the attribute count
+         * @param codeIndex
+         *            the code index
+         */
         private void readParameters(@NonNegative int attributeCount, @NonNegative int codeIndex) {
             for (int i = 0; i < attributeCount; i++) {
                 int cpNameIndex = readUnsignedShort(codeIndex);
@@ -463,6 +751,14 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
             }
         }
 
+        /**
+         * Read parameters from local variable table.
+         *
+         * @param codeIndex
+         *            the code index
+         *
+         * @return the string[]
+         */
         @Nullable
         private String[] readParametersFromLocalVariableTable(@NonNegative int codeIndex) {
             int localVariableTableLength = readUnsignedShort(codeIndex);
@@ -505,6 +801,14 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
             return compactArray(parameterNames);
         }
 
+        /**
+         * Get sum of argument sizes.
+         *
+         * @param memberDesc
+         *            the member desc
+         *
+         * @return the int
+         */
         @NonNegative
         private int getSumOfArgumentSizes(@NonNull String memberDesc) {
             int sum = 0;
@@ -544,10 +848,26 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
             }
         }
 
+        /**
+         * Is double size type.
+         *
+         * @param typeCode
+         *            the type code
+         *
+         * @return true, if successful
+         */
         private boolean isDoubleSizeType(char typeCode) {
             return typeCode == 'D' || typeCode == 'J';
         }
 
+        /**
+         * Compact array.
+         *
+         * @param arrayPossiblyWithNulls
+         *            the array possibly with nulls
+         *
+         * @return the string[]
+         */
         @Nullable
         private String[] compactArray(@NonNull String[] arrayPossiblyWithNulls) {
             int n = arrayPossiblyWithNulls.length;
@@ -567,12 +887,23 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
             return n == 1 && arrayPossiblyWithNulls[0] == null ? null : arrayPossiblyWithNulls;
         }
 
+        /**
+         * Read signature.
+         *
+         * @param codeIndex
+         *            the code index
+         */
         private void readSignature(@NonNegative int codeIndex) {
             int cpSignatureIndex = readUnsignedShort(codeIndex);
             signature = getString(cpSignatureIndex);
         }
     }
 
+    /**
+     * Gets the methods.
+     *
+     * @return the methods
+     */
     @NonNull
     public List<MethodInfo> getMethods() {
         int codeIndex = getFieldsEndIndex();
@@ -605,6 +936,11 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return methods;
     }
 
+    /**
+     * Gets the methods end index.
+     *
+     * @return the methods end index
+     */
     @NonNegative
     private int getMethodsEndIndex() {
         int codeIndex = methodsEndIndex;
@@ -630,6 +966,11 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return codeIndex;
     }
 
+    /**
+     * Gets the annotations.
+     *
+     * @return the annotations
+     */
     @NonNull
     public List<AnnotationInfo> getAnnotations() {
         if (annotations == null) {

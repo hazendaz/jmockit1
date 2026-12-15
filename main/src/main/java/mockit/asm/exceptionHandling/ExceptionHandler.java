@@ -48,6 +48,20 @@ final class ExceptionHandler {
     @NonNegative
     private final int type;
 
+    /**
+     * Instantiates a new exception handler.
+     *
+     * @param start
+     *            the start
+     * @param end
+     *            the end
+     * @param handler
+     *            the handler
+     * @param desc
+     *            the desc
+     * @param type
+     *            the type
+     */
     ExceptionHandler(@NonNull Label start, @NonNull Label end, @NonNull Label handler, @Nullable String desc,
             @NonNegative int type) {
         this.start = start;
@@ -57,11 +71,22 @@ final class ExceptionHandler {
         this.type = type;
     }
 
+    /**
+     * Gets the catch type desc.
+     *
+     * @return the catch type desc
+     */
     @NonNull
     String getCatchTypeDesc() {
         return desc == null ? "java/lang/Throwable" : desc;
     }
 
+    /**
+     * Put.
+     *
+     * @param out
+     *            the out
+     */
     void put(@NonNull ByteVector out) {
         out.putShort(start.position).putShort(end.position).putShort(handler.position).putShort(type);
     }

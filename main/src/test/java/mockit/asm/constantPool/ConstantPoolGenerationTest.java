@@ -16,8 +16,20 @@ import mockit.asm.util.MethodHandle;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ConstantPoolGenerationTest.
+ */
 final class ConstantPoolGenerationTest {
 
+    /**
+     * Instantiates a new constant pool generation test.
+     */
+    ConstantPoolGenerationTest() {
+    }
+
+    /**
+     * New utf8 adds string to pool.
+     */
     @Test
     void newUTF8AddsStringToPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -25,6 +37,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(index > 0);
     }
 
+    /**
+     * New utf8 returns same index for duplicate.
+     */
     @Test
     void newUTF8ReturnsSameIndexForDuplicate() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -33,6 +48,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(index1 == index2);
     }
 
+    /**
+     * New class adds class to pool.
+     */
     @Test
     void newClassAddsClassToPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -40,6 +58,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(index > 0);
     }
 
+    /**
+     * New class item returns string item.
+     */
     @Test
     void newClassItemReturnsStringItem() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -48,6 +69,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New integer adds int to pool.
+     */
     @Test
     void newIntegerAddsIntToPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -56,6 +80,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New float adds float to pool.
+     */
     @Test
     void newFloatAddsFloatToPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -64,6 +91,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New long adds long to pool.
+     */
     @Test
     void newLongAddsLongToPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -72,6 +102,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New double adds double to pool.
+     */
     @Test
     void newDoubleAddsDoubleToPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -80,6 +113,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New field item adds field ref to pool.
+     */
     @Test
     void newFieldItemAddsFieldRefToPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -88,6 +124,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New method item adds method ref to pool.
+     */
     @Test
     void newMethodItemAddsMethodRefToPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -96,6 +135,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New method item for interface adds i method ref.
+     */
     @Test
     void newMethodItemForInterfaceAddsIMethodRef() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -104,6 +146,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New method handle item adds to pool.
+     */
     @Test
     void newMethodHandleItemAddsToPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -113,6 +158,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New method handle item for interface adds i method ref.
+     */
     @Test
     void newMethodHandleItemForInterfaceAddsIMethodRef() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -122,6 +170,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(item.index > 0);
     }
 
+    /**
+     * New const item with string.
+     */
     @Test
     void newConstItemWithString() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -129,6 +180,9 @@ final class ConstantPoolGenerationTest {
         assertNotNull(item);
     }
 
+    /**
+     * New const item with integer.
+     */
     @Test
     void newConstItemWithInteger() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -136,6 +190,9 @@ final class ConstantPoolGenerationTest {
         assertNotNull(item);
     }
 
+    /**
+     * New const item with character.
+     */
     @Test
     void newConstItemWithCharacter() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -143,6 +200,9 @@ final class ConstantPoolGenerationTest {
         assertNotNull(item);
     }
 
+    /**
+     * New const item with boolean.
+     */
     @Test
     void newConstItemWithBoolean() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -150,6 +210,9 @@ final class ConstantPoolGenerationTest {
         assertNotNull(item);
     }
 
+    /**
+     * New const item with object type.
+     */
     @Test
     void newConstItemWithObjectType() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -158,6 +221,9 @@ final class ConstantPoolGenerationTest {
         assertNotNull(item);
     }
 
+    /**
+     * New const item with method type.
+     */
     @Test
     void newConstItemWithMethodType() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -166,6 +232,9 @@ final class ConstantPoolGenerationTest {
         assertNotNull(item);
     }
 
+    /**
+     * New const item with primitive type.
+     */
     @Test
     void newConstItemWithPrimitiveType() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -175,6 +244,9 @@ final class ConstantPoolGenerationTest {
         assertNotNull(item);
     }
 
+    /**
+     * New const item with method handle.
+     */
     @Test
     void newConstItemWithMethodHandle() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -183,6 +255,9 @@ final class ConstantPoolGenerationTest {
         assertNotNull(item);
     }
 
+    /**
+     * Gets the size returns positive value.
+     */
     @Test
     void getSizeReturnsPositiveValue() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
@@ -191,6 +266,9 @@ final class ConstantPoolGenerationTest {
         assertTrue(size > 0);
     }
 
+    /**
+     * Check constant pool max size does not throw for small pool.
+     */
     @Test
     void checkConstantPoolMaxSizeDoesNotThrowForSmallPool() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();

@@ -32,26 +32,52 @@ import mockit.internal.BaseClassModifier;
 import mockit.internal.ClassFile;
 import mockit.internal.util.TypeDescriptor;
 
+/**
+ * The Class BaseSubclassGenerator.
+ */
 public class BaseSubclassGenerator extends BaseClassModifier {
+    /** The class access mask. */
     private static final int CLASS_ACCESS_MASK = 0xFFFF - Access.ABSTRACT;
+    /** The constructor access mask. */
     private static final int CONSTRUCTOR_ACCESS_MASK = Access.PUBLIC + Access.PROTECTED;
 
     // Fixed initial state:
+    /** The base class. */
     @NonNull
     Class<?> baseClass;
+    /** The subclass name. */
     @NonNull
     private final String subclassName;
+    /** The mocked type info. */
     @Nullable
     protected final MockedTypeInfo mockedTypeInfo;
+    /** The copy constructors. */
     private final boolean copyConstructors;
 
     // Helper fields for mutable state:
+    /** The implemented methods. */
     @NonNull
     private final List<String> implementedMethods;
+    /** The super class of super class. */
     @Nullable
     private String superClassOfSuperClass;
+    /** The super interfaces. */
     private Set<String> superInterfaces;
 
+    /**
+     * Instantiates a new base subclass generator.
+     *
+     * @param baseClass
+     *            the base class
+     * @param cr
+     *            the cr
+     * @param genericMockedType
+     *            the generic mocked type
+     * @param subclassName
+     *            the subclass name
+     * @param copyConstructors
+     *            the copy constructors
+     */
     protected BaseSubclassGenerator(@NonNull Class<?> baseClass, @NonNull ClassReader cr,
             @Nullable Type genericMockedType, @NonNull String subclassName, boolean copyConstructors) {
         super(cr);
@@ -110,6 +136,16 @@ public class BaseSubclassGenerator extends BaseClassModifier {
         return null;
     }
 
+    /**
+     * Generate constructor delegating to super.
+     *
+     * @param desc
+     *            the desc
+     * @param signature
+     *            the signature
+     * @param exceptions
+     *            the exceptions
+     */
     private void generateConstructorDelegatingToSuper(@NonNull String desc, @Nullable String signature,
             @Nullable String[] exceptions) {
         mw = cw.visitMethod(Access.PUBLIC, "<init>", desc, signature, exceptions);
@@ -126,6 +162,22 @@ public class BaseSubclassGenerator extends BaseClassModifier {
         generateEmptyImplementation();
     }
 
+    /**
+     * Generate implementation if abstract method.
+     *
+     * @param className
+     *            the class name
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param signature
+     *            the signature
+     * @param exceptions
+     *            the exceptions
+     */
     private void generateImplementationIfAbstractMethod(String className, int access, @NonNull String name,
             @NonNull String desc, @Nullable String signature, @Nullable String[] exceptions) {
         if (!"<init>".equals(name)) {
@@ -141,6 +193,22 @@ public class BaseSubclassGenerator extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate method implementation.
+     *
+     * @param className
+     *            the class name
+     * @param access
+     *            the access
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     * @param signature
+     *            the signature
+     * @param exceptions
+     *            the exceptions
+     */
     protected void generateMethodImplementation(String className, int access, @NonNull String name,
             @NonNull String desc, @Nullable String signature, @Nullable String[] exceptions) {
     }
@@ -156,12 +224,26 @@ public class BaseSubclassGenerator extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate implementations for inherited abstract methods.
+     *
+     * @param superName
+     *            the super name
+     */
     private void generateImplementationsForInheritedAbstractMethods(@Nullable String superName) {
         if (superName != null) {
             generateImplementationsForAbstractMethods(superName, true);
         }
     }
 
+    /**
+     * Generate implementations for abstract methods.
+     *
+     * @param typeName
+     *            the type name
+     * @param abstractClass
+     *            the abstract class
+     */
     private void generateImplementationsForAbstractMethods(@NonNull String typeName, boolean abstractClass) {
         if (!"java/lang/Object".equals(typeName)) {
             byte[] typeBytecode = ClassFile.getClassFile(typeName);
@@ -188,6 +270,14 @@ public class BaseSubclassGenerator extends BaseClassModifier {
         }
     }
 
+    /**
+     * Generate implementation for interface method if missing.
+     *
+     * @param typeName
+     *            the type name
+     * @param method
+     *            the method
+     */
     private void generateImplementationForInterfaceMethodIfMissing(@NonNull String typeName,
             @NonNull MethodInfo method) {
         String name = method.name;
@@ -203,6 +293,16 @@ public class BaseSubclassGenerator extends BaseClassModifier {
         }
     }
 
+    /**
+     * Has method implementation.
+     *
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     *
+     * @return true, if successful
+     */
     private boolean hasMethodImplementation(@NonNull String name, @NonNull String desc) {
         Class<?>[] paramTypes = TypeDescriptor.getParameterTypes(desc);
 

@@ -110,6 +110,12 @@ class TestedAndMockedTest {
      */
     static final class AnotherClassToBeTested {
         /**
+         * Instantiates a new another class to be tested.
+         */
+        AnotherClassToBeTested() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -131,6 +137,12 @@ class TestedAndMockedTest {
     /** The test data. */
     @Injectable
     final String testData = "test data";
+
+    /**
+     * Instantiates a new tested and mocked test.
+     */
+    TestedAndMockedTest() {
+    }
 
     /**
      * Exercise public method while having helper methods mocked.

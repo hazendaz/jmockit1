@@ -18,8 +18,13 @@ import java.util.Map.Entry;
 import mockit.MockUp;
 import mockit.internal.util.ClassLoad;
 
+/**
+ * The Class FakeClasses.
+ */
 public final class FakeClasses {
+    /** The invoked instance field. */
     private static final Field INVOKED_INSTANCE_FIELD;
+    /** The on tear down method. */
     private static final Method ON_TEAR_DOWN_METHOD;
 
     static {
@@ -34,6 +39,12 @@ public final class FakeClasses {
         }
     }
 
+    /**
+     * Notify of tear down.
+     *
+     * @param mockUp
+     *            the mock up
+     */
     private static void notifyOfTearDown(@NonNull MockUp<?> mockUp) {
         try {
             ON_TEAR_DOWN_METHOD.invoke(mockUp);
@@ -43,34 +54,60 @@ public final class FakeClasses {
         }
     }
 
+    /**
+     * The Class MockUpInstances.
+     */
     public static final class MockUpInstances {
+        /** The initial mock up. */
         @NonNull
         public final MockUp<?> initialMockUp;
+        /** The has mockups for single instances. */
         boolean hasMockupsForSingleInstances;
 
+        /**
+         * Instantiates a new mock up instances.
+         *
+         * @param initialMockUp
+         *            the initial mock up
+         */
         MockUpInstances(@NonNull MockUp<?> initialMockUp) {
             this.initialMockUp = initialMockUp;
             hasMockupsForSingleInstances = false;
         }
 
+        /**
+         * Has mock ups for single instances.
+         *
+         * @return true, if successful
+         */
         public boolean hasMockUpsForSingleInstances() {
             return hasMockupsForSingleInstances;
         }
 
+        /**
+         * Notify mock up of tear down.
+         */
         void notifyMockUpOfTearDown() {
             notifyOfTearDown(initialMockUp);
         }
     }
 
+    /** The startup mocks. */
     @NonNull
     private final Map<String, MockUp<?>> startupMocks;
+    /** The mockup classes to mockup instances. */
     @NonNull
     private final Map<Class<?>, MockUpInstances> mockupClassesToMockupInstances;
+    /** The mocked to mockup instances. */
     @NonNull
     private final Map<Object, MockUp<?>> mockedToMockupInstances;
+    /** The fake states. */
     @NonNull
     public final FakeStates fakeStates;
 
+    /**
+     * Instantiates a new fake classes.
+     */
     public FakeClasses() {
         startupMocks = new IdentityHashMap<>(8);
         mockupClassesToMockupInstances = new IdentityHashMap<>();
@@ -78,16 +115,38 @@ public final class FakeClasses {
         fakeStates = new FakeStates();
     }
 
+    /**
+     * Add fake.
+     *
+     * @param mockClassDesc
+     *            the mock class desc
+     * @param mockUp
+     *            the mock up
+     */
     public void addFake(@NonNull String mockClassDesc, @NonNull MockUp<?> mockUp) {
         startupMocks.put(mockClassDesc, mockUp);
     }
 
+    /**
+     * Add fake.
+     *
+     * @param mockUp
+     *            the mock up
+     */
     public void addFake(@NonNull MockUp<?> mockUp) {
         Class<?> mockUpClass = mockUp.getClass();
         MockUpInstances newData = new MockUpInstances(mockUp);
         mockupClassesToMockupInstances.put(mockUpClass, newData);
     }
 
+    /**
+     * Add fake.
+     *
+     * @param mockUp
+     *            the mock up
+     * @param mockedInstance
+     *            the mocked instance
+     */
     public void addFake(@NonNull MockUp<?> mockUp, @NonNull Object mockedInstance) {
         MockUp<?> previousMockup = mockedToMockupInstances.put(mockedInstance, mockUp);
         assert previousMockup == null;
@@ -96,6 +155,16 @@ public final class FakeClasses {
         mockUpInstances.hasMockupsForSingleInstances = true;
     }
 
+    /**
+     * Get fake.
+     *
+     * @param mockUpClassDesc
+     *            the mock up class desc
+     * @param mockedInstance
+     *            the mocked instance
+     *
+     * @return the mock up
+     */
     @Nullable
     public MockUp<?> getFake(@NonNull String mockUpClassDesc, @Nullable Object mockedInstance) {
         if (mockedInstance != null) {
@@ -130,6 +199,14 @@ public final class FakeClasses {
         return mockUpInstances.initialMockUp;
     }
 
+    /**
+     * Find previously applied mock ups.
+     *
+     * @param newMockUp
+     *            the new mock up
+     *
+     * @return the mock up instances
+     */
     @Nullable
     public MockUpInstances findPreviouslyAppliedMockUps(@NonNull MockUp<?> newMockUp) {
         Class<?> mockUpClass = newMockUp.getClass();
@@ -142,6 +219,12 @@ public final class FakeClasses {
         return mockUpInstances;
     }
 
+    /**
+     * Discard mockup instances.
+     *
+     * @param previousMockInstances
+     *            the previous mock instances
+     */
     private void discardMockupInstances(@NonNull Map<Object, MockUp<?>> previousMockInstances) {
         if (!previousMockInstances.isEmpty()) {
             mockedToMockupInstances.entrySet().retainAll(previousMockInstances.entrySet());
@@ -150,6 +233,12 @@ public final class FakeClasses {
         }
     }
 
+    /**
+     * Discard mockup instances except previous ones.
+     *
+     * @param previousMockupClasses
+     *            the previous mockup classes
+     */
     private void discardMockupInstancesExceptPreviousOnes(@NonNull Map<Class<?>, Boolean> previousMockupClasses) {
         updatePreviousMockups(previousMockupClasses);
 
@@ -165,6 +254,12 @@ public final class FakeClasses {
         mockupClassesToMockupInstances.keySet().retainAll(previousMockupClasses.keySet());
     }
 
+    /**
+     * Update previous mockups.
+     *
+     * @param previousMockupClasses
+     *            the previous mockup classes
+     */
     private void updatePreviousMockups(@NonNull Map<Class<?>, Boolean> previousMockupClasses) {
         for (Entry<Class<?>, Boolean> mockupClassAndData : previousMockupClasses.entrySet()) {
             Class<?> mockupClass = mockupClassAndData.getKey();
@@ -173,6 +268,9 @@ public final class FakeClasses {
         }
     }
 
+    /**
+     * Discard all mockup instances.
+     */
     private void discardAllMockupInstances() {
         if (!mockupClassesToMockupInstances.isEmpty()) {
             for (MockUpInstances mockUpInstances : mockupClassesToMockupInstances.values()) {
@@ -183,18 +281,29 @@ public final class FakeClasses {
         }
     }
 
+    /**
+     * Discard startup fakes.
+     */
     public void discardStartupFakes() {
         for (MockUp<?> startupMockup : startupMocks.values()) {
             notifyOfTearDown(startupMockup);
         }
     }
 
+    /**
+     * The Class SavePoint.
+     */
     public final class SavePoint {
+        /** The previous mock instances. */
         @NonNull
         private final Map<Object, MockUp<?>> previousMockInstances;
+        /** The previous mockup classes. */
         @NonNull
         private final Map<Class<?>, Boolean> previousMockupClasses;
 
+        /**
+         * Instantiates a new save point.
+         */
         public SavePoint() {
             previousMockInstances = new IdentityHashMap<>(mockedToMockupInstances);
             previousMockupClasses = new IdentityHashMap<>();
@@ -206,6 +315,9 @@ public final class FakeClasses {
             }
         }
 
+        /**
+         * Rollback.
+         */
         public void rollback() {
             discardMockupInstances(previousMockInstances);
 

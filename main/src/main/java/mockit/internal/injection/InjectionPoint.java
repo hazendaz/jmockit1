@@ -27,48 +27,75 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+/**
+ * The Class InjectionPoint.
+ */
 public final class InjectionPoint {
+    /**
+     * The Enum KindOfInjectionPoint.
+     */
     public enum KindOfInjectionPoint {
-        NotAnnotated, Required, Optional
+        /** The not annotated. */
+        NotAnnotated,
+        /** The required. */
+        Required,
+        /** The optional. */
+        Optional
     }
 
+    /** The jakarta conversation class. */
     @Nullable
     public static final Class<?> JAKARTA_CONVERSATION_CLASS;
+    /** The javax conversation class. */
     @Nullable
     public static final Class<?> JAVAX_CONVERSATION_CLASS;
 
+    /** The jakarta ejb class. */
     @Nullable
     private static final Class<? extends Annotation> JAKARTA_EJB_CLASS;
+    /** The javax ejb class. */
     @Nullable
     private static final Class<? extends Annotation> JAVAX_EJB_CLASS;
 
+    /** The jakarta inject class. */
     @Nullable
     public static final Class<? extends Annotation> JAKARTA_INJECT_CLASS;
+    /** The javax inject class. */
     @Nullable
     public static final Class<? extends Annotation> JAVAX_INJECT_CLASS;
 
+    /** The jakarta instance class. */
     @Nullable
     private static final Class<? extends Annotation> JAKARTA_INSTANCE_CLASS;
+    /** The javax instance class. */
     @Nullable
     private static final Class<? extends Annotation> JAVAX_INSTANCE_CLASS;
 
+    /** The jakarta persistence unit class. */
     @Nullable
     public static final Class<? extends Annotation> JAKARTA_PERSISTENCE_UNIT_CLASS;
+    /** The javax persistence unit class. */
     @Nullable
     public static final Class<? extends Annotation> JAVAX_PERSISTENCE_UNIT_CLASS;
 
+    /** The jakarta post construct class. */
     @Nullable
     public static final Class<? extends Annotation> JAKARTA_POST_CONSTRUCT_CLASS;
+    /** The javax post construct class. */
     @Nullable
     public static final Class<? extends Annotation> JAVAX_POST_CONSTRUCT_CLASS;
 
+    /** The jakarta resource class. */
     @Nullable
     public static final Class<?> JAKARTA_RESOURCE_CLASS;
+    /** The javax resource class. */
     @Nullable
     public static final Class<?> JAVAX_RESOURCE_CLASS;
 
+    /** The jakarta servlet class. */
     @Nullable
     public static final Class<?> JAKARTA_SERVLET_CLASS;
+    /** The javax servlet class. */
     @Nullable
     public static final Class<?> JAVAX_SERVLET_CLASS;
 
@@ -111,25 +138,53 @@ public final class InjectionPoint {
         }
     }
 
+    /** The type. */
     @NonNull
     public final Type type;
 
+    /** The name. */
     @Nullable
     public final String name;
 
+    /** The normalized name. */
     @Nullable
     private final String normalizedName;
 
+    /** The qualified. */
     public final boolean qualified;
 
+    /**
+     * Instantiates a new injection point.
+     *
+     * @param type
+     *            the type
+     */
     public InjectionPoint(@NonNull Type type) {
         this(type, null, false);
     }
 
+    /**
+     * Instantiates a new injection point.
+     *
+     * @param type
+     *            the type
+     * @param name
+     *            the name
+     */
     public InjectionPoint(@NonNull Type type, @Nullable String name) {
         this(type, name, false);
     }
 
+    /**
+     * Instantiates a new injection point.
+     *
+     * @param type
+     *            the type
+     * @param name
+     *            the name
+     * @param qualified
+     *            the qualified
+     */
     public InjectionPoint(@NonNull Type type, @Nullable String name, boolean qualified) {
         this.type = type;
         this.name = name;
@@ -137,6 +192,16 @@ public final class InjectionPoint {
         this.qualified = qualified;
     }
 
+    /**
+     * Instantiates a new injection point.
+     *
+     * @param type
+     *            the type
+     * @param name
+     *            the name
+     * @param qualifiedName
+     *            the qualified name
+     */
     public InjectionPoint(@NonNull Type type, @NonNull String name, @Nullable String qualifiedName) {
         this.type = type;
         this.name = qualifiedName == null ? name : qualifiedName;
@@ -144,6 +209,14 @@ public final class InjectionPoint {
         qualified = qualifiedName != null;
     }
 
+    /**
+     * Convert to legal java identifier if needed.
+     *
+     * @param name
+     *            the name
+     *
+     * @return the string
+     */
     @NonNull
     public static String convertToLegalJavaIdentifierIfNeeded(@NonNull String name) {
         if (name.indexOf('-') < 0 && name.indexOf('.') < 0) {
@@ -188,19 +261,53 @@ public final class InjectionPoint {
         return 31 * type.hashCode() + (normalizedName == null ? 0 : normalizedName.hashCode());
     }
 
+    /**
+     * Has same name.
+     *
+     * @param otherIP
+     *            the other ip
+     *
+     * @return true, if successful
+     */
     boolean hasSameName(InjectionPoint otherIP) {
         String thisName = normalizedName;
         return thisName != null && thisName.equals(otherIP.normalizedName);
     }
 
+    /**
+     * Is jakarta servlet.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return true, if successful
+     */
     static boolean isJakartaServlet(@NonNull Class<?> aClass) {
         return JAKARTA_SERVLET_CLASS != null && jakarta.servlet.Servlet.class.isAssignableFrom(aClass);
     }
 
+    /**
+     * Is javax servlet.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return true, if successful
+     */
     static boolean isJavaxServlet(@NonNull Class<?> aClass) {
         return JAVAX_SERVLET_CLASS != null && javax.servlet.Servlet.class.isAssignableFrom(aClass);
     }
 
+    /**
+     * Wrap in provider if needed.
+     *
+     * @param type
+     *            the type
+     * @param value
+     *            the value
+     *
+     * @return the object
+     */
     @NonNull
     public static Object wrapInProviderIfNeeded(@NonNull Type type, @NonNull final Object value) {
         if (JAKARTA_INJECT_CLASS != null && type instanceof ParameterizedType
@@ -236,10 +343,20 @@ public final class InjectionPoint {
         return value;
     }
 
+    /**
+     * The Class ListedJakarta.
+     */
     private static final class ListedJakarta implements jakarta.enterprise.inject.Instance<Object> {
+        /** The instances. */
         @NonNull
         private final List<Object> instances;
 
+        /**
+         * Instantiates a new listed jakarta.
+         *
+         * @param instances
+         *            the instances
+         */
         ListedJakarta(@NonNull List<Object> instances) {
             this.instances = instances;
         }
@@ -286,9 +403,19 @@ public final class InjectionPoint {
 
         @Override
         public Iterable<? extends jakarta.enterprise.inject.Instance.Handle<Object>> handles() {
+            /**
+             * The Class SimpleHandle.
+             */
             class SimpleHandle implements jakarta.enterprise.inject.Instance.Handle<Object> {
+                /** The instance. */
                 private final Object instance;
 
+                /**
+                 * Instantiates a new simple handle.
+                 *
+                 * @param instance
+                 *            the instance
+                 */
                 SimpleHandle(Object instance) {
                     this.instance = instance;
                 }
@@ -326,6 +453,7 @@ public final class InjectionPoint {
                 throw new RuntimeException("No instance available");
             }
             return new jakarta.enterprise.inject.Instance.Handle<Object>() {
+                /** The instance. */
                 private final Object instance = instances.get(0);
 
                 @Override
@@ -351,10 +479,20 @@ public final class InjectionPoint {
         }
     }
 
+    /**
+     * The Class ListedJavax.
+     */
     private static final class ListedJavax implements javax.enterprise.inject.Instance<Object> {
+        /** The instances. */
         @NonNull
         private final List<Object> instances;
 
+        /**
+         * Instantiates a new listed javax.
+         *
+         * @param instances
+         *            the instances
+         */
         ListedJavax(@NonNull List<Object> instances) {
             this.instances = instances;
         }
@@ -400,6 +538,14 @@ public final class InjectionPoint {
         }
     }
 
+    /**
+     * Kind of injection point.
+     *
+     * @param fieldOrConstructor
+     *            the field or constructor
+     *
+     * @return the kind of injection point
+     */
     @NonNull
     public static KindOfInjectionPoint kindOfInjectionPoint(@NonNull AccessibleObject fieldOrConstructor) {
         Annotation[] annotations = fieldOrConstructor.getDeclaredAnnotations();
@@ -429,12 +575,32 @@ public final class InjectionPoint {
         return KindOfInjectionPoint.NotAnnotated;
     }
 
+    /**
+     * Is annotated.
+     *
+     * @param declaredAnnotations
+     *            the declared annotations
+     * @param annotationOfInterest
+     *            the annotation of interest
+     *
+     * @return true, if successful
+     */
     private static boolean isAnnotated(@NonNull Annotation[] declaredAnnotations,
             @NonNull Class<?> annotationOfInterest) {
         Annotation annotation = getAnnotation(declaredAnnotations, annotationOfInterest);
         return annotation != null;
     }
 
+    /**
+     * Get annotation.
+     *
+     * @param declaredAnnotations
+     *            the declared annotations
+     * @param annotationOfInterest
+     *            the annotation of interest
+     *
+     * @return the annotation
+     */
     @Nullable
     private static Annotation getAnnotation(@NonNull Annotation[] declaredAnnotations,
             @NonNull Class<?> annotationOfInterest) {
@@ -447,6 +613,14 @@ public final class InjectionPoint {
         return null;
     }
 
+    /**
+     * Is autowired.
+     *
+     * @param declaredAnnotations
+     *            the declared annotations
+     *
+     * @return the kind of injection point
+     */
     @NonNull
     private static KindOfInjectionPoint isAutowired(@NonNull Annotation[] declaredAnnotations) {
         for (Annotation declaredAnnotation : declaredAnnotations) {
@@ -462,6 +636,14 @@ public final class InjectionPoint {
         return KindOfInjectionPoint.NotAnnotated;
     }
 
+    /**
+     * Is required jakarta.
+     *
+     * @param annotations
+     *            the annotations
+     *
+     * @return true, if successful
+     */
     private static boolean isRequiredJakarta(@NonNull Annotation[] annotations) {
         return JAKARTA_RESOURCE_CLASS != null && isAnnotated(annotations, jakarta.annotation.Resource.class)
                 || JAKARTA_EJB_CLASS != null && isAnnotated(annotations, jakarta.ejb.EJB.class)
@@ -470,6 +652,14 @@ public final class InjectionPoint {
                                 || isAnnotated(annotations, jakarta.persistence.PersistenceUnit.class));
     }
 
+    /**
+     * Is required javax.
+     *
+     * @param annotations
+     *            the annotations
+     *
+     * @return true, if successful
+     */
     private static boolean isRequiredJavax(@NonNull Annotation[] annotations) {
         return JAVAX_RESOURCE_CLASS != null && isAnnotated(annotations, javax.annotation.Resource.class)
                 || JAVAX_EJB_CLASS != null && isAnnotated(annotations, javax.ejb.EJB.class)
@@ -478,6 +668,14 @@ public final class InjectionPoint {
                                 || isAnnotated(annotations, javax.persistence.PersistenceUnit.class));
     }
 
+    /**
+     * Get type of injection point from varargs parameter.
+     *
+     * @param parameterType
+     *            the parameter type
+     *
+     * @return the type
+     */
     @NonNull
     public static Type getTypeOfInjectionPointFromVarargsParameter(@NonNull Type parameterType) {
         if (parameterType instanceof Class<?>) {
@@ -487,6 +685,14 @@ public final class InjectionPoint {
         return ((GenericArrayType) parameterType).getGenericComponentType();
     }
 
+    /**
+     * Get qualified name.
+     *
+     * @param annotationsOnInjectionPoint
+     *            the annotations on injection point
+     *
+     * @return the string
+     */
     @Nullable
     public static String getQualifiedName(@NonNull Annotation[] annotationsOnInjectionPoint) {
         for (Annotation annotation : annotationsOnInjectionPoint) {
@@ -520,6 +726,14 @@ public final class InjectionPoint {
         return null;
     }
 
+    /**
+     * Get name from jndi lookup.
+     *
+     * @param jndiLookup
+     *            the jndi lookup
+     *
+     * @return the string
+     */
     @NonNull
     public static String getNameFromJNDILookup(@NonNull String jndiLookup) {
         int p = jndiLookup.lastIndexOf('/');

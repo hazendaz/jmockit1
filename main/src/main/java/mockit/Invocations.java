@@ -374,6 +374,12 @@ class Invocations {
     TestOnlyPhase currentPhase;
 
     /**
+     * Instantiates a new invocations.
+     */
+    Invocations() {
+    }
+
+    /**
      * Applies a <em>Hamcrest</em> argument matcher for a parameter in the current expectation.
      * <p>
      * When an argument matcher is used for a regular (ie, non-varargs) parameter in a call to a mocked

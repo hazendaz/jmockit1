@@ -26,6 +26,7 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * Holds state associated with fake class containing {@linkplain mockit.Mock annotated fakes}.
  */
 public final class FakeStates {
+    /** The space. */
     private static final Pattern SPACE = Pattern.compile(" ");
 
     /**
@@ -34,27 +35,56 @@ public final class FakeStates {
      */
     @NonNull
     private final Map<Object, List<FakeState>> fakesToFakeStates;
+    /** The startup fakes to fake states. */
     @NonNull
     private final Map<Object, List<FakeState>> startupFakesToFakeStates;
+    /** The fake states with expectations. */
     @NonNull
     private final Set<FakeState> fakeStatesWithExpectations;
 
+    /**
+     * Instantiates a new fake states.
+     */
     public FakeStates() {
         startupFakesToFakeStates = new IdentityHashMap<>(2);
         fakesToFakeStates = new IdentityHashMap<>(8);
         fakeStatesWithExpectations = new LinkedHashSet<>(8);
     }
 
+    /**
+     * Add startup fake and its fake states.
+     *
+     * @param fake
+     *            the fake
+     * @param fakeStates
+     *            the fake states
+     */
     void addStartupFakeAndItsFakeStates(@NonNull Object fake, @NonNull List<FakeState> fakeStates) {
         startupFakesToFakeStates.put(fake, fakeStates);
         registerExpectations(fakeStates);
     }
 
+    /**
+     * Add fake and its fake states.
+     *
+     * @param fake
+     *            the fake
+     * @param fakeStates
+     *            the fake states
+     */
     void addFakeAndItsFakeStates(@NonNull Object fake, @NonNull List<FakeState> fakeStates) {
         fakesToFakeStates.put(fake, fakeStates);
         registerExpectations(fakeStates);
     }
 
+    /**
+     * Copy fake states.
+     *
+     * @param previousFake
+     *            the previous fake
+     * @param newFake
+     *            the new fake
+     */
     public void copyFakeStates(@NonNull Object previousFake, @NonNull Object newFake) {
         List<FakeState> fakeStates = fakesToFakeStates.get(previousFake);
 
@@ -70,6 +100,14 @@ public final class FakeStates {
         }
     }
 
+    /**
+     * Remove class state.
+     *
+     * @param redefinedClass
+     *            the redefined class
+     * @param internalNameForOneOrMoreFakeClasses
+     *            the internal name for one or more fake classes
+     */
     public void removeClassState(@NonNull Class<?> redefinedClass,
             @Nullable String internalNameForOneOrMoreFakeClasses) {
         removeFakeStates(redefinedClass);
@@ -87,6 +125,12 @@ public final class FakeStates {
         }
     }
 
+    /**
+     * Remove fake states.
+     *
+     * @param redefinedClass
+     *            the redefined class
+     */
     private void removeFakeStates(@NonNull Class<?> redefinedClass) {
         Iterator<List<FakeState>> itr = fakesToFakeStates.values().iterator();
 
@@ -102,6 +146,12 @@ public final class FakeStates {
         }
     }
 
+    /**
+     * Remove fake states.
+     *
+     * @param fakeClassInternalName
+     *            the fake class internal name
+     */
     private void removeFakeStates(@NonNull String fakeClassInternalName) {
         Class<?> fakeClass = ClassLoad.loadClass(fakeClassInternalName.replace('/', '.'));
         Iterator<Entry<Object, List<FakeState>>> itr = fakesToFakeStates.entrySet().iterator();
@@ -117,11 +167,31 @@ public final class FakeStates {
         }
     }
 
+    /**
+     * Update fake state.
+     *
+     * @param fake
+     *            the fake
+     * @param fakeStateIndex
+     *            the fake state index
+     *
+     * @return true, if successful
+     */
     public boolean updateFakeState(@NonNull Object fake, @NonNegative int fakeStateIndex) {
         FakeState fakeState = getFakeState(fake, fakeStateIndex);
         return fakeState.update();
     }
 
+    /**
+     * Get fake state.
+     *
+     * @param fake
+     *            the fake
+     * @param fakeStateIndex
+     *            the fake state index
+     *
+     * @return the fake state
+     */
     @NonNull
     FakeState getFakeState(@NonNull Object fake, @NonNegative int fakeStateIndex) {
         List<FakeState> fakeStates = startupFakesToFakeStates.get(fake);
@@ -135,18 +205,30 @@ public final class FakeStates {
         return fakeState;
     }
 
+    /**
+     * Verify missing invocations.
+     */
     public void verifyMissingInvocations() {
         for (FakeState fakeState : fakeStatesWithExpectations) {
             fakeState.verifyMissingInvocations();
         }
     }
 
+    /**
+     * Reset expectations.
+     */
     public void resetExpectations() {
         for (FakeState fakeState : fakeStatesWithExpectations) {
             fakeState.reset();
         }
     }
 
+    /**
+     * Register expectations.
+     *
+     * @param fakeStates
+     *            the fake states
+     */
     private void registerExpectations(@NonNull List<FakeState> fakeStates) {
         for (FakeState fakeState : fakeStates) {
             if (fakeState.isWithExpectations()) {

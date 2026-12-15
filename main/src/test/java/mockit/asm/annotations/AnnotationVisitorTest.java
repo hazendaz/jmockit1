@@ -13,13 +13,30 @@ import mockit.asm.util.ByteVector;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class AnnotationVisitorTest.
+ */
 final class AnnotationVisitorTest {
 
+    /**
+     * Instantiates a new annotation visitor test.
+     */
+    AnnotationVisitorTest() {
+    }
+
+    /**
+     * Create visitor.
+     *
+     * @return the annotation visitor
+     */
     private static AnnotationVisitor createVisitor() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
         return new AnnotationVisitor(cp, "Lmy/annotation/Ann;");
     }
 
+    /**
+     * Constructor creates visitor with non null byte data.
+     */
     @Test
     void constructorCreatesVisitorWithNonNullByteData() {
         AnnotationVisitor visitor = createVisitor();
@@ -27,6 +44,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit byte array.
+     */
     @Test
     void visitByteArray() {
         AnnotationVisitor visitor = createVisitor();
@@ -35,6 +55,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit boolean array.
+     */
     @Test
     void visitBooleanArray() {
         AnnotationVisitor visitor = createVisitor();
@@ -43,6 +66,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit short array.
+     */
     @Test
     void visitShortArray() {
         AnnotationVisitor visitor = createVisitor();
@@ -51,6 +77,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit char array.
+     */
     @Test
     void visitCharArray() {
         AnnotationVisitor visitor = createVisitor();
@@ -59,6 +88,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit int array.
+     */
     @Test
     void visitIntArray() {
         AnnotationVisitor visitor = createVisitor();
@@ -67,6 +99,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit long array.
+     */
     @Test
     void visitLongArray() {
         AnnotationVisitor visitor = createVisitor();
@@ -75,6 +110,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit float array.
+     */
     @Test
     void visitFloatArray() {
         AnnotationVisitor visitor = createVisitor();
@@ -83,6 +121,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit double array.
+     */
     @Test
     void visitDoubleArray() {
         AnnotationVisitor visitor = createVisitor();
@@ -91,6 +132,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit string value.
+     */
     @Test
     void visitStringValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -99,6 +143,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit integer value.
+     */
     @Test
     void visitIntegerValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -107,6 +154,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit boolean value.
+     */
     @Test
     void visitBooleanValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -115,6 +165,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit double value.
+     */
     @Test
     void visitDoubleValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -123,6 +176,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit float value.
+     */
     @Test
     void visitFloatValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -131,6 +187,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit long value.
+     */
     @Test
     void visitLongValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -139,6 +198,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit byte value.
+     */
     @Test
     void visitByteValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -147,6 +209,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit char value.
+     */
     @Test
     void visitCharValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -155,6 +220,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit short value.
+     */
     @Test
     void visitShortValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -163,6 +231,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit enum value.
+     */
     @Test
     void visitEnumValue() {
         AnnotationVisitor visitor = createVisitor();
@@ -171,6 +242,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit annotation creates nested visitor.
+     */
     @Test
     void visitAnnotationCreatesNestedVisitor() {
         AnnotationVisitor visitor = createVisitor();
@@ -181,6 +255,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit array creates array visitor.
+     */
     @Test
     void visitArrayCreatesArrayVisitor() {
         AnnotationVisitor visitor = createVisitor();
@@ -193,6 +270,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Set next links annotations.
+     */
     @Test
     void setNextLinksAnnotations() {
         AnnotationVisitor first = createVisitor();
@@ -201,6 +281,9 @@ final class AnnotationVisitorTest {
         assertTrue(first.getSize() > second.getSize());
     }
 
+    /**
+     * Put writes annotation data to byte vector.
+     */
     @Test
     void putWritesAnnotationDataToByteVector() {
         AnnotationVisitor visitor = createVisitor();
@@ -212,6 +295,9 @@ final class AnnotationVisitorTest {
         assertTrue(out.getLength() > 0);
     }
 
+    /**
+     * Put with array writes multiple annotations.
+     */
     @Test
     void putWithArrayWritesMultipleAnnotations() {
         AnnotationVisitor first = createVisitor();
@@ -227,6 +313,9 @@ final class AnnotationVisitorTest {
         assertTrue(out.getLength() > 0);
     }
 
+    /**
+     * Visit empty byte array.
+     */
     @Test
     void visitEmptyByteArray() {
         AnnotationVisitor visitor = createVisitor();
@@ -235,6 +324,9 @@ final class AnnotationVisitorTest {
         assertTrue(visitor.getSize() > 0);
     }
 
+    /**
+     * Visit multiple values increases size.
+     */
     @Test
     void visitMultipleValuesIncreasesSize() {
         AnnotationVisitor visitor = createVisitor();

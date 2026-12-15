@@ -49,6 +49,12 @@ class StandardDI2Test {
     TestedClass tested;
 
     /**
+     * Instantiates a new standard di2 test.
+     */
+    StandardDI2Test() {
+    }
+
+    /**
      * Attempt to create tested object through annotated constructor with missing injectables.
      */
     @Test

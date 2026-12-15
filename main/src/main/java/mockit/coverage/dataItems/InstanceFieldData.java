@@ -15,12 +15,29 @@ import java.util.Map;
 
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class InstanceFieldData.
+ */
 public final class InstanceFieldData extends FieldData {
+    /** The serial version uid. */
     private static final long serialVersionUID = 6991762113575259754L;
 
+    /** The test ids to assignments. */
     @NonNull
     private final transient Map<Integer, List<Integer>> testIdsToAssignments = new HashMap<>();
 
+    /**
+     * Instantiates a new instance field data.
+     */
+    public InstanceFieldData() {
+    }
+
+    /**
+     * Register assignment.
+     *
+     * @param instance
+     *            the instance
+     */
     void registerAssignment(@NonNull Object instance) {
         List<Integer> dataForRunningTest = getDataForRunningTest();
         Integer instanceId = System.identityHashCode(instance);
@@ -32,6 +49,12 @@ public final class InstanceFieldData extends FieldData {
         writeCount++;
     }
 
+    /**
+     * Register read.
+     *
+     * @param instance
+     *            the instance
+     */
     void registerRead(@NonNull Object instance) {
         List<Integer> dataForRunningTest = getDataForRunningTest();
         Integer instanceId = System.identityHashCode(instance);
@@ -40,6 +63,11 @@ public final class InstanceFieldData extends FieldData {
         readCount++;
     }
 
+    /**
+     * Gets the data for running test.
+     *
+     * @return the data for running test
+     */
     @NonNull
     private List<Integer> getDataForRunningTest() {
         int testId = TestRun.getTestId();
@@ -56,6 +84,11 @@ public final class InstanceFieldData extends FieldData {
         }
     }
 
+    /**
+     * Gets the owner instances with unread assignments.
+     *
+     * @return the owner instances with unread assignments
+     */
     @NonNull
     public List<Integer> getOwnerInstancesWithUnreadAssignments() {
         if (isCovered()) {

@@ -62,6 +62,12 @@ class TestedClassWithConstructorDI3Test {
     static class Dependency {
 
         /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -160,6 +166,12 @@ class TestedClassWithConstructorDI3Test {
     /** The name. */
     @Injectable
     String name;
+
+    /**
+     * Instantiates a new tested class with constructor di3 test.
+     */
+    TestedClassWithConstructorDI3Test() {
+    }
 
     /**
      * Initialize tested object with empty string parameter.

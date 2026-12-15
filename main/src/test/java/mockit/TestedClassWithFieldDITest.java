@@ -52,6 +52,12 @@ class TestedClassWithFieldDITest {
 
         /** The collaborator. */
         Collaborator collaborator;
+
+        /**
+         * Instantiates a new utility class.
+         */
+        UtilityClass() {
+        }
     }
 
     /**
@@ -100,6 +106,12 @@ class TestedClassWithFieldDITest {
      */
     static class Dependency {
         /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -113,6 +125,12 @@ class TestedClassWithFieldDITest {
      * The Class Collaborator.
      */
     public static class Collaborator {
+
+        /**
+         * Instantiates a new collaborator.
+         */
+        public Collaborator() {
+        }
     }
 
     /** The util. */
@@ -215,6 +233,12 @@ class TestedClassWithFieldDITest {
     /** The tested 2. */
     @Tested
     UtilityClass tested2;
+
+    /**
+     * Instantiates a new tested class with field di test.
+     */
+    TestedClassWithFieldDITest() {
+    }
 
     /**
      * Creates the tested object injecting it with value provided in previous tested field.

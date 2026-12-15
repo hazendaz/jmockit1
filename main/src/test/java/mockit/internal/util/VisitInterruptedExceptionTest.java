@@ -10,18 +10,36 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class VisitInterruptedExceptionTest.
+ */
 final class VisitInterruptedExceptionTest {
 
+    /**
+     * Instantiates a new visit interrupted exception test.
+     */
+    VisitInterruptedExceptionTest() {
+    }
+
+    /**
+     * Instance is not null.
+     */
     @Test
     void instanceIsNotNull() {
         assertNotNull(VisitInterruptedException.INSTANCE);
     }
 
+    /**
+     * Instance is singleton.
+     */
     @Test
     void instanceIsSingleton() {
         assertSame(VisitInterruptedException.INSTANCE, VisitInterruptedException.INSTANCE);
     }
 
+    /**
+     * Checks if is runtime exception.
+     */
     @Test
     void isRuntimeException() {
         assertNotNull(VisitInterruptedException.INSTANCE);

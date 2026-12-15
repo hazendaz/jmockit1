@@ -17,10 +17,26 @@ import mockit.coverage.data.FileCoverageData;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * The Class XmlFileTest.
+ */
 final class XmlFileTest {
+    /** The output dir. */
     @TempDir
     File outputDir;
 
+    /**
+     * Instantiates a new xml file test.
+     */
+    XmlFileTest() {
+    }
+
+    /**
+     * Generate writes expected xml content.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @Test
     void generateWritesExpectedXmlContent() throws IOException {
         CoverageData data = new CoverageData();
@@ -44,6 +60,12 @@ final class XmlFileTest {
         assertTrue(content.contains("</coverage>"));
     }
 
+    /**
+     * Generate writes no lines for files without executable lines.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @Test
     void generateWritesNoLinesForFilesWithoutExecutableLines() throws IOException {
         CoverageData data = new CoverageData();

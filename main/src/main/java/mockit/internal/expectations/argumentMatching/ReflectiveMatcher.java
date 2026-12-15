@@ -13,14 +13,26 @@ import java.lang.reflect.Method;
 import mockit.Delegate;
 import mockit.internal.reflection.MethodReflection;
 
+/**
+ * The Class ReflectiveMatcher.
+ */
 public final class ReflectiveMatcher implements ArgumentMatcher<ReflectiveMatcher> {
+    /** The delegate. */
     @NonNull
     private final Delegate<?> delegate;
+    /** The handler method. */
     @Nullable
     private Method handlerMethod;
+    /** The matched value. */
     @Nullable
     private Object matchedValue;
 
+    /**
+     * Instantiates a new reflective matcher.
+     *
+     * @param delegate
+     *            the delegate
+     */
     public ReflectiveMatcher(@NonNull Delegate<?> delegate) {
         this.delegate = delegate;
     }

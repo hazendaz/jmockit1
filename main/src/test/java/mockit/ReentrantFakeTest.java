@@ -29,6 +29,12 @@ final class ReentrantFakeTest {
     public static class RealClass {
 
         /**
+         * Instantiates a new real class.
+         */
+        public RealClass() {
+        }
+
+        /**
          * Foo.
          *
          * @return the string
@@ -95,6 +101,12 @@ final class ReentrantFakeTest {
         private static Boolean fakeIt;
 
         /**
+         * Instantiates a new annotated fake class.
+         */
+        public AnnotatedFakeClass() {
+        }
+
+        /**
          * Foo.
          *
          * @param inv
@@ -112,6 +124,12 @@ final class ReentrantFakeTest {
                 return inv.proceed();
             }
         }
+    }
+
+    /**
+     * Instantiates a new reentrant fake test.
+     */
+    ReentrantFakeTest() {
     }
 
     /**
@@ -160,6 +178,12 @@ final class ReentrantFakeTest {
 
         /** The run finalization count. */
         private int runFinalizationCount;
+
+        /**
+         * Instantiates a new fake runtime.
+         */
+        public FakeRuntime() {
+        }
 
         /**
          * Run finalization.
@@ -218,6 +242,12 @@ final class ReentrantFakeTest {
     public static class ReentrantFakeForNativeMethod extends MockUp<Runtime> {
 
         /**
+         * Instantiates a new reentrant fake for native method.
+         */
+        public ReentrantFakeForNativeMethod() {
+        }
+
+        /**
          * Available processors.
          *
          * @param inv
@@ -250,6 +280,12 @@ final class ReentrantFakeTest {
 
         /** The nobody entered. */
         private static boolean nobodyEntered = true;
+
+        /**
+         * Instantiates a new multi threaded fake.
+         */
+        MultiThreadedFake() {
+        }
 
         /**
          * Foo.
@@ -313,6 +349,12 @@ final class ReentrantFakeTest {
     public static final class RealClass2 {
 
         /**
+         * Instantiates a new real class2.
+         */
+        public RealClass2() {
+        }
+
+        /**
          * First method.
          *
          * @return the int
@@ -337,13 +379,33 @@ final class ReentrantFakeTest {
     @Test
     void reentrantFakeForNonJREClassWhichCallsAnotherFromADifferentThread() {
         new MockUp<RealClass2>() {
+            /** The value. */
             int value;
 
+            /**
+             * First method.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the int
+             */
             @Mock
             int firstMethod(Invocation inv) {
                 return inv.proceed();
             }
 
+            /**
+             * Second method.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the int
+             *
+             * @throws InterruptedException
+             *             the interrupted exception
+             */
             @Mock
             int secondMethod(Invocation inv) throws InterruptedException {
                 final RealClass2 it = inv.getInvokedInstance();
@@ -374,13 +436,35 @@ final class ReentrantFakeTest {
         System.setProperty("b", "2");
 
         new MockUp<System>() {
+            /** The property. */
             String property;
 
+            /**
+             * Get property.
+             *
+             * @param inv
+             *            the inv
+             * @param key
+             *            the key
+             *
+             * @return the string
+             */
             @Mock
             String getProperty(Invocation inv, String key) {
                 return inv.proceed();
             }
 
+            /**
+             * Clear property.
+             *
+             * @param key
+             *            the key
+             *
+             * @return the string
+             *
+             * @throws InterruptedException
+             *             the interrupted exception
+             */
             @Mock
             String clearProperty(final String key) throws InterruptedException {
                 Thread t = new Thread() {
@@ -405,6 +489,14 @@ final class ReentrantFakeTest {
     @Test
     void fakeFileAndForceJREToCallReentrantFakedMethod() {
         new MockUp<File>() {
+            /**
+             * Exists.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return true, if successful
+             */
             @Mock
             boolean exists(Invocation inv) {
                 boolean exists = inv.proceed();
@@ -428,6 +520,12 @@ final class ReentrantFakeTest {
     public static final class RealClass3 {
 
         /**
+         * Instantiates a new real class3.
+         */
+        public RealClass3() {
+        }
+
+        /**
          * New instance.
          *
          * @return the real class 3
@@ -443,6 +541,14 @@ final class ReentrantFakeTest {
     @Test
     void reentrantFakeForMethodWhichInstantiatesAndReturnsNewInstanceOfTheFakedClass() {
         new MockUp<RealClass3>() {
+            /**
+             * New instance.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the real class3
+             */
             @Mock
             RealClass3 newInstance(Invocation inv) {
                 return null;
@@ -456,6 +562,12 @@ final class ReentrantFakeTest {
      * The Class FakeClassWithReentrantFakeForRecursiveMethod.
      */
     public static final class FakeClassWithReentrantFakeForRecursiveMethod extends MockUp<RealClass> {
+
+        /**
+         * Instantiates a new fake class with reentrant fake for recursive method.
+         */
+        public FakeClassWithReentrantFakeForRecursiveMethod() {
+        }
 
         /**
          * Recursive method.
@@ -520,6 +632,16 @@ final class ReentrantFakeTest {
         assertEquals(2, r.recursiveMethod(1));
 
         new MockUp<RealClass>() {
+            /**
+             * Recursive method.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int recursiveMethod(Invocation inv, int i) {
                 int ret = inv.proceed();
@@ -537,6 +659,14 @@ final class ReentrantFakeTest {
     @Test
     void recursiveFakeMethodWithoutInvocationParameter() {
         new MockUp<RealClass>() {
+            /**
+             * Non recursive static method.
+             *
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int nonRecursiveStaticMethod(int i) {
                 if (i > 1) {
@@ -556,6 +686,16 @@ final class ReentrantFakeTest {
     @Test
     void recursiveFakeMethodWithInvocationParameterNotUsedForProceeding() {
         new MockUp<RealClass>() {
+            /**
+             * Non recursive method.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int nonRecursiveMethod(Invocation inv, int i) {
                 if (i > 1) {
@@ -576,6 +716,16 @@ final class ReentrantFakeTest {
     @Test
     void nonRecursiveFakeMethodWithInvocationParameterUsedForProceeding() {
         new MockUp<RealClass>() {
+            /**
+             * Non recursive method.
+             *
+             * @param inv
+             *            the inv
+             * @param i
+             *            the i
+             *
+             * @return the int
+             */
             @Mock
             int nonRecursiveMethod(Invocation inv, int i) {
                 if (i > 1) {

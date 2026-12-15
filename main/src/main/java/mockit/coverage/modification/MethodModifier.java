@@ -39,21 +39,41 @@ import mockit.coverage.lines.PerFileLineCoverage;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class MethodModifier.
+ */
 final class MethodModifier extends WrappingMethodVisitor {
+    /** The data recording class. */
     private static final String DATA_RECORDING_CLASS = "mockit/coverage/TestRun";
 
+    /** The source file name. */
     @NonNull
     private final String sourceFileName;
+    /** The file data. */
     @NonNull
     private final FileCoverageData fileData;
+    /** The line coverage info. */
     @NonNull
     private final PerFileLineCoverage lineCoverageInfo;
+    /** The cfg tracking. */
     @NonNull
     private final CFGTracking cfgTracking;
+    /** The found interesting instruction. */
     private boolean foundInterestingInstruction;
+    /** The current line. */
     @NonNegative
     int currentLine;
 
+    /**
+     * Instantiates a new method modifier.
+     *
+     * @param mw
+     *            the mw
+     * @param sourceFileName
+     *            the source file name
+     * @param fileData
+     *            the file data
+     */
     MethodModifier(@NonNull MethodWriter mw, @NonNull String sourceFileName, @NonNull FileCoverageData fileData) {
         super(mw);
         this.sourceFileName = sourceFileName;
@@ -82,12 +102,18 @@ final class MethodModifier extends WrappingMethodVisitor {
         mw.visitLineNumber(line, start);
     }
 
+    /**
+     * Generate call to register line execution.
+     */
     private void generateCallToRegisterLineExecution() {
         mw.visitIntInsn(SIPUSH, fileData.index);
         pushCurrentLineOnTheStack();
         mw.visitMethodInsn(INVOKESTATIC, DATA_RECORDING_CLASS, "lineExecuted", "(II)V", false);
     }
 
+    /**
+     * Push current line on the stack.
+     */
     private void pushCurrentLineOnTheStack() {
         if (currentLine <= Short.MAX_VALUE) {
             mw.visitIntInsn(SIPUSH, currentLine);
@@ -116,10 +142,19 @@ final class MethodModifier extends WrappingMethodVisitor {
         }
     }
 
+    /**
+     * Generate call to register branch target execution if pending.
+     */
     private void generateCallToRegisterBranchTargetExecutionIfPending() {
         cfgTracking.generateCallToRegisterBranchTargetExecutionIfPending(this);
     }
 
+    /**
+     * Generate call to register branch target execution.
+     *
+     * @param branchIndex
+     *            the branch index
+     */
     void generateCallToRegisterBranchTargetExecution(@NonNegative int branchIndex) {
         mw.visitIntInsn(SIPUSH, fileData.index);
         pushCurrentLineOnTheStack();
@@ -144,6 +179,14 @@ final class MethodModifier extends WrappingMethodVisitor {
         mw.visitInsn(opcode);
     }
 
+    /**
+     * Is default return value.
+     *
+     * @param opcode
+     *            the opcode
+     *
+     * @return true, if successful
+     */
     private static boolean isDefaultReturnValue(@NonNegative int opcode) {
         return opcode == ACONST_NULL || opcode == ICONST_0 || opcode == LCONST_0 || opcode == FCONST_0
                 || opcode == DCONST_0;
@@ -200,6 +243,14 @@ final class MethodModifier extends WrappingMethodVisitor {
         }
     }
 
+    /**
+     * Generate code to save instance reference on the stack.
+     *
+     * @param getField
+     *            the get field
+     * @param size2
+     *            the size2
+     */
     private void generateCodeToSaveInstanceReferenceOnTheStack(boolean getField, boolean size2) {
         if (getField) {
             mw.visitInsn(DUP);
@@ -219,6 +270,18 @@ final class MethodModifier extends WrappingMethodVisitor {
         }
     }
 
+    /**
+     * Generate call to register field coverage.
+     *
+     * @param getField
+     *            the get field
+     * @param isStatic
+     *            the is static
+     * @param size2
+     *            the size2
+     * @param classAndFieldNames
+     *            the class and field names
+     */
     private void generateCallToRegisterFieldCoverage(boolean getField, boolean isStatic, boolean size2,
             @NonNull String classAndFieldNames) {
         if (!isStatic && getField) {

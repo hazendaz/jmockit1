@@ -12,6 +12,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class ReferenceType.
+ */
 public abstract class ReferenceType extends JavaType {
     /**
      * The internal name of this Java reference type.
@@ -25,12 +28,28 @@ public abstract class ReferenceType extends JavaType {
     @NonNegative
     final int off;
 
+    /**
+     * Instantiates a new reference type.
+     *
+     * @param typeDesc
+     *            the type desc
+     */
     ReferenceType(@NonNull char[] typeDesc) {
         super(typeDesc.length);
         typeDescChars = typeDesc;
         off = 0;
     }
 
+    /**
+     * Instantiates a new reference type.
+     *
+     * @param typeDesc
+     *            the type desc
+     * @param off
+     *            the off
+     * @param len
+     *            the len
+     */
     ReferenceType(@NonNull char[] typeDesc, @NonNegative int off, @NonNegative int len) {
         super(len);
         typeDescChars = typeDesc;
@@ -42,6 +61,8 @@ public abstract class ReferenceType extends JavaType {
      *
      * @param typeDesc
      *            a type descriptor.
+     *
+     * @return the reference type
      */
     @NonNull
     public static ReferenceType createFromTypeDescriptor(@NonNull String typeDesc) {
@@ -56,6 +77,8 @@ public abstract class ReferenceType extends JavaType {
      *            a buffer containing a type descriptor.
      * @param off
      *            the offset of this descriptor in the previous buffer.
+     *
+     * @return the reference type
      */
     @NonNull
     static ReferenceType getReferenceType(@NonNull char[] buf, @NonNegative int off) {
@@ -73,6 +96,11 @@ public abstract class ReferenceType extends JavaType {
 
     /**
      * Returns the object or array type corresponding to the given internal name.
+     *
+     * @param internalName
+     *            the internal name
+     *
+     * @return the reference type
      */
     @NonNull
     public static ReferenceType createFromInternalName(@NonNull String internalName) {
@@ -80,6 +108,18 @@ public abstract class ReferenceType extends JavaType {
         return buf[0] == '[' ? new ArrayType(buf) : new ObjectType(buf);
     }
 
+    /**
+     * Find type name length.
+     *
+     * @param buf
+     *            the buf
+     * @param off
+     *            the off
+     * @param len
+     *            the len
+     *
+     * @return the int
+     */
     static int findTypeNameLength(@NonNull char[] buf, @NonNegative int off, @NonNegative int len) {
         len++;
 
@@ -90,6 +130,14 @@ public abstract class ReferenceType extends JavaType {
         return len;
     }
 
+    /**
+     * Get descriptor.
+     *
+     * @param buf
+     *            the buf
+     * @param aClass
+     *            the a class
+     */
     static void getDescriptor(@NonNull StringBuilder buf, @NonNull Class<?> aClass) {
         buf.append('L');
 

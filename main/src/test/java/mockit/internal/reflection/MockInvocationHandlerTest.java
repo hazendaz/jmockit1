@@ -17,19 +17,47 @@ import java.lang.reflect.Proxy;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class MockInvocationHandlerTest.
+ */
 final class MockInvocationHandlerTest {
 
+    /**
+     * The Interface SampleInterface.
+     */
     interface SampleInterface {
+        /**
+         * Do something.
+         *
+         * @return the string
+         */
         String doSomething();
 
+        /**
+         * Gets the value.
+         *
+         * @return the value
+         */
         int getValue();
     }
 
+    /**
+     * Instantiates a new mock invocation handler test.
+     */
+    MockInvocationHandlerTest() {
+    }
+
+    /**
+     * Instance is not null.
+     */
     @Test
     void instanceIsNotNull() {
         assertNotNull(MockInvocationHandler.INSTANCE);
     }
 
+    /**
+     * New mocked instance creates proxy for interface.
+     */
     @Test
     void newMockedInstanceCreatesProxyForInterface() {
         SampleInterface proxy = (SampleInterface) Proxy.newProxyInstance(SampleInterface.class.getClassLoader(),
@@ -40,6 +68,12 @@ final class MockInvocationHandlerTest {
         assertTrue(instance instanceof SampleInterface);
     }
 
+    /**
+     * Invoke equals with self.
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Test
     void invokeEqualsWithSelf() throws Throwable {
         SampleInterface proxy = (SampleInterface) Proxy.newProxyInstance(SampleInterface.class.getClassLoader(),
@@ -51,6 +85,12 @@ final class MockInvocationHandlerTest {
         assertTrue((Boolean) result);
     }
 
+    /**
+     * Invoke equals with different object.
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Test
     void invokeEqualsWithDifferentObject() throws Throwable {
         SampleInterface proxy = (SampleInterface) Proxy.newProxyInstance(SampleInterface.class.getClassLoader(),
@@ -62,6 +102,12 @@ final class MockInvocationHandlerTest {
         assertFalse((Boolean) result);
     }
 
+    /**
+     * Invoke hash code.
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Test
     void invokeHashCode() throws Throwable {
         SampleInterface proxy = (SampleInterface) Proxy.newProxyInstance(SampleInterface.class.getClassLoader(),
@@ -73,6 +119,12 @@ final class MockInvocationHandlerTest {
         assertEquals(System.identityHashCode(proxy), result);
     }
 
+    /**
+     * Invoke to string.
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Test
     void invokeToString() throws Throwable {
         SampleInterface proxy = (SampleInterface) Proxy.newProxyInstance(SampleInterface.class.getClassLoader(),
@@ -85,6 +137,12 @@ final class MockInvocationHandlerTest {
         assertTrue(result instanceof String);
     }
 
+    /**
+     * Invoke interface method returns default value.
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Test
     void invokeInterfaceMethodReturnsDefaultValue() throws Throwable {
         SampleInterface proxy = (SampleInterface) Proxy.newProxyInstance(SampleInterface.class.getClassLoader(),
@@ -96,6 +154,12 @@ final class MockInvocationHandlerTest {
         assertNull(result); // default for String is null
     }
 
+    /**
+     * Invoke interface method returning int returns zero.
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Test
     void invokeInterfaceMethodReturningIntReturnsZero() throws Throwable {
         SampleInterface proxy = (SampleInterface) Proxy.newProxyInstance(SampleInterface.class.getClassLoader(),
@@ -107,6 +171,12 @@ final class MockInvocationHandlerTest {
         assertEquals(0, result);
     }
 
+    /**
+     * Invoke annotation type method returns annotation type.
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Test
     void invokeAnnotationTypeMethodReturnsAnnotationType() throws Throwable {
         // Create a proxy for Deprecated annotation (which extends Annotation)

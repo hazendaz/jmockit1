@@ -7,10 +7,20 @@ package mockit.internal.expectations.argumentMatching;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 
+/**
+ * The Class SubstringMatcher.
+ */
 abstract class SubstringMatcher implements ArgumentMatcher<SubstringMatcher> {
+    /** The substring. */
     @NonNull
     final String substring;
 
+    /**
+     * Instantiates a new substring matcher.
+     *
+     * @param substring
+     *            the substring
+     */
     SubstringMatcher(@NonNull CharSequence substring) {
         this.substring = substring.toString();
     }

@@ -17,26 +17,61 @@ import mockit.asm.classes.ClassReader;
 import mockit.internal.state.CachedClassfiles;
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class ClassFile.
+ */
 public final class ClassFile {
+    /** The class files. */
     private static final Map<String, ClassReader> CLASS_FILES = new ConcurrentHashMap<>();
 
+    /**
+     * Instantiates a new class file.
+     */
     private ClassFile() {
     }
 
+    /**
+     * The Class NotFoundException.
+     */
     public static final class NotFoundException extends RuntimeException {
+        /** The serial version uid. */
         private static final long serialVersionUID = 1L;
 
+        /**
+         * Instantiates a new not found exception.
+         *
+         * @param classNameOrDesc
+         *            the class name or desc
+         */
         private NotFoundException(@NonNull String classNameOrDesc) {
             super("Unable to find class file for " + classNameOrDesc.replace('/', '.'));
         }
     }
 
+    /**
+     * Verify class file found.
+     *
+     * @param classFile
+     *            the class file
+     * @param classNameOrDesc
+     *            the class name or desc
+     */
     private static void verifyClassFileFound(@Nullable InputStream classFile, @NonNull String classNameOrDesc) {
         if (classFile == null) {
             throw new NotFoundException(classNameOrDesc);
         }
     }
 
+    /**
+     * Create class reader.
+     *
+     * @param cl
+     *            the cl
+     * @param internalClassName
+     *            the internal class name
+     *
+     * @return the class reader
+     */
     @Nullable
     public static ClassReader createClassReader(@NonNull ClassLoader cl, @NonNull String internalClassName) {
         String classFileName = internalClassName + ".class";
@@ -53,6 +88,17 @@ public final class ClassFile {
         return null;
     }
 
+    /**
+     * Read class.
+     *
+     * @param is
+     *            the is
+     *
+     * @return the byte[]
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @NonNull
     private static byte[] readClass(@NonNull InputStream is) throws IOException {
         try {
@@ -94,6 +140,14 @@ public final class ClassFile {
         }
     }
 
+    /**
+     * Create reader or get from cache.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return the class reader
+     */
     @NonNull
     public static ClassReader createReaderOrGetFromCache(@NonNull Class<?> aClass) {
         byte[] cachedClassfile = CachedClassfiles.getClassfile(aClass);
@@ -112,6 +166,14 @@ public final class ClassFile {
         return reader;
     }
 
+    /**
+     * Read from file saving in cache.
+     *
+     * @param classDesc
+     *            the class desc
+     *
+     * @return the class reader
+     */
     @NonNull
     private static ClassReader readFromFileSavingInCache(@NonNull String classDesc) {
         byte[] classfileBytes = readBytesFromClassFile(classDesc);
@@ -120,6 +182,14 @@ public final class ClassFile {
         return cr;
     }
 
+    /**
+     * Create reader from last redefinition if any.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return the class reader
+     */
     @NonNull
     public static ClassReader createReaderFromLastRedefinitionIfAny(@NonNull Class<?> aClass) {
         byte[] classfile = TestRun.mockFixture().getRedefinedClassfile(aClass);
@@ -136,6 +206,14 @@ public final class ClassFile {
         return readFromFileSavingInCache(classDesc);
     }
 
+    /**
+     * Get class file.
+     *
+     * @param internalClassName
+     *            the internal class name
+     *
+     * @return the byte[]
+     */
     @NonNull
     public static byte[] getClassFile(@NonNull String internalClassName) {
         byte[] classfileBytes = CachedClassfiles.getClassfile(internalClassName);
@@ -147,6 +225,16 @@ public final class ClassFile {
         return classfileBytes;
     }
 
+    /**
+     * Get class file.
+     *
+     * @param loader
+     *            the loader
+     * @param internalClassName
+     *            the internal class name
+     *
+     * @return the byte[]
+     */
     @NonNull
     public static byte[] getClassFile(@Nullable ClassLoader loader, @NonNull String internalClassName) {
         byte[] classfileBytes = CachedClassfiles.getClassfile(loader, internalClassName);
@@ -158,6 +246,14 @@ public final class ClassFile {
         return classfileBytes;
     }
 
+    /**
+     * Get class file.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return the byte[]
+     */
     @NonNull
     public static byte[] getClassFile(@NonNull Class<?> aClass) {
         byte[] classfileBytes = CachedClassfiles.getClassfile(aClass);
@@ -169,6 +265,14 @@ public final class ClassFile {
         return classfileBytes;
     }
 
+    /**
+     * Read bytes from class file.
+     *
+     * @param classDesc
+     *            the class desc
+     *
+     * @return the byte[]
+     */
     @NonNull
     public static byte[] readBytesFromClassFile(@NonNull String classDesc) {
         if (classDesc.startsWith("java/") || classDesc.startsWith("javax/") || classDesc.startsWith("jakarta/")) {
@@ -188,12 +292,28 @@ public final class ClassFile {
         }
     }
 
+    /**
+     * Read bytes from class file.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return the byte[]
+     */
     @NonNull
     public static byte[] readBytesFromClassFile(@NonNull Class<?> aClass) {
         String classDesc = aClass.getName().replace('.', '/');
         return readBytesFromClassFile(classDesc);
     }
 
+    /**
+     * Read class from classpath.
+     *
+     * @param classDesc
+     *            the class desc
+     *
+     * @return the input stream
+     */
     @NonNull
     @SuppressWarnings("IOResourceOpenedButNotSafelyClosed")
     private static InputStream readClassFromClasspath(@NonNull String classDesc) {

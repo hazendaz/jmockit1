@@ -28,6 +28,12 @@ class VerificationsWithSomeArgumentMatchersTest {
     static class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Sets the value.
          *
          * @param value
@@ -180,6 +186,12 @@ class VerificationsWithSomeArgumentMatchersTest {
     /** The mock. */
     @Mocked
     Collaborator mock;
+
+    /**
+     * Instantiates a new verifications with some argument matchers test.
+     */
+    VerificationsWithSomeArgumentMatchersTest() {
+    }
 
     /**
      * Use matcher only for one argument.

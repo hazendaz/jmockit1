@@ -57,6 +57,12 @@ class MockedAnnotationsTest {
     }
 
     /**
+     * Instantiates a new mocked annotations test.
+     */
+    MockedAnnotationsTest() {
+    }
+
+    /**
      * Specify values for annotation attributes.
      *
      * @param a
@@ -142,6 +148,12 @@ class MockedAnnotationsTest {
     static class ClassWithNullabilityAnnotations {
 
         /**
+         * Instantiates a new class with nullability annotations.
+         */
+        ClassWithNullabilityAnnotations() {
+        }
+
+        /**
          * Do something.
          *
          * @param i
@@ -182,6 +194,12 @@ class MockedAnnotationsTest {
         /** The a field. */
         @Resource(type = int.class)
         Object aField;
+
+        /**
+         * Instantiates a new class with annotated field.
+         */
+        ClassWithAnnotatedField() {
+        }
     }
 
     /**

@@ -46,6 +46,12 @@ class ExpectationsUsingReturnTypeConversionTest {
     static class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Gets the int.
          *
          * @return the int
@@ -283,6 +289,12 @@ class ExpectationsUsingReturnTypeConversionTest {
     /** The mock. */
     @Mocked
     Collaborator mock;
+
+    /**
+     * Instantiates a new expectations using return type conversion test.
+     */
+    ExpectationsUsingReturnTypeConversionTest() {
+    }
 
     /**
      * Attempt to return value not compatible with primitive return type.
@@ -605,6 +617,12 @@ class ExpectationsUsingReturnTypeConversionTest {
      * The Class Java8Collaborator.
      */
     static class Java8Collaborator {
+
+        /**
+         * Instantiates a new java8 collaborator.
+         */
+        Java8Collaborator() {
+        }
 
         /**
          * Gets the optional value.

@@ -81,10 +81,13 @@ public abstract class MockUp<T> {
      */
     protected final Type targetType;
 
+    /** The mocked class. */
     @Nullable
     private final Class<?> mockedClass;
+    /** The mock instance. */
     @Nullable
     private T mockInstance;
+    /** The invoked instance. */
     @Nullable
     private T invokedInstance;
 
@@ -134,6 +137,11 @@ public abstract class MockUp<T> {
         }
     }
 
+    /**
+     * Find previously faked class if mock up already applied.
+     *
+     * @return the mock up
+     */
     @Nullable
     private MockUp<?> findPreviouslyFakedClassIfMockUpAlreadyApplied() {
         FakeClasses mockClasses = TestRun.getFakeClasses();
@@ -170,6 +178,14 @@ public abstract class MockUp<T> {
         } while (true);
     }
 
+    /**
+     * Redefine class or implement interface.
+     *
+     * @param classToMock
+     *            the class to mock
+     *
+     * @return the class
+     */
     @NonNull
     private Class<?> redefineClassOrImplementInterface(@NonNull Class<T> classToMock) {
         if (classToMock.isInterface()) {
@@ -186,12 +202,32 @@ public abstract class MockUp<T> {
         return classToMock;
     }
 
+    /**
+     * Create instance of mocked implementation class.
+     *
+     * @param classToMock
+     *            the class to mock
+     * @param typeToMock
+     *            the type to mock
+     *
+     * @return the class
+     */
     @NonNull
     private Class<T> createInstanceOfMockedImplementationClass(@NonNull Class<T> classToMock,
             @Nullable Type typeToMock) {
         return new FakedImplementationClass<T>(this).createImplementation(classToMock, typeToMock);
     }
 
+    /**
+     * Redefine methods.
+     *
+     * @param realClass
+     *            the real class
+     * @param classToMock
+     *            the class to mock
+     * @param genericMockedType
+     *            the generic mocked type
+     */
     private void redefineMethods(@NonNull Class<T> realClass, @NonNull Class<T> classToMock,
             @Nullable Type genericMockedType) {
         new FakeClassSetup(realClass, classToMock, genericMockedType, this).redefineMethods();
@@ -267,6 +303,12 @@ public abstract class MockUp<T> {
         setMockInstance(targetInstance);
     }
 
+    /**
+     * Sets the mock instance.
+     *
+     * @param mockInstance
+     *            the mock instance
+     */
     private void setMockInstance(@NonNull T mockInstance) {
         TestRun.getFakeClasses().addFake(this, mockInstance);
         this.mockInstance = mockInstance;
@@ -304,6 +346,14 @@ public abstract class MockUp<T> {
         return mockInstance;
     }
 
+    /**
+     * Create mock instance.
+     *
+     * @param mockedClass
+     *            the mocked class
+     *
+     * @return the object
+     */
     @NonNull
     private Object createMockInstance(@NonNull Class<?> mockedClass) {
         String mockedClassName = mockedClass.getName();

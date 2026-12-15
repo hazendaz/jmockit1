@@ -25,23 +25,34 @@ import mockit.internal.reflection.GenericTypeReflection;
  * Holds state used throughout the injection process while it's in progress for a given set of tested objects.
  */
 public final class InjectionState {
+    /** The global objects. */
     @NonNull
     private static final Map<InjectionPoint, Object> globalObjects = new ConcurrentHashMap<>(2);
 
+    /** The tested objects. */
     @NonNull
     private final Map<InjectionPoint, Object> testedObjects;
+    /** The instantiated dependencies. */
     @NonNull
     private final Map<InjectionPoint, Object> instantiatedDependencies;
+    /** The injection providers. */
     @NonNull
     public final InjectionProviders injectionProviders;
+    /** The lifecycle methods. */
     @NonNull
     public final LifecycleMethods lifecycleMethods;
+    /** The interface resolution. */
     @NonNull
     final InterfaceResolution interfaceResolution;
+    /** The bean exporter. */
     @Nullable
     private BeanExporter beanExporter;
+    /** The current test class instance. */
     private Object currentTestClassInstance;
 
+    /**
+     * Instantiates a new injection state.
+     */
     InjectionState() {
         testedObjects = new LinkedHashMap<>();
         instantiatedDependencies = new LinkedHashMap<>();
@@ -50,12 +61,28 @@ public final class InjectionState {
         interfaceResolution = new InterfaceResolution();
     }
 
+    /**
+     * Set injectables.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param injectables
+     *            the injectables
+     */
     void setInjectables(@NonNull Object testClassInstance, @NonNull List<? extends InjectionProvider> injectables) {
         currentTestClassInstance = testClassInstance;
         injectionProviders.setInjectables(injectables);
         lifecycleMethods.getServletConfigForInitMethodsIfAny(injectables, testClassInstance);
     }
 
+    /**
+     * Add injectables.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param injectablesToAdd
+     *            the injectables to add
+     */
     void addInjectables(@NonNull Object testClassInstance,
             @NonNull List<? extends InjectionProvider> injectablesToAdd) {
         currentTestClassInstance = testClassInstance;
@@ -63,20 +90,53 @@ public final class InjectionState {
         lifecycleMethods.getServletConfigForInitMethodsIfAny(injectables, testClassInstance);
     }
 
+    /**
+     * Gets the current test class instance.
+     *
+     * @return the current test class instance
+     */
     Object getCurrentTestClassInstance() {
         return currentTestClassInstance;
     }
 
+    /**
+     * Get value to inject.
+     *
+     * @param injectionProvider
+     *            the injection provider
+     *
+     * @return the object
+     */
     @Nullable
     public Object getValueToInject(@NonNull InjectionProvider injectionProvider) {
         return injectionProviders.getValueToInject(injectionProvider, currentTestClassInstance);
     }
 
+    /**
+     * Save tested object.
+     *
+     * @param key
+     *            the key
+     * @param testedObject
+     *            the tested object
+     * @param global
+     *            the global
+     */
     void saveTestedObject(@NonNull InjectionPoint key, @NonNull Object testedObject, boolean global) {
         Map<InjectionPoint, Object> objects = global ? globalObjects : testedObjects;
         objects.put(key, testedObject);
     }
 
+    /**
+     * Get tested instance.
+     *
+     * @param injectionPoint
+     *            the injection point
+     * @param global
+     *            the global
+     *
+     * @return the object
+     */
     @Nullable
     Object getTestedInstance(@NonNull InjectionPoint injectionPoint, boolean global) {
         Object testedInstance = instantiatedDependencies.isEmpty() ? null
@@ -93,6 +153,14 @@ public final class InjectionState {
         return testedInstance;
     }
 
+    /**
+     * Find previously instantiated dependency.
+     *
+     * @param injectionPoint
+     *            the injection point
+     *
+     * @return the object
+     */
     @Nullable
     private Object findPreviouslyInstantiatedDependency(@NonNull InjectionPoint injectionPoint) {
         Object dependency = instantiatedDependencies.get(injectionPoint);
@@ -109,6 +177,14 @@ public final class InjectionState {
         return dependency;
     }
 
+    /**
+     * Get value from existing tested object.
+     *
+     * @param injectionPoint
+     *            the injection point
+     *
+     * @return the object
+     */
     @Nullable
     private Object getValueFromExistingTestedObject(@NonNull InjectionPoint injectionPoint) {
         for (Object testedObject : testedObjects.values()) {
@@ -122,6 +198,16 @@ public final class InjectionState {
         return null;
     }
 
+    /**
+     * Get value from field of equivalent type and name.
+     *
+     * @param injectionPoint
+     *            the injection point
+     * @param testedObject
+     *            the tested object
+     *
+     * @return the object
+     */
     @Nullable
     private static Object getValueFromFieldOfEquivalentTypeAndName(@NonNull InjectionPoint injectionPoint,
             @NonNull Object testedObject) {
@@ -140,12 +226,32 @@ public final class InjectionState {
         return null;
     }
 
+    /**
+     * Get global dependency.
+     *
+     * @param <D>
+     *            the d
+     * @param key
+     *            the key
+     *
+     * @return the d
+     */
     @Nullable
     @SuppressWarnings("unchecked")
     public static <D> D getGlobalDependency(@NonNull InjectionPoint key) {
         return (D) globalObjects.get(key);
     }
 
+    /**
+     * Get tested value.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param injectionPoint
+     *            the injection point
+     *
+     * @return the object
+     */
     @Nullable
     public Object getTestedValue(@NonNull TestedClass testedClass, @NonNull InjectionPoint injectionPoint) {
         Object testedValue = testedObjects.get(injectionPoint);
@@ -157,6 +263,16 @@ public final class InjectionState {
         return testedValue;
     }
 
+    /**
+     * Get instantiated dependency.
+     *
+     * @param testedClass
+     *            the tested class
+     * @param dependencyKey
+     *            the dependency key
+     *
+     * @return the object
+     */
     @Nullable
     public Object getInstantiatedDependency(@Nullable TestedClass testedClass, @NonNull InjectionPoint dependencyKey) {
         Object dependency = testedObjects.get(dependencyKey);
@@ -180,6 +296,18 @@ public final class InjectionState {
         return dependency;
     }
 
+    /**
+     * Find matching object.
+     *
+     * @param availableObjects
+     *            the available objects
+     * @param testedClass
+     *            the tested class
+     * @param injectionPoint
+     *            the injection point
+     *
+     * @return the object
+     */
     @Nullable
     private static Object findMatchingObject(@NonNull Map<InjectionPoint, Object> availableObjects,
             @Nullable TestedClass testedClass, @NonNull InjectionPoint injectionPoint) {
@@ -214,19 +342,43 @@ public final class InjectionState {
         return injectionPoint.qualified ? null : found;
     }
 
+    /**
+     * Save instantiated dependency.
+     *
+     * @param dependencyKey
+     *            the dependency key
+     * @param dependency
+     *            the dependency
+     */
     public void saveInstantiatedDependency(@NonNull InjectionPoint dependencyKey, @NonNull Object dependency) {
         instantiatedDependencies.put(dependencyKey, dependency);
     }
 
+    /**
+     * Save global dependency.
+     *
+     * @param dependencyKey
+     *            the dependency key
+     * @param dependency
+     *            the dependency
+     */
     public static void saveGlobalDependency(@NonNull InjectionPoint dependencyKey, @NonNull Object dependency) {
         globalObjects.put(dependencyKey, dependency);
     }
 
+    /**
+     * Clear tested objects and instantiated dependencies.
+     */
     void clearTestedObjectsAndInstantiatedDependencies() {
         testedObjects.clear();
         instantiatedDependencies.clear();
     }
 
+    /**
+     * Gets the bean exporter.
+     *
+     * @return the bean exporter
+     */
     @NonNull
     BeanExporter getBeanExporter() {
         if (beanExporter == null) {
@@ -236,6 +388,14 @@ public final class InjectionState {
         return beanExporter;
     }
 
+    /**
+     * Resolve interface.
+     *
+     * @param anInterface
+     *            the an interface
+     *
+     * @return the class
+     */
     @Nullable
     public Class<?> resolveInterface(@NonNull Class<?> anInterface) {
         return interfaceResolution.resolveInterface(anInterface, currentTestClassInstance);

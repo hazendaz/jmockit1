@@ -20,27 +20,52 @@ import java.util.regex.Pattern;
 
 import mockit.coverage.Configuration;
 
+/**
+ * The Class ClassSelection.
+ */
 final class ClassSelection {
+    /** The this class name. */
     private static final String THIS_CLASS_NAME = ClassSelection.class.getName();
+    /** The this class loader. */
     private static final ClassLoader THIS_CLASS_LOADER = ClassSelection.class.getClassLoader();
+    /** The csv. */
     private static final Pattern CSV = compile(",");
+    /** The dot. */
     private static final Pattern DOT = compile("\\.");
+    /** The star. */
     private static final Pattern STAR = compile("\\*");
+    /** The test class name. */
     private static final Pattern TEST_CLASS_NAME = compile(".+Test(\\$.+)?");
 
+    /** The loaded only. */
     boolean loadedOnly;
+    /** The classes to include. */
     @Nullable
     private Matcher classesToInclude;
+    /** The classes to exclude. */
     @Nullable
     private Matcher classesToExclude;
+    /** The test code. */
     @NonNull
     private final Matcher testCode;
+    /** The configuration read. */
     private boolean configurationRead;
 
+    /**
+     * Instantiates a new class selection.
+     */
     ClassSelection() {
         testCode = TEST_CLASS_NAME.matcher("");
     }
 
+    /**
+     * New matcher for class selection.
+     *
+     * @param specification
+     *            the specification
+     *
+     * @return the matcher
+     */
     @Nullable
     private static Matcher newMatcherForClassSelection(@NonNull String specification) {
         if (specification.isEmpty()) {
@@ -72,6 +97,16 @@ final class ClassSelection {
         return finalRegex.isEmpty() ? null : compile(finalRegex).matcher("");
     }
 
+    /**
+     * Is selected.
+     *
+     * @param className
+     *            the class name
+     * @param protectionDomain
+     *            the protection domain
+     *
+     * @return true, if successful
+     */
     boolean isSelected(@NonNull String className, @NonNull ProtectionDomain protectionDomain) {
         CodeSource codeSource = protectionDomain.getCodeSource();
 
@@ -101,6 +136,14 @@ final class ClassSelection {
         return !isClassFromExternalLibrary(location);
     }
 
+    /**
+     * Is ineligible for selection.
+     *
+     * @param className
+     *            the class name
+     *
+     * @return true, if successful
+     */
     private static boolean isIneligibleForSelection(@NonNull String className) {
         return className.charAt(0) == '[' || className.startsWith("mockit.") || className.startsWith("org.hamcrest.")
                 || className.startsWith("org.junit.") || className.startsWith("junit.")
@@ -108,6 +151,14 @@ final class ClassSelection {
                 || isExternallyGeneratedSubclass(className);
     }
 
+    /**
+     * Can access j mockit from class to be measured.
+     *
+     * @param protectionDomain
+     *            the protection domain
+     *
+     * @return true, if successful
+     */
     private static boolean canAccessJMockitFromClassToBeMeasured(@NonNull ProtectionDomain protectionDomain) {
         ClassLoader loaderOfClassToBeMeasured = protectionDomain.getClassLoader();
 
@@ -122,6 +173,16 @@ final class ClassSelection {
         return false;
     }
 
+    /**
+     * Find location in code source.
+     *
+     * @param className
+     *            the class name
+     * @param protectionDomain
+     *            the protection domain
+     *
+     * @return the url
+     */
     @Nullable
     private static URL findLocationInCodeSource(@NonNull String className, @NonNull ProtectionDomain protectionDomain) {
         URL location = protectionDomain.getCodeSource().getLocation();
@@ -139,11 +200,27 @@ final class ClassSelection {
         return location;
     }
 
+    /**
+     * Is class excluded from coverage.
+     *
+     * @param className
+     *            the class name
+     *
+     * @return true, if successful
+     */
     private boolean isClassExcludedFromCoverage(@NonNull String className) {
         return classesToExclude != null && classesToExclude.reset(className).matches()
                 || testCode.reset(className).matches();
     }
 
+    /**
+     * Is class from external library.
+     *
+     * @param location
+     *            the location
+     *
+     * @return true, if successful
+     */
     private static boolean isClassFromExternalLibrary(@NonNull URL location) {
         if ("jar".equals(location.getProtocol())) {
             return true;
@@ -153,6 +230,9 @@ final class ClassSelection {
         return path.endsWith(".jar") || path.endsWith("/.cp/") || path.endsWith("/test-classes/");
     }
 
+    /**
+     * Read configuration.
+     */
     private void readConfiguration() {
         String classes = Configuration.getProperty("classes", "");
         loadedOnly = "loaded".equals(classes);

@@ -22,9 +22,16 @@ import org.hamcrest.core.IsSame;
  * Adapts the <code>org.hamcrest.Matcher</code> interface to {@link ArgumentMatcher}.
  */
 public final class HamcrestAdapter implements ArgumentMatcher<HamcrestAdapter> {
+    /** The hamcrest matcher. */
     @NonNull
     private final Matcher<?> hamcrestMatcher;
 
+    /**
+     * Instantiates a new hamcrest adapter.
+     *
+     * @param matcher
+     *            the matcher
+     */
     public HamcrestAdapter(@NonNull Matcher<?> matcher) {
         hamcrestMatcher = matcher;
     }
@@ -46,12 +53,22 @@ public final class HamcrestAdapter implements ArgumentMatcher<HamcrestAdapter> {
         argumentMismatch.append(strDescription.toString());
     }
 
+    /**
+     * Gets the inner value.
+     *
+     * @return the inner value
+     */
     @Nullable
     public Object getInnerValue() {
         Object innermostMatcher = getInnermostMatcher();
         return getArgumentValueFromMatcherIfAvailable(innermostMatcher);
     }
 
+    /**
+     * Gets the innermost matcher.
+     *
+     * @return the innermost matcher
+     */
     @NonNull
     private Object getInnermostMatcher() {
         Matcher<?> innerMatcher = hamcrestMatcher;
@@ -64,6 +81,14 @@ public final class HamcrestAdapter implements ArgumentMatcher<HamcrestAdapter> {
         return innerMatcher;
     }
 
+    /**
+     * Get argument value from matcher if available.
+     *
+     * @param argMatcher
+     *            the arg matcher
+     *
+     * @return the object
+     */
     @Nullable
     private static Object getArgumentValueFromMatcherIfAvailable(@NonNull Object argMatcher) {
         if (argMatcher instanceof IsEqual || argMatcher instanceof IsSame

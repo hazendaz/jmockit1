@@ -8,7 +8,16 @@ package mockit.internal.expectations.argumentMatching;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
+/**
+ * The Class StringSuffixMatcher.
+ */
 public final class StringSuffixMatcher extends SubstringMatcher {
+    /**
+     * Instantiates a new string suffix matcher.
+     *
+     * @param substring
+     *            the substring
+     */
     public StringSuffixMatcher(@NonNull CharSequence substring) {
         super(substring);
     }

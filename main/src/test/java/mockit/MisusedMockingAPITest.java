@@ -34,6 +34,12 @@ class MisusedMockingAPITest {
         final String name = "Blah";
 
         /**
+         * Instantiates a new blah.
+         */
+        Blah() {
+        }
+
+        /**
          * Value.
          *
          * @return the int
@@ -271,6 +277,12 @@ class MisusedMockingAPITest {
     static class TestedClass {
         /** The action. */
         Runnable action;
+
+        /**
+         * Instantiates a new tested class.
+         */
+        TestedClass() {
+        }
     }
 
     /** The mock action. */
@@ -284,6 +296,12 @@ class MisusedMockingAPITest {
     /** The tested. */
     @Tested
     TestedClass tested;
+
+    /**
+     * Instantiates a new misused mocking api test.
+     */
+    MisusedMockingAPITest() {
+    }
 
     /**
      * Check static injectable is not used.
@@ -301,7 +319,15 @@ class MisusedMockingAPITest {
      */
     static final class CustomException extends Exception {
 
+        /** The serial version uid. */
         private static final long serialVersionUID = 1L;
+
+        /**
+         * Instantiates a new custom exception.
+         */
+        private CustomException() {
+            // Do not allow 'public' instantiation.
+        }
     }
 
     /**

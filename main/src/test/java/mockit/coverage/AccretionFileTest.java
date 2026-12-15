@@ -17,14 +17,31 @@ import mockit.coverage.data.FileCoverageData;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * The Class AccretionFileTest.
+ */
 final class AccretionFileTest {
     // A real, loadable class is required: AccretionFile computes the .class file's last-modified time in order to
     // decide whether merging across runs is safe, and unrecognized/unloadable "source files" are dropped.
+    /** The source file. */
     private static final String SOURCE_FILE = "mockit/coverage/AccretionFileTest.java";
 
+    /** The output dir. */
     @TempDir
     File outputDir;
 
+    /**
+     * Instantiates a new accretion file test.
+     */
+    AccretionFileTest() {
+    }
+
+    /**
+     * Generate writes coverage data to file.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @Test
     void generateWritesCoverageDataToFile() throws IOException {
         CoverageData data = new CoverageData();
@@ -40,6 +57,12 @@ final class AccretionFileTest {
         assertTrue(serFile.length() > 0);
     }
 
+    /**
+     * Merge data from existing file if any merges data from a previous run.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @Test
     void mergeDataFromExistingFileIfAnyMergesDataFromAPreviousRun() throws IOException {
         CoverageData firstRunData = new CoverageData();
@@ -60,6 +83,12 @@ final class AccretionFileTest {
         assertEquals(1, secondRunData.getFileData(SOURCE_FILE).lineCoverageInfo.getExecutableLineCount());
     }
 
+    /**
+     * Merge data from existing file if any does nothing when no previous file exists.
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @Test
     void mergeDataFromExistingFileIfAnyDoesNothingWhenNoPreviousFileExists() throws IOException {
         CoverageData data = new CoverageData();

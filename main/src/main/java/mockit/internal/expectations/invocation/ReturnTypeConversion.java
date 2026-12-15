@@ -31,18 +31,38 @@ import java.util.stream.Stream;
 import mockit.internal.util.AutoBoxing;
 import mockit.internal.util.MethodFormatter;
 
+/**
+ * The Class ReturnTypeConversion.
+ */
 public final class ReturnTypeConversion {
+    /** The string. */
     private static final Class<?>[] STRING = { String.class };
 
+    /** The invocation. */
     @NonNull
     private ExpectedInvocation invocation;
+    /** The invocation results. */
     @Nullable
     private final InvocationResults invocationResults;
+    /** The return type. */
     @NonNull
     private final Class<?> returnType;
+    /** The value to return. */
     @NonNull
     private final Object valueToReturn;
 
+    /**
+     * Instantiates a new return type conversion.
+     *
+     * @param invocation
+     *            the invocation
+     * @param invocationResults
+     *            the invocation results
+     * @param returnType
+     *            the return type
+     * @param value
+     *            the value
+     */
     public ReturnTypeConversion(@NonNull ExpectedInvocation invocation, @NonNull InvocationResults invocationResults,
             @NonNull Class<?> returnType, @NonNull Object value) {
         this.invocation = invocation;
@@ -51,6 +71,16 @@ public final class ReturnTypeConversion {
         valueToReturn = value;
     }
 
+    /**
+     * Instantiates a new return type conversion.
+     *
+     * @param invocation
+     *            the invocation
+     * @param returnType
+     *            the return type
+     * @param value
+     *            the value
+     */
     ReturnTypeConversion(@NonNull ExpectedInvocation invocation, @NonNull Class<?> returnType, @NonNull Object value) {
         this.invocation = invocation;
         invocationResults = null;
@@ -58,6 +88,11 @@ public final class ReturnTypeConversion {
         valueToReturn = value;
     }
 
+    /**
+     * Gets the converted value.
+     *
+     * @return the converted value
+     */
     @NonNull
     Object getConvertedValue() {
         Class<?> wrapperType = getWrapperType();
@@ -74,11 +109,19 @@ public final class ReturnTypeConversion {
         throw newIncompatibleTypesException();
     }
 
+    /**
+     * Gets the wrapper type.
+     *
+     * @return the wrapper type
+     */
     @Nullable
     private Class<?> getWrapperType() {
         return AutoBoxing.isWrapperOfPrimitiveType(returnType) ? returnType : AutoBoxing.getWrapperType(returnType);
     }
 
+    /**
+     * Add converted value.
+     */
     public void addConvertedValue() {
         Class<?> wrapperType = getWrapperType();
         Class<?> valueType = valueToReturn.getClass();
@@ -102,16 +145,31 @@ public final class ReturnTypeConversion {
         }
     }
 
+    /**
+     * Add return value.
+     *
+     * @param returnValue
+     *            the return value
+     */
     private void addReturnValue(@NonNull Object returnValue) {
         assert invocationResults != null;
         invocationResults.addReturnValueResult(returnValue);
     }
 
+    /**
+     * Add primitive value converting as needed.
+     *
+     * @param targetType
+     *            the target type
+     */
     private void addPrimitiveValueConvertingAsNeeded(@NonNull Class<?> targetType) {
         Object convertedValue = getPrimitiveValueConvertingAsNeeded(targetType);
         addReturnValue(convertedValue);
     }
 
+    /**
+     * Add result from single value.
+     */
     private void addResultFromSingleValue() {
         if (returnType == Object.class) {
             addReturnValue(valueToReturn);
@@ -132,6 +190,11 @@ public final class ReturnTypeConversion {
         }
     }
 
+    /**
+     * New incompatible types exception.
+     *
+     * @return the illegal argument exception
+     */
     @NonNull
     private IllegalArgumentException newIncompatibleTypesException() {
         String valueTypeName = JAVA_LANG.matcher(valueToReturn.getClass().getName()).replaceAll("");
@@ -145,12 +208,18 @@ public final class ReturnTypeConversion {
         return new IllegalArgumentException(msg);
     }
 
+    /**
+     * Add array.
+     */
     private void addArray() {
         Object array = Array.newInstance(returnType.getComponentType(), 1);
         Array.set(array, 0, valueToReturn);
         addReturnValue(array);
     }
 
+    /**
+     * Add list iterator.
+     */
     private void addListIterator() {
         List<Object> l = new ArrayList<>(1);
         l.add(valueToReturn);
@@ -158,6 +227,12 @@ public final class ReturnTypeConversion {
         addReturnValue(iterator);
     }
 
+    /**
+     * Add char sequence.
+     *
+     * @param textualValue
+     *            the textual value
+     */
     private void addCharSequence(@NonNull CharSequence textualValue) {
         @NonNull
         Object convertedValue = textualValue;
@@ -183,6 +258,11 @@ public final class ReturnTypeConversion {
         addReturnValue(convertedValue);
     }
 
+    /**
+     * Add byte array if applicable.
+     *
+     * @return true, if successful
+     */
     private boolean addByteArrayIfApplicable() {
         if (returnType == byte[].class && valueToReturn instanceof CharSequence) {
             addReturnValue(valueToReturn.toString().getBytes());
@@ -192,6 +272,11 @@ public final class ReturnTypeConversion {
         return false;
     }
 
+    /**
+     * Add collection with single element.
+     *
+     * @return true, if successful
+     */
     private boolean addCollectionWithSingleElement() {
         Collection<Object> container = null;
 
@@ -214,6 +299,11 @@ public final class ReturnTypeConversion {
         return false;
     }
 
+    /**
+     * Add java8 object if applicable.
+     *
+     * @return true, if successful
+     */
     private boolean addJava8ObjectIfApplicable() {
         if (returnType == Optional.class) {
             addReturnValue(Optional.of(valueToReturn));
@@ -227,6 +317,9 @@ public final class ReturnTypeConversion {
         return false;
     }
 
+    /**
+     * Add primitive value.
+     */
     private void addPrimitiveValue() {
         Class<?> primitiveType = AutoBoxing.getPrimitiveType(valueToReturn.getClass());
 
@@ -248,6 +341,14 @@ public final class ReturnTypeConversion {
         throw newIncompatibleTypesException();
     }
 
+    /**
+     * Get primitive value converting as needed.
+     *
+     * @param targetType
+     *            the target type
+     *
+     * @return the object
+     */
     @NonNull
     private Object getPrimitiveValueConvertingAsNeeded(@NonNull Class<?> targetType) {
         Object convertedValue = null;
@@ -265,6 +366,16 @@ public final class ReturnTypeConversion {
         return convertedValue;
     }
 
+    /**
+     * Convert from number.
+     *
+     * @param targetType
+     *            the target type
+     * @param number
+     *            the number
+     *
+     * @return the object
+     */
     @Nullable
     private static Object convertFromNumber(@NonNull Class<?> targetType, @NonNull Number number) {
         if (targetType == Integer.class) {
@@ -298,6 +409,16 @@ public final class ReturnTypeConversion {
         return null;
     }
 
+    /**
+     * Convert from char.
+     *
+     * @param targetType
+     *            the target type
+     * @param c
+     *            the c
+     *
+     * @return the object
+     */
     @Nullable
     private static Object convertFromChar(@NonNull Class<?> targetType, char c) {
         if (targetType == Integer.class) {

@@ -96,6 +96,12 @@ class StandardDITest {
     static class Collaborator {
         /** The b. */
         boolean b = true;
+
+        /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
     }
 
     /** The tested 1. */
@@ -137,6 +143,12 @@ class StandardDITest {
 
         /** The another text. */
         String anotherText;
+
+        /**
+         * Instantiates a new tested class with no annotated constructor.
+         */
+        TestedClassWithNoAnnotatedConstructor() {
+        }
     }
 
     /** The tested 2. */
@@ -405,6 +417,12 @@ class StandardDITest {
      * The Class DependencyToBeProvided.
      */
     public static final class DependencyToBeProvided {
+
+        /**
+         * Instantiates a new dependency to be provided.
+         */
+        public DependencyToBeProvided() {
+        }
     }
 
     /**
@@ -414,6 +432,12 @@ class StandardDITest {
         /** The provider. */
         @Inject
         Provider<DependencyToBeProvided> provider;
+
+        /**
+         * Instantiates a new tested class with provider.
+         */
+        public TestedClassWithProvider() {
+        }
     }
 
     /** The tested 6. */
@@ -437,6 +461,12 @@ class StandardDITest {
      */
     @Singleton
     public static final class SingletonDependencyToBeProvided {
+
+        /**
+         * Instantiates a new singleton dependency to be provided.
+         */
+        public SingletonDependencyToBeProvided() {
+        }
     }
 
     /**
@@ -446,11 +476,23 @@ class StandardDITest {
         /** The provider. */
         @Inject
         Provider<SingletonDependencyToBeProvided> provider;
+
+        /**
+         * Instantiates a new tested class with singleton provider.
+         */
+        public TestedClassWithSingletonProvider() {
+        }
     }
 
     /** The tested 7. */
     @Tested(fullyInitialized = true)
     TestedClassWithSingletonProvider tested7;
+
+    /**
+     * Instantiates a new standard di test.
+     */
+    StandardDITest() {
+    }
 
     /**
      * Instantiate class with singleton dependency from standard provider.

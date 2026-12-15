@@ -12,8 +12,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ByteVectorTest.
+ */
 final class ByteVectorTest {
 
+    /**
+     * Instantiates a new byte vector test.
+     */
+    ByteVectorTest() {
+    }
+
+    /**
+     * Constructor default size.
+     */
     @Test
     void constructorDefaultSize() {
         ByteVector bv = new ByteVector();
@@ -21,6 +33,9 @@ final class ByteVectorTest {
         assertEquals(0, bv.getLength());
     }
 
+    /**
+     * Constructor with initial size.
+     */
     @Test
     void constructorWithInitialSize() {
         ByteVector bv = new ByteVector(128);
@@ -28,6 +43,9 @@ final class ByteVectorTest {
         assertEquals(0, bv.getLength());
     }
 
+    /**
+     * Put byte increases length.
+     */
     @Test
     void putByteIncreasesLength() {
         ByteVector bv = new ByteVector();
@@ -36,6 +54,9 @@ final class ByteVectorTest {
         assertEquals(42, bv.getData()[0]);
     }
 
+    /**
+     * Put short increases length.
+     */
     @Test
     void putShortIncreasesLength() {
         ByteVector bv = new ByteVector();
@@ -45,6 +66,9 @@ final class ByteVectorTest {
         assertEquals(0x34, bv.getData()[1] & 0xFF);
     }
 
+    /**
+     * Put int increases length.
+     */
     @Test
     void putIntIncreasesLength() {
         ByteVector bv = new ByteVector();
@@ -56,6 +80,9 @@ final class ByteVectorTest {
         assertEquals(0x78, bv.getData()[3] & 0xFF);
     }
 
+    /**
+     * Put long increases length.
+     */
     @Test
     void putLongIncreasesLength() {
         ByteVector bv = new ByteVector();
@@ -63,6 +90,9 @@ final class ByteVectorTest {
         assertEquals(8, bv.getLength());
     }
 
+    /**
+     * Put long value zero.
+     */
     @Test
     void putLongValueZero() {
         ByteVector bv = new ByteVector();
@@ -73,6 +103,9 @@ final class ByteVectorTest {
         }
     }
 
+    /**
+     * Put long max value.
+     */
     @Test
     void putLongMaxValue() {
         ByteVector bv = new ByteVector();
@@ -80,6 +113,9 @@ final class ByteVectorTest {
         assertEquals(8, bv.getLength());
     }
 
+    /**
+     * Put utf8 ascii string.
+     */
     @Test
     void putUTF8AsciiString() {
         ByteVector bv = new ByteVector();
@@ -88,6 +124,9 @@ final class ByteVectorTest {
         assertEquals(7, bv.getLength());
     }
 
+    /**
+     * Put utf8 empty string.
+     */
     @Test
     void putUTF8EmptyString() {
         ByteVector bv = new ByteVector();
@@ -98,6 +137,9 @@ final class ByteVectorTest {
         assertEquals(0, bv.getData()[1]); // length low byte
     }
 
+    /**
+     * Put utf8 with non ascii chars.
+     */
     @Test
     void putUTF8WithNonAsciiChars() {
         ByteVector bv = new ByteVector();
@@ -107,6 +149,9 @@ final class ByteVectorTest {
         assertTrue(bv.getLength() >= 2);
     }
 
+    /**
+     * Put utf8 with high unicode chars.
+     */
     @Test
     void putUTF8WithHighUnicodeChars() {
         ByteVector bv = new ByteVector();
@@ -116,6 +161,9 @@ final class ByteVectorTest {
         assertTrue(bv.getLength() >= 2);
     }
 
+    /**
+     * Put utf8 too long throws.
+     */
     @Test
     void putUTF8TooLongThrows() {
         ByteVector bv = new ByteVector();
@@ -127,6 +175,9 @@ final class ByteVectorTest {
         assertThrows(IllegalArgumentException.class, () -> bv.putUTF8(sb.toString()));
     }
 
+    /**
+     * Set length updates length.
+     */
     @Test
     void setLengthUpdatesLength() {
         ByteVector bv = new ByteVector();
@@ -136,6 +187,9 @@ final class ByteVectorTest {
         assertEquals(2, bv.getLength());
     }
 
+    /**
+     * Put11 two bytes.
+     */
     @Test
     void put11TwoBytes() {
         ByteVector bv = new ByteVector();
@@ -145,6 +199,9 @@ final class ByteVectorTest {
         assertEquals(0xCD, bv.getData()[1] & 0xFF);
     }
 
+    /**
+     * Put12 three bytes.
+     */
     @Test
     void put12ThreeBytes() {
         ByteVector bv = new ByteVector();
@@ -155,6 +212,9 @@ final class ByteVectorTest {
         assertEquals(0x34, bv.getData()[2] & 0xFF);
     }
 
+    /**
+     * Auto enlarge when full.
+     */
     @Test
     void autoEnlargeWhenFull() {
         ByteVector bv = new ByteVector(4);

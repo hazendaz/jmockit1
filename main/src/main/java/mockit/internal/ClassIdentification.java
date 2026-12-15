@@ -13,16 +13,31 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * initial class transformation.
  */
 public final class ClassIdentification {
+    /** The loader. */
     @Nullable
     public final ClassLoader loader;
+    /** The name. */
     @NonNull
     public final String name;
 
+    /**
+     * Instantiates a new class identification.
+     *
+     * @param loader
+     *            the loader
+     * @param name
+     *            the name
+     */
     public ClassIdentification(@Nullable ClassLoader loader, @NonNull String name) {
         this.loader = loader;
         this.name = name;
     }
 
+    /**
+     * Gets the loaded class.
+     *
+     * @return the loaded class
+     */
     @NonNull
     public Class<?> getLoadedClass() {
         try {

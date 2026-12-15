@@ -17,12 +17,23 @@ import mockit.internal.util.TestMethod;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class TestedParameters.
+ */
 public final class TestedParameters {
+    /** The test method. */
     @NonNull
     private final TestMethod testMethod;
+    /** The injection state. */
     @NonNull
     private final InjectionState injectionState;
 
+    /**
+     * Instantiates a new tested parameters.
+     *
+     * @param testMethod
+     *            the test method
+     */
     public TestedParameters(@NonNull TestMethod testMethod) {
         this.testMethod = testMethod;
 
@@ -30,6 +41,14 @@ public final class TestedParameters {
         injectionState = testedClasses == null ? new InjectionState() : testedClasses.injectionState;
     }
 
+    /**
+     * Create tested parameters.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param injectables
+     *            the injectables
+     */
     public void createTestedParameters(@NonNull Object testClassInstance,
             @NonNull List<? extends InjectionProvider> injectables) {
         injectionState.addInjectables(testClassInstance, injectables);
@@ -43,6 +62,14 @@ public final class TestedParameters {
         }
     }
 
+    /**
+     * Create tested parameter if applicable.
+     *
+     * @param parameterIndex
+     *            the parameter index
+     *
+     * @return the tested parameter
+     */
     @Nullable
     private TestedParameter createTestedParameterIfApplicable(@NonNegative int parameterIndex) {
         Annotation[] parameterAnnotations = testMethod.getParameterAnnotations(parameterIndex);
@@ -58,6 +85,14 @@ public final class TestedParameters {
         return null;
     }
 
+    /**
+     * Instantiate tested object.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     * @param testedObject
+     *            the tested object
+     */
     private void instantiateTestedObject(@NonNull Object testClassInstance, @NonNull TestedParameter testedObject) {
         try {
             testedObject.instantiateWithInjectableValues(testClassInstance);

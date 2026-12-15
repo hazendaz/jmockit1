@@ -17,6 +17,7 @@ import org.checkerframework.checker.index.qual.NonNegative;
  */
 @SuppressWarnings("ClassReferencesSubclass")
 public abstract class JavaType {
+    /** The no args. */
     private static final JavaType[] NO_ARGS = {};
 
     /**
@@ -40,6 +41,8 @@ public abstract class JavaType {
      *
      * @param typeDescriptor
      *            a field or method type descriptor.
+     *
+     * @return the java type
      */
     @NonNull
     public static JavaType getType(@NonNull String typeDescriptor) {
@@ -48,6 +51,11 @@ public abstract class JavaType {
 
     /**
      * Returns the Java types corresponding to the argument types of the given method descriptor.
+     *
+     * @param methodDescriptor
+     *            the method descriptor
+     *
+     * @return the java type[]
      */
     @NonNull
     public static JavaType[] getArgumentTypes(@NonNull String methodDescriptor) {
@@ -73,6 +81,16 @@ public abstract class JavaType {
         return getArgumentTypes(buf, size);
     }
 
+    /**
+     * Find next type terminator character.
+     *
+     * @param desc
+     *            the desc
+     * @param i
+     *            the i
+     *
+     * @return the int
+     */
     @NonNegative
     private static int findNextTypeTerminatorCharacter(@NonNull char[] desc, @NonNegative int i) {
         while (desc[i++] != ';') {
@@ -80,6 +98,16 @@ public abstract class JavaType {
         return i;
     }
 
+    /**
+     * Get argument types.
+     *
+     * @param buf
+     *            the buf
+     * @param argCount
+     *            the arg count
+     *
+     * @return the java type[]
+     */
     @NonNull
     private static JavaType[] getArgumentTypes(@NonNull char[] buf, @NonNegative int argCount) {
         if (argCount == 0) {
@@ -100,6 +128,11 @@ public abstract class JavaType {
 
     /**
      * Returns the Java type corresponding to the return type of the given method descriptor.
+     *
+     * @param methodDescriptor
+     *            the method descriptor
+     *
+     * @return the java type
      */
     @NonNull
     public static JavaType getReturnType(@NonNull String methodDescriptor) {
@@ -170,10 +203,28 @@ public abstract class JavaType {
         }
     }
 
+    /**
+     * Is double size primitive type.
+     *
+     * @param typeCode
+     *            the type code
+     *
+     * @return true, if successful
+     */
     private static boolean isDoubleSizePrimitiveType(char typeCode) {
         return typeCode == 'D' || typeCode == 'J';
     }
 
+    /**
+     * Find next type terminator character.
+     *
+     * @param desc
+     *            the desc
+     * @param i
+     *            the i
+     *
+     * @return the int
+     */
     @NonNegative
     private static int findNextTypeTerminatorCharacter(@NonNull String desc, @NonNegative int i) {
         while (desc.charAt(i++) != ';') {
@@ -181,6 +232,16 @@ public abstract class JavaType {
         return i;
     }
 
+    /**
+     * Find start of array element type.
+     *
+     * @param desc
+     *            the desc
+     * @param i
+     *            the i
+     *
+     * @return the int
+     */
     @NonNegative
     private static int findStartOfArrayElementType(@NonNull String desc, @NonNegative int i) {
         while (desc.charAt(i) == '[') {
@@ -197,6 +258,8 @@ public abstract class JavaType {
      *            a buffer containing a type descriptor.
      * @param off
      *            the offset of this descriptor in the previous buffer.
+     *
+     * @return the java type
      */
     @NonNull
     static JavaType getType(@NonNull char[] buf, @NonNegative int off) {
@@ -211,6 +274,8 @@ public abstract class JavaType {
 
     /**
      * Returns the binary name of the class corresponding to this type. This method must not be used on method types.
+     *
+     * @return the class name
      */
     @NonNull
     public abstract String getClassName();
@@ -221,6 +286,8 @@ public abstract class JavaType {
 
     /**
      * Returns the descriptor corresponding to this Java type.
+     *
+     * @return the descriptor
      */
     @NonNull
     public final String getDescriptor() {
@@ -247,6 +314,8 @@ public abstract class JavaType {
      *
      * @param aClass
      *            an object or array class
+     *
+     * @return the string
      */
     @NonNull
     public static String getInternalName(@NonNull Class<?> aClass) {
@@ -255,6 +324,11 @@ public abstract class JavaType {
 
     /**
      * Returns the descriptor corresponding to the given constructor.
+     *
+     * @param constructor
+     *            the constructor
+     *
+     * @return the string
      */
     @NonNull
     public static String getConstructorDescriptor(@NonNull Constructor<?> constructor) {
@@ -263,6 +337,14 @@ public abstract class JavaType {
         return buf.toString();
     }
 
+    /**
+     * Get member descriptor.
+     *
+     * @param parameterTypes
+     *            the parameter types
+     *
+     * @return the string builder
+     */
     @NonNull
     private static StringBuilder getMemberDescriptor(@NonNull Class<?>[] parameterTypes) {
         StringBuilder buf = new StringBuilder();
@@ -278,6 +360,11 @@ public abstract class JavaType {
 
     /**
      * Returns the descriptor corresponding to the given method.
+     *
+     * @param method
+     *            the method
+     *
+     * @return the string
      */
     @NonNull
     public static String getMethodDescriptor(@NonNull Method method) {
@@ -288,6 +375,11 @@ public abstract class JavaType {
 
     /**
      * Appends the descriptor of the given class to the given string builder.
+     *
+     * @param buf
+     *            the buf
+     * @param aClass
+     *            the a class
      */
     private static void getDescriptor(@NonNull StringBuilder buf, @NonNull Class<?> aClass) {
         Class<?> d = aClass;
@@ -332,8 +424,18 @@ public abstract class JavaType {
      */
     public abstract int getOpcode(int opcode);
 
+    /**
+     * Gets the load opcode.
+     *
+     * @return the load opcode
+     */
     public abstract int getLoadOpcode();
 
+    /**
+     * Gets the const opcode.
+     *
+     * @return the const opcode
+     */
     public abstract int getConstOpcode();
 
     /**

@@ -30,6 +30,12 @@ class TestedClassWithFieldDIByTypeAndNameTest {
         int anotherValue;
 
         /**
+         * Instantiates a new tested class.
+         */
+        TestedClass() {
+        }
+
+        /**
          * Gets the some value base.
          *
          * @return the some value base
@@ -50,11 +56,23 @@ class TestedClassWithFieldDIByTypeAndNameTest {
 
         /** The yet another value. */
         int yetAnotherValue;
+
+        /**
+         * Instantiates a new tested subclass.
+         */
+        TestedSubclass() {
+        }
     }
 
     /** The tested. */
     @Tested
     TestedSubclass tested;
+
+    /**
+     * Instantiates a new tested class with field di by type and name test.
+     */
+    TestedClassWithFieldDIByTypeAndNameTest() {
+    }
 
     /**
      * Inject by field type and name with tested class having multiple fields of same type.

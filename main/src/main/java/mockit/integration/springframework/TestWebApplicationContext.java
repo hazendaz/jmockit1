@@ -20,6 +20,12 @@ import org.springframework.web.context.support.StaticWebApplicationContext;
  * {@linkplain mockit.Tested @Tested} objects and their injected dependencies declared in the current test class.
  */
 public final class TestWebApplicationContext extends StaticWebApplicationContext {
+    /**
+     * Instantiates a new test web application context.
+     */
+    public TestWebApplicationContext() {
+    }
+
     @Override
     @NonNull
     public Object getBean(@NonNull String name) {
@@ -27,6 +33,11 @@ public final class TestWebApplicationContext extends StaticWebApplicationContext
         return BeanLookup.getBean(beanExporter, name);
     }
 
+    /**
+     * Gets the bean exporter.
+     *
+     * @return the bean exporter
+     */
     @NonNull
     private static BeanExporter getBeanExporter() {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();

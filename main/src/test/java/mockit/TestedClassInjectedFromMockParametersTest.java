@@ -116,6 +116,12 @@ class TestedClassInjectedFromMockParametersTest {
     TestedClass tested;
 
     /**
+     * Instantiates a new tested class injected from mock parameters test.
+     */
+    TestedClassInjectedFromMockParametersTest() {
+    }
+
+    /**
      * Attempt to instantiate tested class with no injectables.
      */
     @Test

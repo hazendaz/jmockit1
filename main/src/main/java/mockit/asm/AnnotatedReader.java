@@ -19,9 +19,11 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * A bytecode reader for reading common elements (signature, annotations) of a class, field, or method.
  */
 public abstract class AnnotatedReader extends BytecodeReader {
+    /** The annotation reader. */
     @NonNull
     private final AnnotationReader annotationReader = new AnnotationReader(this);
 
+    /** The annotations code index. */
     @NonNegative
     private int annotationsCodeIndex;
 
@@ -36,14 +38,29 @@ public abstract class AnnotatedReader extends BytecodeReader {
     @Nullable
     protected String signature;
 
+    /**
+     * Instantiates a new annotated reader.
+     *
+     * @param code
+     *            the code
+     */
     protected AnnotatedReader(@NonNull byte[] code) {
         super(code);
     }
 
+    /**
+     * Instantiates a new annotated reader.
+     *
+     * @param another
+     *            the another
+     */
     protected AnnotatedReader(@NonNull AnnotatedReader another) {
         super(another);
     }
 
+    /**
+     * Read attributes.
+     */
     protected final void readAttributes() {
         signature = null;
         annotationsCodeIndex = 0;
@@ -95,6 +112,12 @@ public abstract class AnnotatedReader extends BytecodeReader {
     @Nullable
     protected abstract Boolean readAttribute(@NonNull String attributeName);
 
+    /**
+     * Read annotations.
+     *
+     * @param visitor
+     *            the visitor
+     */
     protected final void readAnnotations(@NonNull BaseWriter visitor) {
         if (annotationsCodeIndex > 0) {
             int previousCodeIndex = codeIndex;
@@ -110,6 +133,12 @@ public abstract class AnnotatedReader extends BytecodeReader {
         }
     }
 
+    /**
+     * Read annotation values.
+     *
+     * @param av
+     *            the av
+     */
     protected final void readAnnotationValues(@Nullable AnnotationVisitor av) {
         codeIndex = annotationReader.readNamedAnnotationValues(codeIndex, av);
     }

@@ -14,12 +14,25 @@ import mockit.asm.classes.ClassVisitor;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class FieldReader.
+ */
 public final class FieldReader extends AnnotatedReader {
+    /** The cv. */
     @NonNull
     private final ClassVisitor cv;
+    /** The constant value. */
     @Nullable
     private Object constantValue;
 
+    /**
+     * Instantiates a new field reader.
+     *
+     * @param cr
+     *            the cr
+     * @param cv
+     *            the cv
+     */
     public FieldReader(@NonNull ClassReader cr, @NonNull ClassVisitor cv) {
         super(cr);
         this.cv = cv;
@@ -39,6 +52,9 @@ public final class FieldReader extends AnnotatedReader {
         return codeIndex;
     }
 
+    /**
+     * Read field.
+     */
     private void readField() {
         access = readUnsignedShort();
         String name = readNonnullUTF8();

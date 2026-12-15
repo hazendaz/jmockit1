@@ -15,10 +15,26 @@ import mockit.internal.BaseInvocation;
 import mockit.internal.expectations.state.ExecutingTest;
 import mockit.internal.state.TestRun;
 
+/**
+ * The Class DelegateInvocation.
+ */
 final class DelegateInvocation extends BaseInvocation {
+    /** The invocation arguments. */
     @NonNull
     private final InvocationArguments invocationArguments;
 
+    /**
+     * Instantiates a new delegate invocation.
+     *
+     * @param invokedInstance
+     *            the invoked instance
+     * @param invokedArguments
+     *            the invoked arguments
+     * @param expectedInvocation
+     *            the expected invocation
+     * @param constraints
+     *            the constraints
+     */
     DelegateInvocation(@Nullable Object invokedInstance, @NonNull Object[] invokedArguments,
             @NonNull ExpectedInvocation expectedInvocation, @NonNull InvocationConstraints constraints) {
         super(invokedInstance, invokedArguments, constraints.invocationCount);

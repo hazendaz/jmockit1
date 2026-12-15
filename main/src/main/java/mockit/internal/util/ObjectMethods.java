@@ -8,15 +8,41 @@ package mockit.internal.util;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
+/**
+ * The Class ObjectMethods.
+ */
 public final class ObjectMethods {
+    /**
+     * Instantiates a new object methods.
+     */
     private ObjectMethods() {
     }
 
+    /**
+     * Object identity.
+     *
+     * @param obj
+     *            the obj
+     *
+     * @return the string
+     */
     @NonNull
     public static String objectIdentity(@NonNull Object obj) {
         return obj.getClass().getName() + '@' + Integer.toHexString(System.identityHashCode(obj));
     }
 
+    /**
+     * Evaluate override.
+     *
+     * @param obj
+     *            the obj
+     * @param methodNameAndDesc
+     *            the method name and desc
+     * @param args
+     *            the args
+     *
+     * @return the object
+     */
     @Nullable
     public static Object evaluateOverride(@NonNull Object obj, @NonNull String methodNameAndDesc,
             @NonNull Object[] args) {
@@ -43,6 +69,16 @@ public final class ObjectMethods {
         return null;
     }
 
+    /**
+     * Is method from object.
+     *
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     *
+     * @return true, if successful
+     */
     public static boolean isMethodFromObject(@NonNull String name, @NonNull String desc) {
         return "equals".equals(name) && "(Ljava/lang/Object;)Z".equals(desc)
                 || "hashCode".equals(name) && "()I".equals(desc)

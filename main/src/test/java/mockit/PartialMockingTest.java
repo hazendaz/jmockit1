@@ -140,6 +140,12 @@ class PartialMockingTest {
     }
 
     /**
+     * Instantiates a new partial mocking test.
+     */
+    PartialMockingTest() {
+    }
+
+    /**
      * Mock static method via class argument to Expectations.
      */
     @Test
@@ -640,6 +646,12 @@ class PartialMockingTest {
     static final class ClassWithNative {
 
         /**
+         * Instantiates a new class with native.
+         */
+        ClassWithNative() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -748,12 +760,24 @@ class PartialMockingTest {
      * The Class SubClass.
      */
     static class SubClass extends BaseClass {
+
+        /**
+         * Instantiates a new sub class.
+         */
+        SubClass() {
+        }
     }
 
     /**
      * The Class SubSubClass.
      */
     static class SubSubClass extends SubClass {
+
+        /**
+         * Instantiates a new sub sub class.
+         */
+        SubSubClass() {
+        }
     }
 
     /**

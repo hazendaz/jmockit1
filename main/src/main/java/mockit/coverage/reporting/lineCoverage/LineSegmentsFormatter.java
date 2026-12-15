@@ -22,24 +22,48 @@ import mockit.coverage.reporting.parsing.LineParser;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class LineSegmentsFormatter.
+ */
 final class LineSegmentsFormatter {
+    /** The list of call points. */
     @Nullable
     private final ListOfCallPoints listOfCallPoints;
+    /** The formatted line. */
     @NonNull
     private final StringBuilder formattedLine;
 
     // Helper fields:
+    /** The line number. */
     private int lineNumber;
+    /** The segment index. */
     @NonNegative
     private int segmentIndex;
+    /** The element. */
     @Nullable
     private LineElement element;
 
+    /**
+     * Instantiates a new line segments formatter.
+     *
+     * @param withCallPoints
+     *            the with call points
+     * @param formattedLine
+     *            the formatted line
+     */
     LineSegmentsFormatter(boolean withCallPoints, @NonNull StringBuilder formattedLine) {
         listOfCallPoints = withCallPoints ? new ListOfCallPoints() : null;
         this.formattedLine = formattedLine;
     }
 
+    /**
+     * Format segments.
+     *
+     * @param lineParser
+     *            the line parser
+     * @param lineData
+     *            the line data
+     */
     void formatSegments(@NonNull LineParser lineParser, @NonNull LineCoverageData lineData) {
         lineNumber = lineParser.getNumber();
 
@@ -68,6 +92,12 @@ final class LineSegmentsFormatter {
         }
     }
 
+    /**
+     * Append until next branching point.
+     *
+     * @param segmentData
+     *            the segment data
+     */
     private void appendUntilNextBranchingPoint(@NonNull LineSegmentData segmentData) {
         if (element != null) {
             LineElement firstElement = element;
@@ -82,6 +112,14 @@ final class LineSegmentsFormatter {
         }
     }
 
+    /**
+     * Append to formatted line.
+     *
+     * @param segmentData
+     *            the segment data
+     * @param firstElement
+     *            the first element
+     */
     private void appendToFormattedLine(@NonNull LineSegmentData segmentData, @NonNull LineElement firstElement) {
         if (firstElement != element) {
             appendStartTag(segmentData);
@@ -92,6 +130,12 @@ final class LineSegmentsFormatter {
         }
     }
 
+    /**
+     * Append start tag.
+     *
+     * @param segmentData
+     *            the segment data
+     */
     private void appendStartTag(@NonNull LineSegmentData segmentData) {
         formattedLine.append("<span id='l").append(lineNumber).append('s').append(segmentIndex);
         formattedLine.append("' title='Executions: ").append(segmentData.getExecutionCount()).append("' ");
@@ -107,6 +151,12 @@ final class LineSegmentsFormatter {
         }
     }
 
+    /**
+     * Append end tag.
+     *
+     * @param segmentData
+     *            the segment data
+     */
     private void appendEndTag(@NonNull LineSegmentData segmentData) {
         int i = formattedLine.length() - 1;
 

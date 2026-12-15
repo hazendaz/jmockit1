@@ -67,6 +67,13 @@ class CapturingImplementationsTest {
     static final class ServiceLocator {
 
         /**
+         * Instantiates a new service locator.
+         */
+        private ServiceLocator() {
+            // Do not allow 'public' instantiation.
+        }
+
+        /**
          * Gets the single instance of ServiceLocator.
          *
          * @param <S>
@@ -114,6 +121,12 @@ class CapturingImplementationsTest {
      * The Class Service1Impl.
      */
     static final class Service1Impl implements Service1 {
+        /**
+         * Instantiates a new service1 impl.
+         */
+        Service1Impl() {
+        }
+
         @Override
         public int doSomething() {
             return 1;
@@ -158,6 +171,12 @@ class CapturingImplementationsTest {
      * The Class Service2Impl.
      */
     static final class Service2Impl implements Service2 {
+        /**
+         * Instantiates a new service2 impl.
+         */
+        Service2Impl() {
+        }
+
         @Override
         public int doSomething() {
             return 1;
@@ -190,6 +209,12 @@ class CapturingImplementationsTest {
      */
     public abstract static class AbstractService {
         /**
+         * Instantiates a new abstract service.
+         */
+        public AbstractService() {
+        }
+
+        /**
          * Do something.
          *
          * @return true, if successful
@@ -201,6 +226,12 @@ class CapturingImplementationsTest {
      * The Class DefaultServiceImpl.
      */
     static final class DefaultServiceImpl extends AbstractService {
+        /**
+         * Instantiates a new default service impl.
+         */
+        DefaultServiceImpl() {
+        }
+
         @Override
         protected boolean doSomething() {
             return true;
@@ -285,6 +316,12 @@ class CapturingImplementationsTest {
     static Service3 proxyInstance;
 
     /**
+     * Instantiates a new capturing implementations test.
+     */
+    CapturingImplementationsTest() {
+    }
+
+    /**
      * Generate dynamic proxy class.
      */
     @BeforeAll
@@ -337,6 +374,12 @@ class CapturingImplementationsTest {
      * The Class Implementation.
      */
     static class Implementation implements SubInterface {
+        /**
+         * Instantiates a new implementation.
+         */
+        Implementation() {
+        }
+
         @Override
         public void op() {
             throw new RuntimeException();
@@ -436,6 +479,12 @@ class CapturingImplementationsTest {
      */
     static class ClassImplementingSubInterfaceAndExtendingUnrelatedBase extends Implementation
             implements SubInterface2 {
+        /**
+         * Instantiates a new class implementing sub interface and extending unrelated base.
+         */
+        ClassImplementingSubInterfaceAndExtendingUnrelatedBase() {
+        }
+
         @Override
         public int doSomething() {
             return 123;
@@ -462,6 +511,12 @@ class CapturingImplementationsTest {
      *            the generic type
      */
     static class Base<T> {
+
+        /**
+         * Instantiates a new base.
+         */
+        Base() {
+        }
 
         /**
          * Do something.
@@ -499,6 +554,12 @@ class CapturingImplementationsTest {
      * The Class Impl.
      */
     static final class Impl extends Base<Integer> {
+        /**
+         * Instantiates a new impl.
+         */
+        Impl() {
+        }
+
         @Override
         Integer doSomething() {
             return 1;
@@ -544,6 +605,12 @@ class CapturingImplementationsTest {
      */
     static class Base2 {
         /**
+         * Instantiates a new base2.
+         */
+        Base2() {
+        }
+
+        /**
          * Base.
          */
         void base() {
@@ -554,12 +621,24 @@ class CapturingImplementationsTest {
      * The Class Sub.
      */
     static class Sub extends Base2 {
+
+        /**
+         * Instantiates a new sub.
+         */
+        Sub() {
+        }
     }
 
     /**
      * The Class Sub2.
      */
     static class Sub2 extends Sub {
+        /**
+         * Instantiates a new sub2.
+         */
+        Sub2() {
+        }
+
         @Override
         void base() {
             throw new RuntimeException();
@@ -629,6 +708,12 @@ class CapturingImplementationsTest {
      * invoked.
      */
     static final class MyActionListener implements ActionListener {
+        /**
+         * Instantiates a new my action listener.
+         */
+        MyActionListener() {
+        }
+
         @Override
         public void processAction(ActionEvent event) {
         }
@@ -680,6 +765,12 @@ class CapturingImplementationsTest {
     static class BaseGenericReturnTypes {
 
         /**
+         * Instantiates a new base generic return types.
+         */
+        BaseGenericReturnTypes() {
+        }
+
+        /**
          * Method one.
          *
          * @return the class
@@ -702,6 +793,12 @@ class CapturingImplementationsTest {
      * The Class SubGenericReturnTypes.
      */
     static class SubGenericReturnTypes extends BaseGenericReturnTypes {
+
+        /**
+         * Instantiates a new sub generic return types.
+         */
+        SubGenericReturnTypes() {
+        }
     }
 
     /**
@@ -734,6 +831,12 @@ class CapturingImplementationsTest {
     static class BaseR {
 
         /**
+         * Instantiates a new base r.
+         */
+        BaseR() {
+        }
+
+        /**
          * Foo.
          */
         void foo() {
@@ -750,6 +853,12 @@ class CapturingImplementationsTest {
      * The Class SubR.
      */
     static class SubR extends BaseR {
+
+        /**
+         * Instantiates a new sub r.
+         */
+        SubR() {
+        }
     }
 
     /**

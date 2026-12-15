@@ -29,6 +29,12 @@ class VerificationsTest {
     private static class Dependency {
 
         /**
+         * Instantiates a new dependency.
+         */
+        private Dependency() {
+        }
+
+        /**
          * Sets the something.
          *
          * @param value
@@ -74,6 +80,12 @@ class VerificationsTest {
     /** The mock. */
     @Mocked
     Dependency mock;
+
+    /**
+     * Instantiates a new verifications test.
+     */
+    VerificationsTest() {
+    }
 
     /**
      * Exercise code under test.
@@ -307,6 +319,14 @@ class VerificationsTest {
         new Verifications() {
             {
                 mock.setSomethingElse(with(new Delegate<String>() {
+                    /**
+                     * Is not empty.
+                     *
+                     * @param s
+                     *            the s
+                     *
+                     * @return true, if successful
+                     */
                     @Mock
                     boolean isNotEmpty(String s) {
                         return !s.isEmpty();
@@ -348,6 +368,14 @@ class VerificationsTest {
             new Verifications() {
                 {
                     mock.setSomethingElse(with(new Delegate<String>() {
+                        /**
+                         * Is empty.
+                         *
+                         * @param s
+                         *            the s
+                         *
+                         * @return true, if successful
+                         */
                         @Mock
                         boolean isEmpty(String s) {
                             return s.isEmpty();

@@ -26,18 +26,43 @@ import mockit.coverage.testRedundancy.TestCoverage;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class IndexPage.
+ */
 public final class IndexPage extends ListWithFilesAndPercentages {
+    /** The source dirs. */
     @Nullable
     private final List<File> sourceDirs;
+    /** The package to files. */
     @NonNull
     private final Map<String, List<String>> packageToFiles;
+    /** The package to package percentages. */
     @NonNull
     private final Map<String, Integer> packageToPackagePercentages;
+    /** The package report. */
     @NonNull
     private final PackageCoverageReport packageReport;
+    /** The total file count. */
     @NonNegative
     private final int totalFileCount;
 
+    /**
+     * Instantiates a new index page.
+     *
+     * @param outputFile
+     *            the output file
+     * @param sourceDirs
+     *            the source dirs
+     * @param sourceFilesNotFound
+     *            the source files not found
+     * @param packageToFiles
+     *            the package to files
+     * @param fileToFileData
+     *            the file to file data
+     *
+     * @throws IOException
+     *             the io exception
+     */
     public IndexPage(@NonNull File outputFile, @Nullable List<File> sourceDirs,
             @Nullable Collection<String> sourceFilesNotFound, @NonNull Map<String, List<String>> packageToFiles,
             @NonNull Map<String, FileCoverageData> fileToFileData) throws IOException {
@@ -49,11 +74,22 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         totalFileCount = totalNumberOfSourceFilesWithCoverageData(fileToFileData.values());
     }
 
+    /**
+     * Total number of source files with coverage data.
+     *
+     * @param fileData
+     *            the file data
+     *
+     * @return the int
+     */
     @NonNegative
     private static int totalNumberOfSourceFilesWithCoverageData(@NonNull Collection<FileCoverageData> fileData) {
         return fileData.size() - Collections.frequency(fileData, null);
     }
 
+    /**
+     * Generate.
+     */
     public void generate() {
         try {
             writeHeader();
@@ -70,6 +106,9 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         }
     }
 
+    /**
+     * Write header.
+     */
     private void writeHeader() {
         ((OutputFile) output).writeCommonHeader("Code Coverage Report");
 
@@ -79,6 +118,9 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         writeTableFirstRowWithColumnTitles();
     }
 
+    /**
+     * Write table caption.
+     */
     private void writeTableCaption() {
         if (sourceDirs == null) {
             output.println("    <caption>All Packages and Files</caption>");
@@ -89,6 +131,11 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         }
     }
 
+    /**
+     * Gets the comma separated list of source dirs.
+     *
+     * @return the comma separated list of source dirs
+     */
     @NonNull
     private String getCommaSeparatedListOfSourceDirs() {
         List<File> dirs = sourceDirs;
@@ -101,6 +148,12 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         return commaSepDirs.substring(1, commaSepDirs.length() - 1);
     }
 
+    /**
+     * Remove redundant source directories.
+     *
+     * @param dirs
+     *            the dirs
+     */
     private static void removeRedundantSourceDirectories(@NonNull List<File> dirs) {
         int i = 0;
         while (i < dirs.size()) {
@@ -113,6 +166,16 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         }
     }
 
+    /**
+     * Remove redundant source directory.
+     *
+     * @param dirs
+     *            the dirs
+     * @param dirIndex
+     *            the dir index
+     *
+     * @return the int
+     */
     private static int removeRedundantSourceDirectory(@NonNull List<File> dirs, @NonNegative int dirIndex) {
         String dir1 = dirs.get(dirIndex).getPath();
         int j = dirIndex + 1;
@@ -134,6 +197,9 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         return dirIndex;
     }
 
+    /**
+     * Write table first row with column titles.
+     */
     private void writeTableFirstRowWithColumnTitles() {
         output.println("    <tr>");
         output.write("      <th style='cursor: col-resize' onclick='showHideAllFiles()'>Packages: ");
@@ -147,6 +213,9 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         output.println("    </tr>");
     }
 
+    /**
+     * Write header cell with metric name and description.
+     */
     private void writeHeaderCellWithMetricNameAndDescription() {
         output.println("      <th onclick='sortTables()' style='cursor: n-resize' title='"
                 + "Measures how much of the executable production code (executable lines and fields) was exercised by tests.\n\n"
@@ -160,6 +229,9 @@ public final class IndexPage extends ListWithFilesAndPercentages {
                 + "'>Cvrg</th>");
     }
 
+    /**
+     * Write line with coverage total.
+     */
     private void writeLineWithCoverageTotal() {
         output.println("    <tr class='total'>");
         output.println("      <td>Total</td><td>&nbsp;</td>");
@@ -182,6 +254,12 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         writeRowClose();
     }
 
+    /**
+     * Write table cell with package name.
+     *
+     * @param packageName
+     *            the package name
+     */
     private void writeTableCellWithPackageName(@NonNull String packageName) {
         printIndent();
         output.write("  <td");
@@ -197,6 +275,12 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         output.println("</td>");
     }
 
+    /**
+     * Write internal table for source files.
+     *
+     * @param packageName
+     *            the package name
+     */
     private void writeInternalTableForSourceFiles(@NonNull String packageName) {
         printIndent();
         output.println("  <td>");
@@ -218,6 +302,12 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         output.println("  </td>");
     }
 
+    /**
+     * Record coverage information for package.
+     *
+     * @param packageName
+     *            the package name
+     */
     private void recordCoverageInformationForPackage(@NonNull String packageName) {
         int coveredInPackage = packageReport.coveredItems;
         int totalInPackage = packageReport.totalItems;
@@ -228,17 +318,32 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         packageToPackagePercentages.put(packageName, packagePercentage);
     }
 
+    /**
+     * Write initially hidden source file count.
+     *
+     * @param fileCount
+     *            the file count
+     */
     private void writeInitiallyHiddenSourceFileCount(@NonNegative int fileCount) {
         output.write("    <span>(");
         output.print(fileCount);
         output.println(" source files)</span>");
     }
 
+    /**
+     * Write coverage percentage for package.
+     *
+     * @param packageName
+     *            the package name
+     */
     private void writeCoveragePercentageForPackage(@NonNull String packageName) {
         int filePercentage = packageToPackagePercentages.get(packageName);
         printCoveragePercentage(packageReport.coveredItems, packageReport.totalItems, filePercentage);
     }
 
+    /**
+     * Write list of redundant tests if any.
+     */
     private void writeListOfRedundantTestsIfAny() {
         TestCoverage testCoverage = TestCoverage.INSTANCE;
 
@@ -269,6 +374,9 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         }
     }
 
+    /**
+     * Write footer.
+     */
     private void writeFooter() {
         output.println("  <p>");
         output.println("    <a href='http://jmockit.github.io'><img src='logo.png'></a>");

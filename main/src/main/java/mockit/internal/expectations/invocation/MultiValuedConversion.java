@@ -28,14 +28,30 @@ import java.util.stream.Stream;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class MultiValuedConversion.
+ */
 final class MultiValuedConversion {
+    /** The invocation results. */
     @NonNull
     private final InvocationResults invocationResults;
+    /** The return type. */
     @NonNull
     private final Class<?> returnType;
+    /** The value to return. */
     @NonNull
     private final Object valueToReturn;
 
+    /**
+     * Instantiates a new multi valued conversion.
+     *
+     * @param invocationResults
+     *            the invocation results
+     * @param returnType
+     *            the return type
+     * @param valueToReturn
+     *            the value to return
+     */
     MultiValuedConversion(@NonNull InvocationResults invocationResults, @NonNull Class<?> returnType,
             @NonNull Object valueToReturn) {
         this.invocationResults = invocationResults;
@@ -43,6 +59,12 @@ final class MultiValuedConversion {
         this.valueToReturn = valueToReturn;
     }
 
+    /**
+     * Add multi valued result based on the return type.
+     *
+     * @param valueIsArray
+     *            the value is array
+     */
     void addMultiValuedResultBasedOnTheReturnType(boolean valueIsArray) {
         if (returnType == void.class) {
             addMultiValuedResult(valueIsArray);
@@ -57,6 +79,12 @@ final class MultiValuedConversion {
         }
     }
 
+    /**
+     * Add multi valued result.
+     *
+     * @param valueIsArray
+     *            the value is array
+     */
     private void addMultiValuedResult(boolean valueIsArray) {
         if (valueIsArray) {
             invocationResults.addResults(valueToReturn);
@@ -71,12 +99,22 @@ final class MultiValuedConversion {
         }
     }
 
+    /**
+     * Has return of different type.
+     *
+     * @return true, if successful
+     */
     private boolean hasReturnOfDifferentType() {
         return !returnType.isArray() && !Iterable.class.isAssignableFrom(returnType)
                 && !Iterator.class.isAssignableFrom(returnType)
                 && !returnType.isAssignableFrom(valueToReturn.getClass());
     }
 
+    /**
+     * Add collection or map with elements from array.
+     *
+     * @return true, if successful
+     */
     private boolean addCollectionOrMapWithElementsFromArray() {
         @NonNegative
         int n = Array.getLength(valueToReturn);
@@ -108,6 +146,16 @@ final class MultiValuedConversion {
         return false;
     }
 
+    /**
+     * Add array elements.
+     *
+     * @param values
+     *            the values
+     * @param elementCount
+     *            the element count
+     *
+     * @return the collection
+     */
     @NonNull
     private Collection<?> addArrayElements(@NonNull Collection<Object> values, @NonNegative int elementCount) {
         for (int i = 0; i < elementCount; i++) {
@@ -118,6 +166,16 @@ final class MultiValuedConversion {
         return values;
     }
 
+    /**
+     * Add array elements.
+     *
+     * @param values
+     *            the values
+     * @param elementPairCount
+     *            the element pair count
+     *
+     * @return the object
+     */
     @Nullable
     private Object addArrayElements(@NonNull Map<Object, Object> values, @NonNegative int elementPairCount) {
         for (int i = 0; i < elementPairCount; i++) {

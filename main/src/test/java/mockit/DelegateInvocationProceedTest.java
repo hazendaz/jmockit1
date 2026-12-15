@@ -38,6 +38,12 @@ class DelegateInvocationProceedTest {
         protected String name;
 
         /**
+         * Instantiates a new base class to be mocked.
+         */
+        public BaseClassToBeMocked() {
+        }
+
+        /**
          * Gets the name.
          *
          * @return the name
@@ -150,6 +156,12 @@ class DelegateInvocationProceedTest {
     }
 
     /**
+     * Instantiates a new delegate invocation proceed test.
+     */
+    DelegateInvocationProceedTest() {
+    }
+
+    /**
      * Proceed from delegate method on regular mocked class.
      *
      * @param mocked
@@ -161,6 +173,14 @@ class DelegateInvocationProceedTest {
             {
                 mocked.methodToBeMocked();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     *
+                     * @return true, if successful
+                     */
                     @Mock
                     boolean delegate(Invocation inv) {
                         return inv.proceed();
@@ -184,6 +204,14 @@ class DelegateInvocationProceedTest {
             {
                 mocked.methodToBeMocked();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     *
+                     * @return true, if successful
+                     */
                     @Mock
                     boolean delegate(Invocation inv) {
                         return inv.proceed();
@@ -209,6 +237,16 @@ class DelegateInvocationProceedTest {
             {
                 mocked.methodToBeMocked(anyInt);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param i
+                     *            the i
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate(Invocation inv, int i) {
                         Integer j = inv.proceed();
@@ -219,6 +257,18 @@ class DelegateInvocationProceedTest {
                 mocked.methodToBeMocked(anyInt, (Object[]) any);
                 maxTimes = 1;
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param i
+                     *            the i
+                     * @param args
+                     *            the args
+                     *
+                     * @return the integer
+                     */
                     @Mock
                     Integer delegate(Invocation inv, int i, Object... args) {
                         args[2] = "mock";
@@ -244,6 +294,20 @@ class DelegateInvocationProceedTest {
             {
                 mocked.anotherMethodToBeMocked(anyString, anyBoolean, null);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param s
+                     *            the s
+                     * @param b
+                     *            the b
+                     * @param ints
+                     *            the ints
+                     *
+                     * @return the string
+                     */
                     @Mock
                     String delegate(Invocation inv, String s, boolean b, List<Number> ints) {
                         if (!b) {
@@ -282,6 +346,16 @@ class DelegateInvocationProceedTest {
             {
                 mocked.methodToBeMocked(anyInt);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate1.
+                     *
+                     * @param invocation
+                     *            the invocation
+                     * @param i
+                     *            the i
+                     *
+                     * @return the integer
+                     */
                     @Mock
                     Integer delegate1(Invocation invocation, int i) {
                         return invocation.proceed(i + 2);
@@ -290,6 +364,18 @@ class DelegateInvocationProceedTest {
 
                 mocked.methodToBeMocked(anyInt, (Object[]) any);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate2.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param i
+                     *            the i
+                     * @param args
+                     *            the args
+                     *
+                     * @return the integer
+                     */
                     @Mock
                     Integer delegate2(Invocation inv, int i, Object... args) {
                         Object[] newArgs = { 2, "3" };
@@ -315,6 +401,12 @@ class DelegateInvocationProceedTest {
             {
                 new ClassToBeMocked();
                 result = new Delegate<Object>() {
+                    /**
+                     * Init.
+                     *
+                     * @param inv
+                     *            the inv
+                     */
                     @Mock
                     void init(Invocation inv) {
                         assertNotNull(inv.getInvokedInstance());
@@ -340,6 +432,14 @@ class DelegateInvocationProceedTest {
             {
                 new ClassToBeMocked(anyString);
                 result = new Delegate<Object>() {
+                    /**
+                     * Init.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param name
+                     *            the name
+                     */
                     @Mock
                     void init(Invocation inv, String name) {
                         assertNotNull(inv.getInvokedInstance());
@@ -368,6 +468,12 @@ class DelegateInvocationProceedTest {
             {
                 ProcessBuilder pb = new ProcessBuilder((String[]) any);
                 result = new Delegate<Object>() {
+                    /**
+                     * Init.
+                     *
+                     * @param inv
+                     *            the inv
+                     */
                     @Mock
                     void init(Invocation inv) {
                         inv.proceed();
@@ -376,6 +482,14 @@ class DelegateInvocationProceedTest {
 
                 pb.command();
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     *
+                     * @return the list
+                     */
                     @Mock
                     List<String> delegate(Invocation inv) {
                         return inv.proceed();
@@ -402,6 +516,16 @@ class DelegateInvocationProceedTest {
             {
                 obj.baseMethod(anyInt);
                 result = new Delegate<Object>() {
+                    /**
+                     * Base method.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param i
+                     *            the i
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int baseMethod(Invocation inv, int i) {
                         return inv.proceed(i + 1);
@@ -429,6 +553,14 @@ class DelegateInvocationProceedTest {
             {
                 mocked.methodToBeMocked(1);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate(Invocation inv) {
                         return inv.proceed();
@@ -459,6 +591,14 @@ class DelegateInvocationProceedTest {
                 mockedBase.methodToBeMocked(1);
                 result = new Delegate<Object>() {
                     // Will not execute when calling on subclass instance.
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate(Invocation inv) {
                         int i = inv.proceed();
@@ -468,6 +608,14 @@ class DelegateInvocationProceedTest {
 
                 mocked.methodToBeMocked(1);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     *
+                     * @return the int
+                     */
                     @Mock
                     int delegate(Invocation inv) {
                         return inv.proceed();
@@ -498,6 +646,12 @@ class DelegateInvocationProceedTest {
             {
                 c1.submit((Runnable) any);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     */
                     @Mock
                     void delegate(Invocation inv) {
                         inv.proceed();

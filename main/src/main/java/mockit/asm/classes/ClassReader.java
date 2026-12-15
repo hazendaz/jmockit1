@@ -30,14 +30,19 @@ public final class ClassReader extends AnnotatedReader {
     @NonNegative
     final int header;
 
+    /** The version. */
     @NonNegative
     private final int version;
+    /** The class info. */
     @NonNull
     private final ClassInfo classInfo;
 
+    /** The cv. */
     private ClassVisitor cv;
+    /** The inner classes code index. */
     @NonNegative
     private int innerClassesCodeIndex;
+    /** The attributes code index. */
     @NonNegative
     private int attributesCodeIndex;
 
@@ -49,6 +54,9 @@ public final class ClassReader extends AnnotatedReader {
 
     /**
      * Initializes a new class reader with the given bytecode array for a classfile.
+     *
+     * @param code
+     *            the code
      */
     public ClassReader(@NonNull byte[] code) {
         super(code);
@@ -62,6 +70,8 @@ public final class ClassReader extends AnnotatedReader {
 
     /**
      * Returns the classfile {@linkplain ClassVersion version} of the class being read.
+     *
+     * @return the version
      */
     public int getVersion() {
         return version;
@@ -69,6 +79,8 @@ public final class ClassReader extends AnnotatedReader {
 
     /**
      * Returns the class's {@linkplain Access access} flags.
+     *
+     * @return the access
      */
     public int getAccess() {
         return access;
@@ -76,6 +88,8 @@ public final class ClassReader extends AnnotatedReader {
 
     /**
      * Returns the internal of name of the super class. For interfaces, the super class is {@link Object}.
+     *
+     * @return the super name
      */
     @NonNull
     public String getSuperName() {
@@ -85,6 +99,8 @@ public final class ClassReader extends AnnotatedReader {
 
     /**
      * Returns the bytecode array of the Java classfile that was read.
+     *
+     * @return the bytecode
      */
     @NonNull
     public byte[] getBytecode() {
@@ -93,6 +109,9 @@ public final class ClassReader extends AnnotatedReader {
 
     /**
      * Makes the given visitor visit the Java class of this Class Reader.
+     *
+     * @param visitor
+     *            the visitor
      */
     public void accept(ClassVisitor visitor) {
         cv = visitor;
@@ -111,6 +130,9 @@ public final class ClassReader extends AnnotatedReader {
         visitor.visitEnd();
     }
 
+    /**
+     * Read interfaces.
+     */
     private void readInterfaces() {
         int interfaceCount = readUnsignedShort();
 
@@ -125,6 +147,9 @@ public final class ClassReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read class attributes.
+     */
     private void readClassAttributes() {
         innerClassesCodeIndex = 0;
         codeIndex = getAttributesStartIndex();
@@ -172,6 +197,9 @@ public final class ClassReader extends AnnotatedReader {
         return null;
     }
 
+    /**
+     * Read nest members.
+     */
     private void readNestMembers() {
         int numberOfClasses = readUnsignedShort();
         String[] nestMembers = new String[numberOfClasses];
@@ -183,6 +211,9 @@ public final class ClassReader extends AnnotatedReader {
         classInfo.nestMembers = nestMembers;
     }
 
+    /**
+     * Read permitted subclasses.
+     */
     private void readPermittedSubclasses() {
         int numberOfClasses = readUnsignedShort();
         String[] permittedSubclasses = new String[numberOfClasses];
@@ -194,6 +225,9 @@ public final class ClassReader extends AnnotatedReader {
         classInfo.permittedSubclasses = permittedSubclasses;
     }
 
+    /**
+     * Read bootstrap methods.
+     */
     private void readBootstrapMethods() {
         int bsmCount = readUnsignedShort();
         bootstrapMethods = new int[bsmCount];
@@ -206,6 +240,9 @@ public final class ClassReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read inner classes.
+     */
     private void readInnerClasses() {
         int startIndex = innerClassesCodeIndex;
 
@@ -223,6 +260,9 @@ public final class ClassReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Read fields and methods.
+     */
     private void readFieldsAndMethods() {
         codeIndex = getCodeIndexAfterInterfaces(classInfo.interfaces.length);
 
@@ -233,6 +273,14 @@ public final class ClassReader extends AnnotatedReader {
         codeIndex = methodReader.readMethods();
     }
 
+    /**
+     * Get code index after interfaces.
+     *
+     * @param interfaceCount
+     *            the interface count
+     *
+     * @return the int
+     */
     @NonNegative
     private int getCodeIndexAfterInterfaces(@NonNegative int interfaceCount) {
         return header + 8 + 2 * interfaceCount;
@@ -240,6 +288,8 @@ public final class ClassReader extends AnnotatedReader {
 
     /**
      * Returns the start index of the attribute_info structure of this class.
+     *
+     * @return the attributes start index
      */
     @NonNegative
     private int getAttributesStartIndex() {
@@ -253,11 +303,17 @@ public final class ClassReader extends AnnotatedReader {
         return attributesCodeIndex;
     }
 
+    /**
+     * Skip header.
+     */
     private void skipHeader() {
         int interfaceCount = readUnsignedShort(header + 6);
         codeIndex = getCodeIndexAfterInterfaces(interfaceCount);
     }
 
+    /**
+     * Skip class members.
+     */
     private void skipClassMembers() {
         for (int memberCount = readUnsignedShort(); memberCount > 0; memberCount--) {
             codeIndex += 6; // skips access, name and desc
@@ -265,6 +321,9 @@ public final class ClassReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Skip member attributes.
+     */
     private void skipMemberAttributes() {
         for (int attributeCount = readUnsignedShort(); attributeCount > 0; attributeCount--) {
             codeIndex += 2; // skips attribute name
@@ -273,6 +332,11 @@ public final class ClassReader extends AnnotatedReader {
         }
     }
 
+    /**
+     * Position at bootstrap methods attribute.
+     *
+     * @return true, if successful
+     */
     boolean positionAtBootstrapMethodsAttribute() {
         codeIndex = getAttributesStartIndex();
 
@@ -290,6 +354,14 @@ public final class ClassReader extends AnnotatedReader {
         return false;
     }
 
+    /**
+     * Get bsm code index.
+     *
+     * @param bsmStartIndex
+     *            the bsm start index
+     *
+     * @return the int
+     */
     @NonNegative
     public int getBSMCodeIndex(@NonNegative int bsmStartIndex) {
         assert bootstrapMethods != null;

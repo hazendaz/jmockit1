@@ -15,6 +15,15 @@ import org.junit.jupiter.api.Test;
  */
 final class NumericItemTest {
 
+    /**
+     * Instantiates a new numeric item test.
+     */
+    NumericItemTest() {
+    }
+
+    /**
+     * Long item copy constructor.
+     */
     @Test
     void longItemCopyConstructor() {
         LongItem original = new LongItem(1);
@@ -25,6 +34,9 @@ final class NumericItemTest {
         assertEquals(123456L, copy.longVal);
     }
 
+    /**
+     * Double item copy constructor.
+     */
     @Test
     void doubleItemCopyConstructor() {
         DoubleItem original = new DoubleItem(1);
@@ -35,6 +47,9 @@ final class NumericItemTest {
         assertEquals(original.longVal, copy.longVal);
     }
 
+    /**
+     * Double item set.
+     */
     @Test
     void doubleItemSet() {
         DoubleItem item = new DoubleItem(1);
@@ -42,6 +57,9 @@ final class NumericItemTest {
         assertTrue(item.longVal != 0);
     }
 
+    /**
+     * Float item copy constructor.
+     */
     @Test
     void floatItemCopyConstructor() {
         FloatItem original = new FloatItem(1);
@@ -52,6 +70,9 @@ final class NumericItemTest {
         assertEquals(original.intVal, copy.intVal);
     }
 
+    /**
+     * Float item set.
+     */
     @Test
     void floatItemSet() {
         FloatItem item = new FloatItem(1);

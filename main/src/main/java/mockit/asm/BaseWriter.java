@@ -17,6 +17,9 @@ import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class BaseWriter.
+ */
 public class BaseWriter {
     /**
      * The dynamically generated constant pool of the class being built/modified.
@@ -28,8 +31,10 @@ public class BaseWriter {
      */
     protected int classOrMemberAccess;
 
+    /** The deprecated attribute index. */
     @NonNegative
     private int deprecatedAttributeIndex;
+    /** The synthetic attribute index. */
     @NonNegative
     private int syntheticAttributeIndex;
 
@@ -39,9 +44,20 @@ public class BaseWriter {
     @Nullable
     protected AnnotationVisitor annotations;
 
+    /**
+     * Instantiates a new base writer.
+     */
     protected BaseWriter() {
     }
 
+    /**
+     * Instantiates a new base writer.
+     *
+     * @param cp
+     *            the cp
+     * @param classOrMemberAccess
+     *            the class or member access
+     */
     protected BaseWriter(@NonNull ConstantPoolGeneration cp, int classOrMemberAccess) {
         this.cp = cp;
         this.classOrMemberAccess = classOrMemberAccess;
@@ -71,6 +87,14 @@ public class BaseWriter {
         return addAnnotation(desc);
     }
 
+    /**
+     * Add annotation.
+     *
+     * @param desc
+     *            the desc
+     *
+     * @return the annotation visitor
+     */
     @NonNull
     private AnnotationVisitor addAnnotation(@NonNull String desc) {
         AnnotationVisitor aw = new AnnotationVisitor(cp, desc);
@@ -86,6 +110,12 @@ public class BaseWriter {
     public void visitEnd() {
     }
 
+    /**
+     * Create marker attributes.
+     *
+     * @param classVersion
+     *            the class version
+     */
     protected final void createMarkerAttributes(int classVersion) {
         if (Access.isDeprecated(classOrMemberAccess)) {
             deprecatedAttributeIndex = cp.newUTF8("Deprecated");
@@ -96,6 +126,11 @@ public class BaseWriter {
         }
     }
 
+    /**
+     * Gets the annotations size.
+     *
+     * @return the annotations size
+     */
     @NonNegative
     protected final int getAnnotationsSize() {
         if (annotations != null) {
@@ -106,27 +141,56 @@ public class BaseWriter {
         return 0;
     }
 
+    /**
+     * Gets the constant pool item for runtime visible annotations attribute.
+     *
+     * @return the constant pool item for runtime visible annotations attribute
+     */
     @NonNegative
     private int getConstantPoolItemForRuntimeVisibleAnnotationsAttribute() {
         return cp.newUTF8("RuntimeVisibleAnnotations");
     }
 
+    /**
+     * Gets the marker attribute count.
+     *
+     * @return the marker attribute count
+     */
     @NonNegative
     protected final int getMarkerAttributeCount() {
         return (deprecatedAttributeIndex == 0 ? 0 : 1) + (syntheticAttributeIndex == 0 ? 0 : 1);
     }
 
+    /**
+     * Gets the marker attributes size.
+     *
+     * @return the marker attributes size
+     */
     @NonNegative
     protected final int getMarkerAttributesSize() {
         int attributeCount = getMarkerAttributeCount();
         return 6 * attributeCount;
     }
 
+    /**
+     * Put access.
+     *
+     * @param out
+     *            the out
+     * @param baseMask
+     *            the base mask
+     */
     protected final void putAccess(@NonNull ByteVector out, int baseMask) {
         int accessFlag = Access.computeFlag(classOrMemberAccess, baseMask);
         out.putShort(accessFlag);
     }
 
+    /**
+     * Put marker attributes.
+     *
+     * @param out
+     *            the out
+     */
     protected final void putMarkerAttributes(@NonNull ByteVector out) {
         if (deprecatedAttributeIndex > 0) {
             out.putShort(deprecatedAttributeIndex).putInt(0);
@@ -137,6 +201,12 @@ public class BaseWriter {
         }
     }
 
+    /**
+     * Put annotations.
+     *
+     * @param out
+     *            the out
+     */
     protected final void putAnnotations(@NonNull ByteVector out) {
         if (annotations != null) {
             int item = getConstantPoolItemForRuntimeVisibleAnnotationsAttribute();
@@ -145,9 +215,23 @@ public class BaseWriter {
         }
     }
 
+    /**
+     * Put.
+     *
+     * @param out
+     *            the out
+     */
     protected void put(@NonNull ByteVector out) {
     }
 
+    /**
+     * Put.
+     *
+     * @param out
+     *            the out
+     * @param writers
+     *            the writers
+     */
     protected static void put(@NonNull ByteVector out, @NonNull List<? extends BaseWriter> writers) {
         out.putShort(writers.size());
 

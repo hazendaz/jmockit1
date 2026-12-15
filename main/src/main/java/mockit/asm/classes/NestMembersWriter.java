@@ -13,10 +13,22 @@ import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class NestMembersWriter.
+ */
 final class NestMembersWriter extends AttributeWriter {
+    /** The member class name indices. */
     @NonNegative
     private final int[] memberClassNameIndices;
 
+    /**
+     * Instantiates a new nest members writer.
+     *
+     * @param cp
+     *            the cp
+     * @param memberClassNames
+     *            the member class names
+     */
     NestMembersWriter(@NonNull ConstantPoolGeneration cp, @NonNull String[] memberClassNames) {
         super(cp, "NestMembers");
 

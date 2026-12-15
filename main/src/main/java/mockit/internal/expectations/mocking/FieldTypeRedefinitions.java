@@ -21,15 +21,27 @@ import mockit.internal.reflection.FieldReflection;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.StackTrace;
 
+/**
+ * The Class FieldTypeRedefinitions.
+ */
 @SuppressWarnings("UnnecessaryFullyQualifiedName")
 public final class FieldTypeRedefinitions extends TypeRedefinitions {
+    /** The field access mask. */
     private static final int FIELD_ACCESS_MASK = Access.SYNTHETIC + Access.STATIC;
 
+    /** The mock instance factories. */
     @NonNull
     private final Map<MockedType, InstanceFactory> mockInstanceFactories;
+    /** The mock fields not set. */
     @NonNull
     private final List<MockedType> mockFieldsNotSet;
 
+    /**
+     * Instantiates a new field type redefinitions.
+     *
+     * @param testClass
+     *            the test class
+     */
     public FieldTypeRedefinitions(@NonNull Class<?> testClass) {
         mockInstanceFactories = new HashMap<>();
         mockFieldsNotSet = new ArrayList<>();
@@ -43,6 +55,12 @@ public final class FieldTypeRedefinitions extends TypeRedefinitions {
         }
     }
 
+    /**
+     * Redefine field types.
+     *
+     * @param classWithMockFields
+     *            the class with mock fields
+     */
     private void redefineFieldTypes(@NonNull Class<?> classWithMockFields) {
         Class<?> superClass = classWithMockFields.getSuperclass();
 
@@ -61,6 +79,14 @@ public final class FieldTypeRedefinitions extends TypeRedefinitions {
         }
     }
 
+    /**
+     * Redefine field type.
+     *
+     * @param field
+     *            the field
+     * @param modifiers
+     *            the modifiers
+     */
     private void redefineFieldType(@NonNull Field field, int modifiers) {
         MockedType mockedType = new MockedType(field);
 
@@ -76,6 +102,16 @@ public final class FieldTypeRedefinitions extends TypeRedefinitions {
         }
     }
 
+    /**
+     * Redefine field type.
+     *
+     * @param mockedType
+     *            the mocked type
+     * @param partialMocking
+     *            the partial mocking
+     * @param needsValueToSet
+     *            the needs value to set
+     */
     private void redefineFieldType(@NonNull MockedType mockedType, boolean partialMocking, boolean needsValueToSet) {
         FieldTypeRedefinition typeRedefinition = new FieldTypeRedefinition(mockedType);
         boolean redefined;
@@ -104,6 +140,12 @@ public final class FieldTypeRedefinitions extends TypeRedefinitions {
         }
     }
 
+    /**
+     * Register capture of new instances.
+     *
+     * @param mockedType
+     *            the mocked type
+     */
     private void registerCaptureOfNewInstances(@NonNull MockedType mockedType) {
         if (mockedType.getMaxInstancesToCapture() > 0) {
             if (captureOfNewInstances == null) {
@@ -114,12 +156,24 @@ public final class FieldTypeRedefinitions extends TypeRedefinitions {
         }
     }
 
+    /**
+     * Assign new instances to mock fields.
+     *
+     * @param target
+     *            the target
+     */
     public void assignNewInstancesToMockFields(@NonNull Object target) {
         TestRun.getExecutingTest().clearRegularAndInjectableMocks();
         createAndAssignNewInstances(target);
         obtainAndRegisterInstancesOfFieldsNotSet(target);
     }
 
+    /**
+     * Create and assign new instances.
+     *
+     * @param target
+     *            the target
+     */
     private void createAndAssignNewInstances(@NonNull Object target) {
         for (Entry<MockedType, InstanceFactory> metadataAndFactory : mockInstanceFactories.entrySet()) {
             MockedType mockedType = metadataAndFactory.getKey();
@@ -130,6 +184,18 @@ public final class FieldTypeRedefinitions extends TypeRedefinitions {
         }
     }
 
+    /**
+     * Assign new instance to mock field.
+     *
+     * @param target
+     *            the target
+     * @param mockedType
+     *            the mocked type
+     * @param instanceFactory
+     *            the instance factory
+     *
+     * @return the object
+     */
     @NonNull
     private Object assignNewInstanceToMockField(@NonNull Object target, @NonNull MockedType mockedType,
             @NonNull InstanceFactory instanceFactory) {
@@ -158,6 +224,12 @@ public final class FieldTypeRedefinitions extends TypeRedefinitions {
         return mock;
     }
 
+    /**
+     * Obtain and register instances of fields not set.
+     *
+     * @param target
+     *            the target
+     */
     private void obtainAndRegisterInstancesOfFieldsNotSet(@NonNull Object target) {
         for (MockedType metadata : mockFieldsNotSet) {
             assert metadata.field != null;
@@ -172,6 +244,11 @@ public final class FieldTypeRedefinitions extends TypeRedefinitions {
     /**
      * Returns true iff the mock instance concrete class is not mocked in some test, i.e. it's a class which only
      * appears in the code under test.
+     *
+     * @param mock
+     *            the mock
+     *
+     * @return true, if successful
      */
     public boolean captureNewInstanceForApplicableMockField(@NonNull Object mock) {
         if (captureOfNewInstances == null) {

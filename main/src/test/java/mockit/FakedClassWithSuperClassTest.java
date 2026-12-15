@@ -19,6 +19,12 @@ final class FakedClassWithSuperClassTest {
      */
     static class BaseClass {
         /**
+         * Instantiates a new base class.
+         */
+        BaseClass() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -32,6 +38,12 @@ final class FakedClassWithSuperClassTest {
      * The Class Subclass.
      */
     public static class Subclass extends BaseClass {
+        /**
+         * Instantiates a new subclass.
+         */
+        public Subclass() {
+        }
+
         /**
          * Gets the single instance of Subclass.
          *
@@ -48,6 +60,12 @@ final class FakedClassWithSuperClassTest {
     public static final class FakeForSubclass extends MockUp<Subclass> {
 
         /**
+         * Instantiates a new fake for subclass.
+         */
+        public FakeForSubclass() {
+        }
+
+        /**
          * Do something.
          *
          * @return the int
@@ -56,6 +74,12 @@ final class FakedClassWithSuperClassTest {
         public int doSomething() {
             return 1;
         }
+    }
+
+    /**
+     * Instantiates a new faked class with super class test.
+     */
+    FakedClassWithSuperClassTest() {
     }
 
     /**
@@ -86,6 +110,11 @@ final class FakedClassWithSuperClassTest {
         assertEquals(123, d.doSomething());
 
         new MockUp<Subclass>() {
+            /**
+             * Do something.
+             *
+             * @return the int
+             */
             @Mock
             int doSomething() {
                 return 2;

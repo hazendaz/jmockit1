@@ -73,6 +73,8 @@ public abstract class Item {
 
     /**
      * Returns the {@link #type} of this item.
+     *
+     * @return the type
      */
     @NonNegative
     public int getType() {
@@ -81,24 +83,40 @@ public abstract class Item {
 
     /**
      * Returns the {@link #hashCode} value.
+     *
+     * @return the hash code
      */
     @NonNegative
     public final int getHashCode() {
         return hashCode;
     }
 
+    /**
+     * Sets the hash code.
+     *
+     * @param valuesHashCode
+     *            the values hash code
+     */
     final void setHashCode(int valuesHashCode) {
         hashCode = 0x7FFFFFFF & type + valuesHashCode;
     }
 
     /**
      * Returns the {@link #next} item, if any.
+     *
+     * @return the next
      */
     @Nullable
     public Item getNext() {
         return next;
     }
 
+    /**
+     * Sets the next.
+     *
+     * @param items
+     *            the items
+     */
     public final void setNext(@NonNull Item[] items) {
         int indexOfNextItem = hashCode % items.length;
         next = items[indexOfNextItem];

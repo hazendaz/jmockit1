@@ -13,8 +13,20 @@ import mockit.asm.jvmConstants.ConstantPoolTypes;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ModuleItemTest.
+ */
 final class ModuleItemTest {
 
+    /**
+     * Instantiates a new module item test.
+     */
+    ModuleItemTest() {
+    }
+
+    /**
+     * Constructor with index type and value.
+     */
     @Test
     void constructorWithIndexTypeAndValue() {
         ModuleItem item = new ModuleItem(1, ConstantPoolTypes.MODULE, "java.base");
@@ -22,12 +34,18 @@ final class ModuleItemTest {
         assertEquals("java.base", item.getValue());
     }
 
+    /**
+     * Default constructor has empty string.
+     */
     @Test
     void defaultConstructorHasEmptyString() {
         ModuleItem item = new ModuleItem();
         assertEquals("", item.getValue());
     }
 
+    /**
+     * Copy constructor.
+     */
     @Test
     void copyConstructor() {
         ModuleItem original = new ModuleItem(1, ConstantPoolTypes.MODULE, "java.base");
@@ -36,6 +54,9 @@ final class ModuleItemTest {
         assertEquals("java.base", copy.getValue());
     }
 
+    /**
+     * Checks if is equal to with same value.
+     */
     @Test
     void isEqualToWithSameValue() {
         ModuleItem item1 = new ModuleItem(1, ConstantPoolTypes.MODULE, "java.base");
@@ -43,6 +64,9 @@ final class ModuleItemTest {
         assertTrue(item1.isEqualTo((Item) item2));
     }
 
+    /**
+     * Checks if is equal to with different value.
+     */
     @Test
     void isEqualToWithDifferentValue() {
         ModuleItem item1 = new ModuleItem(1, ConstantPoolTypes.MODULE, "java.base");
@@ -50,6 +74,9 @@ final class ModuleItemTest {
         assertFalse(item1.isEqualTo((Item) item2));
     }
 
+    /**
+     * Set updates value.
+     */
     @Test
     void setUpdatesValue() {
         ModuleItem item = new ModuleItem(1, ConstantPoolTypes.MODULE, "java.base");

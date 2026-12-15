@@ -34,6 +34,12 @@ class ExpectationsWithVarArgsMatchersTest {
     static class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Complex operation.
          *
          * @param input1
@@ -101,6 +107,12 @@ class ExpectationsWithVarArgsMatchersTest {
     /** The mock 2. */
     @Mocked
     Dependency mock2;
+
+    /**
+     * Instantiates a new expectations with var args matchers test.
+     */
+    ExpectationsWithVarArgsMatchersTest() {
+    }
 
     /**
      * Replay varargs method with different than expected non varargs argument.
@@ -346,6 +358,12 @@ class ExpectationsWithVarArgsMatchersTest {
     static class VarArgs {
 
         /**
+         * Instantiates a new var args.
+         */
+        VarArgs() {
+        }
+
+        /**
          * Vars only.
          *
          * @param ints
@@ -396,6 +414,12 @@ class ExpectationsWithVarArgsMatchersTest {
     static class ReferenceVarArgs {
 
         /**
+         * Instantiates a new reference var args.
+         */
+        ReferenceVarArgs() {
+        }
+
+        /**
          * Mixed.
          *
          * @param strings
@@ -443,6 +467,12 @@ class ExpectationsWithVarArgsMatchersTest {
      */
     @SuppressWarnings("unused")
     static class PrimitiveVarArgs {
+
+        /**
+         * Instantiates a new primitive var args.
+         */
+        PrimitiveVarArgs() {
+        }
 
         /**
          * Vars only.
@@ -510,6 +540,12 @@ class ExpectationsWithVarArgsMatchersTest {
      * The Class MixedVarArgs.
      */
     static class MixedVarArgs {
+        /**
+         * Instantiates a new mixed var args.
+         */
+        MixedVarArgs() {
+        }
+
         /**
          * Mixed.
          *

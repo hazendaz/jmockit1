@@ -36,12 +36,24 @@ class TestedClassWithFullConstructorDITest {
      * The Class DependencyImpl.
      */
     public static final class DependencyImpl implements Dependency {
+
+        /**
+         * Instantiates a new dependency impl.
+         */
+        public DependencyImpl() {
+        }
     }
 
     /**
      * The Class Collaborator.
      */
     public static class Collaborator {
+
+        /**
+         * Instantiates a new collaborator.
+         */
+        public Collaborator() {
+        }
     }
 
     /**
@@ -253,6 +265,12 @@ class TestedClassWithFullConstructorDITest {
     /** The tested 4. */
     @Tested(fullyInitialized = true)
     TestedClassWithDependencyHavingConstructorParameter tested4;
+
+    /**
+     * Instantiates a new tested class with full constructor di test.
+     */
+    TestedClassWithFullConstructorDITest() {
+    }
 
     /**
      * Verify recursive instantiation of dependency with constructor parameter.

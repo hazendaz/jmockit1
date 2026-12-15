@@ -21,6 +21,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(JMockitExtension.class)
 class ClassInitializationTest {
 
+    /**
+     * The Class ClassWhichFailsAtInitialization.
+     */
     static final class ClassWhichFailsAtInitialization {
         static {
             // noinspection ConstantConditions
@@ -29,11 +32,29 @@ class ClassInitializationTest {
             }
         }
 
+        /**
+         * Instantiates a new class which fails at initialization.
+         */
+        private ClassWhichFailsAtInitialization() {
+            // Do not allow 'public' instantiation.
+        }
+
+        /**
+         * Value.
+         *
+         * @return the int
+         */
         static int value() {
             return 0;
         }
     }
 
+    /**
+     * Using expectations.
+     *
+     * @param unused
+     *            the unused
+     */
     @Test
     public void usingExpectations(@Mocked(stubOutClassInitialization = true) ClassWhichFailsAtInitialization unused) {
         new Expectations() {
@@ -56,6 +77,13 @@ class ClassInitializationTest {
 
         /** The variable. */
         static String variable;
+
+        /**
+         * Instantiates a new class with static initializer.
+         */
+        ClassWithStaticInitializer() {
+        }
+
         static {
             variable = doSomething();
         }
@@ -84,21 +112,46 @@ class ClassInitializationTest {
         assertEquals("real value", ClassWithStaticInitializer.variable);
     }
 
+    /**
+     * The Class AnotherClassWithStaticInitializer.
+     */
     static class AnotherClassWithStaticInitializer {
+        /** The constant. */
         static final Object CONSTANT = "not a compile-time constant";
+
+        /**
+         * Instantiates a new another class with static initializer.
+         */
+        AnotherClassWithStaticInitializer() {
+        }
+
         static {
             doSomething();
         }
 
+        /**
+         * Do something.
+         */
         static void doSomething() {
             throw new UnsupportedOperationException("must not execute");
         }
 
+        /**
+         * Gets the value.
+         *
+         * @return the value
+         */
         int getValue() {
             return -1;
         }
     }
 
+    /**
+     * Mock class with static initializer stubbed out.
+     *
+     * @param mockAnother
+     *            the mock another
+     */
     @Test
     public void mockClassWithStaticInitializerStubbedOut(
             @Mocked(stubOutClassInitialization = true) AnotherClassWithStaticInitializer mockAnother) {
@@ -115,6 +168,12 @@ class ClassInitializationTest {
         static {
             String s = someValue();
             s.length();
+        }
+
+        /**
+         * Instantiates a new class which calls static method from initializer.
+         */
+        ClassWhichCallsStaticMethodFromInitializer() {
         }
 
         /**
@@ -158,6 +217,12 @@ class ClassInitializationTest {
             new NestedImplementationClass().someValue().length();
         }
 
+        /**
+         * Instantiates a new nested implementation class.
+         */
+        NestedImplementationClass() {
+        }
+
         @Override
         public String someValue() {
             return "some value";
@@ -192,6 +257,12 @@ class ClassInitializationTest {
      */
     static class Dependency {
         /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
+
+        /**
          * Creates the.
          *
          * @return the dependency
@@ -208,6 +279,13 @@ class ClassInitializationTest {
 
         /** The Constant DEPENDENCY. */
         static final Dependency DEPENDENCY = Dependency.create();
+
+        /**
+         * Instantiates a new dependent.
+         */
+        Dependent() {
+        }
+
         static {
             DEPENDENCY.toString();
         }
@@ -220,6 +298,13 @@ class ClassInitializationTest {
 
         /** The Constant DEPENDENCY. */
         static final Dependency DEPENDENCY = Dependency.create();
+
+        /**
+         * Instantiates a new another dependent.
+         */
+        AnotherDependent() {
+        }
+
         static {
             DEPENDENCY.toString();
         }
@@ -264,6 +349,12 @@ class ClassInitializationTest {
     SubInterface mock;
 
     /**
+     * Instantiates a new class initialization test.
+     */
+    ClassInitializationTest() {
+    }
+
+    /**
      * Verify class initializer for mocked base interface.
      */
     @Test
@@ -279,6 +370,13 @@ class ClassInitializationTest {
 
         /** The Constant value. */
         static final Integer value = value();
+
+        /**
+         * Instantiates a new class which calls method on itself from initializer.
+         */
+        private ClassWhichCallsMethodOnItselfFromInitializer() {
+            // Do not allow 'public' instantiation.
+        }
 
         /**
          * Value.
@@ -316,6 +414,12 @@ class ClassInitializationTest {
      */
     @SuppressWarnings({ "AbstractClassWithoutAbstractMethods", "StaticInheritance" })
     public abstract static class AbstractImpl implements InterfaceWithStaticInitializer {
+
+        /**
+         * Instantiates a new abstract impl.
+         */
+        public AbstractImpl() {
+        }
     }
 
     /**

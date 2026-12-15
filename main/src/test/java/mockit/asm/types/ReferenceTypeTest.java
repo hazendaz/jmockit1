@@ -14,8 +14,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ReferenceTypeTest.
+ */
 final class ReferenceTypeTest {
 
+    /**
+     * Instantiates a new reference type test.
+     */
+    ReferenceTypeTest() {
+    }
+
+    /**
+     * Create from type descriptor for object type.
+     */
     @Test
     void createFromTypeDescriptorForObjectType() {
         ReferenceType type = ReferenceType.createFromTypeDescriptor("Ljava/lang/String;");
@@ -24,6 +36,9 @@ final class ReferenceTypeTest {
         assertEquals("java/lang/String", type.getInternalName());
     }
 
+    /**
+     * Create from type descriptor for array type.
+     */
     @Test
     void createFromTypeDescriptorForArrayType() {
         ReferenceType type = ReferenceType.createFromTypeDescriptor("[Ljava/lang/String;");
@@ -31,6 +46,9 @@ final class ReferenceTypeTest {
         assertTrue(type instanceof ArrayType);
     }
 
+    /**
+     * Create from type descriptor for method type.
+     */
     @Test
     void createFromTypeDescriptorForMethodType() {
         ReferenceType type = ReferenceType.createFromTypeDescriptor("(Ljava/lang/String;)V");
@@ -38,11 +56,17 @@ final class ReferenceTypeTest {
         assertTrue(type instanceof MethodType);
     }
 
+    /**
+     * Create from type descriptor invalid throws.
+     */
     @Test
     void createFromTypeDescriptorInvalidThrows() {
         assertThrows(IllegalArgumentException.class, () -> ReferenceType.createFromTypeDescriptor("InvalidDescriptor"));
     }
 
+    /**
+     * Create from internal name for object type.
+     */
     @Test
     void createFromInternalNameForObjectType() {
         ReferenceType type = ReferenceType.createFromInternalName("java/lang/String");
@@ -51,6 +75,9 @@ final class ReferenceTypeTest {
         assertEquals("java/lang/String", type.getInternalName());
     }
 
+    /**
+     * Create from internal name for array type.
+     */
     @Test
     void createFromInternalNameForArrayType() {
         ReferenceType type = ReferenceType.createFromInternalName("[Ljava/lang/String;");
@@ -58,24 +85,36 @@ final class ReferenceTypeTest {
         assertTrue(type instanceof ArrayType);
     }
 
+    /**
+     * Equals same instance.
+     */
     @Test
     void equalsSameInstance() {
         ObjectType type = ObjectType.create("java/lang/String");
         assertEquals(type, type);
     }
 
+    /**
+     * Equals null returns false.
+     */
     @Test
     void equalsNullReturnsFalse() {
         ObjectType type = ObjectType.create("java/lang/String");
         assertNotEquals(null, type);
     }
 
+    /**
+     * Equals non reference type returns false.
+     */
     @Test
     void equalsNonReferenceTypeReturnsFalse() {
         ObjectType type = ObjectType.create("java/lang/String");
         assertFalse(type.equals("not a ReferenceType"));
     }
 
+    /**
+     * Equals same type descriptor.
+     */
     @Test
     void equalsSameTypeDescriptor() {
         ObjectType type1 = ObjectType.create("java/lang/String");
@@ -83,6 +122,9 @@ final class ReferenceTypeTest {
         assertEquals(type1, type2);
     }
 
+    /**
+     * Equals different type descriptor.
+     */
     @Test
     void equalsDifferentTypeDescriptor() {
         ObjectType type1 = ObjectType.create("java/lang/String");
@@ -90,6 +132,9 @@ final class ReferenceTypeTest {
         assertNotEquals(type1, type2);
     }
 
+    /**
+     * Equals different class.
+     */
     @Test
     void equalsDifferentClass() {
         ReferenceType objType = ReferenceType.createFromInternalName("java/lang/String");
@@ -97,6 +142,9 @@ final class ReferenceTypeTest {
         assertNotEquals(objType, arrType);
     }
 
+    /**
+     * Equals different length.
+     */
     @Test
     void equalsDifferentLength() {
         ObjectType type1 = ObjectType.create("java/lang/String");
@@ -104,6 +152,9 @@ final class ReferenceTypeTest {
         assertNotEquals(type1, type2);
     }
 
+    /**
+     * Hash code consistent with equals.
+     */
     @Test
     void hashCodeConsistentWithEquals() {
         ObjectType type1 = ObjectType.create("java/lang/String");
@@ -112,6 +163,9 @@ final class ReferenceTypeTest {
         assertEquals(type1.hashCode(), type2.hashCode());
     }
 
+    /**
+     * Hash code different for different types.
+     */
     @Test
     void hashCodeDifferentForDifferentTypes() {
         ObjectType type1 = ObjectType.create("java/lang/String");
@@ -119,6 +173,9 @@ final class ReferenceTypeTest {
         assertNotEquals(type1.hashCode(), type2.hashCode());
     }
 
+    /**
+     * Gets the internal name.
+     */
     @Test
     void getInternalName() {
         String internalName = "java/util/List";
@@ -126,6 +183,9 @@ final class ReferenceTypeTest {
         assertEquals(internalName, type.getInternalName());
     }
 
+    /**
+     * Gets the size.
+     */
     @Test
     void getSize() {
         ObjectType type = ObjectType.create("java/lang/String");

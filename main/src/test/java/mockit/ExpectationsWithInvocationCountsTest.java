@@ -28,12 +28,24 @@ class ExpectationsWithInvocationCountsTest {
     private final CodeUnderTest codeUnderTest = new CodeUnderTest();
 
     /**
+     * Instantiates a new expectations with invocation counts test.
+     */
+    ExpectationsWithInvocationCountsTest() {
+    }
+
+    /**
      * The Class CodeUnderTest.
      */
     static class CodeUnderTest {
 
         /** The dependency. */
         private final Collaborator dependency = new Collaborator();
+
+        /**
+         * Instantiates a new code under test.
+         */
+        CodeUnderTest() {
+        }
 
         /**
          * Do something.

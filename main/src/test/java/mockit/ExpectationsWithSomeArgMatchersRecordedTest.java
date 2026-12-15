@@ -71,6 +71,12 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
     static class Collaborator {
 
         /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
+
+        /**
          * Sets the value.
          *
          * @param value
@@ -350,6 +356,12 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
     /** The mock. */
     @Mocked
     Collaborator mock;
+
+    /**
+     * Instantiates a new expectations with some arg matchers recorded test.
+     */
+    ExpectationsWithSomeArgMatchersRecordedTest() {
+    }
 
     /**
      * Use matcher only for one argument.

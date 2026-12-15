@@ -11,19 +11,39 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class UninitializedTypeTableItem.
+ */
 public final class UninitializedTypeTableItem extends TypeTableItem {
+    /** The offset. */
     @NonNegative
     int offset;
 
+    /**
+     * Instantiates a new uninitialized type table item.
+     */
     UninitializedTypeTableItem() {
         type = UNINIT;
     }
 
+    /**
+     * Instantiates a new uninitialized type table item.
+     *
+     * @param index
+     *            the index
+     * @param item
+     *            the item
+     */
     UninitializedTypeTableItem(@NonNegative int index, @NonNull UninitializedTypeTableItem item) {
         super(index, item);
         offset = item.offset;
     }
 
+    /**
+     * Gets the offset.
+     *
+     * @return the offset
+     */
     @NonNegative
     public int getOffset() {
         return offset;

@@ -65,6 +65,12 @@ class FinalMockFieldsTest {
     static final class AnotherCollaborator {
 
         /**
+         * Instantiates a new another collaborator.
+         */
+        AnotherCollaborator() {
+        }
+
+        /**
          * Gets the value.
          *
          * @return the value
@@ -197,6 +203,12 @@ class FinalMockFieldsTest {
     /** The unused. */
     @Mocked
     final YetAnotherCollaborator unused = null;
+
+    /**
+     * Instantiates a new final mock fields test.
+     */
+    FinalMockFieldsTest() {
+    }
 
     /**
      * Record expectations on static method and constructor of final local mock field.

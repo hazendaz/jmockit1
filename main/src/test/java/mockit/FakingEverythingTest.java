@@ -28,6 +28,12 @@ final class FakingEverythingTest {
     final List<String> traces = new ArrayList<>();
 
     /**
+     * Instantiates a new faking everything test.
+     */
+    FakingEverythingTest() {
+    }
+
+    /**
      * Trace entry.
      *
      * @param inv
@@ -69,6 +75,14 @@ final class FakingEverythingTest {
     @Test
     void fakeEveryMethodInSingleClass() {
         new MockUp<TargetClass>() {
+            /**
+             * Advice.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the object
+             */
             @Mock
             Object $advice(Invocation inv) {
                 traceEntry(inv);
@@ -80,6 +94,12 @@ final class FakingEverythingTest {
                 }
             }
 
+            /**
+             * Validate something.
+             *
+             * @param inv
+             *            the inv
+             */
             @Mock
             void validateSomething(Invocation inv) {
                 Method m = inv.getInvokedMember();
@@ -124,6 +144,14 @@ final class FakingEverythingTest {
     @Test
     void fakeEveryMethodInSingleClassWithAdviceOnly() {
         new MockUp<TargetClass>() {
+            /**
+             * Advice.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the object
+             */
             @Mock
             Object $advice(Invocation inv) {
                 Integer i = inv.proceed();
@@ -143,6 +171,14 @@ final class FakingEverythingTest {
     @Test
     <B extends TargetClass> void fakeEveryMethodInClassHierarchy() {
         new MockUp<B>() {
+            /**
+             * Advice.
+             *
+             * @param inv
+             *            the inv
+             *
+             * @return the object
+             */
             @Mock
             Object $advice(Invocation inv) {
                 traceEntry(inv);
@@ -201,6 +237,13 @@ final class FakingEverythingTest {
     public static final class PublicFake extends MockUp<TargetClass> {
 
         /**
+         * Instantiates a new public fake.
+         */
+        private PublicFake() {
+            // Do not allow 'public' instantiation.
+        }
+
+        /**
          * $advice.
          *
          * @param inv
@@ -235,31 +278,71 @@ final class FakingEverythingTest {
     }
 }
 
+/**
+ * The Class TargetClass.
+ */
 class TargetClass {
+    /** The value. */
     final int value;
 
+    /**
+     * Instantiates a new target class.
+     */
     TargetClass() {
         value = 0;
     }
 
+    /**
+     * Instantiates a new target class.
+     *
+     * @param value
+     *            the value
+     */
     TargetClass(int value) {
         this.value = value;
     }
 
+    /**
+     * Static method.
+     *
+     * @param i
+     *            the i
+     *
+     * @return the int
+     */
     public static int staticMethod(int i) {
         return i;
     }
 
+    /**
+     * Do something.
+     *
+     * @param s
+     *            the s
+     * @param b
+     *            the b
+     *
+     * @return the int
+     */
     int doSomething(String s, boolean b) {
         return b ? s.length() : -1;
     }
 
+    /**
+     * Perform action.
+     *
+     * @param action
+     *            the action
+     */
     protected void performAction(Runnable action) {
         if (action != null) {
             action.run();
         }
     }
 
+    /**
+     * Validate something.
+     */
     protected void validateSomething() {
         throw new IllegalArgumentException("Invalid something");
     }
@@ -270,11 +353,28 @@ class TargetClass {
     }
 }
 
+/**
+ * The Class TargetSubclass.
+ */
 final class TargetSubclass extends TargetClass {
+    /**
+     * Instantiates a new target subclass.
+     *
+     * @param value
+     *            the value
+     */
     TargetSubclass(int value) {
         super(value);
     }
 
+    /**
+     * Additional method.
+     *
+     * @param i
+     *            the i
+     *
+     * @return the string
+     */
     String additionalMethod(int i) {
         return String.valueOf(i);
     }

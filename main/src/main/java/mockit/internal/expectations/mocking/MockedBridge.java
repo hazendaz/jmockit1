@@ -18,10 +18,17 @@ import mockit.internal.expectations.ExecutionMode;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.ObjectMethods;
 
+/**
+ * The Class MockedBridge.
+ */
 public final class MockedBridge extends ClassLoadingBridge {
+    /** The mb. */
     @NonNull
     public static final ClassLoadingBridge MB = new MockedBridge();
 
+    /**
+     * Instantiates a new mocked bridge.
+     */
     private MockedBridge() {
         super("$MB");
     }

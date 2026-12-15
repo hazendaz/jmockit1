@@ -20,10 +20,24 @@ import mockit.asm.types.ReferenceType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class TypeConversionBytecode.
+ */
 public final class TypeConversionBytecode {
+    /**
+     * Instantiates a new type conversion bytecode.
+     */
     private TypeConversionBytecode() {
     }
 
+    /**
+     * Generate cast to object.
+     *
+     * @param mv
+     *            the mv
+     * @param type
+     *            the type
+     */
     public static void generateCastToObject(@NonNull MethodVisitor mv, @NonNull JavaType type) {
         if (type instanceof PrimitiveType) {
             String wrapperTypeDesc = ((PrimitiveType) type).getWrapperTypeDesc();
@@ -33,6 +47,14 @@ public final class TypeConversionBytecode {
         }
     }
 
+    /**
+     * Generate cast from object.
+     *
+     * @param mv
+     *            the mv
+     * @param toType
+     *            the to type
+     */
     public static void generateCastFromObject(@NonNull MethodVisitor mv, @NonNull JavaType toType) {
         if (toType instanceof PrimitiveType) {
             PrimitiveType primitiveType = (PrimitiveType) toType;
@@ -48,6 +70,14 @@ public final class TypeConversionBytecode {
         }
     }
 
+    /**
+     * Generate type check.
+     *
+     * @param mv
+     *            the mv
+     * @param toType
+     *            the to type
+     */
     private static void generateTypeCheck(@NonNull MethodVisitor mv, @NonNull JavaType toType) {
         String typeDesc;
 
@@ -60,6 +90,14 @@ public final class TypeConversionBytecode {
         mv.visitTypeInsn(CHECKCAST, typeDesc);
     }
 
+    /**
+     * Generate unboxing.
+     *
+     * @param mv
+     *            the mv
+     * @param primitiveType
+     *            the primitive type
+     */
     private static void generateUnboxing(@NonNull MethodVisitor mv, @NonNull PrimitiveType primitiveType) {
         String owner = primitiveType.getWrapperTypeDesc();
         String methodName = primitiveType.getClassName() + "Value";
@@ -68,6 +106,16 @@ public final class TypeConversionBytecode {
         mv.visitMethodInsn(INVOKEVIRTUAL, owner, methodName, methodDesc, false);
     }
 
+    /**
+     * Generate cast or unboxing.
+     *
+     * @param mv
+     *            the mv
+     * @param parameterType
+     *            the parameter type
+     * @param opcode
+     *            the opcode
+     */
     public static void generateCastOrUnboxing(@NonNull MethodVisitor mv, @NonNull JavaType parameterType,
             @NonNegative int opcode) {
         if (opcode == ASTORE) {
@@ -84,14 +132,46 @@ public final class TypeConversionBytecode {
         generateUnboxing(mv, primitiveType);
     }
 
+    /**
+     * Is primitive wrapper.
+     *
+     * @param typeDesc
+     *            the type desc
+     *
+     * @return true, if successful
+     */
     public static boolean isPrimitiveWrapper(@NonNull String typeDesc) {
         return PrimitiveType.getCorrespondingPrimitiveTypeIfWrapperType(typeDesc) != null;
     }
 
+    /**
+     * Is boxing.
+     *
+     * @param owner
+     *            the owner
+     * @param name
+     *            the name
+     * @param desc
+     *            the desc
+     *
+     * @return true, if successful
+     */
     public static boolean isBoxing(@NonNull String owner, @NonNull String name, @NonNull String desc) {
         return desc.charAt(2) == ')' && "valueOf".equals(name) && isPrimitiveWrapper(owner);
     }
 
+    /**
+     * Is unboxing.
+     *
+     * @param opcode
+     *            the opcode
+     * @param owner
+     *            the owner
+     * @param desc
+     *            the desc
+     *
+     * @return true, if successful
+     */
     public static boolean isUnboxing(@NonNegative int opcode, @NonNull String owner, @NonNull String desc) {
         return opcode == INVOKEVIRTUAL && desc.charAt(1) == ')' && isPrimitiveWrapper(owner);
     }

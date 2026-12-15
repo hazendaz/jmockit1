@@ -19,9 +19,18 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * exception class.
  */
 final class ExceptionsWriter extends AttributeWriter {
+    /** The exception indices. */
     @NonNull
     private final int[] exceptionIndices;
 
+    /**
+     * Instantiates a new exceptions writer.
+     *
+     * @param cp
+     *            the cp
+     * @param exceptionTypeDescs
+     *            the exception type descs
+     */
     ExceptionsWriter(@NonNull ConstantPoolGeneration cp, @NonNull String[] exceptionTypeDescs) {
         super(cp, "Exceptions");
         int n = exceptionTypeDescs.length;

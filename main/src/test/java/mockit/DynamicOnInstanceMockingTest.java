@@ -74,6 +74,12 @@ class DynamicOnInstanceMockingTest {
     static class AnotherDependency {
 
         /**
+         * Instantiates a new another dependency.
+         */
+        AnotherDependency() {
+        }
+
+        /**
          * Gets the name.
          *
          * @return the name
@@ -81,6 +87,12 @@ class DynamicOnInstanceMockingTest {
         public String getName() {
             return "";
         }
+    }
+
+    /**
+     * Instantiates a new dynamic on instance mocking test.
+     */
+    DynamicOnInstanceMockingTest() {
     }
 
     /**
@@ -157,6 +169,12 @@ class DynamicOnInstanceMockingTest {
     public static class Foo {
 
         /**
+         * Instantiates a new foo.
+         */
+        public Foo() {
+        }
+
+        /**
          * Builds the value.
          *
          * @param s
@@ -200,6 +218,12 @@ class DynamicOnInstanceMockingTest {
      * The Class SubFoo.
      */
     public static class SubFoo extends Foo {
+
+        /**
+         * Instantiates a new sub foo.
+         */
+        public SubFoo() {
+        }
     }
 
     /**
@@ -304,6 +328,12 @@ class DynamicOnInstanceMockingTest {
      * The Class Bar.
      */
     static final class Bar extends AnotherDependency {
+
+        /**
+         * Instantiates a new bar.
+         */
+        Bar() {
+        }
     }
 
     /**

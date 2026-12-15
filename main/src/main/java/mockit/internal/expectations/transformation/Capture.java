@@ -22,22 +22,46 @@ import mockit.asm.types.ReferenceType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class Capture.
+ */
 final class Capture {
+    /** The invocation block modifier. */
     @NonNull
     private final InvocationBlockModifier invocationBlockModifier;
+    /** The mw. */
     @NonNull
     private final MethodWriter mw;
+    /** The opcode. */
     @NonNegative
     private final int opcode;
+    /** The var index. */
     @NonNegative
     private final int varIndex;
+    /** The type to capture. */
     @Nullable
     private String typeToCapture;
+    /** The parameter index. */
     @NonNegative
     private int parameterIndex;
+    /** The parameter index fixed. */
     @NonNegative
     private boolean parameterIndexFixed;
 
+    /**
+     * Instantiates a new capture.
+     *
+     * @param invocationBlockModifier
+     *            the invocation block modifier
+     * @param opcode
+     *            the opcode
+     * @param varIndex
+     *            the var index
+     * @param typeToCapture
+     *            the type to capture
+     * @param parameterIndex
+     *            the parameter index
+     */
     Capture(@NonNull InvocationBlockModifier invocationBlockModifier, @NonNegative int opcode,
             @NonNegative int varIndex, @Nullable String typeToCapture, @NonNegative int parameterIndex) {
         this.invocationBlockModifier = invocationBlockModifier;
@@ -48,6 +72,16 @@ final class Capture {
         this.parameterIndex = parameterIndex;
     }
 
+    /**
+     * Instantiates a new capture.
+     *
+     * @param invocationBlockModifier
+     *            the invocation block modifier
+     * @param varIndex
+     *            the var index
+     * @param parameterIndex
+     *            the parameter index
+     */
     Capture(@NonNull InvocationBlockModifier invocationBlockModifier, @NonNegative int varIndex,
             @NonNegative int parameterIndex) {
         this.invocationBlockModifier = invocationBlockModifier;
@@ -82,6 +116,11 @@ final class Capture {
         }
     }
 
+    /**
+     * Gets the argument type.
+     *
+     * @return the argument type
+     */
     @NonNull
     private JavaType getArgumentType() {
         if (typeToCapture == null) {
@@ -95,6 +134,16 @@ final class Capture {
         return ObjectType.create(typeToCapture);
     }
 
+    /**
+     * Fix parameter index.
+     *
+     * @param originalIndex
+     *            the original index
+     * @param newIndex
+     *            the new index
+     *
+     * @return true, if successful
+     */
     boolean fixParameterIndex(@NonNegative int originalIndex, @NonNegative int newIndex) {
         if (!parameterIndexFixed && parameterIndex == originalIndex) {
             parameterIndex = newIndex;
@@ -105,6 +154,9 @@ final class Capture {
         return false;
     }
 
+    /**
+     * Generate call to set argument type if needed.
+     */
     void generateCallToSetArgumentTypeIfNeeded() {
         if (opcode == ALOAD) {
             mw.visitIntInsn(SIPUSH, parameterIndex);
@@ -118,6 +170,14 @@ final class Capture {
         }
     }
 
+    /**
+     * Is type to capture same as parameter type.
+     *
+     * @param typeDesc
+     *            the type desc
+     *
+     * @return true, if successful
+     */
     private boolean isTypeToCaptureSameAsParameterType(@NonNull String typeDesc) {
         JavaType parameterType = invocationBlockModifier.argumentMatching.getParameterType(parameterIndex);
 

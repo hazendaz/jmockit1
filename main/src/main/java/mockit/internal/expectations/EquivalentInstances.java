@@ -14,17 +14,33 @@ import java.util.Map.Entry;
 
 import mockit.internal.expectations.invocation.ExpectedInvocation;
 
+/**
+ * The Class EquivalentInstances.
+ */
 final class EquivalentInstances {
+    /** The instance map. */
     @NonNull
     final Map<Object, Object> instanceMap;
+    /** The replacement map. */
     @NonNull
     final Map<Object, Object> replacementMap;
 
+    /**
+     * Instantiates a new equivalent instances.
+     */
     EquivalentInstances() {
         instanceMap = new IdentityHashMap<>();
         replacementMap = new IdentityHashMap<>();
     }
 
+    /**
+     * Register replacement instance if applicable.
+     *
+     * @param mock
+     *            the mock
+     * @param invocation
+     *            the invocation
+     */
     void registerReplacementInstanceIfApplicable(@Nullable Object mock, @NonNull ExpectedInvocation invocation) {
         Object replacementInstance = invocation.replacementInstance;
 
@@ -33,23 +49,63 @@ final class EquivalentInstances {
         }
     }
 
+    /**
+     * Is equivalent instance.
+     *
+     * @param invocationInstance
+     *            the invocation instance
+     * @param invokedInstance
+     *            the invoked instance
+     *
+     * @return true, if successful
+     */
     boolean isEquivalentInstance(@NonNull Object invocationInstance, @NonNull Object invokedInstance) {
         return invocationInstance == invokedInstance || invocationInstance == replacementMap.get(invokedInstance)
                 || invocationInstance == instanceMap.get(invokedInstance)
                 || invokedInstance == instanceMap.get(invocationInstance);
     }
 
+    /**
+     * Are non equivalent instances.
+     *
+     * @param invocationInstance
+     *            the invocation instance
+     * @param invokedInstance
+     *            the invoked instance
+     *
+     * @return true, if successful
+     */
     boolean areNonEquivalentInstances(@NonNull Object invocationInstance, @NonNull Object invokedInstance) {
         boolean recordedInstanceMatchingAnyInstance = !isMatchingInstance(invocationInstance);
         boolean invokedInstanceMatchingSpecificInstance = isMatchingInstance(invokedInstance);
         return recordedInstanceMatchingAnyInstance && invokedInstanceMatchingSpecificInstance;
     }
 
+    /**
+     * Is matching instance.
+     *
+     * @param instance
+     *            the instance
+     *
+     * @return true, if successful
+     */
     private boolean isMatchingInstance(@NonNull Object instance) {
         return instanceMap.containsKey(instance) || instanceMap.containsValue(instance)
                 || replacementMap.containsKey(instance) || replacementMap.containsValue(instance);
     }
 
+    /**
+     * Are matching instances.
+     *
+     * @param matchInstance
+     *            the match instance
+     * @param mock1
+     *            the mock1
+     * @param mock2
+     *            the mock2
+     *
+     * @return true, if successful
+     */
     boolean areMatchingInstances(boolean matchInstance, @NonNull Object mock1, @NonNull Object mock2) {
         if (matchInstance) {
             return isEquivalentInstance(mock1, mock2);
@@ -58,6 +114,16 @@ final class EquivalentInstances {
         return !areInDifferentEquivalenceSets(mock1, mock2);
     }
 
+    /**
+     * Are in different equivalence sets.
+     *
+     * @param mock1
+     *            the mock1
+     * @param mock2
+     *            the mock2
+     *
+     * @return true, if successful
+     */
     private boolean areInDifferentEquivalenceSets(@NonNull Object mock1, @NonNull Object mock2) {
         if (mock1 == mock2 || instanceMap.isEmpty()) {
             return false;
@@ -78,6 +144,16 @@ final class EquivalentInstances {
         return instanceMapHasMocksInSeparateEntries(mock1, mock2);
     }
 
+    /**
+     * Instance map has mocks in separate entries.
+     *
+     * @param mock1
+     *            the mock1
+     * @param mock2
+     *            the mock2
+     *
+     * @return true, if successful
+     */
     private boolean instanceMapHasMocksInSeparateEntries(@NonNull Object mock1, @NonNull Object mock2) {
         boolean found1 = false;
         boolean found2 = false;
@@ -99,16 +175,46 @@ final class EquivalentInstances {
         return false;
     }
 
+    /**
+     * Is in map entry.
+     *
+     * @param mapEntry
+     *            the map entry
+     * @param mock
+     *            the mock
+     *
+     * @return true, if successful
+     */
     private static boolean isInMapEntry(@NonNull Entry<Object, Object> mapEntry, @NonNull Object mock) {
         return mapEntry.getKey() == mock || mapEntry.getValue() == mock;
     }
 
+    /**
+     * Get replacement instance for method invocation.
+     *
+     * @param invokedInstance
+     *            the invoked instance
+     * @param methodNameAndDesc
+     *            the method name and desc
+     *
+     * @return the object
+     */
     @Nullable
     Object getReplacementInstanceForMethodInvocation(@NonNull Object invokedInstance,
             @NonNull String methodNameAndDesc) {
         return methodNameAndDesc.charAt(0) == '<' ? null : replacementMap.get(invokedInstance);
     }
 
+    /**
+     * Is replacement instance.
+     *
+     * @param invokedInstance
+     *            the invoked instance
+     * @param methodNameAndDesc
+     *            the method name and desc
+     *
+     * @return true, if successful
+     */
     boolean isReplacementInstance(@NonNull Object invokedInstance, @NonNull String methodNameAndDesc) {
         return methodNameAndDesc.charAt(0) != '<'
                 && (replacementMap.containsKey(invokedInstance) || replacementMap.containsValue(invokedInstance));

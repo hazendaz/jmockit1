@@ -15,15 +15,45 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+/**
+ * The Class DynamicMockingInBeforeMethodTest.
+ */
 public final class DynamicMockingInBeforeMethodTest {
+    /**
+     * The Class MockedClass.
+     */
     static final class MockedClass {
+        /**
+         * Instantiates a new mocked class.
+         */
+        MockedClass() {
+        }
+
+        /**
+         * Do something.
+         *
+         * @param i
+         *            the i
+         *
+         * @return true, if successful
+         */
         boolean doSomething(int i) {
             return i > 0;
         }
     }
 
+    /** The an instance. */
     final MockedClass anInstance = new MockedClass();
 
+    /**
+     * Instantiates a new dynamic mocking in before method test.
+     */
+    public DynamicMockingInBeforeMethodTest() {
+    }
+
+    /**
+     * Record expectations on dynamically mocked class.
+     */
     @BeforeMethod
     public void recordExpectationsOnDynamicallyMockedClass() {
         assertTrue(anInstance.doSomething(56));
@@ -38,6 +68,9 @@ public final class DynamicMockingInBeforeMethodTest {
         };
     }
 
+    /**
+     * Verify that dynamically mocked class is still mocked.
+     */
     @AfterMethod
     public void verifyThatDynamicallyMockedClassIsStillMocked() {
         new FullVerifications() {
@@ -48,11 +81,17 @@ public final class DynamicMockingInBeforeMethodTest {
         };
     }
 
+    /**
+     * Test something.
+     */
     @Test
     public void testSomething() {
         assertTrue(anInstance.doSomething(-56));
     }
 
+    /**
+     * Test something else.
+     */
     @Test
     public void testSomethingElse() {
         assertTrue(anInstance.doSomething(-129));

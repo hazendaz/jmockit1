@@ -11,7 +11,11 @@ import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class AttributeWriter.
+ */
 public abstract class AttributeWriter {
+    /** The cp. */
     @NonNull
     protected final ConstantPoolGeneration cp;
 
@@ -21,26 +25,65 @@ public abstract class AttributeWriter {
     @NonNegative
     protected int attributeIndex;
 
+    /**
+     * Instantiates a new attribute writer.
+     *
+     * @param cp
+     *            the cp
+     */
     protected AttributeWriter(@NonNull ConstantPoolGeneration cp) {
         this.cp = cp;
     }
 
+    /**
+     * Instantiates a new attribute writer.
+     *
+     * @param cp
+     *            the cp
+     * @param attributeName
+     *            the attribute name
+     */
     protected AttributeWriter(@NonNull ConstantPoolGeneration cp, @NonNull String attributeName) {
         this.cp = cp;
         setAttribute(attributeName);
     }
 
+    /**
+     * Sets the attribute.
+     *
+     * @param attributeName
+     *            the attribute name
+     */
     protected final void setAttribute(@NonNull String attributeName) {
         attributeIndex = cp.newUTF8(attributeName);
     }
 
+    /**
+     * Gets the size.
+     *
+     * @return the size
+     */
     @NonNegative
     public abstract int getSize();
 
+    /**
+     * Put.
+     *
+     * @param out
+     *            the out
+     */
     public void put(@NonNull ByteVector out) {
         put(out, 2);
     }
 
+    /**
+     * Put.
+     *
+     * @param out
+     *            the out
+     * @param size
+     *            the size
+     */
     protected final void put(@NonNull ByteVector out, @NonNegative int size) {
         out.putShort(attributeIndex).putInt(size);
     }

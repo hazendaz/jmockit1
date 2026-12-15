@@ -19,15 +19,35 @@ import java.security.CodeSource;
 
 import mockit.internal.util.Utilities;
 
+/**
+ * The Class StaticFiles.
+ */
 final class StaticFiles {
+    /** The output dir. */
     @NonNull
     private final String outputDir;
+    /** The last modified time of coverage jar. */
     private long lastModifiedTimeOfCoverageJar;
 
+    /**
+     * Instantiates a new static files.
+     *
+     * @param outputDir
+     *            the output dir
+     */
     StaticFiles(@NonNull String outputDir) {
         this.outputDir = outputDir;
     }
 
+    /**
+     * Copy to output dir.
+     *
+     * @param withSourceFilePages
+     *            the with source file pages
+     *
+     * @throws IOException
+     *             the io exception
+     */
     void copyToOutputDir(boolean withSourceFilePages) throws IOException {
         copyFile("index.css");
         copyFile("coverage.js");
@@ -46,6 +66,15 @@ final class StaticFiles {
         }
     }
 
+    /**
+     * Copy file.
+     *
+     * @param fileName
+     *            the file name
+     *
+     * @throws IOException
+     *             the io exception
+     */
     private void copyFile(@NonNull String fileName) throws IOException {
         File outputFile = Path.of(outputDir).resolve(fileName).toFile();
 
@@ -63,6 +92,11 @@ final class StaticFiles {
         }
     }
 
+    /**
+     * Gets the last modified time of coverage jar.
+     *
+     * @return the last modified time of coverage jar
+     */
     private long getLastModifiedTimeOfCoverageJar() {
         if (lastModifiedTimeOfCoverageJar == 0) {
             CodeSource codeSource = getClass().getProtectionDomain().getCodeSource();

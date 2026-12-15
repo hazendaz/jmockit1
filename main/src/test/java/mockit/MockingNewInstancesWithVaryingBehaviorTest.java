@@ -64,6 +64,14 @@ class MockingNewInstancesWithVaryingBehaviorTest {
     @Test
     void usingFakesWithInvocationParameter() {
         new MockUp<SimpleDateFormat>() {
+            /**
+             * Init.
+             *
+             * @param inv
+             *            the inv
+             * @param pattern
+             *            the pattern
+             */
             @Mock
             void $init(Invocation inv, String pattern) {
                 DateFormat dt = inv.getInvokedInstance();
@@ -76,6 +84,16 @@ class MockingNewInstancesWithVaryingBehaviorTest {
         };
 
         new MockUp<DateFormat>() {
+            /**
+             * Format.
+             *
+             * @param inv
+             *            the inv
+             * @param d
+             *            the d
+             *
+             * @return the string
+             */
             @Mock
             String format(Invocation inv, Date d) {
                 assertNotNull(d);
@@ -172,6 +190,12 @@ class MockingNewInstancesWithVaryingBehaviorTest {
 
     /** The col 6. */
     Collaborator col6;
+
+    /**
+     * Instantiates a new mocking new instances with varying behavior test.
+     */
+    MockingNewInstancesWithVaryingBehaviorTest() {
+    }
 
     /**
      * Match method calls on instances created with specific constructor calls.

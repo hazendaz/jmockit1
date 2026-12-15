@@ -70,6 +70,7 @@ public final class StackMapTableWriter extends AttributeWriter {
         int FULL_FRAME = 255; // ff
     }
 
+    /** The java6 or newer. */
     private final boolean java6OrNewer;
 
     /**
@@ -121,6 +122,18 @@ public final class StackMapTableWriter extends AttributeWriter {
     @NonNegative
     private int frameIndex;
 
+    /**
+     * Instantiates a new stack map table writer.
+     *
+     * @param cp
+     *            the cp
+     * @param java6OrNewer
+     *            the java6 or newer
+     * @param methodAccess
+     *            the method access
+     * @param methodDesc
+     *            the method desc
+     */
     public StackMapTableWriter(@NonNull ConstantPoolGeneration cp, boolean java6OrNewer, int methodAccess,
             @NonNull String methodDesc) {
         super(cp);
@@ -135,51 +148,113 @@ public final class StackMapTableWriter extends AttributeWriter {
         maxLocals = size;
     }
 
+    /**
+     * Sets the max stack.
+     *
+     * @param maxStack
+     *            the max stack
+     */
     public void setMaxStack(@NonNegative int maxStack) {
         this.maxStack = maxStack;
     }
 
+    /**
+     * Update max locals.
+     *
+     * @param n
+     *            the n
+     */
     public void updateMaxLocals(@NonNegative int n) {
         if (n > maxLocals) {
             maxLocals = n;
         }
     }
 
+    /**
+     * Put max stack and locals.
+     *
+     * @param out
+     *            the out
+     */
     public void putMaxStackAndLocals(@NonNull ByteVector out) {
         out.putShort(maxStack).putShort(maxLocals);
     }
 
+    /**
+     * Gets the instruction offset.
+     *
+     * @return the instruction offset
+     */
     @NonNegative
     private int getInstructionOffset() {
         return frameDefinition[0];
     }
 
+    /**
+     * Sets the instruction offset.
+     *
+     * @param offset
+     *            the offset
+     */
     private void setInstructionOffset(@NonNegative int offset) {
         frameDefinition[0] = offset;
     }
 
+    /**
+     * Gets the num locals.
+     *
+     * @return the num locals
+     */
     @NonNegative
     private int getNumLocals() {
         return frameDefinition[1];
     }
 
+    /**
+     * Sets the num locals.
+     *
+     * @param numLocals
+     *            the num locals
+     */
     private void setNumLocals(@NonNegative int numLocals) {
         frameDefinition[1] = numLocals;
     }
 
+    /**
+     * Gets the stack size.
+     *
+     * @return the stack size
+     */
     @NonNegative
     private int getStackSize() {
         return frameDefinition[2];
     }
 
+    /**
+     * Sets the stack size.
+     *
+     * @param stackSize
+     *            the stack size
+     */
     private void setStackSize(@NonNegative int stackSize) {
         frameDefinition[2] = stackSize;
     }
 
+    /**
+     * Write frame definition.
+     *
+     * @param value
+     *            the value
+     */
     private void writeFrameDefinition(@NonNegative int value) {
         frameDefinition[frameIndex++] = value;
     }
 
+    /**
+     * Has stack map.
+     *
+     * @return true, if successful
+     */
     public boolean hasStackMap() {
         return stackMap != null;
     }
@@ -241,17 +316,45 @@ public final class StackMapTableWriter extends AttributeWriter {
         }
     }
 
+    /**
+     * Write frame for old version of java.
+     *
+     * @param localsSize
+     *            the locals size
+     * @param stackSize
+     *            the stack size
+     */
     private void writeFrameForOldVersionOfJava(@NonNegative int localsSize, @NonNegative int stackSize) {
         int instructionOffset = getInstructionOffset();
         writeFrame(instructionOffset, localsSize, stackSize);
     }
 
+    /**
+     * Write full frame.
+     *
+     * @param instructionOffset
+     *            the instruction offset
+     * @param localsSize
+     *            the locals size
+     * @param stackSize
+     *            the stack size
+     */
     private void writeFullFrame(@NonNegative int instructionOffset, @NonNegative int localsSize,
             @NonNegative int stackSize) {
         stackMap.putByte(FULL_FRAME);
         writeFrame(instructionOffset, localsSize, stackSize);
     }
 
+    /**
+     * Write frame.
+     *
+     * @param instructionOffset
+     *            the instruction offset
+     * @param localsSize
+     *            the locals size
+     * @param stackSize
+     *            the stack size
+     */
     private void writeFrame(@NonNegative int instructionOffset, @NonNegative int localsSize,
             @NonNegative int stackSize) {
         stackMap.putShort(instructionOffset);
@@ -264,6 +367,14 @@ public final class StackMapTableWriter extends AttributeWriter {
         writeFrameTypes(lastTypeIndex, lastTypeIndex + stackSize);
     }
 
+    /**
+     * Write frame for java6 or newer.
+     *
+     * @param currentLocalsSize
+     *            the current locals size
+     * @param currentStackSize
+     *            the current stack size
+     */
     private void writeFrameForJava6OrNewer(@NonNegative int currentLocalsSize, @NonNegative int currentStackSize) {
         @NonNegative
         int previousLocalsSize = previousFrame[1];
@@ -305,12 +416,33 @@ public final class StackMapTableWriter extends AttributeWriter {
         }
     }
 
+    /**
+     * Gets the delta.
+     *
+     * @return the delta
+     */
     @NonNegative
     private int getDelta() {
         int offset = getInstructionOffset();
         return frameCount == 0 ? offset : offset - previousFrame[0] - 1;
     }
 
+    /**
+     * Select frame type.
+     *
+     * @param currentLocalsSize
+     *            the current locals size
+     * @param currentStackSize
+     *            the current stack size
+     * @param previousLocalsSize
+     *            the previous locals size
+     * @param k
+     *            the k
+     * @param delta
+     *            the delta
+     *
+     * @return the int
+     */
     @NonNegative
     private static int selectFrameType(@NonNegative int currentLocalsSize, @NonNegative int currentStackSize,
             @NonNegative int previousLocalsSize, int k, @NonNegative int delta) {
@@ -333,6 +465,16 @@ public final class StackMapTableWriter extends AttributeWriter {
         return type;
     }
 
+    /**
+     * Select full frame if locals are not the same.
+     *
+     * @param previousLocalsSize
+     *            the previous locals size
+     * @param type
+     *            the type
+     *
+     * @return the int
+     */
     @NonNegative
     private int selectFullFrameIfLocalsAreNotTheSame(@NonNegative int previousLocalsSize, @NonNegative int type) {
         if (type != FULL_FRAME) {
@@ -351,20 +493,56 @@ public final class StackMapTableWriter extends AttributeWriter {
         return type;
     }
 
+    /**
+     * Write frame with same locals and one stack item.
+     *
+     * @param localsSize
+     *            the locals size
+     * @param delta
+     *            the delta
+     */
     private void writeFrameWithSameLocalsAndOneStackItem(@NonNegative int localsSize, @NonNegative int delta) {
         stackMap.putByte(SAME_LOCALS_1_STACK_ITEM_FRAME + delta);
         writeFrameTypes(3 + localsSize, 4 + localsSize);
     }
 
+    /**
+     * Write frame with same locals and zero stack items.
+     *
+     * @param k
+     *            the k
+     * @param delta
+     *            the delta
+     */
     private void writeFrameWithSameLocalsAndZeroStackItems(int k, @NonNegative int delta) {
         stackMap.putByte(SAME_FRAME_EXTENDED + k).putShort(delta);
     }
 
+    /**
+     * Write extended frame with same locals and one stack item.
+     *
+     * @param localsSize
+     *            the locals size
+     * @param delta
+     *            the delta
+     */
     private void writeExtendedFrameWithSameLocalsAndOneStackItem(@NonNegative int localsSize, @NonNegative int delta) {
         stackMap.putByte(SAME_LOCALS_1_STACK_ITEM_FRAME_EXTENDED).putShort(delta);
         writeFrameTypes(3 + localsSize, 4 + localsSize);
     }
 
+    /**
+     * Write appended frame.
+     *
+     * @param currentLocalsSize
+     *            the current locals size
+     * @param previousLocalsSize
+     *            the previous locals size
+     * @param k
+     *            the k
+     * @param delta
+     *            the delta
+     */
     private void writeAppendedFrame(@NonNegative int currentLocalsSize, @NonNegative int previousLocalsSize, int k,
             @NonNegative int delta) {
         stackMap.putByte(SAME_FRAME_EXTENDED + k).putShort(delta);
@@ -394,6 +572,12 @@ public final class StackMapTableWriter extends AttributeWriter {
         }
     }
 
+    /**
+     * Write frame of regular type.
+     *
+     * @param type
+     *            the type
+     */
     private void writeFrameOfRegularType(@NonNegative int type) {
         int typeTableIndex = type & FrameTypeMask.BASE_VALUE;
 
@@ -413,6 +597,14 @@ public final class StackMapTableWriter extends AttributeWriter {
         }
     }
 
+    /**
+     * Write frame of array type.
+     *
+     * @param arrayDimensions
+     *            the array dimensions
+     * @param arrayElementType
+     *            the array element type
+     */
     private void writeFrameOfArrayType(@NonNegative int arrayDimensions, @NonNegative int arrayElementType) {
         StringBuilder sb = new StringBuilder();
         writeDimensionsIntoArrayDescriptor(sb, arrayDimensions);
@@ -430,6 +622,14 @@ public final class StackMapTableWriter extends AttributeWriter {
         stackMap.putByte(7).putShort(typeDescIndex);
     }
 
+    /**
+     * Write dimensions into array descriptor.
+     *
+     * @param sb
+     *            the sb
+     * @param arrayDimensions
+     *            the array dimensions
+     */
     private static void writeDimensionsIntoArrayDescriptor(@NonNull StringBuilder sb,
             @NonNegative int arrayDimensions) {
         arrayDimensions >>= 28;
@@ -439,6 +639,14 @@ public final class StackMapTableWriter extends AttributeWriter {
         }
     }
 
+    /**
+     * Get type code for array elements.
+     *
+     * @param arrayElementType
+     *            the array element type
+     *
+     * @return the char
+     */
     private static char getTypeCodeForArrayElements(@NonNegative int arrayElementType) {
         switch (arrayElementType & 0xF) {
             case 1:
@@ -462,6 +670,15 @@ public final class StackMapTableWriter extends AttributeWriter {
 
     /**
      * Creates and visits the first (implicit) frame.
+     *
+     * @param frame
+     *            the frame
+     * @param classDesc
+     *            the class desc
+     * @param methodDesc
+     *            the method desc
+     * @param methodAccess
+     *            the method access
      */
     public void createAndVisitFirstFrame(@NonNull Frame frame, @NonNull String classDesc, @NonNull String methodDesc,
             int methodAccess) {
@@ -472,6 +689,9 @@ public final class StackMapTableWriter extends AttributeWriter {
 
     /**
      * Visits a frame that has been computed from scratch.
+     *
+     * @param frame
+     *            the frame
      */
     public void visitFrame(@NonNull Frame frame) {
         int[] locals = frame.inputLocals;
@@ -489,6 +709,11 @@ public final class StackMapTableWriter extends AttributeWriter {
     /**
      * Computes the number of locals (ignores TOP types that are just after a LONG or a DOUBLE, and all trailing TOP
      * types).
+     *
+     * @param locals
+     *            the locals
+     *
+     * @return the int
      */
     @NonNegative
     private static int computeNumberOfLocals(@NonNull int[] locals) {
@@ -515,6 +740,11 @@ public final class StackMapTableWriter extends AttributeWriter {
 
     /**
      * Computes the stack size (ignores TOP types that are just after a LONG or a DOUBLE).
+     *
+     * @param stacks
+     *            the stacks
+     *
+     * @return the int
      */
     @NonNegative
     private static int computeStackSize(@NonNull int[] stacks) {
@@ -532,6 +762,14 @@ public final class StackMapTableWriter extends AttributeWriter {
         return nStack;
     }
 
+    /**
+     * Put locals or stack elements.
+     *
+     * @param itemIndices
+     *            the item indices
+     * @param nItems
+     *            the n items
+     */
     private void putLocalsOrStackElements(@NonNull int[] itemIndices, @NonNegative int nItems) {
         for (int i = 0; nItems > 0; i++, nItems--) {
             int itemType = itemIndices[i];

@@ -32,6 +32,12 @@ final class FakeClassInstantiationPerSetupTest {
     public static final class RealClass1 {
 
         /**
+         * Instantiates a new real class1.
+         */
+        public RealClass1() {
+        }
+
+        /**
          * Do something.
          */
         public static void doSomething() {
@@ -57,6 +63,12 @@ final class FakeClassInstantiationPerSetupTest {
      * The Class RealClass2.
      */
     public static final class RealClass2 {
+
+        /**
+         * Instantiates a new real class2.
+         */
+        public RealClass2() {
+        }
 
         /**
          * Do something.
@@ -86,6 +98,12 @@ final class FakeClassInstantiationPerSetupTest {
     public static final class RealClass3 {
 
         /**
+         * Instantiates a new real class3.
+         */
+        public RealClass3() {
+        }
+
+        /**
          * Do something.
          */
         public static void doSomething() {
@@ -111,6 +129,12 @@ final class FakeClassInstantiationPerSetupTest {
      * The Class RealClass4.
      */
     public static final class RealClass4 {
+
+        /**
+         * Instantiates a new real class4.
+         */
+        public RealClass4() {
+        }
 
         /**
          * Do something.
@@ -307,6 +331,12 @@ final class FakeClassInstantiationPerSetupTest {
     }
 
     /**
+     * Instantiates a new fake class instantiation per setup test.
+     */
+    FakeClassInstantiationPerSetupTest() {
+    }
+
+    /**
      * Sets the up class level fakes.
      */
     @BeforeAll
@@ -391,6 +421,12 @@ final class FakeClassInstantiationPerSetupTest {
      * The Class FakeURL.
      */
     public static final class FakeURL extends MockUp<URL> {
+
+        /**
+         * Instantiates a new fake url.
+         */
+        public FakeURL() {
+        }
 
         /**
          * Open stream.

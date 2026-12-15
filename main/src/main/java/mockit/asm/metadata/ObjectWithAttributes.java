@@ -12,10 +12,28 @@ import java.util.List;
 
 import mockit.asm.metadata.ClassMetadataReader.AnnotationInfo;
 
+/**
+ * The Class ObjectWithAttributes.
+ */
 class ObjectWithAttributes {
+    /** The annotations. */
     @Nullable
     public List<AnnotationInfo> annotations;
 
+    /**
+     * Instantiates a new object with attributes.
+     */
+    ObjectWithAttributes() {
+    }
+
+    /**
+     * Has annotation.
+     *
+     * @param annotationName
+     *            the annotation name
+     *
+     * @return true, if successful
+     */
     public final boolean hasAnnotation(@NonNull String annotationName) {
         if (annotations != null) {
             for (AnnotationInfo annotation : annotations) {

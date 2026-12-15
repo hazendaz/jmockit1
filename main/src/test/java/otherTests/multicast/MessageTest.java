@@ -22,9 +22,15 @@ import mockit.integration.junit5.JMockitExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+/**
+ * The Class MessageTest.
+ */
 @ExtendWith(JMockitExtension.class)
 class MessageTest {
     // A general-purpose utility class that waits for background task completion.
+    /**
+     * The Class TaskExecution.
+     */
     abstract static class TaskExecution implements Runnable {
         {
             List<Thread> tasksBefore = getActiveTasks();
@@ -38,12 +44,29 @@ class MessageTest {
             }
         }
 
+        /**
+         * Instantiates a new task execution.
+         */
+        TaskExecution() {
+        }
+
+        /**
+         * Gets the active tasks.
+         *
+         * @return the active tasks
+         */
         private List<Thread> getActiveTasks() {
             Thread[] tasks = new Thread[2 * Thread.activeCount()];
             Thread.enumerate(tasks);
             return new ArrayList<>(asList(tasks));
         }
 
+        /**
+         * Wait for completion of new tasks.
+         *
+         * @param tasksBefore
+         *            the tasks before
+         */
         private void waitForCompletionOfNewTasks(List<Thread> tasksBefore) {
             List<Thread> tasksAfter = getActiveTasks();
             tasksAfter.removeAll(tasksBefore);
@@ -57,15 +80,34 @@ class MessageTest {
         }
     }
 
+    /** The test contents. */
     @Injectable
     final String testContents = "hello there";
+    /** The test clients. */
     @Injectable
     final Client[] testClients = { new Client("client1"), new Client("client2") };
+    /** The listener. */
     @Injectable
     StatusListener listener;
+    /** The message. */
     @Tested
     Message message;// = new Message(testClients, testContents, listener);
 
+    /**
+     * Instantiates a new message test.
+     */
+    MessageTest() {
+    }
+
+    /**
+     * Send message to multiple clients.
+     *
+     * @param con
+     *            the con
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void sendMessageToMultipleClients(@Mocked final Socket con) throws Exception {
         new Expectations() {

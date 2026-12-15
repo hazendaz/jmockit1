@@ -15,10 +15,20 @@ import java.util.List;
 
 import mockit.coverage.data.CoverageData;
 
+/**
+ * The Class DataFileMerging.
+ */
 final class DataFileMerging {
+    /** The input files. */
     @NonNull
     private final List<File> inputFiles;
 
+    /**
+     * Instantiates a new data file merging.
+     *
+     * @param inputPaths
+     *            the input paths
+     */
     DataFileMerging(@NonNull String[] inputPaths) {
         inputFiles = new ArrayList<>(inputPaths.length);
 
@@ -27,6 +37,12 @@ final class DataFileMerging {
         }
     }
 
+    /**
+     * Add input file to list.
+     *
+     * @param path
+     *            the path
+     */
     private void addInputFileToList(@NonNull String path) {
         if (!path.isEmpty()) {
             File inputFile = Path.of(path).toFile();
@@ -39,6 +55,14 @@ final class DataFileMerging {
         }
     }
 
+    /**
+     * Merge.
+     *
+     * @return the coverage data
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @NonNull
     CoverageData merge() throws IOException {
         CoverageData mergedData = null;

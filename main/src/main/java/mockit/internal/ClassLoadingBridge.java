@@ -27,28 +27,57 @@ import mockit.internal.util.StackTrace;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class ClassLoadingBridge.
+ */
 public abstract class ClassLoadingBridge implements InvocationHandler {
+    /** The empty args. */
     private static final Object[] EMPTY_ARGS = {};
+    /** The lock. */
     private static final ReentrantLock LOCK = new ReentrantLock();
+    /** The fields set. */
     private static boolean fieldsSet;
+    /** The host jre class name. */
     public static String hostJREClassName;
 
+    /** The id. */
     public final String id;
 
     /**
      * The instance is stored in a place directly accessible through the Java SE API, so that it can be recovered from
      * any class loader.
+     *
+     * @param id
+     *            the id
      */
     protected ClassLoadingBridge(@NonNull String id) {
         this.id = id;
     }
 
+    /**
+     * Not to be mocked.
+     *
+     * @param instance
+     *            the instance
+     * @param classDesc
+     *            the class desc
+     *
+     * @return true, if successful
+     */
     protected static boolean notToBeMocked(@Nullable Object instance, @NonNull String classDesc) {
         return (instance == null && "java/lang/System".equals(classDesc)
                 || instance != null && instanceOfClassThatParticipatesInClassLoading(instance.getClass()))
                 && wasCalledDuringClassLoading();
     }
 
+    /**
+     * Instance of class that participates in class loading.
+     *
+     * @param aClass
+     *            the a class
+     *
+     * @return true, if successful
+     */
     public static boolean instanceOfClassThatParticipatesInClassLoading(@NonNull Class<?> aClass) {
         return aClass == File.class || aClass == URL.class || aClass == FileInputStream.class
                 || aClass == Manifest.class || JarFile.class.isAssignableFrom(aClass)
@@ -56,6 +85,11 @@ public abstract class ClassLoadingBridge implements InvocationHandler {
                 || Hashtable.class.isAssignableFrom(aClass);
     }
 
+    /**
+     * Was called during class loading.
+     *
+     * @return true, if successful
+     */
     private static boolean wasCalledDuringClassLoading() {
         if (LOCK.isHeldByCurrentThread()) {
             return true;
@@ -82,6 +116,16 @@ public abstract class ClassLoadingBridge implements InvocationHandler {
         }
     }
 
+    /**
+     * Extract arguments.
+     *
+     * @param startingIndex
+     *            the starting index
+     * @param args
+     *            the args
+     *
+     * @return the object[]
+     */
     @NonNull
     protected static Object[] extractArguments(@NonNegative int startingIndex, @NonNull Object[] args) {
         if (args.length > startingIndex) {
@@ -93,6 +137,11 @@ public abstract class ClassLoadingBridge implements InvocationHandler {
         return EMPTY_ARGS;
     }
 
+    /**
+     * Gets the host class name.
+     *
+     * @return the host class name
+     */
     @NonNull
     static String getHostClassName() {
         if (!fieldsSet) {
@@ -103,6 +152,9 @@ public abstract class ClassLoadingBridge implements InvocationHandler {
         return hostJREClassName;
     }
 
+    /**
+     * Set bridge fields.
+     */
     private static void setBridgeFields() {
         Class<?> hostClass = ClassLoad.loadByInternalName(hostJREClassName);
         setBridgeField(hostClass, MockedBridge.MB);
@@ -110,6 +162,14 @@ public abstract class ClassLoadingBridge implements InvocationHandler {
         setBridgeField(hostClass, FakeMethodBridge.MB);
     }
 
+    /**
+     * Set bridge field.
+     *
+     * @param hostClass
+     *            the host class
+     * @param bridge
+     *            the bridge
+     */
     private static void setBridgeField(@NonNull Class<?> hostClass, @NonNull ClassLoadingBridge bridge) {
         try {
             hostClass.getDeclaredField(bridge.id).set(null, bridge);

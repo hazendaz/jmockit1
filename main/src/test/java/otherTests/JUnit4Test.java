@@ -40,6 +40,12 @@ public final class JUnit4Test {
     ClassWithObjectOverrides mock;
 
     /**
+     * Instantiates a new j unit4 test.
+     */
+    public JUnit4Test() {
+    }
+
+    /**
      * Use mocked instance.
      */
     @SuppressWarnings("EqualsBetweenInconvertibleTypes")
@@ -69,6 +75,12 @@ public final class JUnit4Test {
      * The Class AnotherClass.
      */
     static class AnotherClass {
+
+        /**
+         * Instantiates a new another class.
+         */
+        AnotherClass() {
+        }
 
         /**
          * Do something.
@@ -151,6 +163,16 @@ public final class JUnit4Test {
 
                 anotherMock.getModifiedValue("Delegate");
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param inv
+                     *            the inv
+                     * @param s
+                     *            the s
+                     *
+                     * @return the string
+                     */
                     @Mock
                     String delegate(Invocation inv, String s) {
                         assertNotNull(inv.getInvokedMember());

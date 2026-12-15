@@ -69,12 +69,24 @@ class TestedParametersTest {
      * The Class Dependency.
      */
     static class Dependency {
+
+        /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
     }
 
     /**
      * The Class Collaborator.
      */
     static final class Collaborator {
+
+        /**
+         * Instantiates a new collaborator.
+         */
+        Collaborator() {
+        }
     }
 
     /**
@@ -142,6 +154,12 @@ class TestedParametersTest {
         Number n;
         /** The cmp. */
         Comparable<Float> cmp;
+
+        /**
+         * Instantiates a new tested class2.
+         */
+        TestedClass2() {
+        }
     }
 
     /**
@@ -172,6 +190,12 @@ class TestedParametersTest {
         String text;
         /** The number. */
         Number number;
+
+        /**
+         * Instantiates a new tested class3.
+         */
+        TestedClass3() {
+        }
     }
 
     /**
@@ -237,6 +261,12 @@ class TestedParametersTest {
      * The Class AnotherDependency.
      */
     static class AnotherDependency {
+
+        /**
+         * Instantiates a new another dependency.
+         */
+        AnotherDependency() {
+        }
     }
 
     /**
@@ -246,11 +276,23 @@ class TestedParametersTest {
         /** The dep. */
         @Inject
         AnotherDependency dep;
+
+        /**
+         * Instantiates a new tested class with di annotated field.
+         */
+        TestedClassWithDIAnnotatedField() {
+        }
     }
 
     /** The another dep. */
     @Injectable
     AnotherDependency anotherDep;
+
+    /**
+     * Instantiates a new tested parameters test.
+     */
+    TestedParametersTest() {
+    }
 
     /**
      * Inject injectable field into tested parameter.

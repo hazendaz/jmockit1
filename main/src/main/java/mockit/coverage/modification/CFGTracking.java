@@ -21,24 +21,42 @@ import mockit.coverage.lines.PerFileLineCoverage;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class CFGTracking.
+ */
 final class CFGTracking {
+    /** The line coverage info. */
     @NonNull
     private final PerFileLineCoverage lineCoverageInfo;
+    /** The visited labels. */
     @NonNull
     private final List<Label> visitedLabels;
+    /** The jump targets for current line. */
     @NonNull
     private final List<Label> jumpTargetsForCurrentLine;
+    /** The pending branches. */
     @NonNull
     private final List<Integer> pendingBranches;
+    /** The line expecting instruction after jump. */
     @NonNegative
     private int lineExpectingInstructionAfterJump;
+    /** The assert found in current line. */
     private boolean assertFoundInCurrentLine;
+    /** The ignore until next label. */
     private boolean ignoreUntilNextLabel;
+    /** The found potential boolean expression value. */
     @NonNegative
     private int foundPotentialBooleanExpressionValue;
+    /** The ignore until next switch. */
     @NonNegative
     private int ignoreUntilNextSwitch;
 
+    /**
+     * Instantiates a new cfg tracking.
+     *
+     * @param lineCoverageInfo
+     *            the line coverage info
+     */
     CFGTracking(@NonNull PerFileLineCoverage lineCoverageInfo) {
         this.lineCoverageInfo = lineCoverageInfo;
         visitedLabels = new ArrayList<>();
@@ -46,6 +64,9 @@ final class CFGTracking {
         pendingBranches = new ArrayList<>(6);
     }
 
+    /**
+     * Start new line.
+     */
     void startNewLine() {
         if (!pendingBranches.isEmpty()) {
             pendingBranches.clear();
@@ -54,6 +75,14 @@ final class CFGTracking {
         jumpTargetsForCurrentLine.clear();
     }
 
+    /**
+     * After new label.
+     *
+     * @param currentLine
+     *            the current line
+     * @param label
+     *            the label
+     */
     void afterNewLabel(@NonNegative int currentLine, @NonNull Label label) {
         if (ignoreUntilNextLabel || ignoreUntilNextSwitch > 0) {
             ignoreUntilNextLabel = false;
@@ -74,6 +103,9 @@ final class CFGTracking {
         foundPotentialBooleanExpressionValue = 0;
     }
 
+    /**
+     * After goto.
+     */
     void afterGoto() {
         assertFoundInCurrentLine = false;
 
@@ -82,6 +114,16 @@ final class CFGTracking {
         }
     }
 
+    /**
+     * After conditional jump.
+     *
+     * @param methodModifier
+     *            the method modifier
+     * @param jumpSource
+     *            the jump source
+     * @param jumpTarget
+     *            the jump target
+     */
     void afterConditionalJump(@NonNull MethodModifier methodModifier, @NonNull Label jumpSource,
             @NonNull Label jumpTarget) {
         int currentLine = methodModifier.currentLine;
@@ -112,6 +154,12 @@ final class CFGTracking {
         lineExpectingInstructionAfterJump = currentLine;
     }
 
+    /**
+     * Generate call to register branch target execution if pending.
+     *
+     * @param methodModifier
+     *            the method modifier
+     */
     void generateCallToRegisterBranchTargetExecutionIfPending(@NonNull MethodModifier methodModifier) {
         if (ignoreUntilNextLabel || ignoreUntilNextSwitch > 0) {
             return;
@@ -136,15 +184,31 @@ final class CFGTracking {
         }
     }
 
+    /**
+     * Has only one label being visited.
+     *
+     * @return true, if successful
+     */
     boolean hasOnlyOneLabelBeingVisited() {
         return visitedLabels.size() == 1;
     }
 
+    /**
+     * Register assert found in current line.
+     */
     void registerAssertFoundInCurrentLine() {
         assertFoundInCurrentLine = true;
         ignoreUntilNextLabel = true;
     }
 
+    /**
+     * Before no operand instruction.
+     *
+     * @param methodModifier
+     *            the method modifier
+     * @param opcode
+     *            the opcode
+     */
     void beforeNoOperandInstruction(@NonNull MethodModifier methodModifier, @NonNegative int opcode) {
         if ((opcode == ICONST_0 || opcode == ICONST_1) && foundPotentialBooleanExpressionValue == 0) {
             generateCallToRegisterBranchTargetExecutionIfPending(methodModifier);
@@ -154,6 +218,16 @@ final class CFGTracking {
         }
     }
 
+    /**
+     * After method instruction.
+     *
+     * @param opcode
+     *            the opcode
+     * @param owner
+     *            the owner
+     * @param name
+     *            the name
+     */
     void afterMethodInstruction(@NonNegative int opcode, @NonNull String owner, @NonNull String name) {
         if (opcode == INVOKEVIRTUAL && "hashCode".equals(name) && "java/lang/String".equals(owner)
                 && ignoreUntilNextSwitch == 0) {
@@ -161,6 +235,9 @@ final class CFGTracking {
         }
     }
 
+    /**
+     * Before lookup switch instruction.
+     */
     void beforeLookupSwitchInstruction() {
         if (ignoreUntilNextSwitch == 1) {
             ignoreUntilNextSwitch = 2;

@@ -9,7 +9,18 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class ObjectType.
+ */
 public final class ObjectType extends ReferenceType {
+    /**
+     * Create.
+     *
+     * @param internalName
+     *            the internal name
+     *
+     * @return the object type
+     */
     @NonNull
     public static ObjectType create(@NonNull String internalName) {
         return new ObjectType(internalName.toCharArray());
@@ -22,6 +33,8 @@ public final class ObjectType extends ReferenceType {
      *            a buffer containing the descriptor of the type
      * @param off
      *            the offset of the descriptor in the buffer
+     *
+     * @return the object type
      */
     @NonNull
     static ObjectType create(@NonNull char[] typeDesc, @NonNegative int off) {
@@ -29,10 +42,26 @@ public final class ObjectType extends ReferenceType {
         return new ObjectType(typeDesc, off + 1, len - 1);
     }
 
+    /**
+     * Instantiates a new object type.
+     *
+     * @param typeDesc
+     *            the type desc
+     * @param off
+     *            the off
+     * @param len
+     *            the len
+     */
     private ObjectType(@NonNull char[] typeDesc, @NonNegative int off, @NonNegative int len) {
         super(typeDesc, off, len);
     }
 
+    /**
+     * Instantiates a new object type.
+     *
+     * @param internalName
+     *            the internal name
+     */
     ObjectType(@NonNull char[] internalName) {
         super(internalName);
     }

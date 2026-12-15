@@ -20,23 +20,53 @@ import mockit.internal.expectations.argumentMatching.ReflectiveMatcher;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 
+/**
+ * The Class ArgumentValuesAndMatchers.
+ */
 abstract class ArgumentValuesAndMatchers {
+    /** The signature. */
     @NonNull
     final InvocationArguments signature;
+    /** The values. */
     @NonNull
     Object[] values;
+    /** The matchers. */
     @Nullable
     List<ArgumentMatcher<?>> matchers;
 
+    /**
+     * Instantiates a new argument values and matchers.
+     *
+     * @param signature
+     *            the signature
+     * @param values
+     *            the values
+     */
     ArgumentValuesAndMatchers(@NonNull InvocationArguments signature, @NonNull Object[] values) {
         this.signature = signature;
         this.values = values;
     }
 
+    /**
+     * Sets the values with no matchers.
+     *
+     * @param argsToVerify
+     *            the args to verify
+     */
     final void setValuesWithNoMatchers(@NonNull Object[] argsToVerify) {
         setValuesAndMatchers(argsToVerify, null);
     }
 
+    /**
+     * Prepare for verification.
+     *
+     * @param argsToVerify
+     *            the args to verify
+     * @param matchersToUse
+     *            the matchers to use
+     *
+     * @return the object[]
+     */
     @NonNull
     final Object[] prepareForVerification(@NonNull Object[] argsToVerify,
             @Nullable List<ArgumentMatcher<?>> matchersToUse) {
@@ -45,11 +75,27 @@ abstract class ArgumentValuesAndMatchers {
         return replayArgs;
     }
 
+    /**
+     * Set values and matchers.
+     *
+     * @param argsToVerify
+     *            the args to verify
+     * @param matchersToUse
+     *            the matchers to use
+     */
     final void setValuesAndMatchers(@NonNull Object[] argsToVerify, @Nullable List<ArgumentMatcher<?>> matchersToUse) {
         values = argsToVerify;
         matchers = matchersToUse;
     }
 
+    /**
+     * Get argument matcher.
+     *
+     * @param parameterIndex
+     *            the parameter index
+     *
+     * @return the argument matcher
+     */
     @Nullable
     final ArgumentMatcher<?> getArgumentMatcher(@NonNegative int parameterIndex) {
         if (matchers == null) {
@@ -65,8 +111,32 @@ abstract class ArgumentValuesAndMatchers {
         return matcher;
     }
 
+    /**
+     * Is match.
+     *
+     * @param replayArgs
+     *            the replay args
+     * @param instanceMap
+     *            the instance map
+     *
+     * @return true, if successful
+     */
     abstract boolean isMatch(@NonNull Object[] replayArgs, @NonNull Map<Object, Object> instanceMap);
 
+    /**
+     * Are equal.
+     *
+     * @param expectedValues
+     *            the expected values
+     * @param actualValues
+     *            the actual values
+     * @param count
+     *            the count
+     * @param instanceMap
+     *            the instance map
+     *
+     * @return true, if successful
+     */
     static boolean areEqual(@NonNull Object[] expectedValues, @NonNull Object[] actualValues, @NonNegative int count,
             @NonNull Map<Object, Object> instanceMap) {
         for (int i = 0; i < count; i++) {
@@ -78,14 +148,48 @@ abstract class ArgumentValuesAndMatchers {
         return true;
     }
 
+    /**
+     * Is not equal.
+     *
+     * @param expected
+     *            the expected
+     * @param actual
+     *            the actual
+     * @param instanceMap
+     *            the instance map
+     *
+     * @return true, if successful
+     */
     private static boolean isNotEqual(@Nullable Object expected, @Nullable Object actual,
             @NonNull Map<Object, Object> instanceMap) {
         return actual == null == (expected != null) || actual != null && actual != expected
                 && expected != instanceMap.get(actual) && !EqualityMatcher.areEqualWhenNonNull(actual, expected);
     }
 
+    /**
+     * Has equivalent matchers.
+     *
+     * @param other
+     *            the other
+     *
+     * @return true, if successful
+     */
     abstract boolean hasEquivalentMatchers(@NonNull ArgumentValuesAndMatchers other);
 
+    /**
+     * Equivalent matches.
+     *
+     * @param matcher1
+     *            the matcher1
+     * @param arg1
+     *            the arg1
+     * @param matcher2
+     *            the matcher2
+     * @param arg2
+     *            the arg2
+     *
+     * @return true, if successful
+     */
     private static boolean equivalentMatches(@NonNull ArgumentMatcher<?> matcher1, @Nullable Object arg1,
             @NonNull ArgumentMatcher<?> matcher2, @Nullable Object arg2) {
         boolean matcher1MatchesArg2 = matcher1.matches(arg2);
@@ -106,6 +210,18 @@ abstract class ArgumentValuesAndMatchers {
         return false;
     }
 
+    /**
+     * Index of first value after equivalent matchers.
+     *
+     * @param <M1>
+     *            the m1
+     * @param <M2>
+     *            the m2
+     * @param other
+     *            the other
+     *
+     * @return the int
+     */
     @SuppressWarnings("unchecked")
     final <M1 extends ArgumentMatcher<M1>, M2 extends ArgumentMatcher<M2>> int indexOfFirstValueAfterEquivalentMatchers(
             @NonNull ArgumentValuesAndMatchers other) {
@@ -136,10 +252,32 @@ abstract class ArgumentValuesAndMatchers {
         return i;
     }
 
+    /**
+     * Has different amount of matchers.
+     *
+     * @param otherMatchers
+     *            the other matchers
+     *
+     * @return true, if successful
+     */
     private boolean hasDifferentAmountOfMatchers(@Nullable List<ArgumentMatcher<?>> otherMatchers) {
         return otherMatchers == null || matchers == null || otherMatchers.size() != matchers.size();
     }
 
+    /**
+     * Are non equivalent matches.
+     *
+     * @param other
+     *            the other
+     * @param matcher1
+     *            the matcher1
+     * @param matcher2
+     *            the matcher2
+     * @param matcherIndex
+     *            the matcher index
+     *
+     * @return true, if successful
+     */
     private boolean areNonEquivalentMatches(@NonNull ArgumentValuesAndMatchers other,
             @NonNull ArgumentMatcher<?> matcher1, @NonNull ArgumentMatcher<?> matcher2, @NonNegative int matcherIndex) {
         Class<?> matcherClass = matcher1.getClass();
@@ -147,6 +285,14 @@ abstract class ArgumentValuesAndMatchers {
                 || !equivalentMatches(matcher1, values[matcherIndex], matcher2, other.values[matcherIndex]);
     }
 
+    /**
+     * To string.
+     *
+     * @param parameterTypes
+     *            the parameter types
+     *
+     * @return the string
+     */
     @NonNull
     final String toString(@NonNull List<String> parameterTypes) {
         ArgumentMismatch desc = new ArgumentMismatch();

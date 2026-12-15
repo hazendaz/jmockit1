@@ -8,7 +8,16 @@ package mockit.internal.expectations.argumentMatching;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
+/**
+ * The Class StringPrefixMatcher.
+ */
 public final class StringPrefixMatcher extends SubstringMatcher {
+    /**
+     * Instantiates a new string prefix matcher.
+     *
+     * @param substring
+     *            the substring
+     */
     public StringPrefixMatcher(@NonNull CharSequence substring) {
         super(substring);
     }

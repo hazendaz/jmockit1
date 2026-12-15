@@ -33,6 +33,12 @@ class TestedClassWithFullConstructorAndFieldDITest {
 
         /** The dependency 2. */
         DependencyWithConstructorDIOnly dependency2;
+
+        /**
+         * Instantiates a new tested class.
+         */
+        TestedClass() {
+        }
     }
 
     /**
@@ -41,6 +47,12 @@ class TestedClassWithFullConstructorAndFieldDITest {
     static class DependencyWithFieldDIOnly {
         /** The value. */
         String value;
+
+        /**
+         * Instantiates a new dependency with field di only.
+         */
+        DependencyWithFieldDIOnly() {
+        }
     }
 
     /**
@@ -126,6 +138,12 @@ class TestedClassWithFullConstructorAndFieldDITest {
     static class ClassWithFieldToInject {
         /** The dependency. */
         ClassWithMultipleConstructors dependency;
+
+        /**
+         * Instantiates a new class with field to inject.
+         */
+        ClassWithFieldToInject() {
+        }
     }
 
     /** The tested 3. */
@@ -145,6 +163,12 @@ class TestedClassWithFullConstructorAndFieldDITest {
      * The Class Dependency.
      */
     static final class Dependency {
+
+        /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
     }
 
     /**
@@ -196,6 +220,12 @@ class TestedClassWithFullConstructorAndFieldDITest {
     static class ClassWithFieldDI {
         /** The dep. */
         Dependency dep;
+
+        /**
+         * Instantiates a new class with field di.
+         */
+        ClassWithFieldDI() {
+        }
     }
 
     /**
@@ -220,6 +250,12 @@ class TestedClassWithFullConstructorAndFieldDITest {
     /** The tested 5. */
     @Tested(fullyInitialized = true)
     ClassWithConstructorDI tested5;
+
+    /**
+     * Instantiates a new tested class with full constructor and field di test.
+     */
+    TestedClassWithFullConstructorAndFieldDITest() {
+    }
 
     /**
      * Initialize class with constructor injected dependency having another dependency injected into field.

@@ -40,20 +40,35 @@ import org.junit.jupiter.api.extension.TestExecutionExceptionHandler;
 import org.junit.jupiter.api.extension.TestInstancePostProcessor;
 import org.opentest4j.TestAbortedException;
 
+/**
+ * The Class JMockitExtension.
+ */
 public final class JMockitExtension extends TestRunnerDecorator implements BeforeAllCallback, AfterAllCallback,
         TestInstancePostProcessor, BeforeEachCallback, AfterEachCallback, BeforeTestExecutionCallback,
         AfterTestExecutionCallback, ParameterResolver, TestExecutionExceptionHandler {
+    /** The save point for test class. */
     @Nullable
     private SavePoint savePointForTestClass;
+    /** The save point for test. */
     @Nullable
     private SavePoint savePointForTest;
+    /** The save point for test method. */
     @Nullable
     private SavePoint savePointForTestMethod;
+    /** The thrown by test. */
     @Nullable
     private Throwable thrownByTest;
+    /** The parameter values. */
     private Object[] parameterValues;
+    /** The init context. */
     private ParamValueInitContext initContext = new ParamValueInitContext(null, null, null,
             "No callbacks have been processed, preventing parameter population");
+
+    /**
+     * Instantiates a new j mockit extension.
+     */
+    public JMockitExtension() {
+    }
 
     @Override
     public void beforeAll(@NonNull ExtensionContext context) {
@@ -90,6 +105,14 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         }
     }
 
+    /**
+     * Is regular test class.
+     *
+     * @param context
+     *            the context
+     *
+     * @return true, if successful
+     */
     private static boolean isRegularTestClass(@NonNull ExtensionContext context) {
         Class<?> testClass = context.getTestClass().orElse(null);
         return testClass != null && !testClass.isAnnotationPresent(Nested.class);
@@ -273,12 +296,31 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         }
     }
 
+    /**
+     * The Class ParamValueInitContext.
+     */
     private static class ParamValueInitContext {
+        /** The instance. */
         private final Object instance;
+        /** The clazz. */
         private final Class<?> clazz;
+        /** The method. */
         private final Method method;
+        /** The warning. */
         private final String warning;
 
+        /**
+         * Instantiates a new param value init context.
+         *
+         * @param instance
+         *            the instance
+         * @param clazz
+         *            the clazz
+         * @param method
+         *            the method
+         * @param warning
+         *            the warning
+         */
         ParamValueInitContext(Object instance, Class<?> clazz, Method method, String warning) {
             this.instance = instance;
             this.clazz = clazz;
@@ -286,18 +328,38 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
             this.warning = warning;
         }
 
+        /**
+         * Checks if is before all method.
+         *
+         * @return true, if successful
+         */
         boolean isBeforeAllMethod() {
             return method != null && method.getDeclaredAnnotation(BeforeAll.class) != null;
         }
 
+        /**
+         * Checks if is before each method.
+         *
+         * @return true, if successful
+         */
         boolean isBeforeEachMethod() {
             return method != null && method.getDeclaredAnnotation(BeforeEach.class) != null;
         }
 
+        /**
+         * Display class.
+         *
+         * @return the string
+         */
         String displayClass() {
             return clazz == null ? "<no class reference>" : clazz.getName();
         }
 
+        /**
+         * Display method.
+         *
+         * @return the string
+         */
         String displayMethod() {
             if (method == null) {
                 return "<no method reference>";
@@ -315,6 +377,16 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         }
     }
 
+    /**
+     * Is expected exception.
+     *
+     * @param context
+     *            the context
+     * @param throwable
+     *            the throwable
+     *
+     * @return true, if successful
+     */
     private static boolean isExpectedException(@NonNull ExtensionContext context, @NonNull Throwable throwable) {
         Method testMethod = context.getTestMethod().orElse(null);
         ExpectedException expectedException = testMethod != null ? testMethod.getAnnotation(ExpectedException.class)
@@ -327,6 +399,16 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         return expectedException.value().isInstance(throwable) && matchesExpectedMessages(throwable, expectedException);
     }
 
+    /**
+     * Matches expected messages.
+     *
+     * @param throwable
+     *            the throwable
+     * @param expectedException
+     *            the expected exception
+     *
+     * @return true, if successful
+     */
     private static boolean matchesExpectedMessages(Throwable throwable, ExpectedException expectedException) {
         String[] expectedMessages = expectedException.expectedMessages();
         if (expectedMessages.length == 0) {

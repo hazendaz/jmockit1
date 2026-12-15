@@ -31,6 +31,12 @@ class RestrictedFullVerificationsTest {
     static class Dependency {
 
         /**
+         * Instantiates a new dependency.
+         */
+        Dependency() {
+        }
+
+        /**
          * Sets the something.
          *
          * @param value
@@ -78,6 +84,12 @@ class RestrictedFullVerificationsTest {
      */
     static final class SubDependency extends Dependency {
         /**
+         * Instantiates a new sub dependency.
+         */
+        SubDependency() {
+        }
+
+        /**
          * Gets the value.
          *
          * @return the value
@@ -91,6 +103,12 @@ class RestrictedFullVerificationsTest {
      * The Class AnotherDependency.
      */
     static final class AnotherDependency {
+
+        /**
+         * Instantiates a new another dependency.
+         */
+        AnotherDependency() {
+        }
 
         /**
          * Do something.
@@ -123,6 +141,12 @@ class RestrictedFullVerificationsTest {
     /** The mock. */
     @Mocked
     Dependency mock;
+
+    /**
+     * Instantiates a new restricted full verifications test.
+     */
+    RestrictedFullVerificationsTest() {
+    }
 
     /**
      * Exercise code under test.

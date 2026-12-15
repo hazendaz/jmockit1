@@ -19,6 +19,9 @@ import mockit.internal.util.ClassLoad;
  * @see #setField(Object, String, Object)
  */
 public final class Deencapsulation {
+    /**
+     * Instantiates a new deencapsulation.
+     */
     private Deencapsulation() {
     }
 

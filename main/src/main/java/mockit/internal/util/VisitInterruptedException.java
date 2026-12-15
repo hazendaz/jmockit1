@@ -5,10 +5,18 @@
  */
 package mockit.internal.util;
 
+/**
+ * The Class VisitInterruptedException.
+ */
 public final class VisitInterruptedException extends RuntimeException {
+    /** The serial version uid. */
     private static final long serialVersionUID = 1L;
+    /** The instance. */
     public static final VisitInterruptedException INSTANCE = new VisitInterruptedException();
 
+    /**
+     * Instantiates a new visit interrupted exception.
+     */
     private VisitInterruptedException() {
     }
 }

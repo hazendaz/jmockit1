@@ -83,6 +83,12 @@ class TestedClassWithConstructorAndFieldDI2Test {
     static final class TestedClass2 {
         /** The flag. */
         boolean flag;
+
+        /**
+         * Instantiates a new tested class2.
+         */
+        TestedClass2() {
+        }
     }
 
     /** The tested 1. */
@@ -117,6 +123,7 @@ class TestedClassWithConstructorAndFieldDI2Test {
     @Injectable
     final int intValue3 = 9; // won't be used
 
+    /** The names. */
     @Injectable
     final List<String> names = asList("Abc", "xyz");
 
@@ -238,4 +245,10 @@ class TestedClassWithConstructorAndFieldDI2Test {
     /** The sut. */
     @Tested
     ClassWithConstructorHavingReferenceTypeParameterAndDoubleSizedLocalVar sut;
+
+    /**
+     * Instantiates a new tested class with constructor and field di2 test.
+     */
+    TestedClassWithConstructorAndFieldDI2Test() {
+    }
 }

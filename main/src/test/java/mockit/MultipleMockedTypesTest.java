@@ -28,6 +28,12 @@ class MultipleMockedTypesTest {
      */
     public static class FirstDependency {
         /**
+         * Instantiates a new first dependency.
+         */
+        public FirstDependency() {
+        }
+
+        /**
          * Gets the value.
          *
          * @return the value
@@ -41,6 +47,12 @@ class MultipleMockedTypesTest {
      * The Class SecondDependency.
      */
     public static class SecondDependency {
+
+        /**
+         * Instantiates a new second dependency.
+         */
+        public SecondDependency() {
+        }
 
         /**
          * Gets the value.
@@ -65,6 +77,12 @@ class MultipleMockedTypesTest {
      * The Class TestedUnit.
      */
     public static class TestedUnit {
+
+        /**
+         * Instantiates a new tested unit.
+         */
+        public TestedUnit() {
+        }
 
         /**
          * Validate.
@@ -131,6 +149,12 @@ class MultipleMockedTypesTest {
     FirstDependency mock1;
 
     /**
+     * Instantiates a new multiple mocked types test.
+     */
+    MultipleMockedTypesTest() {
+    }
+
+    /**
      * Invocations on methods of different classes with different signatures.
      *
      * @param mock2
@@ -181,12 +205,24 @@ class MultipleMockedTypesTest {
      * The Class SubDependencyThatInherits.
      */
     public static final class SubDependencyThatInherits extends SecondDependency {
+
+        /**
+         * Instantiates a new sub dependency that inherits.
+         */
+        public SubDependencyThatInherits() {
+        }
     }
 
     /**
      * The Class SubDependencyThatOverrides.
      */
     public static final class SubDependencyThatOverrides extends SecondDependency {
+        /**
+         * Instantiates a new sub dependency that overrides.
+         */
+        public SubDependencyThatOverrides() {
+        }
+
         @Override
         public int getValue() {
             return 1;

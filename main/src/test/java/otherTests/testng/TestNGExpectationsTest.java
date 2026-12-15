@@ -23,14 +23,29 @@ import org.testng.annotations.Test;
 
 import otherTests.TestedClass;
 
+/**
+ * The Class TestNGExpectationsTest.
+ */
 public final class TestNGExpectationsTest {
+    /** The tested. */
     @Tested
     TestedClass tested;
+    /** The dependency. */
     @Injectable
     MockedClass dependency;
+    /** The mock2. */
     @Injectable
     MockedClass mock2;
 
+    /**
+     * Instantiates a new test ng expectations test.
+     */
+    public TestNGExpectationsTest() {
+    }
+
+    /**
+     * Set up test method1.
+     */
     @BeforeMethod
     void setUpTestMethod1() {
         new Expectations() {
@@ -42,6 +57,9 @@ public final class TestNGExpectationsTest {
         };
     }
 
+    /**
+     * Set up test method2.
+     */
     @BeforeMethod
     void setUpTestMethod2() {
         new Expectations() {
@@ -53,6 +71,9 @@ public final class TestNGExpectationsTest {
         };
     }
 
+    /**
+     * Tear down test method.
+     */
     @AfterMethod
     public void tearDownTestMethod() {
         new Verifications() {
@@ -62,6 +83,9 @@ public final class TestNGExpectationsTest {
         };
     }
 
+    /**
+     * Test something.
+     */
     @Test
     public void testSomething() {
         new Expectations() {
@@ -84,6 +108,9 @@ public final class TestNGExpectationsTest {
         };
     }
 
+    /**
+     * Test something else.
+     */
     @Test
     public void testSomethingElse() {
         assertEquals("mocked", dependency.getValue());

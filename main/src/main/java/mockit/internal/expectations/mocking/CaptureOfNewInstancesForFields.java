@@ -11,7 +11,22 @@ import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * The Class CaptureOfNewInstancesForFields.
+ */
 final class CaptureOfNewInstancesForFields extends CaptureOfNewInstances {
+    /**
+     * Instantiates a new capture of new instances for fields.
+     */
+    CaptureOfNewInstancesForFields() {
+    }
+
+    /**
+     * Reset capture count.
+     *
+     * @param mockField
+     *            the mock field
+     */
     void resetCaptureCount(@NonNull Field mockField) {
         Collection<List<Capture>> capturesForAllBaseTypes = getCapturesForAllBaseTypes();
 
@@ -20,6 +35,14 @@ final class CaptureOfNewInstancesForFields extends CaptureOfNewInstances {
         }
     }
 
+    /**
+     * Reset capture count.
+     *
+     * @param mockField
+     *            the mock field
+     * @param fieldsWithCapture
+     *            the fields with capture
+     */
     private static void resetCaptureCount(@NonNull Field mockField, @NonNull List<Capture> fieldsWithCapture) {
         for (Capture fieldWithCapture : fieldsWithCapture) {
             if (fieldWithCapture.typeMetadata.field == mockField) {

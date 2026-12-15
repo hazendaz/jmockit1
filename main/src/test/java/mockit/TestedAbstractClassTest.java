@@ -162,6 +162,12 @@ class TestedAbstractClassTest {
     Class<?> generatedSubclass;
 
     /**
+     * Instantiates a new tested abstract class test.
+     */
+    TestedAbstractClassTest() {
+    }
+
+    /**
      * Assert that generated subclass is always the same.
      */
     void assertThatGeneratedSubclassIsAlwaysTheSame() {

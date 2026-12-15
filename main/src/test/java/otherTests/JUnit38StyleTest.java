@@ -13,6 +13,12 @@ import junit.framework.TestCase;
  * The Class JUnit38StyleTest.
  */
 public final class JUnit38StyleTest extends TestCase {
+    /**
+     * Instantiates a new j unit38 style test.
+     */
+    public JUnit38StyleTest() {
+    }
+
     @Override
     public void setUp() {
         useClassMockedInPreviousJUnit4TestClass();

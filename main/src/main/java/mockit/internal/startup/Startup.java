@@ -28,15 +28,21 @@ import mockit.internal.state.CachedClassfiles;
  * @see #premain(String, Instrumentation)
  */
 public final class Startup {
+    /** The instrumentation. */
     @Nullable
     private static Instrumentation instrumentation;
+    /** The initializing. */
     public static boolean initializing;
 
+    /** The unmockable class suggestion. */
     private static final String UNMOCKABLE_CLASS_SUGGESTION = "This typically occurs with classes from restricted JDK"
             + " modules (such as java.net, java.nio) in JDK 9+. Consider wrapping the class in a testable abstraction"
             + " or interface that can be mocked instead. For example, define an interface for the operations you need"
             + " to test and inject it into the class under test.";
 
+    /**
+     * Instantiates a new startup.
+     */
     private Startup() {
     }
 
@@ -65,12 +71,20 @@ public final class Startup {
         inst.addTransformer(new ExpectationsTransformer());
     }
 
+    /**
+     * Instrumentation.
+     *
+     * @return the instrumentation
+     */
     @NonNull
     @SuppressWarnings("ConstantConditions")
     public static Instrumentation instrumentation() {
         return instrumentation;
     }
 
+    /**
+     * Verify initialization.
+     */
     public static void verifyInitialization() {
         if (instrumentation == null) {
             throw new IllegalStateException(
@@ -78,6 +92,12 @@ public final class Startup {
         }
     }
 
+    /**
+     * Retransform class.
+     *
+     * @param aClass
+     *            the a class
+     */
     @SuppressWarnings("ConstantConditions")
     public static void retransformClass(@NonNull Class<?> aClass) {
         try {
@@ -86,16 +106,38 @@ public final class Startup {
         }
     }
 
+    /**
+     * Redefine methods.
+     *
+     * @param classToRedefine
+     *            the class to redefine
+     * @param modifiedClassfile
+     *            the modified classfile
+     */
     public static void redefineMethods(@NonNull ClassIdentification classToRedefine,
             @NonNull byte[] modifiedClassfile) {
         Class<?> loadedClass = classToRedefine.getLoadedClass();
         redefineMethods(loadedClass, modifiedClassfile);
     }
 
+    /**
+     * Redefine methods.
+     *
+     * @param classToRedefine
+     *            the class to redefine
+     * @param modifiedClassfile
+     *            the modified classfile
+     */
     public static void redefineMethods(@NonNull Class<?> classToRedefine, @NonNull byte[] modifiedClassfile) {
         redefineMethods(new ClassDefinition(classToRedefine, modifiedClassfile));
     }
 
+    /**
+     * Redefine methods.
+     *
+     * @param classDefs
+     *            the class defs
+     */
     public static void redefineMethods(@NonNull ClassDefinition... classDefs) {
         for (ClassDefinition classDef : classDefs) {
             checkClassIsModifiable(classDef.getDefinitionClass());
@@ -122,6 +164,12 @@ public final class Startup {
         }
     }
 
+    /**
+     * Check class is modifiable.
+     *
+     * @param classToRedefine
+     *            the class to redefine
+     */
     private static void checkClassIsModifiable(@NonNull Class<?> classToRedefine) {
         // noinspection ConstantConditions
         if (!instrumentation.isModifiableClass(classToRedefine)) {
@@ -131,6 +179,14 @@ public final class Startup {
         }
     }
 
+    /**
+     * Build unmockable error message.
+     *
+     * @param classDefs
+     *            the class defs
+     *
+     * @return the string
+     */
     @NonNull
     private static String buildUnmockableErrorMessage(@NonNull ClassDefinition[] classDefs) {
         StringBuilder sb = new StringBuilder("The JVM prevented modification of class(es):");
@@ -141,6 +197,12 @@ public final class Startup {
         return sb.toString();
     }
 
+    /**
+     * Detect missing dependencies if any.
+     *
+     * @param mockedClass
+     *            the mocked class
+     */
     private static void detectMissingDependenciesIfAny(@NonNull Class<?> mockedClass) {
         try {
             Class.forName(mockedClass.getName(), false, mockedClass.getClassLoader());
@@ -151,6 +213,14 @@ public final class Startup {
         }
     }
 
+    /**
+     * Get class if loaded.
+     *
+     * @param classDescOrName
+     *            the class desc or name
+     *
+     * @return the class
+     */
     @Nullable
     public static Class<?> getClassIfLoaded(@NonNull String classDescOrName) {
         String className = classDescOrName.replace('/', '.');

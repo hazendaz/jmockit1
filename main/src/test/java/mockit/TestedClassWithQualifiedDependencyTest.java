@@ -59,6 +59,12 @@ class TestedClassWithQualifiedDependencyTest {
         /** The numeric value 2. */
         @Qualifier("a.BC-12b")
         private Long numericValue2;
+
+        /**
+         * Instantiates a new tested class.
+         */
+        public TestedClass() {
+        }
     }
 
     /**
@@ -75,6 +81,12 @@ class TestedClassWithQualifiedDependencyTest {
         @Autowired
         @Qualifier("foo")
         private Serializable qualifiedDep;
+
+        /**
+         * Instantiates a new dependency1.
+         */
+        public Dependency1() {
+        }
     }
 
     /**
@@ -89,6 +101,12 @@ class TestedClassWithQualifiedDependencyTest {
         /** The qualified dep. */
         @Named("bar")
         private Serializable qualifiedDep;
+
+        /**
+         * Instantiates a new dependency2.
+         */
+        public Dependency2() {
+        }
     }
 
     /** The foo. */
@@ -156,6 +174,12 @@ class TestedClassWithQualifiedDependencyTest {
      * The Class DependencyImpl.
      */
     static class DependencyImpl implements Dependency {
+
+        /**
+         * Instantiates a new dependency impl.
+         */
+        DependencyImpl() {
+        }
     }
 
     /**
@@ -165,6 +189,12 @@ class TestedClassWithQualifiedDependencyTest {
         /** The dependency. */
         @Named("dep1")
         Dependency dependency;
+
+        /**
+         * Instantiates a new class with qualified dependency of abstract type.
+         */
+        ClassWithQualifiedDependencyOfAbstractType() {
+        }
     }
 
     /**
@@ -178,6 +208,12 @@ class TestedClassWithQualifiedDependencyTest {
     /** The main db. */
     @Injectable
     DataSource mainDb;
+
+    /**
+     * Instantiates a new tested class with qualified dependency test.
+     */
+    TestedClassWithQualifiedDependencyTest() {
+    }
 
     /**
      * Verify dependencies having composite names.

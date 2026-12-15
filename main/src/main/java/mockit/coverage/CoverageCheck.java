@@ -21,28 +21,50 @@ import org.checkerframework.checker.index.qual.NonNegative;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The Class CoverageCheck.
+ */
 final class CoverageCheck {
 
     /** The logger. */
     private static final Logger logger = LoggerFactory.getLogger(CoverageCheck.class);
 
+    /** The configuration. */
     private static final String configuration = Configuration.getProperty("check", "");
 
+    /**
+     * Create if applicable.
+     *
+     * @return the coverage check
+     */
     @Nullable
     static CoverageCheck createIfApplicable() {
         return configuration.isEmpty() ? null : new CoverageCheck();
     }
 
+    /**
+     * The Class Threshold.
+     */
     private static final class Threshold {
+        /** The parameter separators. */
         private static final Pattern PARAMETER_SEPARATORS = Pattern.compile(":|=");
 
+        /** The source file prefix. */
         @Nullable
         private final String sourceFilePrefix;
+        /** The scope description. */
         @NonNull
         private final String scopeDescription;
+        /** The min percentage. */
         @NonNegative
         private int minPercentage;
 
+        /**
+         * Instantiates a new threshold.
+         *
+         * @param configurationParameter
+         *            the configuration parameter
+         */
         Threshold(@NonNull String configurationParameter) {
             String[] sourceFilePrefixAndMinPercentage = PARAMETER_SEPARATORS.split(configurationParameter);
             String textualPercentage;
@@ -71,10 +93,23 @@ final class CoverageCheck {
             }
         }
 
+        /**
+         * Is per file.
+         *
+         * @param scope
+         *            the scope
+         *
+         * @return true, if successful
+         */
         private static boolean isPerFile(@Nullable String scope) {
             return "perFile".equalsIgnoreCase(scope);
         }
 
+        /**
+         * Verify minimum.
+         *
+         * @return true, if successful
+         */
         boolean verifyMinimum() {
             CoverageData coverageData = CoverageData.instance();
             int percentage;
@@ -88,6 +123,14 @@ final class CoverageCheck {
             return percentage < 0 || verifyMinimum(percentage);
         }
 
+        /**
+         * Verify minimum.
+         *
+         * @param percentage
+         *            the percentage
+         *
+         * @return true, if successful
+         */
         private boolean verifyMinimum(@NonNegative int percentage) {
             if (percentage < minPercentage) {
                 logger.info("JMockit: coverage too low {}: {}% < {}%", scopeDescription, percentage, minPercentage);
@@ -98,10 +141,15 @@ final class CoverageCheck {
         }
     }
 
+    /** The thresholds. */
     @NonNull
     private final List<Threshold> thresholds;
+    /** The all thresholds satisfied. */
     private boolean allThresholdsSatisfied;
 
+    /**
+     * Instantiates a new coverage check.
+     */
     private CoverageCheck() {
         String[] configurationParameters = configuration.split(";");
         int n = configurationParameters.length;
@@ -112,6 +160,9 @@ final class CoverageCheck {
         }
     }
 
+    /**
+     * Verify thresholds.
+     */
     void verifyThresholds() {
         allThresholdsSatisfied = true;
 
@@ -126,6 +177,9 @@ final class CoverageCheck {
         }
     }
 
+    /**
+     * Create or delete indicator file.
+     */
     @SuppressWarnings("ResultOfMethodCallIgnored")
     private void createOrDeleteIndicatorFile() {
         String parentDir = Configuration.getOrChooseOutputDirectory("");

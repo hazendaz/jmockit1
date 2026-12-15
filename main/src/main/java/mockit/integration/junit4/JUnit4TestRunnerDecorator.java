@@ -25,7 +25,31 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runners.model.FrameworkMethod;
 
+/**
+ * The Class JUnit4TestRunnerDecorator.
+ */
 final class JUnit4TestRunnerDecorator extends TestRunnerDecorator {
+    /**
+     * Instantiates a new j unit4 test runner decorator.
+     */
+    JUnit4TestRunnerDecorator() {
+    }
+
+    /**
+     * Invoke explosively.
+     *
+     * @param invocation
+     *            the invocation
+     * @param target
+     *            the target
+     * @param params
+     *            the params
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     Object invokeExplosively(@NonNull FakeInvocation invocation, @Nullable Object target, Object... params)
             throws Throwable {
@@ -84,6 +108,19 @@ final class JUnit4TestRunnerDecorator extends TestRunnerDecorator {
         }
     }
 
+    /**
+     * Execute class method.
+     *
+     * @param inv
+     *            the inv
+     * @param params
+     *            the params
+     *
+     * @return the object
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     @Nullable
     private static Object executeClassMethod(@NonNull FakeInvocation inv, @NonNull Object[] params) throws Throwable {
         FrameworkMethod method = inv.getInvokedInstance();
@@ -96,6 +133,12 @@ final class JUnit4TestRunnerDecorator extends TestRunnerDecorator {
         return method.invokeExplosively(null, params);
     }
 
+    /**
+     * Prepare to execute setup method.
+     *
+     * @param target
+     *            the target
+     */
     private void prepareToExecuteSetupMethod(@NonNull Object target) {
         discardTestLevelMockedTypes();
         prepareForNextTest();
@@ -103,6 +146,12 @@ final class JUnit4TestRunnerDecorator extends TestRunnerDecorator {
         createInstancesForTestedFieldsBeforeSetup(target);
     }
 
+    /**
+     * Handle mocking outside tests.
+     *
+     * @param it
+     *            the it
+     */
     private static void handleMockingOutsideTests(@NonNull FrameworkMethod it) {
         Class<?> testClass = it.getMethod().getDeclaringClass();
 
@@ -124,6 +173,12 @@ final class JUnit4TestRunnerDecorator extends TestRunnerDecorator {
         }
     }
 
+    /**
+     * Handle mocking outside test methods.
+     *
+     * @param target
+     *            the target
+     */
     private static void handleMockingOutsideTestMethods(@NonNull Object target) {
         Class<?> testClass = target.getClass();
 
@@ -136,6 +191,19 @@ final class JUnit4TestRunnerDecorator extends TestRunnerDecorator {
         }
     }
 
+    /**
+     * Execute test method.
+     *
+     * @param invocation
+     *            the invocation
+     * @param testInstance
+     *            the test instance
+     * @param parameters
+     *            the parameters
+     *
+     * @throws Throwable
+     *             the throwable
+     */
     private static void executeTestMethod(@NonNull FakeInvocation invocation, @NonNull Object testInstance,
             @Nullable Object... parameters) throws Throwable {
         SavePoint savePoint = new SavePoint();
