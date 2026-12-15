@@ -25,11 +25,22 @@ import java.util.List;
  * Ensures that tests execute in a database transaction which is always rolled back at the end.
  */
 public class TestDatabase {
+    /** The em. */
     @PersistenceContext
     private EntityManager em;
+    /** The db. */
     @Inject
     protected Database db;
 
+    /**
+     * Instantiates a new test database.
+     */
+    public TestDatabase() {
+    }
+
+    /**
+     * Begin transaction if not yet.
+     */
     @PostConstruct
     private void beginTransactionIfNotYet() {
         EntityTransaction transaction = em.getTransaction();
@@ -39,6 +50,9 @@ public class TestDatabase {
         }
     }
 
+    /**
+     * End transaction with rollback if still active.
+     */
     @PreDestroy
     private void endTransactionWithRollbackIfStillActive() {
         EntityTransaction transaction = em.getTransaction();
@@ -62,12 +76,12 @@ public class TestDatabase {
     /**
      * Finds one entity of the desired type.
      *
+     * @param <E>
+     *            specifies the desired entity type
      * @param qlStatement
      *            a JPQL statement for finding a list of entities of which the first gets returned
      * @param qlArgs
      *            zero or more arguments for positional parameters in the JPQL statement
-     * @param <E>
-     *            specifies the desired entity type
      *
      * @return the first entity found, if any, or <code>null</code> if none
      */

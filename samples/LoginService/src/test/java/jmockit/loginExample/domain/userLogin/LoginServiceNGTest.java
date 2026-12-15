@@ -31,6 +31,12 @@ public final class LoginServiceNGTest {
     UserAccount account;
 
     /**
+     * Instantiates a new login service ng test.
+     */
+    public LoginServiceNGTest() {
+    }
+
+    /**
      * This test is redundant, as it exercises the same path as the last test. It cannot simply be removed, because the
      * last test does not perform the "account.setLoggedIn(true)" verification; if said verification is added there,
      * however, then this test could be removed without weakening the test suite.

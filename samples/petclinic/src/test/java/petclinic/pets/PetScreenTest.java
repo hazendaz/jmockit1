@@ -34,13 +34,25 @@ import petclinic.util.TestUtil;
  * transaction that is rolled back at the end of the test.
  */
 final class PetScreenTest {
+    /** The owner data. */
     @TestUtil
     OwnerData ownerData;
+    /** The pet data. */
     @TestUtil
     PetData petData;
+    /** The pet screen. */
     @SUT
     PetScreen petScreen;
 
+    /**
+     * Instantiates a new pet screen test.
+     */
+    PetScreenTest() {
+    }
+
+    /**
+     * Find all pet types.
+     */
     @Test
     void findAllPetTypes() {
         PetType type1 = petData.createType("type1");
@@ -55,6 +67,9 @@ final class PetScreenTest {
         assertSame(petTypes, petTypesAgain);
     }
 
+    /**
+     * Create pet with generated id.
+     */
     @Test
     void createPetWithGeneratedId() {
         String petName = "bowser";
@@ -78,6 +93,9 @@ final class PetScreenTest {
         assertSame(pet, owner.getPet(petName));
     }
 
+    /**
+     * Attempt to create pet with duplicate name for same owner.
+     */
     @Test
     void attemptToCreatePetWithDuplicateNameForSameOwner() {
         Owner owner = ownerData.create("The Owner");
@@ -94,6 +112,9 @@ final class PetScreenTest {
         assertTrue(thrown.getMessage().contains("owner already has a pet with this name"));
     }
 
+    /**
+     * Attempt to create pet without an owner having been selected.
+     */
     @Test
     void attemptToCreatePetWithoutAnOwnerHavingBeenSelected() {
         petScreen.createOrUpdatePet();
@@ -101,6 +122,9 @@ final class PetScreenTest {
         assertNull(petScreen.getPet());
     }
 
+    /**
+     * Update pet name.
+     */
     @Test
     void updatePetName() {
         Date birthDate = new GregorianCalendar(2005, Calendar.AUGUST, 6).getTime();

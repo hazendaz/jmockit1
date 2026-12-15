@@ -21,16 +21,32 @@ import java.util.List;
 @Transactional
 @ViewScoped
 public class VetScreen {
+    /** The vet maintenance. */
     @Inject
     private VetMaintenance vetMaintenance;
+    /** The vets. */
     @Nullable
     private List<Vet> vets;
 
+    /**
+     * Instantiates a new vet screen.
+     */
+    public VetScreen() {
+    }
+
+    /**
+     * Gets the vets.
+     *
+     * @return the vets
+     */
     @Nullable
     public List<Vet> getVets() {
         return vets;
     }
 
+    /**
+     * Show vet list.
+     */
     public void showVetList() {
         vets = vetMaintenance.findAll();
     }

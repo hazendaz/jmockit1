@@ -23,8 +23,15 @@ import org.checkerframework.checker.index.qual.NonNegative;
  */
 @Transactional
 public class Database {
+    /** The em. */
     @PersistenceContext
     private EntityManager em;
+
+    /**
+     * Instantiates a new database.
+     */
+    public Database() {
+    }
 
     /**
      * Finds an entity in the application database given its class and unique id.

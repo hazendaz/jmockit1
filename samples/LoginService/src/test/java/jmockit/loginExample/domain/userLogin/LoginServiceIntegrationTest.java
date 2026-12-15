@@ -37,6 +37,12 @@ public final class LoginServiceIntegrationTest {
     UserAccount account;
 
     /**
+     * Instantiates a new login service integration test.
+     */
+    public LoginServiceIntegrationTest() {
+    }
+
+    /**
      * Sets the up one account to be found.
      */
     @BeforeMethod
@@ -46,6 +52,14 @@ public final class LoginServiceIntegrationTest {
         account = new UserAccount(userId, userPassword);
 
         new MockUp<UserAccount>() {
+            /**
+             * Find.
+             *
+             * @param accountId
+             *            the account id
+             *
+             * @return the user account
+             */
             @Mock
             UserAccount find(String accountId) {
                 return account;

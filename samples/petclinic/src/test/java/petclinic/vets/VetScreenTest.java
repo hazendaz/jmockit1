@@ -21,11 +21,22 @@ import petclinic.util.TestUtil;
  * transaction that is rolled back at the end of the test.
  */
 final class VetScreenTest {
+    /** The vet data. */
     @TestUtil
     VetData vetData;
+    /** The vet screen. */
     @SUT
     VetScreen vetScreen;
 
+    /**
+     * Instantiates a new vet screen test.
+     */
+    VetScreenTest() {
+    }
+
+    /**
+     * Find vets.
+     */
     @Test
     void findVets() {
         Vet vet2 = vetData.create("Helen Leary", "radiology");

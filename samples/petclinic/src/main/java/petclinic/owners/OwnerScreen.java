@@ -21,34 +21,68 @@ import java.util.List;
 @Transactional
 @ViewScoped
 public class OwnerScreen {
+    /** The owner maintenance. */
     @Inject
     private OwnerMaintenance ownerMaintenance;
+    /** The last name. */
     @Nullable
     private String lastName;
+    /** The owners. */
     @Nullable
     private List<Owner> owners;
+    /** The owner. */
     @Nullable
     private Owner owner;
 
+    /**
+     * Instantiates a new owner screen.
+     */
+    public OwnerScreen() {
+    }
+
+    /**
+     * Gets the last name.
+     *
+     * @return the last name
+     */
     @Nullable
     public String getLastName() {
         return lastName;
     }
 
+    /**
+     * Sets the last name.
+     *
+     * @param lastName
+     *            the last name
+     */
     public void setLastName(@Nullable String lastName) {
         this.lastName = lastName;
     }
 
+    /**
+     * Gets the owner.
+     *
+     * @return the owner
+     */
     @Nullable
     public Owner getOwner() {
         return owner;
     }
 
+    /**
+     * Gets the owners.
+     *
+     * @return the owners
+     */
     @Nullable
     public List<Owner> getOwners() {
         return owners;
     }
 
+    /**
+     * Find owners.
+     */
     public void findOwners() {
         if (lastName == null) {
             lastName = "";
@@ -57,14 +91,26 @@ public class OwnerScreen {
         owners = ownerMaintenance.findByLastName(lastName);
     }
 
+    /**
+     * Request new owner.
+     */
     public void requestNewOwner() {
         owner = new Owner();
     }
 
+    /**
+     * Select owner.
+     *
+     * @param ownerId
+     *            the owner id
+     */
     public void selectOwner(int ownerId) {
         owner = ownerMaintenance.findById(ownerId);
     }
 
+    /**
+     * Create or update owner.
+     */
     public void createOrUpdateOwner() {
         assert owner != null;
         ownerMaintenance.createOrUpdate(owner);

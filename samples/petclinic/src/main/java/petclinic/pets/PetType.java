@@ -16,15 +16,34 @@ import petclinic.util.BaseEntity;
  */
 @Entity
 public class PetType extends BaseEntity {
+    /** The serial version uid. */
     private static final long serialVersionUID = 1L;
+    /** The name. */
     @NotNull
     @Size(min = 1)
     private String name;
 
+    /**
+     * Instantiates a new pet type.
+     */
+    public PetType() {
+    }
+
+    /**
+     * Gets the name.
+     *
+     * @return the name
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Sets the name.
+     *
+     * @param name
+     *            the name
+     */
     public void setName(String name) {
         this.name = name;
     }

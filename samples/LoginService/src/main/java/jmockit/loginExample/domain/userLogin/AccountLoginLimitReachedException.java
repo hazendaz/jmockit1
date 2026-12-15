@@ -5,7 +5,18 @@
  */
 package jmockit.loginExample.domain.userLogin;
 
+/**
+ * The Class AccountLoginLimitReachedException.
+ */
 public final class AccountLoginLimitReachedException extends Exception {
 
+    /** The serial version uid. */
     private static final long serialVersionUID = 1L;
+
+    /**
+     * Instantiates a new account login limit reached exception.
+     */
+    public AccountLoginLimitReachedException() {
+        // Do not allow 'public' instantiation.
+    }
 }

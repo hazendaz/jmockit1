@@ -21,20 +21,51 @@ import petclinic.util.Database;
  */
 @Transactional
 public class VisitMaintenance {
+    /** The db. */
     @Inject
     private Database db;
 
+    /**
+     * Instantiates a new visit maintenance.
+     */
+    public VisitMaintenance() {
+    }
+
+    /**
+     * Create.
+     *
+     * @param visitedPet
+     *            the visited pet
+     * @param visitData
+     *            the visit data
+     */
     public void create(@NonNull Pet visitedPet, @NonNull Visit visitData) {
         visitData.setPet(visitedPet);
         visitedPet.addVisit(visitData);
         db.save(visitData);
     }
 
+    /**
+     * Find by id.
+     *
+     * @param visitId
+     *            the visit id
+     *
+     * @return the visit
+     */
     @Nullable
     public Visit findById(int visitId) {
         return db.findById(Visit.class, visitId);
     }
 
+    /**
+     * Find by pet id.
+     *
+     * @param petId
+     *            the pet id
+     *
+     * @return the list
+     */
     @NonNull
     public List<Visit> findByPetId(int petId) {
         return db.find("select v from Visit v where v.pet.id = ?1", petId);

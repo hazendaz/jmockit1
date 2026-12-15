@@ -15,14 +15,33 @@ import petclinic.util.BaseEntity;
  */
 @Entity
 public class Specialty extends BaseEntity {
+    /** The serial version uid. */
     private static final long serialVersionUID = 1L;
+    /** The name. */
     @NotNull
     private String name;
 
+    /**
+     * Instantiates a new specialty.
+     */
+    public Specialty() {
+    }
+
+    /**
+     * Gets the name.
+     *
+     * @return the name
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Sets the name.
+     *
+     * @param name
+     *            the name
+     */
     public void setName(String name) {
         this.name = name;
     }

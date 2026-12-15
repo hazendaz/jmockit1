@@ -19,9 +19,24 @@ import petclinic.util.TestDatabase;
  * Utility class for creation of {@link Visit} data in the test database, to be used in integration tests.
  */
 public final class VisitData extends TestDatabase {
+    /** The pet data. */
     @Inject
     private PetData petData;
 
+    /**
+     * Instantiates a new visit data.
+     */
+    public VisitData() {
+    }
+
+    /**
+     * Create.
+     *
+     * @param description
+     *            the description
+     *
+     * @return the visit
+     */
     @NonNull
     public Visit create(@NonNull String description) {
         Pet pet = petData.findOrCreate("Test", null, "mouse");
@@ -34,6 +49,11 @@ public final class VisitData extends TestDatabase {
         return visit;
     }
 
+    /**
+     * Create.
+     *
+     * @return the visit
+     */
     @NonNull
     public Visit create() {
         return create("Testing");

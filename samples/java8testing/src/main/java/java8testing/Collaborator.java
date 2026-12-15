@@ -11,6 +11,12 @@ package java8testing;
 public final class Collaborator {
 
     /**
+     * Instantiates a new collaborator.
+     */
+    public Collaborator() {
+    }
+
+    /**
      * Do something.
      *
      * @param i

@@ -26,13 +26,25 @@ import petclinic.util.TestUtil;
  * database transaction that is rolled back at the end of the test.
  */
 final class VisitScreenTest {
+    /** The pet data. */
     @TestUtil
     PetData petData;
+    /** The visit data. */
     @TestUtil
     VisitData visitData;
+    /** The visit screen. */
     @SUT
     VisitScreen visitScreen;
 
+    /**
+     * Instantiates a new visit screen test.
+     */
+    VisitScreenTest() {
+    }
+
+    /**
+     * Show visits for selected pet.
+     */
     @Test
     void showVisitsForSelectedPet() {
         Visit v1 = visitData.create("Visit 1 for pet");
@@ -45,6 +57,9 @@ final class VisitScreenTest {
         assertEquals(asList(v1, v2), visits);
     }
 
+    /**
+     * Attempt to show visits without first selecting a pet.
+     */
     @Test
     void attemptToShowVisitsWithoutFirstSelectingAPet() {
         visitScreen.showVisits();
@@ -52,6 +67,9 @@ final class VisitScreenTest {
         assertNull(visitScreen.getVisits());
     }
 
+    /**
+     * Attempt to select visit with non existing id.
+     */
     @Test
     void attemptToSelectVisitWithNonExistingId() {
         Visit visit = visitData.create("Visit 1 for pet");
@@ -63,6 +81,9 @@ final class VisitScreenTest {
         assertNull(visitScreen.getPet());
     }
 
+    /**
+     * Add new visit for pet.
+     */
     @Test
     void addNewVisitForPet() {
         Pet pet = petData.create("Samantha", null, "hamster");
@@ -83,6 +104,9 @@ final class VisitScreenTest {
         assertNotNull(visit.getDate());
     }
 
+    /**
+     * Update existing visit.
+     */
     @Test
     void updateExistingVisit() {
         Visit visit = visitData.create();
@@ -99,6 +123,9 @@ final class VisitScreenTest {
         assertEquals(modifiedDescription, modifiedVisit.getDescription());
     }
 
+    /**
+     * Attempt to create or update visit without first selecting a pet.
+     */
     @Test
     void attemptToCreateOrUpdateVisitWithoutFirstSelectingAPet() {
         visitScreen.createOrUpdateVisit();
@@ -106,6 +133,9 @@ final class VisitScreenTest {
         assertNull(visitScreen.getVisit());
     }
 
+    /**
+     * Attempt to update visit without first selecting a visit.
+     */
     @Test
     void attemptToUpdateVisitWithoutFirstSelectingAVisit() {
         Pet pet = petData.create("Samantha", null, "hamster");

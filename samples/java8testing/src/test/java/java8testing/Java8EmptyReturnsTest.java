@@ -31,6 +31,12 @@ import org.junit.jupiter.api.Test;
 final class Java8EmptyReturnsTest {
 
     /**
+     * Instantiates a new java8 empty returns test.
+     */
+    Java8EmptyReturnsTest() {
+    }
+
+    /**
      * Mock methods returning java 8 objects which can be empty.
      *
      * @param stream

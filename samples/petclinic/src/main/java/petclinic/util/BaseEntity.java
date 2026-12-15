@@ -18,19 +18,43 @@ import java.io.Serializable;
  */
 @MappedSuperclass
 public class BaseEntity implements Serializable {
+    /** The serial version uid. */
     private static final long serialVersionUID = 1L;
+    /** The id. */
     @Id
     @GeneratedValue(strategy = IDENTITY)
     protected Integer id;
 
+    /**
+     * Instantiates a new base entity.
+     */
+    public BaseEntity() {
+    }
+
+    /**
+     * Gets the id.
+     *
+     * @return the id
+     */
     public Integer getId() {
         return id;
     }
 
+    /**
+     * Sets the id.
+     *
+     * @param id
+     *            the id
+     */
     public void setId(Integer id) {
         this.id = id;
     }
 
+    /**
+     * Checks if is new.
+     *
+     * @return true, if successful
+     */
     public boolean isNew() {
         return id == null;
     }

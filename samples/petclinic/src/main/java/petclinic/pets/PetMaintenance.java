@@ -22,9 +22,24 @@ import petclinic.util.Database;
  */
 @Transactional
 public class PetMaintenance {
+    /** The db. */
     @Inject
     private Database db;
 
+    /**
+     * Instantiates a new pet maintenance.
+     */
+    public PetMaintenance() {
+    }
+
+    /**
+     * Find by id.
+     *
+     * @param id
+     *            the id
+     *
+     * @return the pet
+     */
     @Nullable
     public Pet findById(int id) {
         return db.findById(Pet.class, id);
@@ -40,6 +55,14 @@ public class PetMaintenance {
         return db.find("select t from PetType t order by t.name");
     }
 
+    /**
+     * Create pet.
+     *
+     * @param owner
+     *            the owner
+     * @param data
+     *            the data
+     */
     public void createPet(@NonNull Owner owner, @NonNull Pet data) {
         validate(owner, data);
 
@@ -48,6 +71,14 @@ public class PetMaintenance {
         db.save(data);
     }
 
+    /**
+     * Validate.
+     *
+     * @param owner
+     *            the owner
+     * @param pet
+     *            the pet
+     */
     private void validate(@NonNull Owner owner, @NonNull Pet pet) {
         Pet existingPetOfSameName = owner.getPet(pet.getName());
 
@@ -56,6 +87,12 @@ public class PetMaintenance {
         }
     }
 
+    /**
+     * Update pet.
+     *
+     * @param data
+     *            the data
+     */
     public void updatePet(@NonNull Pet data) {
         db.save(data);
     }

@@ -13,6 +13,22 @@ import petclinic.util.TestDatabase;
  * Utility class for creation of {@link Vet} data in the test database, to be used in integration tests.
  */
 public final class VetData extends TestDatabase {
+    /**
+     * Instantiates a new vet data.
+     */
+    public VetData() {
+    }
+
+    /**
+     * Create.
+     *
+     * @param fullName
+     *            the full name
+     * @param specialtyNames
+     *            the specialty names
+     *
+     * @return the vet
+     */
     @NonNull
     public Vet create(@NonNull String fullName, @NonNull String... specialtyNames) {
         String[] names = fullName.split(" ");

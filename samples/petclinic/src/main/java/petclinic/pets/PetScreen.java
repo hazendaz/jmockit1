@@ -25,17 +25,33 @@ import petclinic.owners.OwnerMaintenance;
 @Transactional
 @ViewScoped
 public class PetScreen {
+    /** The pet maintenance. */
     @Inject
     private PetMaintenance petMaintenance;
+    /** The owner maintenance. */
     @Inject
     private OwnerMaintenance ownerMaintenance;
+    /** The types. */
     @Nullable
     private List<PetType> types;
+    /** The owner. */
     @Nullable
     private Owner owner;
+    /** The pet. */
     @Nullable
     private Pet pet;
 
+    /**
+     * Instantiates a new pet screen.
+     */
+    public PetScreen() {
+    }
+
+    /**
+     * Gets the types.
+     *
+     * @return the types
+     */
     @NonNull
     public List<PetType> getTypes() {
         if (types == null) {
@@ -45,24 +61,47 @@ public class PetScreen {
         return types;
     }
 
+    /**
+     * Gets the pet.
+     *
+     * @return the pet
+     */
     @Nullable
     public Pet getPet() {
         return pet;
     }
 
+    /**
+     * Request new pet.
+     */
     public void requestNewPet() {
         pet = new Pet();
     }
 
+    /**
+     * Select owner.
+     *
+     * @param ownerId
+     *            the owner id
+     */
     public void selectOwner(int ownerId) {
         owner = ownerMaintenance.findById(ownerId);
         pet = new Pet();
     }
 
+    /**
+     * Select pet.
+     *
+     * @param petId
+     *            the pet id
+     */
     public void selectPet(int petId) {
         pet = petMaintenance.findById(petId);
     }
 
+    /**
+     * Create or update pet.
+     */
     public void createOrUpdatePet() {
         if (pet != null) {
             if (pet.isNew()) {

@@ -24,6 +24,12 @@ import org.junit.jupiter.api.Test;
 final class TimeAPIFakingTest {
 
     /**
+     * Instantiates a new time api faking test.
+     */
+    TimeAPIFakingTest() {
+    }
+
+    /**
      * Inject clock object.
      */
     @Test
@@ -47,6 +53,11 @@ final class TimeAPIFakingTest {
     void fakeLocalDateTime() {
         LocalDateTime testDateTime = LocalDateTime.parse("2014-05-10T09:35:12");
         new MockUp<LocalDateTime>() {
+            /**
+             * Now.
+             *
+             * @return the local date time
+             */
             @Mock
             LocalDateTime now() {
                 return testDateTime;
@@ -65,6 +76,11 @@ final class TimeAPIFakingTest {
     void fakeInstant() {
         Instant testInstant = Instant.parse("2014-05-10T09:35:12Z");
         new MockUp<Instant>() {
+            /**
+             * Now.
+             *
+             * @return the instant
+             */
             @Mock
             Instant now() {
                 return testInstant;

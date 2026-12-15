@@ -21,11 +21,22 @@ import petclinic.util.TestUtil;
  * database transaction that is rolled back at the end of the test.
  */
 final class OwnerScreenTest {
+    /** The owner data. */
     @TestUtil
     OwnerData ownerData;
+    /** The owner screen. */
     @SUT
     OwnerScreen ownerScreen;
 
+    /**
+     * Instantiates a new owner screen test.
+     */
+    OwnerScreenTest() {
+    }
+
+    /**
+     * Find owners by full last name.
+     */
     @Test
     void findOwnersByFullLastName() {
         Owner davis = ownerData.create("Tom Davis");
@@ -38,6 +49,9 @@ final class OwnerScreenTest {
         assertEquals(davis.getLastName(), ownerScreen.getLastName());
     }
 
+    /**
+     * Find owners by last name prefix.
+     */
     @Test
     void findOwnersByLastNamePrefix() {
         Owner esteban = ownerData.create("Jaime Esteban");
@@ -49,6 +63,9 @@ final class OwnerScreenTest {
         assertTrue(ownersWithLastNameHavingGivenPrefix.contains(esteban));
     }
 
+    /**
+     * Find owners by last name with no such owners.
+     */
     @Test
     void findOwnersByLastNameWithNoSuchOwners() {
         ownerScreen.setLastName("Daviss");
@@ -58,6 +75,9 @@ final class OwnerScreenTest {
         assertTrue(ownersWithNonExistingLastName.isEmpty());
     }
 
+    /**
+     * Find owners with any last name.
+     */
     @Test
     void findOwnersWithAnyLastName() {
         Owner davis = ownerData.create("Tom Davis");
@@ -70,6 +90,9 @@ final class OwnerScreenTest {
         assertTrue(allOwners.contains(esteban));
     }
 
+    /**
+     * Create new owner.
+     */
     @Test
     void createNewOwner() {
         ownerScreen.requestNewOwner();
@@ -85,6 +108,9 @@ final class OwnerScreenTest {
         ownerData.assertCreated(owner, "select o from Owner o where o.firstName = 'Sam' and o.lastName = 'Schultz'");
     }
 
+    /**
+     * Update existing owner.
+     */
     @Test
     void updateExistingOwner() {
         Owner owner = ownerData.create("An owner");

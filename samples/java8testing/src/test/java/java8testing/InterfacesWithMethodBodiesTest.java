@@ -55,6 +55,12 @@ final class InterfacesWithMethodBodiesTest {
      * The Class ClassWhichOverridesDefaultMethodFromInterface.
      */
     public static final class ClassWhichOverridesDefaultMethodFromInterface implements InterfaceWithDefaultMethods {
+        /**
+         * Instantiates a new class which overrides default method from interface.
+         */
+        public ClassWhichOverridesDefaultMethodFromInterface() {
+        }
+
         @Override
         public int regularMethod() {
             return 4;
@@ -64,6 +70,12 @@ final class InterfacesWithMethodBodiesTest {
         public int defaultMethod() {
             return 5;
         }
+    }
+
+    /**
+     * Instantiates a new interfaces with method bodies test.
+     */
+    InterfacesWithMethodBodiesTest() {
     }
 
     /**
@@ -112,6 +124,12 @@ final class InterfacesWithMethodBodiesTest {
      * The Class ClassWhichInheritsDefaultMethodFromInterface.
      */
     public static class ClassWhichInheritsDefaultMethodFromInterface implements InterfaceWithDefaultMethods {
+        /**
+         * Instantiates a new class which inherits default method from interface.
+         */
+        public ClassWhichInheritsDefaultMethodFromInterface() {
+        }
+
         @Override
         public int regularMethod() {
             return 3;
@@ -169,6 +187,12 @@ final class InterfacesWithMethodBodiesTest {
      * The Class ClassInheritingFromInterfaceHierarchy.
      */
     static final class ClassInheritingFromInterfaceHierarchy implements SubInterfaceWithDefaultMethods {
+        /**
+         * Instantiates a new class inheriting from interface hierarchy.
+         */
+        ClassInheritingFromInterfaceHierarchy() {
+        }
+
         @Override
         public int regularMethod() {
             return 4;
@@ -232,6 +256,12 @@ final class InterfacesWithMethodBodiesTest {
      */
     static final class ClassInheritingMultipleDefaultMethods
             implements SubInterfaceWithDefaultMethods, AnotherInterfaceWithDefaultMethods {
+        /**
+         * Instantiates a new class inheriting multiple default methods.
+         */
+        ClassInheritingMultipleDefaultMethods() {
+        }
+
         @Override
         public int regularMethod() {
             return 5;
@@ -314,6 +344,12 @@ final class InterfacesWithMethodBodiesTest {
             {
                 mockConsumer.accept(anyString);
                 result = new Delegate<Object>() {
+                    /**
+                     * Delegate.
+                     *
+                     * @param s
+                     *            the s
+                     */
                     @Mock
                     void delegate(String s) {
                         concatenated.append(s).append(' ');

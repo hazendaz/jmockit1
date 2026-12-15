@@ -22,15 +22,19 @@ import petclinic.util.BaseEntity;
  */
 @Entity
 public class Visit extends BaseEntity {
+    /** The serial version uid. */
     private static final long serialVersionUID = 1L;
 
+    /** The date. */
     @NotNull
     @Temporal(TemporalType.TIMESTAMP)
     private Date date;
 
+    /** The description. */
     @NotNull
     private String description;
 
+    /** The pet. */
     @NotNull
     @ManyToOne
     @JoinColumn(name = "petId")
@@ -43,26 +47,59 @@ public class Visit extends BaseEntity {
         date = new Date();
     }
 
+    /**
+     * Gets the date.
+     *
+     * @return the date
+     */
     public Date getDate() {
         return date;
     }
 
+    /**
+     * Sets the date.
+     *
+     * @param date
+     *            the date
+     */
     public void setDate(Date date) {
         this.date = date;
     }
 
+    /**
+     * Gets the description.
+     *
+     * @return the description
+     */
     public String getDescription() {
         return description;
     }
 
+    /**
+     * Sets the description.
+     *
+     * @param description
+     *            the description
+     */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /**
+     * Gets the pet.
+     *
+     * @return the pet
+     */
     public Pet getPet() {
         return pet;
     }
 
+    /**
+     * Sets the pet.
+     *
+     * @param pet
+     *            the pet
+     */
     public void setPet(Pet pet) {
         this.pet = pet;
     }

@@ -20,9 +20,24 @@ import petclinic.util.Database;
  */
 @Transactional
 public class OwnerMaintenance {
+    /** The db. */
     @Inject
     private Database db;
 
+    /**
+     * Instantiates a new owner maintenance.
+     */
+    public OwnerMaintenance() {
+    }
+
+    /**
+     * Find by id.
+     *
+     * @param ownerId
+     *            the owner id
+     *
+     * @return the owner
+     */
     @Nullable
     public Owner findById(int ownerId) {
         return db.findById(Owner.class, ownerId);
@@ -41,6 +56,12 @@ public class OwnerMaintenance {
         return db.find("select o from Owner o where o.lastName like ?1", lastName + '%');
     }
 
+    /**
+     * Create or update.
+     *
+     * @param newData
+     *            the new data
+     */
     public void createOrUpdate(@NonNull Owner newData) {
         db.save(newData);
     }

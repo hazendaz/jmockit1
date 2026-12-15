@@ -45,6 +45,12 @@ final class JUnit5Test {
     Collaborator collaborator;
 
     /**
+     * Instantiates a new j unit5 test.
+     */
+    JUnit5Test() {
+    }
+
+    /**
      * Check mock and tested fields.
      */
     @BeforeEach
@@ -133,6 +139,12 @@ final class JUnit5Test {
      */
     @Nested
     final class InnerTest {
+
+        /**
+         * Instantiates a new inner test.
+         */
+        InnerTest() {
+        }
 
         /**
          * Sets the up.
