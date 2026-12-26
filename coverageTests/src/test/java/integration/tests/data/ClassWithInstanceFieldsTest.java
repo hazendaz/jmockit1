@@ -10,9 +10,22 @@ import org.junit.jupiter.api.Test;
 
 import integration.tests.CoverageTest;
 
+/**
+ * The Class ClassWithInstanceFieldsTest.
+ */
 class ClassWithInstanceFieldsTest extends CoverageTest {
+    /** The tested. */
     ClassWithInstanceFields tested;
 
+    /**
+     * Instantiates a new class with instance fields test.
+     */
+    ClassWithInstanceFieldsTest() {
+    }
+
+    /**
+     * Final field.
+     */
     @Test
     void finalField() {
         assert tested.getFinalField() == 123;
@@ -20,6 +33,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertFieldIgnored("finalField");
     }
 
+    /**
+     * Covered boolean field on multiple instances.
+     */
     @Test
     void coveredBooleanFieldOnMultipleInstances() {
         tested.setBooleanField(true);
@@ -32,6 +48,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertInstanceFieldCovered("booleanField");
     }
 
+    /**
+     * Uncovered byte field on multiple instances.
+     */
     @Test
     void uncoveredByteFieldOnMultipleInstances() {
         assert tested.getByteField() == 0;
@@ -47,6 +66,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertInstanceFieldUncovered("byteField", tested3);
     }
 
+    /**
+     * Covered char field.
+     */
     @Test
     void coveredCharField() {
         tested.setCharField('c');
@@ -56,6 +78,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertInstanceFieldCovered("charField");
     }
 
+    /**
+     * Uncovered short field on multiple instances.
+     */
     @Test
     void uncoveredShortFieldOnMultipleInstances() {
         tested.setShortField((short) 1);
@@ -66,6 +91,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertInstanceFieldUncovered("shortField", tested, tested2);
     }
 
+    /**
+     * Covered int field on multiple instances.
+     */
     @Test
     void coveredIntFieldOnMultipleInstances() {
         ClassWithInstanceFields tested2 = new ClassWithInstanceFields();
@@ -79,6 +107,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertInstanceFieldCovered("intField");
     }
 
+    /**
+     * Covered long field on multiple instances.
+     */
     @Test
     void coveredLongFieldOnMultipleInstances() {
         tested.setLongField(1);
@@ -91,6 +122,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertInstanceFieldCovered("longField");
     }
 
+    /**
+     * Uncovered float field on multiple instances.
+     */
     @Test
     void uncoveredFloatFieldOnMultipleInstances() {
         tested.setFloatField(1);
@@ -102,6 +136,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertInstanceFieldUncovered("floatField", tested);
     }
 
+    /**
+     * Covered double field on multiple instances.
+     */
     @Test
     void coveredDoubleFieldOnMultipleInstances() {
         tested.setDoubleField(1);
@@ -114,6 +151,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertInstanceFieldCovered("doubleField");
     }
 
+    /**
+     * Covered array field on multiple instances.
+     */
     @Test
     void coveredArrayFieldOnMultipleInstances() {
         tested.setArrayField(null);
@@ -126,6 +166,9 @@ class ClassWithInstanceFieldsTest extends CoverageTest {
         assertInstanceFieldCovered("arrayField");
     }
 
+    /**
+     * Verify data coverage.
+     */
     @AfterAll
     static void verifyDataCoverage() {
         verifyDataCoverage(9, 6, 67);

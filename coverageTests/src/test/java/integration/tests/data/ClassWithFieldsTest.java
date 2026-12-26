@@ -10,9 +10,22 @@ import org.junit.jupiter.api.Test;
 
 import integration.tests.CoverageTest;
 
+/**
+ * The Class ClassWithFieldsTest.
+ */
 class ClassWithFieldsTest extends CoverageTest {
+    /** The tested. */
     ClassWithFields tested;
 
+    /**
+     * Instantiates a new class with fields test.
+     */
+    ClassWithFieldsTest() {
+    }
+
+    /**
+     * Set get static1.
+     */
     @Test
     void setGetStatic1() {
         ClassWithFields.setStatic1(1);
@@ -22,6 +35,9 @@ class ClassWithFieldsTest extends CoverageTest {
         assertStaticFieldCovered("static1");
     }
 
+    /**
+     * Set static2.
+     */
     @Test
     void setStatic2() {
         ClassWithFields.setStatic2("test");
@@ -29,6 +45,9 @@ class ClassWithFieldsTest extends CoverageTest {
         assertStaticFieldUncovered("static2");
     }
 
+    /**
+     * Set get set static3.
+     */
     @Test
     void setGetSetStatic3() {
         ClassWithFields.setStatic3(1);
@@ -38,6 +57,9 @@ class ClassWithFieldsTest extends CoverageTest {
         assertStaticFieldUncovered("static3");
     }
 
+    /**
+     * Set get instance1.
+     */
     @Test
     void setGetInstance1() {
         tested.setInstance1(true);
@@ -46,6 +68,9 @@ class ClassWithFieldsTest extends CoverageTest {
         assertInstanceFieldCovered("instance1");
     }
 
+    /**
+     * Set instance2.
+     */
     @Test
     void setInstance2() {
         tested.setInstance2(false);
@@ -53,6 +78,9 @@ class ClassWithFieldsTest extends CoverageTest {
         assertInstanceFieldUncovered("instance2", tested);
     }
 
+    /**
+     * Set get set instance3.
+     */
     @Test
     void setGetSetInstance3() {
         tested.setInstance3(2.5);
@@ -62,6 +90,9 @@ class ClassWithFieldsTest extends CoverageTest {
         assertInstanceFieldUncovered("instance3", tested);
     }
 
+    /**
+     * Verify data coverage.
+     */
     @AfterAll
     static void verifyDataCoverage() {
         verifyDataCoverage(6, 2, 33);

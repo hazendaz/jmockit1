@@ -21,7 +21,19 @@ import mockit.Tested;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class MiscellaneousTest.
+ */
 class MiscellaneousTest {
+    /**
+     * Instantiates a new miscellaneous test.
+     */
+    MiscellaneousTest() {
+    }
+
+    /**
+     * Method with iinc wide instruction.
+     */
     @Test
     void methodWithIINCWideInstruction() {
         int i = 0;
@@ -29,20 +41,49 @@ class MiscellaneousTest {
         assert i == 1000;
     }
 
+    /**
+     * The Annotation Dummy.
+     */
     @Retention(RUNTIME)
     public @interface Dummy {
+        /**
+         * Value.
+         *
+         * @return the class
+         */
         Class<?> value();
     }
 
+    /**
+     * The Class AnnotatedClass.
+     */
     @Dummy(String.class)
     static class AnnotatedClass {
+
+        /**
+         * Instantiates a new annotated class.
+         */
+        AnnotatedClass() {
+        }
     }
 
+    /**
+     * Having annotation with class value.
+     *
+     * @param dummy
+     *            the dummy
+     */
     @Test
     void havingAnnotationWithClassValue(@Injectable AnnotatedClass dummy) {
         assertNotNull(dummy);
     }
 
+    /**
+     * Verify annotations are preserved.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void verifyAnnotationsArePreserved() throws Exception {
         Constructor<ClassWithAnnotations> constructor = ClassWithAnnotations.class.getDeclaredConstructor();
@@ -50,6 +91,12 @@ class MiscellaneousTest {
         assertTrue(constructor.isAnnotationPresent(ConstructorProperties.class));
     }
 
+    /**
+     * Mocking an annotation.
+     *
+     * @param mockedAnnotation
+     *            the mocked annotation
+     */
     @Test
     void mockingAnAnnotation(@Tested @Mocked AnAnnotation mockedAnnotation) {
         assertNull(mockedAnnotation.value());

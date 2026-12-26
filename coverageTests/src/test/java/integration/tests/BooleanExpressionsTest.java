@@ -12,10 +12,23 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
+/**
+ * The Class BooleanExpressionsTest.
+ */
 @TestMethodOrder(MethodOrderer.MethodName.class)
 class BooleanExpressionsTest extends CoverageTest {
+    /** The tested. */
     BooleanExpressions tested;
 
+    /**
+     * Instantiates a new boolean expressions test.
+     */
+    BooleanExpressionsTest() {
+    }
+
+    /**
+     * Eval buggy combination.
+     */
     @Test
     void evalBuggyCombination() {
         // Only this combination will fail if the third condition in eval1 is changed to "z < 0",
@@ -25,6 +38,9 @@ class BooleanExpressionsTest extends CoverageTest {
         // assertLine(12, 3, 3, 1, 1, 1);
     }
 
+    /**
+     * Eval only some combinations.
+     */
     @Test // includes executions from the previous test
     void evalOnlySomeCombinations() {
         assertTrue(tested.eval1(true, true, 0));
@@ -33,6 +49,9 @@ class BooleanExpressionsTest extends CoverageTest {
         // assertLine(12, 3, 3, 3, 3, 2);
     }
 
+    /**
+     * Eval all combinations.
+     */
     @Test
     void evalAllCombinations() {
         assertTrue(tested.eval2(true, true, 0));
@@ -40,9 +59,12 @@ class BooleanExpressionsTest extends CoverageTest {
         assertFalse(tested.eval2(true, false, 0));
         assertFalse(tested.eval2(false, true, 0));
 
-        // assertLine(17, 3, 3, 4, 3, 2);
+        // assertLine(23, 3, 3, 4, 3, 2);
     }
 
+    /**
+     * Eval all paths.
+     */
     @Test
     void evalAllPaths() {
         assertFalse(tested.eval3(false, true, false));
@@ -50,9 +72,12 @@ class BooleanExpressionsTest extends CoverageTest {
         assertTrue(tested.eval3(true, false, true));
         assertFalse(tested.eval3(true, false, false));
 
-        // assertLine(22, 3, 3, 4, 3, 2);
+        // assertLine(28, 3, 3, 4, 3, 2);
     }
 
+    /**
+     * Eval only first and second branches.
+     */
     @Test
     void evalOnlyFirstAndSecondBranches() {
         assertFalse(tested.eval4(false, true, false));
@@ -62,17 +87,23 @@ class BooleanExpressionsTest extends CoverageTest {
         assertTrue(tested.eval4(true, false, false));
         assertTrue(tested.eval4(true, false, true));
 
-        // assertLine(27, 3, 2, 6, 2, 0);
+        // assertLine(33, 3, 2, 6, 2, 0);
     }
 
+    /**
+     * Eval5.
+     */
     @Test
     void eval5() {
         assertFalse(tested.eval5(false, true, true));
         assertTrue(tested.eval5(false, false, false));
 
-        // assertLine(35, 1, 1, 1);
+        // assertLine(41, 1, 1, 1);
     }
 
+    /**
+     * Method with complex expression which calls another in same class.
+     */
     @Test
     void methodWithComplexExpressionWhichCallsAnotherInSameClass() {
         BooleanExpressions.isSameTypeIgnoringAutoBoxing(int.class, Integer.class);
@@ -80,27 +111,39 @@ class BooleanExpressionsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * Trivial method which returns boolean input.
+     */
     @Test
     void trivialMethodWhichReturnsBooleanInput() {
         assertTrue(tested.simplyReturnsInput(true));
         assertFalse(tested.simplyReturnsInput(false));
 
-        assertLine(142, 1, 1, 2);
+        assertLine(148, 1, 1, 2);
     }
 
+    /**
+     * Method which returns negated boolean.
+     */
     @Test
     void methodWhichReturnsNegatedBoolean() {
         assertTrue(tested.returnsNegatedInput(false));
 
-        // assertLine(63, 1, 1, 1);
+        // assertLine(69, 1, 1, 1);
     }
 
+    /**
+     * Method with if else and trivial ternary operator.
+     */
     @Test
     void methodWithIfElseAndTrivialTernaryOperator() {
         assertTrue(tested.returnsTrivialResultFromInputAfterIfElse(false, 1));
         assertFalse(tested.returnsTrivialResultFromInputAfterIfElse(true, 0));
     }
 
+    /**
+     * Method with trivial ternary operator and trivial if else.
+     */
     @Test
     void methodWithTrivialTernaryOperatorAndTrivialIfElse() {
         assertTrue(tested.returnsResultPreviouslyComputedFromInput(false, 1));
@@ -108,11 +151,11 @@ class BooleanExpressionsTest extends CoverageTest {
         assertTrue(tested.returnsResultPreviouslyComputedFromInput(true, 1));
         assertTrue(tested.returnsResultPreviouslyComputedFromInput(true, -1));
 
-        assertLines(190, 200, 6);
-        assertLine(190, 3, 3, 4, 2, 2);
-        assertLine(193, 1, 1, 4, 3);
-        assertLine(196, 1, 1, 1);
-        assertLine(197, 1, 1, 1);
-        assertLine(200, 1, 1, 4);
+        assertLines(196, 206, 6);
+        assertLine(196, 3, 3, 4, 2, 2);
+        assertLine(199, 1, 1, 4, 3);
+        assertLine(202, 1, 1, 1);
+        assertLine(203, 1, 1, 1);
+        assertLine(206, 1, 1, 4);
     }
 }

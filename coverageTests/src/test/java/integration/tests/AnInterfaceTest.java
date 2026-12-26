@@ -10,9 +10,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class AnInterfaceTest.
+ */
 class AnInterfaceTest extends CoverageTest {
+    /** The tested. */
     AnInterface tested;
 
+    /**
+     * Instantiates a new an interface test.
+     */
+    AnInterfaceTest() {
+    }
+
+    /**
+     * Set up.
+     */
     @BeforeEach
     void setUp() {
         tested = new AnInterface() {
@@ -27,6 +40,9 @@ class AnInterfaceTest extends CoverageTest {
         };
     }
 
+    /**
+     * Use an interface.
+     */
     @Test
     void useAnInterface() {
         tested.doSomething("test", true);

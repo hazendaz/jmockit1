@@ -10,9 +10,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class IfElseStatementsTest.
+ */
 class IfElseStatementsTest extends CoverageTest {
+    /** The tested. */
     IfElseStatements tested;
 
+    /**
+     * Instantiates a new if else statements test.
+     */
+    IfElseStatementsTest() {
+    }
+
+    /**
+     * Simple if.
+     */
     @Test
     void simpleIf() {
         tested.simpleIf(true);
@@ -27,12 +40,18 @@ class IfElseStatementsTest extends CoverageTest {
         assertBranchingPoints(22, 0, 0);
     }
 
+    /**
+     * If and else.
+     */
     @Test
     void ifAndElse() {
         tested.ifAndElse(true);
         tested.ifAndElse(false);
     }
 
+    /**
+     * Single line if.
+     */
     @Test
     void singleLineIf() {
         tested.singleLineIf(true);
@@ -43,6 +62,9 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(51, 1, 1, 2);
     }
 
+    /**
+     * Single line if and else.
+     */
     @Test
     void singleLineIfAndElse() {
         tested.singleLineIfAndElse(true);
@@ -53,6 +75,9 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(63, 1, 1, 2);
     }
 
+    /**
+     * Single line if and else where only the else is executed.
+     */
     @Test
     void singleLineIfAndElseWhereOnlyTheElseIsExecuted() {
         tested.anotherSingleLineIfAndElse(false);
@@ -61,6 +86,9 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(253, 3, 2, 1, 0, 1);
     }
 
+    /**
+     * Single line if and else where else is executed more times.
+     */
     @Test
     void singleLineIfAndElseWhereElseIsExecutedMoreTimes() {
         tested.yetAnotherSingleLineIfAndElse(false);
@@ -71,6 +99,9 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(267, 3, 3, 3, 1, 2);
     }
 
+    /**
+     * If with boolean and operator.
+     */
     @Test
     void ifWithBooleanAndOperator() {
         tested.ifWithBooleanAndOperator(true, false);
@@ -82,6 +113,9 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(283, 1, 1, 2);
     }
 
+    /**
+     * Another if with boolean and operator.
+     */
     @Disabled
     @Test
     void anotherIfWithBooleanAndOperator() {
@@ -94,6 +128,9 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(180, 1, 1, 2);
     }
 
+    /**
+     * If with boolean or operator.
+     */
     @Test
     void ifWithBooleanOrOperator() {
         tested.ifWithBooleanOrOperator(false, false);
@@ -105,6 +142,9 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(297, 1, 1, 2);
     }
 
+    /**
+     * Method with four different paths and simple lines exercise two opposite paths.
+     */
     @Test
     void methodWithFourDifferentPathsAndSimpleLines_exerciseTwoOppositePaths() {
         tested.methodWithFourDifferentPathsAndSimpleLines(true, 0);
@@ -113,6 +153,9 @@ class IfElseStatementsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * Method with four different paths and segmented lines exercise two opposite paths.
+     */
     @Test
     void methodWithFourDifferentPathsAndSegmentedLines_exerciseTwoOppositePaths() {
         tested.methodWithFourDifferentPathsAndSegmentedLines(false, -1);
@@ -121,6 +164,9 @@ class IfElseStatementsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * If else with complex boolean condition.
+     */
     @Test
     void ifElseWithComplexBooleanCondition() {
         tested.ifElseWithComplexBooleanCondition(true, false);
@@ -128,6 +174,9 @@ class IfElseStatementsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * Return input.
+     */
     @Test
     void returnInput() {
         assertEquals(2, tested.returnInput(1, true, false, false));
@@ -140,6 +189,9 @@ class IfElseStatementsTest extends CoverageTest {
         assertEquals(9, tested.returnInput(8, true, false, true));
     }
 
+    /**
+     * Nested if.
+     */
     @Test
     void nestedIf() {
         assertEquals(1, tested.nestedIf(false, false));
@@ -148,6 +200,9 @@ class IfElseStatementsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * If else with nested if.
+     */
     @Test
     void ifElseWithNestedIf() {
         assertEquals(1, tested.ifElseWithNestedIf(true, false));
@@ -157,6 +212,9 @@ class IfElseStatementsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * Nested if else.
+     */
     @Test
     void nestedIfElse() {
         assertEquals(1, tested.nestedIfElse(false, false));
@@ -167,6 +225,9 @@ class IfElseStatementsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * Infeasible paths.
+     */
     @Test
     void infeasiblePaths() {
         tested.infeasiblePaths(true);
@@ -175,6 +236,9 @@ class IfElseStatementsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * If spanning multiple lines.
+     */
     @Test
     void ifSpanningMultipleLines() {
         tested.ifSpanningMultipleLines(true, 0);

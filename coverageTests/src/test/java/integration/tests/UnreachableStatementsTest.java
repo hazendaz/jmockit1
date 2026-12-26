@@ -9,15 +9,31 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
+/**
+ * The Class UnreachableStatementsTest.
+ */
 @TestMethodOrder(MethodOrderer.MethodName.class)
 class UnreachableStatementsTest extends CoverageTest {
+    /** The tested. */
     UnreachableStatements tested;
 
+    /**
+     * Instantiates a new unreachable statements test.
+     */
+    UnreachableStatementsTest() {
+    }
+
+    /**
+     * Static class initializer should have no branches.
+     */
     @Test
     void staticClassInitializerShouldHaveNoBranches() {
         assertLine(8, 0, 0, 0); // one execution for each test (the constructor), plus one for the static initializer
     }
 
+    /**
+     * Non branching method with unreachable lines.
+     */
     @Test
     void nonBranchingMethodWithUnreachableLines() {
         try {
@@ -25,25 +41,31 @@ class UnreachableStatementsTest extends CoverageTest {
         } catch (AssertionError ignore) {
         }
 
-        assertLines(17, 20, 2);
-        assertLine(17, 1, 1, 1);
-        assertLine(18, 1, 1, 1);
-        assertLine(19, 1, 0, 0);
-        assertLine(20, 1, 0, 0);
+        assertLines(23, 26, 2);
+        assertLine(23, 1, 1, 1);
+        assertLine(24, 1, 1, 1);
+        assertLine(25, 1, 0, 0);
+        assertLine(26, 1, 0, 0);
     }
 
+    /**
+     * Branching method with unreachable lines avoid assertion.
+     */
     @Test
     void branchingMethodWithUnreachableLines_avoidAssertion() {
         tested.branchingMethodWithUnreachableLines(0);
 
-        assertLines(29, 35, 3);
-        assertLine(29, 3, 2, 1);
-        assertLine(30, 1, 0, 0);
-        assertLine(31, 1, 0, 0);
-        assertLine(34, 1, 1, 1);
-        assertLine(35, 1, 1, 1);
+        assertLines(35, 41, 3);
+        assertLine(35, 3, 2, 1);
+        assertLine(36, 1, 0, 0);
+        assertLine(37, 1, 0, 0);
+        assertLine(40, 1, 1, 1);
+        assertLine(41, 1, 1, 1);
     }
 
+    /**
+     * Branching method with unreachable lines hit and fail assertion.
+     */
     @Test
     void branchingMethodWithUnreachableLines_hitAndFailAssertion() {
         try {
@@ -52,9 +74,9 @@ class UnreachableStatementsTest extends CoverageTest {
         }
 
         // Accounts for executions from previous test.
-        assertLines(29, 35, 4);
-        assertLine(29, 3, 3, 2);
-        assertLine(30, 1, 1, 1);
-        assertLine(31, 1, 0, 0);
+        assertLines(35, 41, 4);
+        assertLine(35, 3, 3, 2);
+        assertLine(36, 1, 1, 1);
+        assertLine(37, 1, 0, 0);
     }
 }

@@ -11,6 +11,13 @@ package integration.tests;
 public final class MultiThreadedCode {
 
     /**
+     * Instantiates a new multi threaded code.
+     */
+    private MultiThreadedCode() {
+        // Do not allow 'public' instantiation.
+    }
+
+    /**
      * Non blocking operation.
      *
      * @return the thread

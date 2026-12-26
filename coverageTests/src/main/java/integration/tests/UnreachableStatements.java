@@ -11,6 +11,12 @@ package integration.tests;
 public final class UnreachableStatements {
 
     /**
+     * Instantiates a new unreachable statements.
+     */
+    public UnreachableStatements() {
+    }
+
+    /**
      * Non branching method with unreachable lines.
      */
     void nonBranchingMethodWithUnreachableLines() {

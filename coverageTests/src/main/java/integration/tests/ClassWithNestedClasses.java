@@ -17,6 +17,12 @@ public class ClassWithNestedClasses {
     private static final Logger logger = LoggerFactory.getLogger(ClassWithNestedClasses.class);
 
     /**
+     * Instantiates a new class with nested classes.
+     */
+    public ClassWithNestedClasses() {
+    }
+
+    /**
      * The Class NestedClass.
      */
     public static class NestedClass {
@@ -37,6 +43,12 @@ public class ClassWithNestedClasses {
         private static final class DeeplyNestedClass {
 
             /**
+             * Instantiates a new deeply nested class.
+             */
+            private DeeplyNestedClass() {
+            }
+
+            /**
              * Prints the.
              *
              * @param text
@@ -51,6 +63,12 @@ public class ClassWithNestedClasses {
          * The Class InnerClass.
          */
         private final class InnerClass {
+
+            /**
+             * Instantiates a new inner class.
+             */
+            private InnerClass() {
+            }
 
             /**
              * Prints the.

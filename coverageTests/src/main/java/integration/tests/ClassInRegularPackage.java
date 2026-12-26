@@ -20,6 +20,12 @@ public class ClassInRegularPackage {
     public static final int CONSTANT = 123;
 
     /**
+     * Instantiates a new class in regular package.
+     */
+    public ClassInRegularPackage() {
+    }
+
+    /**
      * The Enum NestedEnum.
      */
     public enum NestedEnum {

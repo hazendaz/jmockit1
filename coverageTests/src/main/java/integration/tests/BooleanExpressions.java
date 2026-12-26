@@ -11,6 +11,12 @@ package integration.tests;
 public final class BooleanExpressions {
 
     /**
+     * Instantiates a new boolean expressions.
+     */
+    public BooleanExpressions() {
+    }
+
+    /**
      * Eval 1.
      *
      * @param x

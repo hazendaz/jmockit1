@@ -9,9 +9,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ClassWithReferenceToNestedClassTest.
+ */
 class ClassWithReferenceToNestedClassTest extends CoverageTest {
+    /** The tested. */
     final ClassWithReferenceToNestedClass tested = null;
 
+    /**
+     * Instantiates a new class with reference to nested class test.
+     */
+    ClassWithReferenceToNestedClassTest() {
+    }
+
+    /**
+     * Exercise one path of two.
+     */
     @Test
     void exerciseOnePathOfTwo() {
         ClassWithReferenceToNestedClass.doSomething();

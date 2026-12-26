@@ -5,7 +5,19 @@
  */
 package integration.tests.other.control.structures;
 
+/**
+ * The Class TryCatchFinallyStatements.
+ */
 public final class TryCatchFinallyStatements {
+    /**
+     * Instantiates a new try catch finally statements.
+     */
+    public TryCatchFinallyStatements() {
+    }
+
+    /**
+     * Try catch.
+     */
     void tryCatch() {
         try {
             System.gc();
@@ -14,6 +26,11 @@ public final class TryCatchFinallyStatements {
         }
     }
 
+    /**
+     * Try catch which throws and catches exception.
+     *
+     * @return true, if successful
+     */
     boolean tryCatchWhichThrowsAndCatchesException() {
         try {
             throw new RuntimeException("testing");
@@ -22,6 +39,14 @@ public final class TryCatchFinallyStatements {
         }
     }
 
+    /**
+     * Regular try finally.
+     *
+     * @param b
+     *            the b
+     *
+     * @return the int
+     */
     int regularTryFinally(boolean b) {
         try {
             if (b) {
@@ -34,6 +59,14 @@ public final class TryCatchFinallyStatements {
     }
 
     // very different from javac with Eclipse compiler
+    /**
+     * Finally block which cannot complete normally.
+     *
+     * @param b
+     *            the b
+     *
+     * @return true, if successful
+     */
     boolean finallyBlockWhichCannotCompleteNormally(boolean b) {
         while (b) {
             try {
@@ -45,6 +78,11 @@ public final class TryCatchFinallyStatements {
         return false;
     }
 
+    /**
+     * While true with try finally inside another.
+     *
+     * @return the int
+     */
     int whileTrueWithTryFinallyInsideAnother() {
         int i = 0;
         while (true) {
@@ -68,6 +106,9 @@ public final class TryCatchFinallyStatements {
         }
     }
 
+    /**
+     * Finally block containing if with body in same line.
+     */
     void finallyBlockContainingIfWithBodyInSameLine() {
         boolean b = false;
 

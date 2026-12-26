@@ -17,6 +17,12 @@ public final class ClassNotExercised {
     private static final Logger logger = LoggerFactory.getLogger(ClassNotExercised.class);
 
     /**
+     * Instantiates a new class not exercised.
+     */
+    public ClassNotExercised() {
+    }
+
+    /**
      * Do something.
      *
      * @param i

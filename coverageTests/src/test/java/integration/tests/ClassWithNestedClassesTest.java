@@ -9,17 +9,30 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ClassWithNestedClassesTest.
+ */
 class ClassWithNestedClassesTest extends CoverageTest {
+    /** The tested. */
     final ClassWithNestedClasses tested = null;
 
+    /**
+     * Instantiates a new class with nested classes test.
+     */
+    ClassWithNestedClassesTest() {
+    }
+
+    /**
+     * Exercise nested classes.
+     */
     @Test
     void exerciseNestedClasses() {
         ClassWithNestedClasses.doSomething();
         ClassWithNestedClasses.methodContainingAnonymousClass(1);
 
-        assertEquals(17, fileData.lineCoverageInfo.getExecutableLineCount());
-        assertEquals(57, fileData.lineCoverageInfo.getCoveragePercentage());
-        assertEquals(21, fileData.lineCoverageInfo.getTotalItems());
-        assertEquals(12, fileData.lineCoverageInfo.getCoveredItems());
+        assertEquals(20, fileData.lineCoverageInfo.getExecutableLineCount());
+        assertEquals(54, fileData.lineCoverageInfo.getCoveragePercentage());
+        assertEquals(24, fileData.lineCoverageInfo.getTotalItems());
+        assertEquals(13, fileData.lineCoverageInfo.getCoveredItems());
     }
 }

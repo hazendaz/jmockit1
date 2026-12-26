@@ -33,13 +33,30 @@ import mockit.coverage.lines.PerFileLineCoverage;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.junit.jupiter.api.BeforeEach;
 
+/**
+ * The Class CoverageTest.
+ */
 @SuppressWarnings("JUnitTestCaseWithNoTests")
 public class CoverageTest {
+    /** The file data. */
     @Nullable
     protected static FileCoverageData fileData;
+    /** The tested class simple name. */
     @Nullable
     private static String testedClassSimpleName;
 
+    /**
+     * Instantiates a new coverage test.
+     */
+    public CoverageTest() {
+    }
+
+    /**
+     * Find coverage data.
+     *
+     * @throws Exception
+     *             the exception
+     */
     @BeforeEach
     protected final void findCoverageData() throws Exception {
         Field testedField = getClass().getDeclaredField("tested");
@@ -51,6 +68,12 @@ public class CoverageTest {
         }
     }
 
+    /**
+     * Find file date.
+     *
+     * @param testedClass
+     *            the tested class
+     */
     private void findFileDate(@NonNull Class<?> testedClass) {
         testedClassSimpleName = testedClass.getSimpleName();
 
@@ -61,6 +84,15 @@ public class CoverageTest {
         assertNotNull(fileData, "FileCoverageData not found for " + classFilePath);
     }
 
+    /**
+     * Sets the tested field to new instance if applicable.
+     *
+     * @param testedField
+     *            the tested field
+     *
+     * @throws Exception
+     *             the exception
+     */
     private void setTestedFieldToNewInstanceIfApplicable(@NonNull Field testedField) throws Exception {
         Class<?> testedClass = testedField.getType();
 
@@ -76,6 +108,11 @@ public class CoverageTest {
         }
     }
 
+    /**
+     * File data.
+     *
+     * @return the file coverage data
+     */
     @NonNull
     private FileCoverageData fileData() {
         if (fileData == null) {
@@ -98,6 +135,16 @@ public class CoverageTest {
     // Line Coverage assertions
     // ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Assert lines.
+     *
+     * @param startingLine
+     *            the starting line
+     * @param endingLine
+     *            the ending line
+     * @param expectedLinesExecuted
+     *            the expected lines executed
+     */
     protected final void assertLines(@NonNegative int startingLine, @NonNegative int endingLine,
             @NonNegative int expectedLinesExecuted) {
         PerFileLineCoverage lineCoverageInfo = fileData().lineCoverageInfo;
@@ -116,6 +163,18 @@ public class CoverageTest {
         assertEquals(expectedLinesExecuted, linesExecuted, "Unexpected number of lines executed:");
     }
 
+    /**
+     * Assert line.
+     *
+     * @param line
+     *            the line
+     * @param expectedSegments
+     *            the expected segments
+     * @param expectedCoveredSegments
+     *            the expected covered segments
+     * @param expectedExecutionCounts
+     *            the expected execution counts
+     */
     protected final void assertLine(@NonNegative int line, @NonNegative int expectedSegments,
             @NonNegative int expectedCoveredSegments, int... expectedExecutionCounts) {
         PerFileLineCoverage info = fileData().lineCoverageInfo;
@@ -147,6 +206,16 @@ public class CoverageTest {
         }
     }
 
+    /**
+     * Assert branching points.
+     *
+     * @param line
+     *            the line
+     * @param expectedSourcesAndTargets
+     *            the expected sources and targets
+     * @param expectedCoveredSourcesAndTargets
+     *            the expected covered sources and targets
+     */
     protected final void assertBranchingPoints(@NonNegative int line, @NonNegative int expectedSourcesAndTargets,
             @NonNegative int expectedCoveredSourcesAndTargets) {
         PerFileLineCoverage lineCoverageInfo = fileData().lineCoverageInfo;
@@ -162,6 +231,12 @@ public class CoverageTest {
     // Data Coverage assertions
     // ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Assert field ignored.
+     *
+     * @param fieldName
+     *            the field name
+     */
     protected final void assertFieldIgnored(@NonNull String fieldName) {
         String fieldId = testedClassSimpleName + '.' + fieldName;
         PerFileDataCoverage info = fileData().dataCoverageInfo;
@@ -171,10 +246,24 @@ public class CoverageTest {
                 "Field " + fieldName + " should not have instance coverage data");
     }
 
+    /**
+     * Assert static field covered.
+     *
+     * @param fieldName
+     *            the field name
+     */
     protected static void assertStaticFieldCovered(@NonNull String fieldName) {
         assertTrue(isStaticFieldCovered(fieldName), "Static field " + fieldName + " should be covered");
     }
 
+    /**
+     * Is static field covered.
+     *
+     * @param fieldName
+     *            the field name
+     *
+     * @return true, if successful
+     */
     private static boolean isStaticFieldCovered(@NonNull String fieldName) {
         String classAndFieldNames = testedClassSimpleName + '.' + fieldName;
         StaticFieldData staticFieldData = fileData.dataCoverageInfo.staticFieldsData.get(classAndFieldNames);
@@ -182,27 +271,69 @@ public class CoverageTest {
         return staticFieldData.isCovered();
     }
 
+    /**
+     * Assert static field uncovered.
+     *
+     * @param fieldName
+     *            the field name
+     */
     protected static void assertStaticFieldUncovered(@NonNull String fieldName) {
         assertFalse(isStaticFieldCovered(fieldName), "Static field " + fieldName + " should not be covered");
     }
 
+    /**
+     * Assert instance field covered.
+     *
+     * @param fieldName
+     *            the field name
+     */
     protected static void assertInstanceFieldCovered(@NonNull String fieldName) {
         assertTrue(isInstanceFieldCovered(fieldName), "Instance field " + fieldName + " should be covered");
     }
 
+    /**
+     * Is instance field covered.
+     *
+     * @param fieldName
+     *            the field name
+     *
+     * @return true, if successful
+     */
     private static boolean isInstanceFieldCovered(@NonNull String fieldName) {
         return getInstanceFieldData(fieldName).isCovered();
     }
 
+    /**
+     * Get instance field data.
+     *
+     * @param fieldName
+     *            the field name
+     *
+     * @return the instance field data
+     */
     private static InstanceFieldData getInstanceFieldData(@NonNull String fieldName) {
         String classAndFieldNames = testedClassSimpleName + '.' + fieldName;
         return fileData.dataCoverageInfo.instanceFieldsData.get(classAndFieldNames);
     }
 
+    /**
+     * Assert instance field uncovered.
+     *
+     * @param fieldName
+     *            the field name
+     */
     protected static void assertInstanceFieldUncovered(@NonNull String fieldName) {
         assertFalse(isInstanceFieldCovered(fieldName), "Instance field " + fieldName + " should not be covered");
     }
 
+    /**
+     * Assert instance field uncovered.
+     *
+     * @param fieldName
+     *            the field name
+     * @param uncoveredInstances
+     *            the uncovered instances
+     */
     protected static void assertInstanceFieldUncovered(@NonNull String fieldName,
             @NonNull Object... uncoveredInstances) {
         String msg = "Instance field " + fieldName + " should not be covered";
@@ -217,6 +348,16 @@ public class CoverageTest {
         }
     }
 
+    /**
+     * Verify data coverage.
+     *
+     * @param expectedItems
+     *            the expected items
+     * @param expectedCoveredItems
+     *            the expected covered items
+     * @param expectedCoverage
+     *            the expected coverage
+     */
     protected static void verifyDataCoverage(@NonNegative int expectedItems, @NonNegative int expectedCoveredItems,
             @NonNegative int expectedCoverage) {
         PerFileDataCoverage info = fileData.dataCoverageInfo;

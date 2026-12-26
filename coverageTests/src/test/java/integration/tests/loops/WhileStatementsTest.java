@@ -10,106 +10,143 @@ import org.junit.jupiter.api.Test;
 
 import integration.tests.CoverageTest;
 
+/**
+ * The Class WhileStatementsTest.
+ */
 class WhileStatementsTest extends CoverageTest {
+    /** The tested. */
     WhileStatements tested;
 
+    /**
+     * Instantiates a new while statements test.
+     */
+    WhileStatementsTest() {
+    }
+
+    /**
+     * While block in separate lines.
+     */
     @Test
     void whileBlockInSeparateLines() {
         tested.whileBlockInSeparateLines();
 
-        assertLines(17, 22, 4);
-        assertLine(17, 1, 1, 1);
-        assertLine(19, 1, 1, 6);
-        assertLine(20, 1, 1, 5);
-        assertLine(22, 1, 1, 1);
+        assertLines(29, 34, 4);
+        assertLine(29, 1, 1, 1);
+        assertLine(31, 1, 1, 6);
+        assertLine(32, 1, 1, 5);
+        assertLine(34, 1, 1, 1);
     }
 
+    /**
+     * While block in single line.
+     */
     @Test
     void whileBlockInSingleLine() {
         tested.whileBlockInSingleLine(0);
         tested.whileBlockInSingleLine(1);
         tested.whileBlockInSingleLine(2);
 
-        assertLines(25, 28, 2);
-        assertLine(26, 2, 2, 6);
-        assertLine(28, 1, 1, 3);
+        assertLines(43, 46, 2);
+        assertLine(44, 2, 2, 6);
+        assertLine(46, 1, 1, 3);
     }
 
+    /**
+     * While with if else.
+     */
     @Test
     void whileWithIfElse() {
         tested.whileWithIfElse(0);
         tested.whileWithIfElse(1);
         tested.whileWithIfElse(2);
 
-        assertLines(131, 142, 5);
+        assertLines(208, 227, 5);
     }
 
+    /**
+     * While with continue.
+     */
     @Test
     void whileWithContinue() {
         tested.whileWithContinue(0);
         tested.whileWithContinue(1);
         tested.whileWithContinue(2);
 
-        assertLines(31, 40, 6);
-        assertLine(31, 1, 1, 6);
-        assertLine(32, 1, 1, 3);
-        assertLine(33, 1, 1, 2);
-        assertLine(34, 1, 1, 2);
-        assertLine(37, 1, 1, 1);
-        assertLine(40, 1, 1, 3);
+        assertLines(57, 66, 6);
+        assertLine(57, 1, 1, 6);
+        assertLine(58, 1, 1, 3);
+        assertLine(59, 1, 1, 2);
+        assertLine(60, 1, 1, 2);
+        assertLine(63, 1, 1, 1);
+        assertLine(66, 1, 1, 3);
     }
 
+    /**
+     * While with break.
+     */
     @Test
     void whileWithBreak() {
         tested.whileWithBreak(0);
         tested.whileWithBreak(1);
         tested.whileWithBreak(2);
 
-        assertLines(44, 52, 5);
-        assertLine(44, 2, 2, 4);
-        assertLine(45, 1, 1, 3);
-        assertLine(46, 1, 1, 2);
-        assertLine(49, 1, 1, 1);
-        assertLine(52, 1, 1, 3);
+        assertLines(78, 86, 5);
+        assertLine(78, 2, 2, 4);
+        assertLine(79, 1, 1, 3);
+        assertLine(80, 1, 1, 2);
+        assertLine(83, 1, 1, 1);
+        assertLine(86, 1, 1, 3);
     }
 
+    /**
+     * Nested while.
+     */
     @Test
     void nestedWhile() {
         tested.nestedWhile(0, 2);
         tested.nestedWhile(1, 1);
 
-        assertLines(56, 63, 4);
-        assertLine(56, 2, 2, 3);
-        assertLine(57, 1, 1, 1);
-        assertLine(58, 1, 0, 0);
-        assertLine(61, 1, 1, 1);
-        assertLine(63, 1, 1, 2);
+        assertLines(98, 105, 4);
+        assertLine(98, 2, 2, 3);
+        assertLine(99, 1, 1, 1);
+        assertLine(100, 1, 0, 0);
+        assertLine(103, 1, 1, 1);
+        assertLine(105, 1, 1, 2);
     }
 
+    /**
+     * Do while in separate lines.
+     */
     @Test
     void doWhileInSeparateLines() {
         tested.doWhileInSeparateLines();
 
-        assertLines(66, 71, 4);
-        assertLine(66, 1, 1, 1);
-        assertLine(69, 1, 1, 3);
-        assertLine(70, 2, 2, 3);
-        assertLine(71, 1, 1, 1);
+        assertLines(111, 116, 4);
+        assertLine(111, 1, 1, 1);
+        assertLine(114, 1, 1, 3);
+        assertLine(115, 2, 2, 3);
+        assertLine(116, 1, 1, 1);
     }
 
+    /**
+     * Both kinds of while combined.
+     */
     @Test
     void bothKindsOfWhileCombined() {
         tested.bothKindsOfWhileCombined(0, 0);
         tested.bothKindsOfWhileCombined(0, 2);
         tested.bothKindsOfWhileCombined(1, 1);
 
-        assertLines(76, 84, 4);
-        assertLine(76, 1, 1, 5);
-        assertLine(79, 2, 2, 5);
-        assertLine(82, 1, 1, 4);
-        assertLine(84, 2, 2, 4);
+        assertLines(129, 137, 4);
+        assertLine(129, 1, 1, 5);
+        assertLine(132, 2, 2, 5);
+        assertLine(135, 1, 1, 4);
+        assertLine(137, 2, 2, 4);
     }
 
+    /**
+     * While true ending with an if.
+     */
     @Test
     void whileTrueEndingWithAnIf() {
         tested.whileTrueEndingWithAnIf(0);
@@ -117,6 +154,9 @@ class WhileStatementsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * While true starting with an if.
+     */
     @Test
     void whileTrueStartingWithAnIf() {
         tested.whileTrueStartingWithAnIf(0);
@@ -124,6 +164,9 @@ class WhileStatementsTest extends CoverageTest {
         // TODO: assertions
     }
 
+    /**
+     * While true without exit condition.
+     */
     @Test
     void whileTrueWithoutExitCondition() {
         Assertions.assertThrows(IllegalStateException.class, () -> {
@@ -131,6 +174,9 @@ class WhileStatementsTest extends CoverageTest {
         });
     }
 
+    /**
+     * While true containing try finally.
+     */
     @Test
     public void whileTrueContainingTryFinally() {
         Assertions.assertThrows(IllegalStateException.class, () -> {

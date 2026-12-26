@@ -14,6 +14,7 @@ public interface InterfaceWithExecutableCode {
 
     /** The n. */
     SecureRandom RANDOM = new SecureRandom();
+    /** The n. */
     int N = 1 + RANDOM.nextInt(10);
 
     /**

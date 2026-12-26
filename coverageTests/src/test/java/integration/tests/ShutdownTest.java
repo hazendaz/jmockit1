@@ -7,7 +7,19 @@ package integration.tests;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ShutdownTest.
+ */
 class ShutdownTest {
+    /**
+     * Instantiates a new shutdown test.
+     */
+    ShutdownTest() {
+    }
+
+    /**
+     * Add shutdown hook to exercise sut after test run has finished.
+     */
     @Test
     void addShutdownHookToExerciseSUTAfterTestRunHasFinished() {
         Runtime.getRuntime().addShutdownHook(new Thread() {
@@ -18,6 +30,9 @@ class ShutdownTest {
         });
     }
 
+    /**
+     * Exercise sut.
+     */
     void exerciseSUT() {
         new ClassNotExercised().doSomething(123, "not to be counted");
         ClassWithNestedClasses.doSomething();

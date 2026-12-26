@@ -25,6 +25,12 @@ final class ClassWithNestedEnum {
     static final class NestedClass {
 
         /**
+         * Instantiates a new nested class.
+         */
+        NestedClass() {
+        }
+
+        /**
          * Use enum from outer class.
          */
         static void useEnumFromOuterClass() {
@@ -40,5 +46,11 @@ final class ClassWithNestedEnum {
         ClassWithNestedEnum getOuter() {
             return null;
         }
+    }
+
+    /**
+     * Instantiates a new class with nested enum.
+     */
+    ClassWithNestedEnum() {
     }
 }

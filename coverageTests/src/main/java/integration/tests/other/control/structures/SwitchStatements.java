@@ -5,7 +5,22 @@
  */
 package integration.tests.other.control.structures;
 
+/**
+ * The Class SwitchStatements.
+ */
 public final class SwitchStatements {
+    /**
+     * Instantiates a new switch statements.
+     */
+    public SwitchStatements() {
+    }
+
+    /**
+     * Switch statement with sparse cases and default.
+     *
+     * @param c
+     *            the c
+     */
     void switchStatementWithSparseCasesAndDefault(char c) {
         switch (c) {
             case 'A':
@@ -24,6 +39,12 @@ public final class SwitchStatements {
         }
     }
 
+    /**
+     * Another switch statement with sparse cases and default.
+     *
+     * @param c
+     *            the c
+     */
     void anotherSwitchStatementWithSparseCasesAndDefault(char c) {
         switch (c) {
             case 'B':
@@ -34,6 +55,12 @@ public final class SwitchStatements {
         }
     }
 
+    /**
+     * Switch statement with compact cases and default.
+     *
+     * @param i
+     *            the i
+     */
     void switchStatementWithCompactCasesAndDefault(int i) {
         switch (i) {
             case 1:
@@ -52,6 +79,12 @@ public final class SwitchStatements {
         }
     }
 
+    /**
+     * Another switch statement with compact cases and default.
+     *
+     * @param i
+     *            the i
+     */
     void anotherSwitchStatementWithCompactCasesAndDefault(int i) {
         // @formatter:off
         switch (i) {
@@ -61,6 +94,12 @@ public final class SwitchStatements {
         // @formatter:on
     }
 
+    /**
+     * Switch statement with sparse cases and no default.
+     *
+     * @param c
+     *            the c
+     */
     void switchStatementWithSparseCasesAndNoDefault(char c) {
         switch (c) {
             case 'A':
@@ -72,6 +111,14 @@ public final class SwitchStatements {
         }
     }
 
+    /**
+     * Switch statement with compact cases and no default.
+     *
+     * @param i
+     *            the i
+     *
+     * @return true, if successful
+     */
     boolean switchStatementWithCompactCasesAndNoDefault(int i) {
         boolean b = true;
 
@@ -86,6 +133,14 @@ public final class SwitchStatements {
         return b;
     }
 
+    /**
+     * Switch statement with exit in all cases.
+     *
+     * @param i
+     *            the i
+     *
+     * @return the char
+     */
     char switchStatementWithExitInAllCases(int i) {
         switch (i) {
             case 1:
@@ -97,6 +152,16 @@ public final class SwitchStatements {
         }
     }
 
+    /**
+     * Switch on string.
+     *
+     * @param s
+     *            the s
+     * @param b
+     *            the b
+     *
+     * @return the int
+     */
     int switchOnString(String s, boolean b) {
         switch (s) {
             case "A":

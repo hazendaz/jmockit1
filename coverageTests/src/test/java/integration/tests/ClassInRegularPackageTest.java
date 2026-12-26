@@ -10,7 +10,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class ClassInRegularPackageTest.
+ */
 class ClassInRegularPackageTest {
+    /**
+     * Instantiates a new class in regular package test.
+     */
+    ClassInRegularPackageTest() {
+    }
+
+    /**
+     * First test.
+     */
     @Test
     void firstTest() {
         ClassInRegularPackage.NestedEnum value = ClassInRegularPackage.NestedEnum.FIRST;
@@ -18,6 +30,9 @@ class ClassInRegularPackageTest {
         assertTrue(obj.doSomething(value));
     }
 
+    /**
+     * Second test.
+     */
     @Test
     void secondTest() {
         assertFalse(new ClassInRegularPackage().doSomething(ClassInRegularPackage.NestedEnum.SECOND));

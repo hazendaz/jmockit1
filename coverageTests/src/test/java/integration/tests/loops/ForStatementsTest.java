@@ -17,67 +17,95 @@ import org.junit.jupiter.api.Test;
 
 import integration.tests.CoverageTest;
 
+/**
+ * The Class ForStatementsTest.
+ */
 class ForStatementsTest extends CoverageTest {
+    /** The tested. */
     ForStatements tested;
 
+    /**
+     * Instantiates a new for statements test.
+     */
+    ForStatementsTest() {
+    }
+
+    /**
+     * For in separate lines.
+     */
     @Test
     void forInSeparateLines() {
         tested.forInSeparateLines();
         tested.forInSeparateLines();
 
-        assertLines(14, 17, 3);
-        assertLine(14, 2, 2, 6); // TODO: should have 3 segments
-        assertLine(15, 1, 1, 4);
-        assertLine(17, 1, 1, 2);
+        assertLines(26, 29, 3);
+        assertLine(26, 2, 2, 6); // TODO: should have 3 segments
+        assertLine(27, 1, 1, 4);
+        assertLine(29, 1, 1, 2);
     }
 
+    /**
+     * For in single line.
+     */
     @Test
     void forInSingleLine() {
         tested.forInSingleLine(1);
         tested.forInSingleLine(2);
 
-        assertLines(20, 23, 2);
-        assertLine(21, 2, 2, 3); // TODO: should have 5 segments
-        assertLine(23, 1, 1, 2);
+        assertLines(38, 41, 2);
+        assertLine(39, 2, 2, 3); // TODO: should have 5 segments
+        assertLine(41, 1, 1, 2);
     }
 
+    /**
+     * For each array element.
+     */
     @Test
     void forEachArrayElement() {
         int sum = tested.forEachArrayElement(1, 2, 3);
         assertEquals(6, sum);
 
-        assertLines(26, 32, 4);
-        assertLine(26, 1, 1, 1);
-        assertLine(28, 2, 2, 4);
-        assertLine(29, 1, 1, 3);
-        assertLine(32, 1, 1, 1);
+        assertLines(52, 58, 4);
+        assertLine(52, 1, 1, 1);
+        assertLine(54, 2, 2, 4);
+        assertLine(55, 1, 1, 3);
+        assertLine(58, 1, 1, 1);
     }
 
+    /**
+     * For each collection element.
+     */
     @Test
     void forEachCollectionElement() {
         String result = tested.forEachCollectionElement(asList("a", "b", "c"));
         assertEquals("abc", result);
 
-        assertLines(36, 42, 5);
-        assertLine(36, 1, 1, 1);
-        assertLine(38, 2, 2, 1);
-        assertLine(39, 1, 1, 3);
-        assertLine(42, 1, 1, 1);
+        assertLines(70, 76, 5);
+        assertLine(70, 1, 1, 1);
+        assertLine(72, 2, 2, 1);
+        assertLine(73, 1, 1, 3);
+        assertLine(76, 1, 1, 1);
     }
 
+    /**
+     * For using iterator.
+     */
     @Test
     void forUsingIterator() {
         List<? extends Number> numbers = new ArrayList<Number>(asList(1, 0L, 2.0));
         tested.forUsingIterator(numbers);
 
-        assertLines(46, 53, 6);
-        assertLine(46, 2, 2, 1);
-        assertLine(47, 1, 1, 3);
-        assertLine(49, 3, 3, 3);
-        assertLine(50, 1, 1, 1);
-        assertLine(53, 1, 1, 1);
+        assertLines(86, 93, 6);
+        assertLine(86, 2, 2, 1);
+        assertLine(87, 1, 1, 3);
+        assertLine(89, 3, 3, 3);
+        assertLine(90, 1, 1, 1);
+        assertLine(93, 1, 1, 1);
     }
 
+    /**
+     * For with nested if which returns.
+     */
     @Disabled("for issue #254")
     @Test
     void forWithNestedIfWhichReturns() {

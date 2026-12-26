@@ -18,6 +18,12 @@ public class ClassInDefaultPackage {
     public static final int CONSTANT = 123;
 
     /**
+     * Instantiates a new class in default package.
+     */
+    public ClassInDefaultPackage() {
+    }
+
+    /**
      * The Enum NestedEnum.
      */
     public enum NestedEnum {

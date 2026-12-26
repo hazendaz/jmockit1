@@ -349,4 +349,10 @@ public final class IfElseStatements {
 
     /** The instance field. */
     String instanceField;
+
+    /**
+     * Instantiates a new if else statements.
+     */
+    public IfElseStatements() {
+    }
 }

@@ -14,6 +14,12 @@ abstract class AbstractClassWithNoExecutableLines {
     protected int anIntField;
 
     /**
+     * Instantiates a new abstract class with no executable lines.
+     */
+    AbstractClassWithNoExecutableLines() {
+    }
+
+    /**
      * Do something.
      *
      * @param s
