@@ -12,13 +12,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import mockit.integration.junit5.JMockitExtension;
 
+import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * The Class TestedAbstractClassTest.
  */
 @ExtendWith(JMockitExtension.class)
+// Run the dynamic mock first so subsequent tests exercise rollback of the superclass redefinition.
+@TestMethodOrder(MethodOrderer.MethodName.class)
 class TestedAbstractClassTest {
 
     /**
