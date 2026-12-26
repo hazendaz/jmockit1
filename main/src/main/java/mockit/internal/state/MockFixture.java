@@ -462,19 +462,10 @@ public final class MockFixture {
             reregisterNativeMethodsForRestoredClass(redefinedClass);
         }
 
-        removeMockedClass(redefinedClass);
+        // SavePoint removes newly mocked classes after restoring definitions. A dynamically
+        // redefined superclass may already be registered for a generated @Tested subclass.
+        mockedTypesAndInstances.remove(redefinedClass);
         discardStateForCorrespondingFakeClassIfAny(redefinedClass);
-    }
-
-    /**
-     * Remove mocked class.
-     *
-     * @param mockedClass
-     *            the mocked class
-     */
-    private void removeMockedClass(@NonNull Class<?> mockedClass) {
-        mockedTypesAndInstances.remove(mockedClass);
-        mockedClasses.remove(mockedClass);
     }
 
     /**
