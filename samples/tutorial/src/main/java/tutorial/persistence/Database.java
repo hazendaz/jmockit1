@@ -38,7 +38,9 @@ import java.util.List;
  * "UPDATE" statements, which are not needed with modern ORM APIs).
  */
 public final class Database {
+    /** The work unit. */
     private static final ThreadLocal<EntityManager> workUnit = new ThreadLocal<>();
+    /** The entity manager factory. */
     private static final EntityManagerFactory entityManagerFactory;
 
     static {
@@ -53,13 +55,40 @@ public final class Database {
         entityManagerFactory = factory;
     }
 
+    /**
+     * Instantiates a new database.
+     */
     private Database() {
     }
 
+    /**
+     * Find.
+     *
+     * @param <E>
+     *            the e
+     * @param entityClass
+     *            the entity class
+     * @param entityId
+     *            the entity id
+     *
+     * @return the e
+     */
     public static <E> E find(Class<E> entityClass, Object entityId) {
         return workUnit().find(entityClass, entityId);
     }
 
+    /**
+     * Find.
+     *
+     * @param <E>
+     *            the e
+     * @param ql
+     *            the ql
+     * @param args
+     *            the args
+     *
+     * @return the list
+     */
     public static <E> List<E> find(String ql, Object... args) {
         Query query = workUnit().createQuery(ql);
         int position = 1;
@@ -77,14 +106,31 @@ public final class Database {
         }
     }
 
+    /**
+     * Persist.
+     *
+     * @param data
+     *            the data
+     */
     public static void persist(Object data) {
         workUnit().persist(data);
     }
 
+    /**
+     * Remove.
+     *
+     * @param persistentEntity
+     *            the persistent entity
+     */
     public static void remove(Object persistentEntity) {
         workUnit().remove(persistentEntity);
     }
 
+    /**
+     * Work unit.
+     *
+     * @return the entity manager
+     */
     private static EntityManager workUnit() {
         EntityManager wu = workUnit.get();
 

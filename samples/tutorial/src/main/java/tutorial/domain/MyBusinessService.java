@@ -47,14 +47,27 @@ import org.apache.commons.mail.SimpleEmail;
  * {@link java.lang.instrument.Instrumentation#redefineClasses(java.lang.instrument.ClassDefinition...)}.
  */
 public final class MyBusinessService {
+    /** The data. */
     private final EntityX data;
 
+    /**
+     * Instantiates a new my business service.
+     *
+     * @param data
+     *            the data
+     */
     public MyBusinessService(EntityX data) {
         this.data = data;
     }
 
     // This method can easily be made transactional, so that any exception thrown during its execution causes a rollback
     // somewhere up in the call stack (assuming a transaction gets started in the first place).
+    /**
+     * Do business operation xyz.
+     *
+     * @throws EmailException
+     *             the email exception
+     */
     public void doBusinessOperationXyz() throws EmailException {
         // Locate existing persistent entities of the same entity type (note that the query string is a DSL for querying
         // persistent domain entities, written in terms of the domain, not in terms of relational tables and columns):
@@ -70,6 +83,15 @@ public final class MyBusinessService {
         sendNotificationEmail(items);
     }
 
+    /**
+     * Send notification email.
+     *
+     * @param items
+     *            the items
+     *
+     * @throws EmailException
+     *             the email exception
+     */
     private void sendNotificationEmail(List<EntityX> items) throws EmailException {
         Email email = new SimpleEmail();
         email.setSubject("Notification about processing of ...");
@@ -84,6 +106,14 @@ public final class MyBusinessService {
         email.send();
     }
 
+    /**
+     * Build notification message.
+     *
+     * @param items
+     *            the items
+     *
+     * @return the string
+     */
     private static String buildNotificationMessage(List<EntityX> items) {
         StringBuilder message = new StringBuilder();
 

@@ -36,6 +36,12 @@ public class MyBusinessServiceTest {
     SimpleEmail anyEmail;
 
     /**
+     * Instantiates a new my business service test.
+     */
+    public MyBusinessServiceTest() {
+    }
+
+    /**
      * Do business operation xyz.
      *
      * @throws Exception
