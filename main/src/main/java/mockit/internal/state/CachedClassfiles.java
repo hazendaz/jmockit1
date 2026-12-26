@@ -146,8 +146,7 @@ public final class CachedClassfiles implements ClassFileTransformer {
         Class<?> desiredClass = Startup.getClassIfLoaded(classDesc);
 
         if (desiredClass != null) {
-            classBeingCached = desiredClass;
-            Startup.retransformClass(desiredClass);
+            cacheClassfile(desiredClass);
             ClassLoader classLoader = desiredClass.getClassLoader();
             classfile = INSTANCE.findClassfile(classLoader, classDesc);
         }
@@ -186,9 +185,19 @@ public final class CachedClassfiles implements ClassFileTransformer {
             return cached;
         }
 
-        INSTANCE.classBeingCached = aClass;
-        Startup.retransformClass(aClass);
+        INSTANCE.cacheClassfile(aClass);
         return INSTANCE.findClassfile(aClass);
+    }
+
+    private void cacheClassfile(@NonNull Class<?> aClass) {
+        // Verification can trigger another cache lookup before transform receives the outer class.
+        Class<?> previous = classBeingCached;
+        classBeingCached = aClass;
+        try {
+            Startup.retransformClass(aClass);
+        } finally {
+            classBeingCached = previous;
+        }
     }
 
     /**
