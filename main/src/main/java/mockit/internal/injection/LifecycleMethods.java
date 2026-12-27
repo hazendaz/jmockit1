@@ -45,9 +45,9 @@ public final class LifecycleMethods {
     @NonNull
     private final Map<Class<?>, Method> terminationMethods;
 
-    /** The objects with termination methods to execute. */
+    /** One callback per method and instance, in initialization order. */
     @NonNull
-    private final Map<Class<?>, Object> objectsWithTerminationMethodsToExecute;
+    private final List<Entry<Method, Object>> pendingTerminations;
 
     /** The servlet config. */
     @Nullable
@@ -60,7 +60,7 @@ public final class LifecycleMethods {
         classesSearched = new ArrayList<>();
         initializationMethods = new IdentityHashMap<>();
         terminationMethods = new IdentityHashMap<>();
-        objectsWithTerminationMethodsToExecute = new IdentityHashMap<>();
+        pendingTerminations = new ArrayList<>();
     }
 
     /**
@@ -245,7 +245,12 @@ public final class LifecycleMethods {
         Method preDestroyMethod = terminationMethods.get(testedClass);
 
         if (preDestroyMethod != null) {
-            objectsWithTerminationMethodsToExecute.put(testedClass, testedObject);
+            for (Entry<Method, Object> pending : pendingTerminations) {
+                if (pending.getValue() == testedObject && pending.getKey().equals(preDestroyMethod)) {
+                    return;
+                }
+            }
+            pendingTerminations.add(Map.entry(preDestroyMethod, testedObject));
         }
     }
 
@@ -278,24 +283,24 @@ public final class LifecycleMethods {
      */
     void executeTerminationMethodsIfAny() {
         try {
-            for (Entry<Class<?>, Object> testedClassAndObject : objectsWithTerminationMethodsToExecute.entrySet()) {
-                executeTerminationMethod(testedClassAndObject.getKey(), testedClassAndObject.getValue());
+            for (int i = pendingTerminations.size() - 1; i >= 0; i--) {
+                Entry<Method, Object> pending = pendingTerminations.get(i);
+                executeTerminationMethod(pending.getKey(), pending.getValue());
             }
         } finally {
-            objectsWithTerminationMethodsToExecute.clear();
+            pendingTerminations.clear();
         }
     }
 
     /**
      * Execute termination method.
      *
-     * @param testedClass
-     *            the tested class
+     * @param terminationMethod
+     *            the callback registered during initialization
      * @param testedObject
      *            the tested object
      */
-    private void executeTerminationMethod(@NonNull Class<?> testedClass, @NonNull Object testedObject) {
-        Method terminationMethod = terminationMethods.get(testedClass);
+    private static void executeTerminationMethod(@NonNull Method terminationMethod, @NonNull Object testedObject) {
         TestRun.exitNoMockingZone();
 
         try {

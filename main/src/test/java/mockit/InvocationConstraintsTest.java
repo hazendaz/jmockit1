@@ -7,6 +7,7 @@ package mockit;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import mockit.integration.junit5.ExpectedException;
 import mockit.integration.junit5.JMockitExtension;
 import mockit.internal.expectations.invocation.MissingInvocation;
 import mockit.internal.expectations.invocation.UnexpectedInvocation;
@@ -76,17 +77,16 @@ class InvocationConstraintsTest {
      * Test invocations with0 calls.
      */
     @Test
+    @ExpectedException(MissingInvocation.class)
     void testInvocationsWith0Calls() {
-        assertThrows(MissingInvocation.class, () -> {
-            new MockUp<Collaborator>() {
-                /**
-                 * Provide some service.
-                 */
-                @Mock(invocations = 1)
-                void provideSomeService() {
-                }
-            };
-        });
+        new MockUp<Collaborator>() {
+            /**
+             * Provide some service.
+             */
+            @Mock(invocations = 1)
+            void provideSomeService() {
+            }
+        };
     }
 
     /**
@@ -136,17 +136,16 @@ class InvocationConstraintsTest {
      * Test min invocations with0 calls.
      */
     @Test
+    @ExpectedException(MissingInvocation.class)
     void testMinInvocationsWith0Calls() {
-        assertThrows(MissingInvocation.class, () -> {
-            new MockUp<Collaborator>() {
-                /**
-                 * Provide some service.
-                 */
-                @Mock(minInvocations = 1)
-                void provideSomeService() {
-                }
-            };
-        });
+        new MockUp<Collaborator>() {
+            /**
+             * Provide some service.
+             */
+            @Mock(minInvocations = 1)
+            void provideSomeService() {
+            }
+        };
     }
 
     /**

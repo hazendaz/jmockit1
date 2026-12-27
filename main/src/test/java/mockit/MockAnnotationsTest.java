@@ -23,6 +23,7 @@ import javax.security.auth.callback.Callback;
 import javax.security.auth.callback.CallbackHandler;
 import javax.security.auth.callback.NameCallback;
 
+import mockit.integration.junit5.ExpectedException;
 import mockit.internal.expectations.invocation.MissingInvocation;
 import mockit.internal.expectations.invocation.UnexpectedInvocation;
 
@@ -488,14 +489,13 @@ public final class MockAnnotationsTest {
         }
     }
 
-    // TODO 12/2/2023 yukkes Determination of the number of method calls is not yet implemented.
     /**
      * Set up mock with min invocations expectation but fail it.
      */
-    @Disabled("Determination of the number of method calls is not yet implemented.")
     @Test
+    @ExpectedException(MissingInvocation.class)
     public void setUpMockWithMinInvocationsExpectationButFailIt() {
-        Assertions.assertThrows(MissingInvocation.class, () -> new MockCollaboratorWithMinInvocationsExpectation());
+        new MockCollaboratorWithMinInvocationsExpectation();
     }
 
     /**
@@ -519,11 +519,9 @@ public final class MockAnnotationsTest {
         }
     }
 
-    // TODO 12/2/2023 yukkes Determination of the number of method calls is not yet implemented.
     /**
      * Set up mock with max invocations expectation but fail it.
      */
-    @Disabled("Determination of the number of method calls is not yet implemented.")
     @Test
     public void setUpMockWithMaxInvocationsExpectationButFailIt() {
         new MockCollaboratorWithMaxInvocationsExpectation();
@@ -553,11 +551,9 @@ public final class MockAnnotationsTest {
         }
     }
 
-    // TODO 12/2/2023 yukkes Determination of the number of method calls is not yet implemented.
     /**
      * Set up mock with invocations expectation but fail it.
      */
-    @Disabled("Determination of the number of method calls is not yet implemented.")
     @Test
     public void setUpMockWithInvocationsExpectationButFailIt() {
         new MockCollaboratorWithInvocationsExpectation();

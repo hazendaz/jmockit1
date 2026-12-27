@@ -7,6 +7,8 @@ package mockit.internal.faking;
 
 import static java.lang.reflect.Modifier.isAbstract;
 import static java.lang.reflect.Modifier.isNative;
+import static java.lang.reflect.Modifier.isPrivate;
+import static java.lang.reflect.Modifier.isProtected;
 import static java.lang.reflect.Modifier.isPublic;
 import static java.lang.reflect.Modifier.isStatic;
 
@@ -289,19 +291,18 @@ final class FakedClassModifier extends BaseClassModifier {
      * Generate conditional call for faked constructor.
      */
     private void generateConditionalCallForFakedConstructor() {
+        Label startOfRealImplementation = new Label();
+        // Consume the state check before calling the fake, just as for ordinary methods.
+        mw.visitJumpInsn(IFEQ, startOfRealImplementation);
         generateCallToFakeMethod();
-
-        int jumpInsnOpcode;
 
         if (shouldUseClassLoadingBridge()) {
             mw.visitLdcInsn(VOID_TYPE);
-            jumpInsnOpcode = IF_ACMPEQ;
-        } else {
-            jumpInsnOpcode = fakeMethod.hasInvocationParameter() ? IFNE : IFEQ;
+            mw.visitJumpInsn(IF_ACMPEQ, startOfRealImplementation);
+        } else if (fakeMethod.hasInvocationParameter()) {
+            mw.visitJumpInsn(IFNE, startOfRealImplementation);
         }
 
-        Label startOfRealImplementation = new Label();
-        mw.visitJumpInsn(jumpInsnOpcode, startOfRealImplementation);
         mw.visitInsn(RETURN);
         mw.visitLabel(startOfRealImplementation);
     }
@@ -322,7 +323,7 @@ final class FakedClassModifier extends BaseClassModifier {
      */
     @Override
     protected void generateEarlyInterceptionCodeForThisDelegationConstructor(@NonNull Label originalCodeLabel) {
-        if (!superClassHasNoArgConstructor()) {
+        if (!canInvokeNoArgSuperConstructor()) {
             // Cannot safely initialise 'this' – fall back to post-this() interception only
             mw.visitLabel(originalCodeLabel);
             return;
@@ -358,12 +359,11 @@ final class FakedClassModifier extends BaseClassModifier {
     }
 
     /**
-     * Returns {@code true} when the direct superclass of the faked class declares a no-argument constructor. The result
-     * determines whether an early fake check can be inserted for {@code this()}-delegation constructors.
+     * Checks access from the subclass that will execute the generated invokespecial instruction.
      *
      * @return true, if successful
      */
-    private boolean superClassHasNoArgConstructor() {
+    private boolean canInvokeNoArgSuperConstructor() {
         Class<?> superClass = fakedClass.getSuperclass();
 
         // superClass is null only for java.lang.Object itself, which cannot realistically be faked
@@ -373,8 +373,15 @@ final class FakedClassModifier extends BaseClassModifier {
         }
 
         try {
-            superClass.getDeclaredConstructor();
-            return true;
+            int modifiers = superClass.getDeclaredConstructor().getModifiers();
+            if (isPublic(modifiers) || isProtected(modifiers)) {
+                return true;
+            }
+            if (isPrivate(modifiers)) {
+                return fakedClass.isNestmateOf(superClass);
+            }
+            return fakedClass.getClassLoader() == superClass.getClassLoader()
+                    && fakedClass.getPackageName().equals(superClass.getPackageName());
         } catch (NoSuchMethodException e) {
             return false;
         }

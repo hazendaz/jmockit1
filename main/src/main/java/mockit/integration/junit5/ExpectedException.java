@@ -13,9 +13,8 @@ import java.lang.annotation.Target;
 /**
  * Annotation for specifying expected exceptions in JUnit 5 tests using JMockit.
  * <p>
- * This annotation allows you to declare that a test method is expected to throw a specific exception type, optionally
- * with a specific message or message fragment. It is designed to help migrate JMockit-based tests from JUnit 4 to JUnit
- * 5 and flexible message matching.
+ * The test method or JMockit's end-of-test verification must throw a matching exception. A test that completes normally
+ * without one fails. An aborted test remains aborted, even if the declared type matches the abort.
  * <p>
  * <b>Usage examples:</b>
  *

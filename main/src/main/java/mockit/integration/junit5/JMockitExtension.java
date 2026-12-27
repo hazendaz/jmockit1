@@ -18,6 +18,7 @@ import mockit.Mocked;
 import mockit.Tested;
 import mockit.integration.TestRunnerDecorator;
 import mockit.internal.expectations.RecordAndReplayExecution;
+import mockit.internal.expectations.invocation.MissingInvocation;
 import mockit.internal.faking.FakeStates;
 import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
@@ -46,6 +47,9 @@ import org.opentest4j.TestAbortedException;
 public final class JMockitExtension extends TestRunnerDecorator implements BeforeAllCallback, AfterAllCallback,
         TestInstancePostProcessor, BeforeEachCallback, AfterEachCallback, BeforeTestExecutionCallback,
         AfterTestExecutionCallback, ParameterResolver, TestExecutionExceptionHandler {
+    private static final ExtensionContext.Namespace EXCEPTIONS = ExtensionContext.Namespace
+            .create(JMockitExtension.class);
+
     /** The save point for test class. */
     @Nullable
     private SavePoint savePointForTestClass;
@@ -55,9 +59,6 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     /** The save point for test method. */
     @Nullable
     private SavePoint savePointForTestMethod;
-    /** The thrown by test. */
-    @Nullable
-    private Throwable thrownByTest;
     /** The parameter values. */
     private Object[] parameterValues;
     /** The init context. */
@@ -228,52 +229,74 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @Override
     public void handleTestExecutionException(@NonNull ExtensionContext context, @NonNull Throwable throwable)
             throws Throwable {
-        if (isExpectedException(context, throwable)) {
-            // Expected exception was thrown, suppress it (test passes)
+        if (!(throwable instanceof TestAbortedException) && isExpectedException(context, throwable)) {
+            context.getStore(EXCEPTIONS).put(ExpectedException.class, true);
             return;
         }
 
-        thrownByTest = throwable;
+        StackTrace.filterStackTrace(throwable);
         throw throwable;
     }
 
     @Override
     public void afterTestExecution(@NonNull ExtensionContext context) {
-        if (savePointForTestMethod == null) {
+        SavePoint methodScope = savePointForTestMethod;
+        if (methodScope == null) {
             return;
         }
 
+        savePointForTestMethod = null;
         TestRun.enterNoMockingZone();
 
         try {
-            savePointForTestMethod.rollback();
-            savePointForTestMethod = null;
+            verifyTestExecution(context);
+        } finally {
+            try {
+                cleanUpTestMethod(methodScope);
+            } finally {
+                TestRun.exitNoMockingZone();
+            }
+        }
+    }
 
-            if (thrownByTest != null) {
-                StackTrace.filterStackTrace(thrownByTest);
+    private static void cleanUpTestMethod(@NonNull SavePoint methodScope) {
+        try {
+            methodScope.rollback();
+        } finally {
+            try {
+                clearTestedObjectsIfAny();
+            } finally {
+                TestRun.finishCurrentTestExecution();
+            }
+        }
+    }
+
+    private static void verifyTestExecution(@NonNull ExtensionContext context) {
+        FakeStates fakeStates = TestRun.getFakeStates();
+        try {
+            Error replayFailure = RecordAndReplayExecution.endCurrentReplayIfAny();
+            if (replayFailure != null && !isExpectedException(context, replayFailure)) {
+                StackTrace.filterStackTrace(replayFailure);
+                throw replayFailure;
             }
 
-            Error expectationsFailure = RecordAndReplayExecution.endCurrentReplayIfAny();
-            FakeStates fakeStates = TestRun.getFakeStates();
-
-            if (expectationsFailure != null && isExpectedException(context, expectationsFailure)) {
-                // Expected JMockit error was thrown, suppress it (test passes)
-                clearTestedObjectsIfAny();
+            // Rolling back the method scope removes the states of method-local fakes.
+            try {
+                fakeStates.verifyMissingInvocations();
+            } catch (MissingInvocation missing) {
+                if (!isExpectedException(context, missing)) {
+                    throw missing;
+                }
                 return;
             }
 
-            fakeStates.verifyMissingInvocations();
-            clearTestedObjectsIfAny();
-
-            if (expectationsFailure != null) {
-                StackTrace.filterStackTrace(expectationsFailure);
-                fakeStates.resetExpectations();
-                throw expectationsFailure;
+            ExpectedException expected = context.getRequiredTestMethod().getAnnotation(ExpectedException.class);
+            if (expected != null && replayFailure == null && context.getExecutionException().isEmpty()
+                    && context.getStore(EXCEPTIONS).get(ExpectedException.class) == null) {
+                throw new AssertionError("Expected " + expected.value().getName() + " to be thrown");
             }
-            fakeStates.resetExpectations();
         } finally {
-            TestRun.finishCurrentTestExecution();
-            TestRun.exitNoMockingZone();
+            fakeStates.resetExpectations();
         }
     }
 
