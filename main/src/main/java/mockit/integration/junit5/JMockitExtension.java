@@ -22,6 +22,7 @@ import mockit.internal.expectations.invocation.MissingInvocation;
 import mockit.internal.faking.FakeStates;
 import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
+import mockit.internal.state.TestSession;
 import mockit.internal.util.StackTrace;
 import mockit.internal.util.Utilities;
 
@@ -77,6 +78,7 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
             return;
         }
 
+        acquireClassSession(context);
         @Nullable
         Class<?> testClass = context.getTestClass().orElse(null);
         savePointForTestClass = new SavePoint();
@@ -106,6 +108,17 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         }
     }
 
+    // The store releases ownership even if PER_CLASS instance creation or beforeAll fails.
+    @SuppressWarnings("deprecation")
+    private static void acquireClassSession(ExtensionContext context) {
+        TestSession.checkAccess();
+        ExtensionContext.Store store = context.getStore(EXCEPTIONS);
+        if (store.get(TestSession.class) == null) {
+            TestSession session = TestSession.enter();
+            store.put(TestSession.class, (ExtensionContext.Store.CloseableResource & AutoCloseable) session::close);
+        }
+    }
+
     /**
      * Is regular test class.
      *
@@ -125,6 +138,7 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
             return;
         }
 
+        acquireClassSession(context);
         TestRun.enterNoMockingZone();
 
         try {
@@ -138,6 +152,7 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public void beforeEach(@NonNull ExtensionContext context) {
+        TestSession.checkAccess();
         Object testInstance = context.getTestInstance().orElse(null);
         Class<?> testClass = context.getTestClass().orElse(null);
         if (testInstance == null) {
@@ -302,6 +317,7 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public void afterEach(@NonNull ExtensionContext context) {
+        TestSession.checkAccess();
         if (savePointForTest != null) {
             savePointForTest.rollback();
             savePointForTest = null;
@@ -310,6 +326,10 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public void afterAll(@NonNull ExtensionContext context) {
+        if (context.getStore(EXCEPTIONS).get(TestSession.class) == null) {
+            return;
+        }
+        TestSession.checkAccess();
         if (savePointForTestClass != null && isRegularTestClass(context)) {
             savePointForTestClass.rollback();
             savePointForTestClass = null;

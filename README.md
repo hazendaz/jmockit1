@@ -13,6 +13,10 @@ All releases under 'hazendaz' since 1.49 are located in github releases
 
 See site pages [here](https://hazendaz.github.io/jmockit1/)
 
+### Running tests concurrently
+
+JMockit changes class definitions for the entire JVM. Run test classes and methods sequentially within a JVM and use separate JVM forks for parallel execution. JUnit rejects a competing runner thread while another test owns JMockit state. TestNG workers wait up to five seconds for an active invocation to finish before reporting a conflict. Keep setup, recording, verification and teardown on the runner thread. Worker threads can replay expectations during a test.
+
 How to build the project:
 * use JDK 21 or newer
 * use Maven 3.9.16 or newer; the following are the top-level modules:

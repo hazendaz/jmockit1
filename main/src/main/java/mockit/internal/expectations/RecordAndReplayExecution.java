@@ -22,6 +22,7 @@ import mockit.internal.expectations.mocking.PartialMocking;
 import mockit.internal.expectations.mocking.TypeRedefinitions;
 import mockit.internal.expectations.state.ExecutingTest;
 import mockit.internal.state.TestRun;
+import mockit.internal.state.TestSession;
 import mockit.internal.util.ClassNaming;
 import mockit.internal.util.DefaultValues;
 import mockit.internal.util.ObjectMethods;
@@ -75,6 +76,7 @@ public final class RecordAndReplayExecution {
      */
     public RecordAndReplayExecution(@NonNull Expectations targetObject,
             @Nullable Object... instancesToBePartiallyMocked) {
+        beginTestOnlyPhase();
         TestRun.enterNoMockingZone();
         ExecutingTest executingTest = TestRun.getExecutingTest();
         executingTest.setShouldIgnoreMockingCallbacks(true);
@@ -86,18 +88,23 @@ public final class RecordAndReplayExecution {
             failureState = new FailureState();
             recordPhase = new RecordPhase(executionState);
 
-            executingTest.setRecordAndReplay(this);
             partialMocking = applyPartialMocking(instancesToBePartiallyMocked);
             discoverMockedTypesAndInstancesForMatchingOnInstance();
-
-            // noinspection LockAcquiredButNotSafelyReleased
-            TEST_ONLY_PHASE_LOCK.lock();
-        } catch (RuntimeException e) {
+            executingTest.setRecordAndReplay(this);
+        } catch (RuntimeException | Error e) {
             executingTest.setRecordAndReplay(null);
+            TEST_ONLY_PHASE_LOCK.unlock();
             throw e;
         } finally {
             executingTest.setShouldIgnoreMockingCallbacks(false);
             TestRun.exitNoMockingZone();
+        }
+    }
+
+    public static void beginTestOnlyPhase() {
+        TestSession.checkAccess();
+        if (!TEST_ONLY_PHASE_LOCK.tryLock()) {
+            throw new IllegalStateException("Another thread is recording or verifying expectations");
         }
     }
 
@@ -511,8 +518,10 @@ public final class RecordAndReplayExecution {
      */
     @Nullable
     private Error endExecution() {
-        if (TEST_ONLY_PHASE_LOCK.isLocked()) {
+        if (TEST_ONLY_PHASE_LOCK.isHeldByCurrentThread()) {
             TEST_ONLY_PHASE_LOCK.unlock();
+        } else if (TEST_ONLY_PHASE_LOCK.isLocked()) {
+            throw new IllegalStateException("Another thread is recording or verifying expectations");
         }
 
         ReplayPhase replay = switchFromRecordToReplayIfNotYet();
@@ -559,17 +568,22 @@ public final class RecordAndReplayExecution {
      * End invocations.
      */
     void endInvocations() {
-        TEST_ONLY_PHASE_LOCK.unlock();
+        if (!TEST_ONLY_PHASE_LOCK.isHeldByCurrentThread()) {
+            throw new IllegalStateException("Invocation block ended outside its owning thread");
+        }
+        try {
+            if (verificationPhase == null) {
+                switchFromRecordToReplayIfNotYet();
+            } else {
+                Error error = verificationPhase.endVerification();
+                verificationPhase = null;
 
-        if (verificationPhase == null) {
-            switchFromRecordToReplayIfNotYet();
-        } else {
-            Error error = verificationPhase.endVerification();
-            verificationPhase = null;
-
-            if (error != null) {
-                throw error;
+                if (error != null) {
+                    throw error;
+                }
             }
+        } finally {
+            TEST_ONLY_PHASE_LOCK.unlock();
         }
     }
 }

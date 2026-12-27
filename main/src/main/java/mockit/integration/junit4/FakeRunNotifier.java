@@ -7,6 +7,9 @@ package mockit.integration.junit4;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 import mockit.Invocation;
 import mockit.Mock;
 import mockit.MockUp;
@@ -15,6 +18,7 @@ import mockit.coverage.testRedundancy.TestCoverage;
 import mockit.integration.TestRunnerDecorator;
 import mockit.internal.faking.FakeInvocation;
 import mockit.internal.state.TestRun;
+import mockit.internal.state.TestSession;
 
 import org.junit.runner.Description;
 import org.junit.runner.Result;
@@ -26,6 +30,8 @@ import org.junit.runner.notification.RunNotifier;
  * This class is not supposed to be accessed from user code. JMockit will automatically load it at startup.
  */
 public final class FakeRunNotifier extends MockUp<RunNotifier> {
+    private static final ThreadLocal<Deque<TestSession>> TESTS = ThreadLocal.withInitial(ArrayDeque::new);
+
     /**
      * Instantiates a new fake run notifier.
      */
@@ -76,6 +82,17 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
      */
     @Mock
     public static void fireTestStarted(Invocation invocation, Description description) {
+        TestSession session = TestSession.enter();
+        try {
+            startTest(invocation, description);
+            TESTS.get().push(session);
+        } catch (RuntimeException | Error e) {
+            session.close();
+            throw e;
+        }
+    }
+
+    private static void startTest(Invocation invocation, Description description) {
         Class<?> currentTestClass = TestRun.getCurrentTestClass();
 
         if (currentTestClass != null) {
@@ -93,6 +110,24 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
         it.fireTestStarted(description);
     }
 
+    @Mock
+    public static void fireTestFinished(Invocation invocation, Description description) {
+        try {
+            prepareToProceed(invocation);
+            RunNotifier it = invocation.getInvokedInstance();
+            assert it != null;
+            it.fireTestFinished(description);
+        } finally {
+            Deque<TestSession> tests = TESTS.get();
+            if (!tests.isEmpty()) {
+                tests.pop().close();
+            }
+            if (tests.isEmpty()) {
+                TESTS.remove();
+            }
+        }
+    }
+
     /**
      * Fire test run finished.
      *
@@ -103,8 +138,13 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
      */
     @Mock
     public static void fireTestRunFinished(Invocation invocation, Result result) {
-        TestRun.enterNoMockingZone();
+        try (TestSession ignored = TestSession.enter()) {
+            finishRun(invocation, result);
+        }
+    }
 
+    private static void finishRun(Invocation invocation, Result result) {
+        TestRun.enterNoMockingZone();
         try {
             TestRunnerDecorator.cleanUpAllMocks();
 

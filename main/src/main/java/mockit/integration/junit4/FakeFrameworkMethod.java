@@ -17,6 +17,7 @@ import mockit.Mock;
 import mockit.MockUp;
 import mockit.Tested;
 import mockit.internal.faking.FakeInvocation;
+import mockit.internal.state.TestSession;
 import mockit.internal.util.StackTrace;
 
 import org.junit.runners.model.FrameworkMethod;
@@ -57,7 +58,9 @@ public final class FakeFrameworkMethod extends MockUp<FrameworkMethod> {
     @Nullable
     @Mock
     public Object invokeExplosively(@NonNull Invocation invocation, Object target, Object... params) throws Throwable {
-        return decorator.invokeExplosively((FakeInvocation) invocation, target, params);
+        try (TestSession ignored = TestSession.enter()) {
+            return decorator.invokeExplosively((FakeInvocation) invocation, target, params);
+        }
     }
 
     /**

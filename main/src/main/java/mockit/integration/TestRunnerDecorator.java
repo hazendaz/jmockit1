@@ -139,8 +139,14 @@ public class TestRunnerDecorator {
      * Clean up all mocks.
      */
     public static void cleanUpAllMocks() {
-        cleanUpMocks(true);
-        TestRun.getFakeClasses().discardStartupFakes();
+        try {
+            cleanUpMocks(true);
+            TestRun.getFakeClasses().discardStartupFakes();
+        } finally {
+            // A subsequent engine execution can start with the same class, but its save point is gone.
+            TestRun.clearCurrentTestInstance();
+            TestRun.setCurrentTestClass(null);
+        }
     }
 
     /**

@@ -940,7 +940,8 @@ class DelegateTest {
                      */
                     int executeInAnotherThread() throws Exception {
                         t.start();
-                        t.join();
+                        t.join(5000);
+                        assertFalse(t.isAlive(), "Worker replay blocked inside the delegate");
                         return 1;
                     }
                 };

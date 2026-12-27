@@ -17,6 +17,7 @@ import mockit.coverage.testRedundancy.TestCoverage;
 import mockit.integration.TestRunnerDecorator;
 import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
+import mockit.internal.state.TestSession;
 
 import org.testng.IExecutionListener;
 import org.testng.IInvokedMethod;
@@ -34,9 +35,11 @@ import org.testng.annotations.Test;
  */
 public final class TestNGRunnerDecorator extends TestRunnerDecorator
         implements IInvokedMethodListener, IExecutionListener {
-    /** The save point. */
-    @NonNull
-    private final ThreadLocal<SavePoint> savePoint = new ThreadLocal<>();
+    @Nullable
+    private SavePoint savePoint;
+    @Nullable
+    private volatile TestSession session;
+    private volatile boolean invoked;
 
     /**
      * Instantiates a new test ng runner decorator.
@@ -46,6 +49,22 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
 
     @Override
     public void beforeInvocation(@NonNull IInvokedMethod invokedMethod, @NonNull ITestResult testResult) {
+        TestSession active = session;
+        if (active == null || !active.isOwner()) {
+            session = TestSession.enterTestNG();
+            invoked = true;
+        }
+        try {
+            prepareInvocation(invokedMethod, testResult);
+        } catch (RuntimeException | Error failure) {
+            savePoint = null;
+            shouldPrepareForNextTest = true;
+            releaseSession();
+            throw failure;
+        }
+    }
+
+    private void prepareInvocation(IInvokedMethod invokedMethod, ITestResult testResult) {
         ITestNGMethod testNGMethod = testResult.getMethod();
         Class<?> testClass = testResult.getTestClass().getRealClass();
 
@@ -74,8 +93,7 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
             updateTestClassState(testInstance, testClass);
             TestRun.setRunningIndividualTest(testInstance);
 
-            SavePoint testMethodSavePoint = new SavePoint();
-            savePoint.set(testMethodSavePoint);
+            savePoint = new SavePoint();
 
             if (shouldPrepareForNextTest) {
                 TestRun.prepareForNextTest();
@@ -151,6 +169,41 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
 
     @Override
     public void afterInvocation(@NonNull IInvokedMethod invokedMethod, @NonNull ITestResult testResult) {
+        TestSession active = session;
+        if (active == null || !active.isOwner()) {
+            return;
+        }
+        try {
+            finishInvocation(invokedMethod, testResult);
+        } finally {
+            if (endsSession(invokedMethod, testResult)) {
+                releaseSession();
+            }
+        }
+    }
+
+    // Keep setup, the test body and teardown in the same session.
+    private static boolean endsSession(IInvokedMethod invoked, ITestResult result) {
+        ITestNGMethod method = result.getMethod();
+        if (method.isBeforeMethodConfiguration()) {
+            return !result.isSuccess();
+        }
+        if (!invoked.isTestMethod() && !method.isAfterMethodConfiguration()) {
+            return true;
+        }
+        ITestNGMethod[] teardown = method.getTestClass().getAfterTestMethods();
+        return teardown.length == 0 || method.equals(teardown[teardown.length - 1]);
+    }
+
+    private void releaseSession() {
+        TestSession active = session;
+        if (active != null) {
+            session = null;
+            active.close();
+        }
+    }
+
+    private void finishInvocation(IInvokedMethod invokedMethod, ITestResult testResult) {
         if (!invokedMethod.isTestMethod()) {
             afterConfigurationMethod(testResult);
             return;
@@ -158,7 +211,7 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
 
         exportCurrentTestMethodIfApplicable(null);
 
-        SavePoint testMethodSavePoint = savePoint.get();
+        SavePoint testMethodSavePoint = savePoint;
 
         if (testMethodSavePoint == null) {
             return;
@@ -166,7 +219,7 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
 
         TestRun.enterNoMockingZone();
         shouldPrepareForNextTest = true;
-        savePoint.remove();
+        savePoint = null;
 
         Throwable thrownByTest = testResult.getThrowable();
 
@@ -183,6 +236,7 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         } finally {
             TestRun.finishCurrentTestExecution();
             TestRun.clearCurrentTestInstance();
+            TestRun.exitNoMockingZone();
         }
     }
 
@@ -328,6 +382,20 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
 
     @Override
     public void onExecutionFinish() {
+        // Platform discovery also starts empty TestNG executions. They own no state to clean up.
+        if (!invoked) {
+            return;
+        }
+        invoked = false;
+        shouldPrepareForNextTest = true;
+        // TestNG may omit a configuration callback when an invocation is skipped.
+        releaseSession();
+        try (TestSession ignored = TestSession.enter()) {
+            finishExecution();
+        }
+    }
+
+    private static void finishExecution() {
         TestRun.enterNoMockingZone();
 
         try {

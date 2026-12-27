@@ -9,7 +9,12 @@ import static org.testng.Assert.assertEquals;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+import mockit.Expectations;
+import mockit.Injectable;
+
 import org.testng.annotations.AfterClass;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 // Just to make sure no NPEs or other exceptions occur from JMockit-TestNG integration.
@@ -19,6 +24,26 @@ import org.testng.annotations.Test;
 public final class ParallelExecutionTest {
     /** The counter. */
     final AtomicInteger counter = new AtomicInteger();
+    private final AtomicInteger active = new AtomicInteger();
+
+    @Injectable
+    Runnable task;
+
+    @BeforeMethod
+    public void recordTask() {
+        assertEquals(active.incrementAndGet(), 1);
+        new Expectations() {
+            {
+                task.run();
+                times = 1;
+            }
+        };
+    }
+
+    @AfterMethod(alwaysRun = true)
+    public void releaseTask() {
+        assertEquals(active.decrementAndGet(), 0);
+    }
 
     /**
      * Instantiates a new parallel execution test.
@@ -31,6 +56,7 @@ public final class ParallelExecutionTest {
      */
     @Test(threadPoolSize = 4, invocationCount = 10)
     public void parallelExecution() {
+        task.run();
         counter.incrementAndGet();
     }
 

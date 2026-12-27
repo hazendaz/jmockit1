@@ -69,8 +69,14 @@ public class Verifications extends Invocations {
      *            the mocked types and instances to verify
      */
     Verifications(boolean inOrder, @Nullable Object... mockedTypesAndInstancesToVerify) {
-        RecordAndReplayExecution instance = TestRun.getRecordAndReplayForVerifications();
-        currentPhase = instance.startVerifications(inOrder, mockedTypesAndInstancesToVerify);
+        RecordAndReplayExecution.beginTestOnlyPhase();
+        try {
+            RecordAndReplayExecution instance = TestRun.getRecordAndReplayForVerifications();
+            currentPhase = instance.startVerifications(inOrder, mockedTypesAndInstancesToVerify);
+        } catch (RuntimeException | Error e) {
+            RecordAndReplayExecution.TEST_ONLY_PHASE_LOCK.unlock();
+            throw e;
+        }
     }
 
     /**
