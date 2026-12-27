@@ -1,4 +1,4 @@
-# Jmockit 1 #
+# Jmockit
 
 [![Java CI](https://github.com/hazendaz/jmockit1/actions/workflows/ci.yaml/badge.svg)](https://github.com/hazendaz/jmockit1/actions/workflows/ci.yaml)
 [![Coverage Status](https://coveralls.io/repos/github/hazendaz/jmockit1/badge.svg?branch=master)](https://coveralls.io/github/hazendaz/jmockit1?branch=master)
@@ -39,7 +39,7 @@ This fork is the new home for jmockit continuation.  All pull requests are welco
 
 Considerations
 
-  - Testing confirmed to work from jdk 11 through jdk 26
+  - Testing confirmed to work from jdk 11 through jdk 27
   - New launcher pom in root to build entire project and entire project with demos are distributed to maven central now.
 
 TODO - go back to not distributing the parts that are unnecessary.  Look at splitting agent out and instead release jmockit and jmockit-agent.  Take the demo app entirely off the project and
