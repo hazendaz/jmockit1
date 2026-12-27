@@ -30,6 +30,7 @@ import org.junit.runner.notification.RunNotifier;
  * This class is not supposed to be accessed from user code. JMockit will automatically load it at startup.
  */
 public final class FakeRunNotifier extends MockUp<RunNotifier> {
+    /** The tests. */
     private static final ThreadLocal<Deque<TestSession>> TESTS = ThreadLocal.withInitial(ArrayDeque::new);
 
     /**
@@ -92,6 +93,14 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
         }
     }
 
+    /**
+     * Start test.
+     *
+     * @param invocation
+     *            the invocation
+     * @param description
+     *            the description
+     */
     private static void startTest(Invocation invocation, Description description) {
         Class<?> currentTestClass = TestRun.getCurrentTestClass();
 
@@ -110,6 +119,14 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
         it.fireTestStarted(description);
     }
 
+    /**
+     * Fire test finished.
+     *
+     * @param invocation
+     *            the invocation
+     * @param description
+     *            the description
+     */
     @Mock
     public static void fireTestFinished(Invocation invocation, Description description) {
         try {
@@ -143,6 +160,14 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
         }
     }
 
+    /**
+     * Finish run.
+     *
+     * @param invocation
+     *            the invocation
+     * @param result
+     *            the result
+     */
     private static void finishRun(Invocation invocation, Result result) {
         TestRun.enterNoMockingZone();
         try {

@@ -48,6 +48,7 @@ import org.opentest4j.TestAbortedException;
 public final class JMockitExtension extends TestRunnerDecorator implements BeforeAllCallback, AfterAllCallback,
         TestInstancePostProcessor, BeforeEachCallback, AfterEachCallback, BeforeTestExecutionCallback,
         AfterTestExecutionCallback, ParameterResolver, TestExecutionExceptionHandler {
+    /** The exceptions. */
     private static final ExtensionContext.Namespace EXCEPTIONS = ExtensionContext.Namespace
             .create(JMockitExtension.class);
 
@@ -109,6 +110,12 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     }
 
     // The store releases ownership even if PER_CLASS instance creation or beforeAll fails.
+    /**
+     * Acquire class session.
+     *
+     * @param context
+     *            the context
+     */
     @SuppressWarnings("deprecation")
     private static void acquireClassSession(ExtensionContext context) {
         TestSession.checkAccess();
@@ -274,6 +281,12 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         }
     }
 
+    /**
+     * Clean up test method.
+     *
+     * @param methodScope
+     *            the method scope
+     */
     private static void cleanUpTestMethod(@NonNull SavePoint methodScope) {
         try {
             methodScope.rollback();
@@ -286,6 +299,12 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         }
     }
 
+    /**
+     * Verify test execution.
+     *
+     * @param context
+     *            the context
+     */
     private static void verifyTestExecution(@NonNull ExtensionContext context) {
         FakeStates fakeStates = TestRun.getFakeStates();
         try {

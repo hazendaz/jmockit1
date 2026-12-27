@@ -26,14 +26,40 @@ import org.opentest4j.TestAbortedException;
 
 /** Check the engine's verdict, including failures raised after the test method returns. */
 class JupiterVerdictTest {
+    /**
+     * The Class Service.
+     */
     static class Service {
+        /**
+         * Instantiates a new service.
+         */
+        Service() {
+        }
+
+        /**
+         * Value.
+         *
+         * @return the int
+         */
         int value() {
             return 1;
         }
     }
 
+    /**
+     * The Class Fixtures.
+     */
     @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
     static class Fixtures {
+        /**
+         * Instantiates a new fixtures.
+         */
+        Fixtures() {
+        }
+
+        /**
+         * Matching body.
+         */
         @Test
         @Order(1)
         @ExpectedException(value = IllegalArgumentException.class, expectedMessages = { "first", "second" })
@@ -41,12 +67,18 @@ class JupiterVerdictTest {
             throw new IllegalArgumentException("the second option");
         }
 
+        /**
+         * Missing exception.
+         */
         @Test
         @Order(2)
         @ExpectedException(IllegalArgumentException.class)
         void missingException() {
         }
 
+        /**
+         * Wrong message.
+         */
         @Test
         @Order(3)
         @ExpectedException(value = IllegalArgumentException.class, expectedMessages = "exact", messageContains = false)
@@ -54,10 +86,18 @@ class JupiterVerdictTest {
             throw new IllegalArgumentException("not exact");
         }
 
+        /**
+         * Uncalled fake.
+         */
         @Test
         @Order(4)
         void uncalledFake() {
             new MockUp<Service>() {
+                /**
+                 * Value.
+                 *
+                 * @return the int
+                 */
                 @Mock(invocations = 1)
                 int value() {
                     return 2;
@@ -65,17 +105,28 @@ class JupiterVerdictTest {
             };
         }
 
+        /**
+         * Restored after failure.
+         */
         @Test
         @Order(5)
         void restoredAfterFailure() {
             assertEquals(1, new Service().value());
         }
 
+        /**
+         * Creation inside assertion.
+         */
         @Test
         @Order(6)
         void creationInsideAssertion() {
             assertThrows(IllegalStateException.class, () -> {
                 new MockUp<Service>() {
+                    /**
+                     * Value.
+                     *
+                     * @return the int
+                     */
                     @Mock(minInvocations = 1)
                     int value() {
                         return 2;
@@ -86,6 +137,12 @@ class JupiterVerdictTest {
             });
         }
 
+        /**
+         * Matching replay.
+         *
+         * @param task
+         *            the task
+         */
         @Test
         @Order(7)
         @ExpectedException(MissingInvocation.class)
@@ -97,6 +154,9 @@ class JupiterVerdictTest {
             };
         }
 
+        /**
+         * Aborted.
+         */
         @Test
         @Order(8)
         @ExpectedException(Exception.class)
@@ -105,6 +165,15 @@ class JupiterVerdictTest {
         }
     }
 
+    /**
+     * Instantiates a new jupiter verdict test.
+     */
+    JupiterVerdictTest() {
+    }
+
+    /**
+     * Verifies outcomes across invocations.
+     */
     @Test
     void verifiesOutcomesAcrossInvocations() {
         SummaryGeneratingListener listener = new SummaryGeneratingListener();

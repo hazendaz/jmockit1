@@ -189,6 +189,12 @@ public final class CachedClassfiles implements ClassFileTransformer {
         return INSTANCE.findClassfile(aClass);
     }
 
+    /**
+     * Cache classfile.
+     *
+     * @param aClass
+     *            the a class
+     */
     private void cacheClassfile(@NonNull Class<?> aClass) {
         // Verification can trigger another cache lookup before transform receives the outer class.
         Class<?> previous = classBeingCached;

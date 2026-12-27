@@ -23,14 +23,48 @@ import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
 import org.junit.platform.launcher.core.LauncherFactory;
 import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
 
+/**
+ * The Class ConcurrentRunnerTest.
+ */
 class ConcurrentRunnerTest {
+    /**
+     * The Class OtherClass.
+     */
     static class OtherClass {
+        /**
+         * Instantiates a new other class.
+         */
+        OtherClass() {
+        }
+
+        /**
+         * Must not start.
+         */
         @Test
         void mustNotStart() {
             throw new AssertionError("Competing test started");
         }
     }
 
+    /**
+     * Instantiates a new concurrent runner test.
+     */
+    ConcurrentRunnerTest() {
+    }
+
+    /**
+     * On worker.
+     *
+     * @param <T>
+     *            the t
+     * @param action
+     *            the action
+     *
+     * @return the t
+     *
+     * @throws Exception
+     *             the exception
+     */
     private static <T> T onWorker(Callable<T> action) throws Exception {
         FutureTask<T> result = new FutureTask<>(action);
         Thread worker = new Thread(result, "competing runner");
@@ -39,6 +73,15 @@ class ConcurrentRunnerTest {
         return result.get(10, TimeUnit.SECONDS);
     }
 
+    /**
+     * Rejects overlapping class without disturbing replay.
+     *
+     * @param value
+     *            the value
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void rejectsOverlappingClassWithoutDisturbingReplay(@Injectable IntSupplier value) throws Exception {
         new Expectations() {
@@ -61,6 +104,15 @@ class ConcurrentRunnerTest {
         assertEquals(42, onWorker(value::getAsInt));
     }
 
+    /**
+     * Another thread cannot end or replace an active phase.
+     *
+     * @param value
+     *            the value
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void anotherThreadCannotEndOrReplaceAnActivePhase(@Injectable IntSupplier value) throws Exception {
         new Expectations() {

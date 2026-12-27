@@ -35,10 +35,13 @@ import org.testng.annotations.Test;
  */
 public final class TestNGRunnerDecorator extends TestRunnerDecorator
         implements IInvokedMethodListener, IExecutionListener {
+    /** The save point. */
     @Nullable
     private SavePoint savePoint;
+    /** The session. */
     @Nullable
     private volatile TestSession session;
+    /** The invoked. */
     private volatile boolean invoked;
 
     /**
@@ -64,6 +67,14 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Prepare invocation.
+     *
+     * @param invokedMethod
+     *            the invoked method
+     * @param testResult
+     *            the test result
+     */
     private void prepareInvocation(IInvokedMethod invokedMethod, ITestResult testResult) {
         ITestNGMethod testNGMethod = testResult.getMethod();
         Class<?> testClass = testResult.getTestClass().getRealClass();
@@ -183,6 +194,16 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
     }
 
     // Keep setup, the test body and teardown in the same session.
+    /**
+     * Ends session.
+     *
+     * @param invoked
+     *            the invoked
+     * @param result
+     *            the result
+     *
+     * @return true, if successful
+     */
     private static boolean endsSession(IInvokedMethod invoked, ITestResult result) {
         ITestNGMethod method = result.getMethod();
         if (method.isBeforeMethodConfiguration()) {
@@ -195,6 +216,9 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         return teardown.length == 0 || method.equals(teardown[teardown.length - 1]);
     }
 
+    /**
+     * Release session.
+     */
     private void releaseSession() {
         TestSession active = session;
         if (active != null) {
@@ -203,6 +227,14 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Finish invocation.
+     *
+     * @param invokedMethod
+     *            the invoked method
+     * @param testResult
+     *            the test result
+     */
     private void finishInvocation(IInvokedMethod invokedMethod, ITestResult testResult) {
         if (!invokedMethod.isTestMethod()) {
             afterConfigurationMethod(testResult);
@@ -395,6 +427,9 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         }
     }
 
+    /**
+     * Finish execution.
+     */
     private static void finishExecution() {
         TestRun.enterNoMockingZone();
 

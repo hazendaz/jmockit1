@@ -9,22 +9,37 @@ import java.util.concurrent.TimeUnit;
 
 /** Class definitions are shared by all runners. Only runner callbacks acquire ownership, never replay workers. */
 public final class TestSession implements AutoCloseable {
+    /** The current. */
     private static TestSession current;
 
+    /** The owner. */
     private final Thread owner = Thread.currentThread();
+    /** The parent. */
     private final TestSession parent;
 
+    /**
+     * Instantiates a new test session.
+     */
     private TestSession() {
         parent = current;
     }
 
+    /**
+     * Enter.
+     *
+     * @return the test session
+     */
     public static synchronized TestSession enter() {
         checkAccess();
         current = new TestSession();
         return current;
     }
 
-    /** TestNG can schedule several invocations of one test on a pool. Bound the wait for a busy worker. */
+    /**
+     * TestNG can schedule several invocations of one test on a pool. Bound the wait for a busy worker.
+     *
+     * @return the test session
+     */
     public static synchronized TestSession enterTestNG() {
         long remaining = TimeUnit.SECONDS.toNanos(5);
         long deadline = System.nanoTime() + remaining;
@@ -40,6 +55,9 @@ public final class TestSession implements AutoCloseable {
         return enter();
     }
 
+    /**
+     * Check access.
+     */
     public static synchronized void checkAccess() {
         if (current != null && !current.isOwner()) {
             throw new IllegalStateException("JMockit test already active on " + current.owner.getName()
@@ -47,6 +65,11 @@ public final class TestSession implements AutoCloseable {
         }
     }
 
+    /**
+     * Checks if is owner.
+     *
+     * @return true, if successful
+     */
     @SuppressWarnings("ReferenceEquality")
     public boolean isOwner() {
         return owner == Thread.currentThread();

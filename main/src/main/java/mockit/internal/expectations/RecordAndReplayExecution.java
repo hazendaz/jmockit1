@@ -101,6 +101,9 @@ public final class RecordAndReplayExecution {
         }
     }
 
+    /**
+     * Begin test only phase.
+     */
     public static void beginTestOnlyPhase() {
         TestSession.checkAccess();
         if (!TEST_ONLY_PHASE_LOCK.tryLock()) {

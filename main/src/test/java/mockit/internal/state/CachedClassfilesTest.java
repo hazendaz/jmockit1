@@ -12,13 +12,46 @@ import java.lang.reflect.Field;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class CachedClassfilesTest.
+ */
 final class CachedClassfilesTest {
+    /**
+     * The Class OuterTarget.
+     */
     static final class OuterTarget {
+
+        /**
+         * Instantiates a new outer target.
+         */
+        OuterTarget() {
+        }
     }
 
+    /**
+     * The Class NestedTarget.
+     */
     static final class NestedTarget {
+
+        /**
+         * Instantiates a new nested target.
+         */
+        NestedTarget() {
+        }
     }
 
+    /**
+     * Instantiates a new cached classfiles test.
+     */
+    CachedClassfilesTest() {
+    }
+
+    /**
+     * Nested lookup preserves pending retransformation.
+     *
+     * @throws ReflectiveOperationException
+     *             the reflective operation exception
+     */
     @Test
     void nestedLookupPreservesPendingRetransformation() throws ReflectiveOperationException {
         CachedClassfiles cache = CachedClassfiles.INSTANCE;

@@ -24,11 +24,16 @@ import org.testng.annotations.Test;
 public final class ParallelExecutionTest {
     /** The counter. */
     final AtomicInteger counter = new AtomicInteger();
+    /** The active. */
     private final AtomicInteger active = new AtomicInteger();
 
+    /** The task. */
     @Injectable
     Runnable task;
 
+    /**
+     * Record task.
+     */
     @BeforeMethod
     public void recordTask() {
         assertEquals(active.incrementAndGet(), 1);
@@ -40,6 +45,9 @@ public final class ParallelExecutionTest {
         };
     }
 
+    /**
+     * Release task.
+     */
     @AfterMethod(alwaysRun = true)
     public void releaseTask() {
         assertEquals(active.decrementAndGet(), 0);
