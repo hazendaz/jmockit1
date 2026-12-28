@@ -17,6 +17,12 @@ See site pages [here](https://hazendaz.github.io/jmockit1/)
 
 JMockit changes class definitions for the entire JVM. Run test classes and methods sequentially within a JVM and use separate JVM forks for parallel execution. JUnit rejects a competing runner thread while another test owns JMockit state. TestNG workers wait up to five seconds for an active invocation to finish before reporting a conflict. Keep setup, recording, verification and teardown on the runner thread. Worker threads can replay expectations during a test.
 
+### Checking coverage in a build
+
+XML and serialized reports default to `target/` when `basedir` is set or `target/` already exists. Otherwise they go in the working directory. Set `-Dcoverage-outputDir=reports` to choose a different report directory.
+
+With `-Dcoverage-check=80`, fail the build if `coverage.check.failed` exists in the default directory after the JVM exits. The marker stays there even with a custom report directory. A shutdown hook failure can leave the Java exit code at zero, so also check that the requested reports were created in a clean output directory.
+
 How to build the project:
 * use JDK 21 or newer
 * use Maven 3.9.16 or newer; the following are the top-level modules:

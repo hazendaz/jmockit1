@@ -77,6 +77,7 @@ final class XmlFile {
      *             the io exception
      */
     void generate() throws IOException {
+        Files.createDirectories(outputFile.toPath().getParent());
         try (Writer out = Files.newBufferedWriter(outputFile.toPath(), StandardCharsets.UTF_8)) {
             out.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
             out.write("<coverage version=\"1\">\n");

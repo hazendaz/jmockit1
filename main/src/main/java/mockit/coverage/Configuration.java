@@ -59,13 +59,13 @@ public final class Configuration {
      *
      * @return the string
      */
-    @Nullable
+    @NonNull
     public static String getOrChooseOutputDirectory(@NonNull String outputDir) {
         if (!outputDir.isEmpty()) {
             return outputDir;
         }
 
-        return isTargetSubDirectoryAvailable() ? "target" : null;
+        return isTargetSubDirectoryAvailable() ? "target" : ".";
     }
 
     /**

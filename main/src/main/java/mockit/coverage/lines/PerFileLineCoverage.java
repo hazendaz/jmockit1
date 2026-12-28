@@ -10,6 +10,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -417,54 +418,25 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      *            the previous coverage
      */
     public void mergeInformation(@NonNull PerFileLineCoverage previousCoverage) {
-        Map<Integer, LineCoverageData> previousInfo = previousCoverage.lineToLineData;
-        boolean previousRunHadLinesExecuted = previousCoverage.executionCounts.length > 0;
-
-        for (Entry<Integer, LineCoverageData> lineAndInfo : lineToLineData.entrySet()) {
-            Integer line = lineAndInfo.getKey();
-            LineCoverageData previousLineInfo = previousInfo.get(line);
-
-            if (previousLineInfo != null) {
-                LineCoverageData lineInfo = lineAndInfo.getValue();
-
-                if (lineInfo == null) {
-                    lineInfo = new LineCoverageData();
-                    lineAndInfo.setValue(lineInfo);
-                }
-
-                lineInfo.addCountsFromPreviousTestRun(previousLineInfo);
-
-                if (previousRunHadLinesExecuted) {
-                    createExecutionCountsArrayIfNeeded(previousCoverage);
-                    executionCounts[line] += previousCoverage.executionCounts[line];
-                }
-            }
+        initializeCache();
+        lastLine = Math.max(lastLine, previousCoverage.lastLine);
+        int[] previousCounts = previousCoverage.executionCounts;
+        if ((executionCounts.length > 0 || previousCounts.length > 0) && executionCounts.length <= lastLine) {
+            executionCounts = Arrays.copyOf(executionCounts, lastLine + 1);
         }
 
-        for (Entry<Integer, LineCoverageData> lineAndInfo : previousInfo.entrySet()) {
-            Integer line = lineAndInfo.getKey();
-
-            if (!lineToLineData.containsKey(line)) {
-                LineCoverageData previousLineInfo = lineAndInfo.getValue();
-                lineToLineData.put(line, previousLineInfo);
-
-                if (previousRunHadLinesExecuted) {
-                    createExecutionCountsArrayIfNeeded(previousCoverage);
-                    executionCounts[line] = previousCoverage.executionCounts[line];
-                }
+        for (Entry<Integer, LineCoverageData> entry : previousCoverage.lineToLineData.entrySet()) {
+            int line = entry.getKey();
+            addLine(line);
+            // Ordinary executable lines have no detail object. Their hits live only in the count array.
+            if (line < previousCounts.length) {
+                executionCounts[line] += previousCounts[line];
             }
-        }
-    }
 
-    /**
-     * Create execution counts array if needed.
-     *
-     * @param previousCoverage
-     *            the previous coverage
-     */
-    private void createExecutionCountsArrayIfNeeded(@NonNull PerFileLineCoverage previousCoverage) {
-        if (executionCounts == NO_EXECUTIONS_YET) {
-            executionCounts = new int[previousCoverage.executionCounts.length];
+            LineCoverageData previous = entry.getValue();
+            if (previous != null) {
+                getOrCreateLineData(line).addCountsFromPreviousTestRun(previous);
+            }
         }
     }
 }

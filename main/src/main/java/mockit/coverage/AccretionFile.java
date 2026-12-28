@@ -9,6 +9,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import mockit.coverage.data.CoverageData;
@@ -67,6 +68,7 @@ final class AccretionFile {
      *             the io exception
      */
     void generate() throws IOException {
+        Files.createDirectories(outputFile.toPath().getParent());
         newData.writeDataToFile(outputFile);
         logger.info("JMockit: Coverage data written to {}", outputFile.getCanonicalPath());
     }

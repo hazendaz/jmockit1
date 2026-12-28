@@ -182,13 +182,14 @@ public class LineSegmentData implements Serializable {
      *            the previous data
      */
     final void addExecutionCountAndCallPointsFromPreviousTestRun(@NonNull LineSegmentData previousData) {
+        unreachable |= previousData.unreachable;
         executionCount += previousData.executionCount;
 
         if (previousData.callPoints != null) {
             if (callPoints != null) {
                 callPoints.addAll(0, previousData.callPoints);
             } else {
-                callPoints = previousData.callPoints;
+                callPoints = new ArrayList<>(previousData.callPoints);
             }
         }
     }

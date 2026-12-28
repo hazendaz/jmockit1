@@ -38,6 +38,19 @@ public final class BranchCoverageData extends LineSegmentData {
         this.label = label;
     }
 
+    /**
+     * Instantiates a new branch coverage data.
+     *
+     * @param previous
+     *            the previous
+     */
+    BranchCoverageData(@NonNull BranchCoverageData previous) {
+        label = new Label();
+        label.line = previous.getLine();
+        empty = previous.empty;
+        addExecutionCountAndCallPointsFromPreviousTestRun(previous);
+    }
+
     @Override
     public boolean isEmpty() {
         return empty || label.line == 0 && label.jumpTargetLine == 0;

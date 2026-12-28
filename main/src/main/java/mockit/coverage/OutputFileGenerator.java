@@ -10,6 +10,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
 import mockit.coverage.data.CoverageData;
@@ -145,7 +146,7 @@ final class OutputFileGenerator {
             generateXmlDataFileIfRequested(coverageData);
             generateHTMLReportIfRequested(coverageData, outputDirCreated);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new UncheckedIOException("JMockit: failed to generate coverage output", e);
         }
     }
 

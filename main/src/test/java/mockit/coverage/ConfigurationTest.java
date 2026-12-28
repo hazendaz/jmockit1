@@ -87,7 +87,7 @@ final class ConfigurationTest {
     void getOrChooseOutputDirectoryFallsBackBasedOnTargetDirectoryAvailability() {
         boolean targetAvailable = System.getProperty("basedir") != null || Files.exists(Path.of("target"));
 
-        assertEquals(targetAvailable ? "target" : null, Configuration.getOrChooseOutputDirectory(""));
+        assertEquals(targetAvailable ? "target" : ".", Configuration.getOrChooseOutputDirectory(""));
     }
 
     /**

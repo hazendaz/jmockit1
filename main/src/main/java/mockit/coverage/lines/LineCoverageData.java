@@ -295,13 +295,38 @@ public final class LineCoverageData extends LineSegmentData {
     void addCountsFromPreviousTestRun(@NonNull LineCoverageData previousData) {
         addExecutionCountAndCallPointsFromPreviousTestRun(previousData);
 
-        if (containsBranches()) {
-            for (int i = 0, n = branches.size(); i < n; i++) {
-                BranchCoverageData segmentData = branches.get(i);
-                BranchCoverageData previousSegmentData = previousData.branches.get(i);
-
-                segmentData.addExecutionCountAndCallPointsFromPreviousTestRun(previousSegmentData);
+        if (branches.isEmpty() && previousData.containsBranches()) {
+            branches = new ArrayList<>(previousData.branches.size());
+            for (BranchCoverageData branch : previousData.branches) {
+                branches.add(new BranchCoverageData(branch));
+            }
+            segments = 0;
+        } else if (hasSameBranchLayout(previousData)) {
+            for (int i = 0; i < branches.size(); i++) {
+                branches.get(i).addExecutionCountAndCallPointsFromPreviousTestRun(previousData.branches.get(i));
             }
         }
+    }
+
+    /**
+     * Has same branch layout.
+     *
+     * @param previous
+     *            the previous
+     *
+     * @return true, if successful
+     */
+    private boolean hasSameBranchLayout(LineCoverageData previous) {
+        if (branches.size() != previous.branches.size()) {
+            return false;
+        }
+        for (int i = 0; i < branches.size(); i++) {
+            BranchCoverageData current = branches.get(i);
+            BranchCoverageData other = previous.branches.get(i);
+            if (current.getLine() != other.getLine() || current.isEmpty() != other.isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 }

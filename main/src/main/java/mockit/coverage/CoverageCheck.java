@@ -8,9 +8,11 @@ package mockit.coverage;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -144,8 +146,9 @@ final class CoverageCheck {
     /** The thresholds. */
     @NonNull
     private final List<Threshold> thresholds;
-    /** The all thresholds satisfied. */
-    private boolean allThresholdsSatisfied;
+    // Build integrations check this location independently of the report directory.
+    /** The indicator file. */
+    private final Path indicatorFile = Path.of(Configuration.getOrChooseOutputDirectory(""), "coverage.check.failed");
 
     /**
      * Instantiates a new coverage check.
@@ -162,41 +165,33 @@ final class CoverageCheck {
 
     /**
      * Verify thresholds.
+     *
+     * @param reportFailed
+     *            the report failed
      */
-    void verifyThresholds() {
-        allThresholdsSatisfied = true;
-
+    void verifyThresholds(boolean reportFailed) {
+        boolean passed = true;
         for (Threshold threshold : thresholds) {
-            allThresholdsSatisfied &= threshold.verifyMinimum();
+            passed &= threshold.verifyMinimum();
         }
 
-        createOrDeleteIndicatorFile();
-
-        if (!allThresholdsSatisfied) {
-            throw new AssertionError("JMockit: minimum coverage percentages not reached; see previous messages.");
-        }
-    }
-
-    /**
-     * Create or delete indicator file.
-     */
-    @SuppressWarnings("ResultOfMethodCallIgnored")
-    private void createOrDeleteIndicatorFile() {
-        String parentDir = Configuration.getOrChooseOutputDirectory("");
-        File indicatorFile = Path.of(parentDir).resolve("coverage.check.failed").toFile();
-
-        if (indicatorFile.exists()) {
-            if (allThresholdsSatisfied) {
-                indicatorFile.delete();
+        try {
+            if (passed && !reportFailed) {
+                Files.deleteIfExists(indicatorFile);
             } else {
-                indicatorFile.setLastModified(System.currentTimeMillis());
+                Files.createDirectories(indicatorFile.getParent());
+                if (Files.exists(indicatorFile)) {
+                    Files.setLastModifiedTime(indicatorFile, FileTime.fromMillis(System.currentTimeMillis()));
+                } else {
+                    Files.createFile(indicatorFile);
+                }
             }
-        } else if (!allThresholdsSatisfied) {
-            try {
-                indicatorFile.createNewFile();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("JMockit: cannot update " + indicatorFile, e);
+        }
+
+        if (!passed) {
+            throw new AssertionError("JMockit: minimum coverage percentages not reached; see previous messages.");
         }
     }
 }

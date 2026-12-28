@@ -72,22 +72,44 @@ public final class CodeCoverage implements ClassFileTransformer {
             public void run() {
                 TestRun.terminate();
 
-                if (outputGenerator.isOutputToBeGenerated()) {
-                    if (classModification.shouldConsiderClassesNotLoaded()) {
-                        new ClassesNotLoaded(classModification).gatherCoverageData();
+                try {
+                    generateOutput(outputGenerator);
+                } catch (RuntimeException | AssertionError failure) {
+                    if (coverageCheck != null) {
+                        try {
+                            coverageCheck.verifyThresholds(true);
+                        } catch (RuntimeException | AssertionError checkFailure) {
+                            failure.addSuppressed(checkFailure);
+                        }
                     }
-
-                    Startup.instrumentation().removeTransformer(CodeCoverage.this);
-                    outputGenerator.generate();
-                } else {
-                    Startup.instrumentation().removeTransformer(CodeCoverage.this);
+                    throw failure;
                 }
 
                 if (coverageCheck != null) {
-                    coverageCheck.verifyThresholds();
+                    coverageCheck.verifyThresholds(false);
                 }
             }
         });
+    }
+
+    /**
+     * Generate output.
+     *
+     * @param generator
+     *            the generator
+     */
+    private void generateOutput(OutputFileGenerator generator) {
+        boolean generate = generator.isOutputToBeGenerated();
+        try {
+            if (generate && classModification.shouldConsiderClassesNotLoaded()) {
+                new ClassesNotLoaded(classModification).gatherCoverageData();
+            }
+        } finally {
+            Startup.instrumentation().removeTransformer(this);
+        }
+        if (generate) {
+            generator.generate();
+        }
     }
 
     @Nullable

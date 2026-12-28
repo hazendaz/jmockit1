@@ -32,7 +32,7 @@ final class CallPointTest {
      *
      * @return the call point
      */
-    private static CallPoint captureCallPoint() {
+    static CallPoint captureCallPoint() {
         // CallPoint#create looks for a test method starting at stack depth 2, assuming it is invoked through one level
         // of indirection (as is the case in production, where TestRun calls CallPoint.create, itself called from
         // instrumented application code, itself called from the test method). These two helper methods reproduce that
