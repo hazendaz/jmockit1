@@ -17,11 +17,13 @@ import mockit.coverage.testRedundancy.JUnitListener;
 import mockit.coverage.testRedundancy.TestCoverage;
 import mockit.integration.TestRunnerDecorator;
 import mockit.internal.faking.FakeInvocation;
+import mockit.internal.injection.PersistenceResources;
 import mockit.internal.state.TestRun;
 import mockit.internal.state.TestSession;
 
 import org.junit.runner.Description;
 import org.junit.runner.Result;
+import org.junit.runner.notification.RunListener;
 import org.junit.runner.notification.RunNotifier;
 
 /**
@@ -52,6 +54,15 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
     public static void fireTestRunStarted(Invocation invocation, Description description) {
         RunNotifier it = invocation.getInvokedInstance();
         assert it != null;
+
+        PersistenceResources run = PersistenceResources.openRun();
+        it.addListener(new RunListener() {
+            @Override
+            public void testRunFinished(Result result) {
+                it.removeListener(this);
+                run.close();
+            }
+        });
 
         TestCoverage testCoverage = TestCoverage.INSTANCE;
 
@@ -137,7 +148,9 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
         } finally {
             Deque<TestSession> tests = TESTS.get();
             if (!tests.isEmpty()) {
-                tests.pop().close();
+                try (TestSession ignored = tests.pop()) {
+                    TestRunnerDecorator.finishPersistenceScope();
+                }
             }
             if (tests.isEmpty()) {
                 TESTS.remove();

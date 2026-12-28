@@ -22,10 +22,10 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.lang.reflect.TypeVariable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The Class InjectionPoint.
@@ -203,10 +203,7 @@ public final class InjectionPoint {
      *            the qualified name
      */
     public InjectionPoint(@NonNull Type type, @NonNull String name, @Nullable String qualifiedName) {
-        this.type = type;
-        this.name = qualifiedName == null ? name : qualifiedName;
-        normalizedName = this.name;
-        qualified = qualifiedName != null;
+        this(type, qualifiedName == null ? name : qualifiedName, qualifiedName != null);
     }
 
     /**
@@ -230,8 +227,9 @@ public final class InjectionPoint {
 
             if (c == '-' || c == '.') {
                 identifier.deleteCharAt(i);
-                char d = identifier.charAt(i);
-                identifier.setCharAt(i, toUpperCase(d));
+                if (i < identifier.length()) {
+                    identifier.setCharAt(i, toUpperCase(identifier.charAt(i)));
+                }
             }
         }
 
@@ -245,15 +243,11 @@ public final class InjectionPoint {
             return true;
         }
 
-        InjectionPoint otherIP = (InjectionPoint) other;
-
-        if (type instanceof TypeVariable<?> || otherIP.type instanceof TypeVariable<?>) {
+        if (!(other instanceof InjectionPoint)) {
             return false;
         }
-
-        String thisName = normalizedName;
-
-        return type.equals(otherIP.type) && (thisName == null || thisName.equals(otherIP.normalizedName));
+        InjectionPoint otherIP = (InjectionPoint) other;
+        return type.equals(otherIP.type) && Objects.equals(normalizedName, otherIP.normalizedName);
     }
 
     @Override

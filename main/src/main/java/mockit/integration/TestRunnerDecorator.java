@@ -55,6 +55,16 @@ public class TestRunnerDecorator {
     }
 
     /**
+     * Finish persistence scope.
+     */
+    public static void finishPersistenceScope() {
+        TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
+        if (testedClasses != null) {
+            testedClasses.finishPersistenceScope();
+        }
+    }
+
+    /**
      * Update test class state.
      *
      * @param target

@@ -53,6 +53,13 @@ public final class TestedClassInstantiations {
     }
 
     /**
+     * Finish persistence scope.
+     */
+    public void finishPersistenceScope() {
+        injectionState.finishPersistenceScope();
+    }
+
+    /**
      * Find tested and injectable members.
      *
      * @param testClass
@@ -246,9 +253,15 @@ public final class TestedClassInstantiations {
      * Clear tested objects.
      */
     public void clearTestedObjects() {
-        injectionState.lifecycleMethods.executeTerminationMethodsIfAny();
-        injectionState.clearTestedObjectsAndInstantiatedDependencies();
-        resetTestedFields(false);
+        try {
+            injectionState.lifecycleMethods.executeTerminationMethodsIfAny();
+        } finally {
+            try {
+                injectionState.clearTestedObjectsAndInstantiatedDependencies();
+            } finally {
+                resetTestedFields(false);
+            }
+        }
     }
 
     /**

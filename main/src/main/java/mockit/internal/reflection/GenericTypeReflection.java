@@ -9,14 +9,13 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.lang.reflect.GenericArrayType;
-import java.lang.reflect.GenericDeclaration;
-import java.lang.reflect.Member;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
 import java.lang.reflect.WildcardType;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -26,9 +25,12 @@ import java.util.Map.Entry;
  */
 @SuppressWarnings("OverlyComplexClass")
 public final class GenericTypeReflection {
+    /** The no bounds. */
+    private static final Map<String, String> NO_BOUNDS = Map.of();
+
     /** The type parameters to type arguments. */
     @NonNull
-    private final Map<String, Type> typeParametersToTypeArguments;
+    private final Map<TypeVariable<?>, Type> typeParametersToTypeArguments;
     /** The type parameters to type argument names. */
     @NonNull
     private final Map<String, String> typeParametersToTypeArgumentNames;
@@ -151,24 +153,15 @@ public final class GenericTypeReflection {
 
         for (int i = 0, n = typeParameters.length; i < n; i++) {
             TypeVariable<?> typeParam = typeParameters[i];
-            String typeVarName = typeParam.getName();
-
-            if (typeParametersToTypeArguments.containsKey(ownerTypeDesc + ':' + typeVarName)) {
-                continue;
+            Type argument = typeArguments[i];
+            if (argument instanceof WildcardType) {
+                argument = typeParam.getBounds()[0];
             }
-
-            Type typeArg = typeArguments[i];
-
-            if (typeArg instanceof Class<?>) {
-                addMappingForClassType(ownerTypeDesc, typeVarName, typeArg);
-            } else if (typeArg instanceof TypeVariable<?>) {
-                addMappingForTypeVariable(ownerTypeDesc, typeVarName, typeArg);
-            } else if (typeArg instanceof ParameterizedType) {
-                addMappingForParameterizedType(ownerTypeDesc, typeVarName, typeArg);
-            } else if (typeArg instanceof GenericArrayType) {
-                addMappingForArrayType(ownerTypeDesc, typeVarName, typeArg);
-            } else {
-                addMappingForFirstTypeBound(ownerTypeDesc, typeParam);
+            if (typeParametersToTypeArguments.putIfAbsent(typeParam, argument) == null && withSignatures) {
+                String descriptor = argumentDescriptor(argument);
+                if (descriptor != null) {
+                    typeParametersToTypeArgumentNames.put(ownerTypeDesc + ":T" + typeParam.getName(), descriptor);
+                }
             }
         }
 
@@ -182,120 +175,28 @@ public final class GenericTypeReflection {
     }
 
     /**
-     * Add mapping for class type.
+     * Argument descriptor.
      *
-     * @param ownerTypeDesc
-     *            the owner type desc
-     * @param typeName
-     *            the type name
-     * @param typeArg
-     *            the type arg
-     */
-    private void addMappingForClassType(@NonNull String ownerTypeDesc, @NonNull String typeName,
-            @NonNull Type typeArg) {
-        String mappedTypeArgName = null;
-
-        if (withSignatures) {
-            Class<?> classArg = (Class<?>) typeArg;
-            String ownerClassDesc = getOwnerClassDesc(classArg);
-            mappedTypeArgName = classArg.isArray() ? ownerClassDesc : 'L' + ownerClassDesc;
-        }
-
-        addTypeMapping(ownerTypeDesc, typeName, typeArg, mappedTypeArgName);
-    }
-
-    /**
-     * Add mapping for type variable.
-     *
-     * @param ownerTypeDesc
-     *            the owner type desc
-     * @param typeName
-     *            the type name
-     * @param typeArg
-     *            the type arg
-     */
-    private void addMappingForTypeVariable(@NonNull String ownerTypeDesc, @NonNull String typeName,
-            @NonNull Type typeArg) {
-        @Nullable
-        String mappedTypeArgName = null;
-
-        if (withSignatures) {
-            TypeVariable<?> typeVar = (TypeVariable<?>) typeArg;
-            String ownerClassDesc = getOwnerClassDesc(typeVar);
-            String intermediateTypeArg = ownerClassDesc + ":T" + typeVar.getName();
-            mappedTypeArgName = typeParametersToTypeArgumentNames.get(intermediateTypeArg);
-        }
-
-        addTypeMapping(ownerTypeDesc, typeName, typeArg, mappedTypeArgName);
-    }
-
-    /**
-     * Add mapping for parameterized type.
-     *
-     * @param ownerTypeDesc
-     *            the owner type desc
-     * @param typeName
-     *            the type name
-     * @param typeArg
-     *            the type arg
-     */
-    private void addMappingForParameterizedType(@NonNull String ownerTypeDesc, @NonNull String typeName,
-            @NonNull Type typeArg) {
-        String mappedTypeArgName = getMappedTypeArgName(typeArg);
-        addTypeMapping(ownerTypeDesc, typeName, typeArg, mappedTypeArgName);
-    }
-
-    /**
-     * Get mapped type arg name.
-     *
-     * @param typeArg
-     *            the type arg
+     * @param argument
+     *            the argument
      *
      * @return the string
      */
     @Nullable
-    private String getMappedTypeArgName(@NonNull Type typeArg) {
-        if (withSignatures) {
-            Class<?> classType = getClassType(typeArg);
-            return 'L' + getOwnerClassDesc(classType);
+    private String argumentDescriptor(Type argument) {
+        if (argument instanceof TypeVariable<?>) {
+            TypeVariable<?> variable = (TypeVariable<?>) argument;
+            if (!(variable.getGenericDeclaration() instanceof Class<?>)) {
+                return null;
+            }
+            String owner = getOwnerClassDesc((Class<?>) variable.getGenericDeclaration());
+            return typeParametersToTypeArgumentNames.get(owner + ":T" + variable.getName());
         }
-
-        return null;
-    }
-
-    /**
-     * Add mapping for array type.
-     *
-     * @param ownerTypeDesc
-     *            the owner type desc
-     * @param typeName
-     *            the type name
-     * @param typeArg
-     *            the type arg
-     */
-    private void addMappingForArrayType(@NonNull String ownerTypeDesc, @NonNull String typeName,
-            @NonNull Type typeArg) {
-        String mappedTypeArgName = null;
-
-        if (withSignatures) {
-            mappedTypeArgName = getMappedTypeArgName((GenericArrayType) typeArg);
+        if (argument instanceof GenericArrayType) {
+            return getMappedTypeArgName((GenericArrayType) argument);
         }
-
-        addTypeMapping(ownerTypeDesc, typeName, typeArg, mappedTypeArgName);
-    }
-
-    /**
-     * Add mapping for first type bound.
-     *
-     * @param ownerTypeDesc
-     *            the owner type desc
-     * @param typeParam
-     *            the type param
-     */
-    private void addMappingForFirstTypeBound(@NonNull String ownerTypeDesc, @NonNull TypeVariable<?> typeParam) {
-        Type typeArg = typeParam.getBounds()[0];
-        String mappedTypeArgName = getMappedTypeArgName(typeArg);
-        addTypeMapping(ownerTypeDesc, typeParam.getName(), typeArg, mappedTypeArgName);
+        Class<?> type = getClassType(argument);
+        return (type.isArray() ? "" : "L") + getOwnerClassDesc(type);
     }
 
     /**
@@ -327,17 +228,7 @@ public final class GenericTypeReflection {
         }
 
         if (type instanceof TypeVariable<?>) {
-            TypeVariable<?> typeVar = (TypeVariable<?>) type;
-            String typeVarKey = getTypeVariableKey(typeVar);
-            @Nullable
-            Type typeArg = typeParametersToTypeArguments.get(typeVarKey);
-
-            if (typeArg == null) {
-                throw new IllegalArgumentException("Unable to resolve type variable \"" + typeVar.getName() + '"');
-            }
-
-            // noinspection TailRecursion
-            return getClassType(typeArg);
+            return getClassType(resolveTypeVariable((TypeVariable<?>) type));
         }
 
         return (Class<?>) type;
@@ -371,48 +262,13 @@ public final class GenericTypeReflection {
     }
 
     /**
-     * Add type mapping.
-     *
-     * @param ownerTypeDesc
-     *            the owner type desc
-     * @param typeVarName
-     *            the type var name
-     * @param mappedTypeArg
-     *            the mapped type arg
-     * @param mappedTypeArgName
-     *            the mapped type arg name
-     */
-    private void addTypeMapping(@NonNull String ownerTypeDesc, @NonNull String typeVarName, @NonNull Type mappedTypeArg,
-            @Nullable String mappedTypeArgName) {
-        typeParametersToTypeArguments.put(ownerTypeDesc + ':' + typeVarName, mappedTypeArg);
-
-        if (mappedTypeArgName != null) {
-            addTypeMapping(ownerTypeDesc, typeVarName, mappedTypeArgName);
-        }
-    }
-
-    /**
-     * Add type mapping.
-     *
-     * @param ownerTypeDesc
-     *            the owner type desc
-     * @param typeVarName
-     *            the type var name
-     * @param mappedTypeArgName
-     *            the mapped type arg name
-     */
-    private void addTypeMapping(@NonNull String ownerTypeDesc, @NonNull String typeVarName,
-            @NonNull String mappedTypeArgName) {
-        String typeMappingKey = ownerTypeDesc + ":T" + typeVarName;
-        typeParametersToTypeArgumentNames.put(typeMappingKey, mappedTypeArgName);
-    }
-
-    /**
      * The Class GenericSignature.
      */
     public final class GenericSignature {
         /** The parameters. */
         private final List<String> parameters = new ArrayList<>();
+        /** The method bounds. */
+        private final Map<String, String> methodBounds;
         /** The parameter type descs. */
         private final String parameterTypeDescs;
         /** The length of parameter type descs. */
@@ -427,6 +283,7 @@ public final class GenericTypeReflection {
          *            the signature
          */
         GenericSignature(@NonNull String signature) {
+            methodBounds = methodBounds(signature);
             int p = signature.indexOf('(');
             int q = signature.lastIndexOf(')');
             parameterTypeDescs = signature.substring(p + 1, q);
@@ -572,7 +429,7 @@ public final class GenericTypeReflection {
                 String p1 = other.parameters.get(i);
                 String p2 = parameters.get(i);
 
-                if (!areParametersOfSameType(p1, p2)) {
+                if (!other.areParametersOfSameType(p1, p2)) {
                     return false;
                 }
             }
@@ -607,7 +464,13 @@ public final class GenericTypeReflection {
             }
 
             String typeVarName1 = param1.substring(i);
+            if (param2.length() <= i || !param2.startsWith(param1.substring(0, i))) {
+                return false;
+            }
             String typeVarName2 = param2.substring(i);
+            if (methodBounds.containsKey(typeVarName1)) {
+                return typeVarName2.equals(methodBounds.get(typeVarName1));
+            }
             String typeArg1 = null;
 
             for (Entry<String, String> typeParamAndArgName : typeParametersToTypeArgumentNames.entrySet()) {
@@ -662,122 +525,93 @@ public final class GenericTypeReflection {
      */
     @NonNull
     public String resolveSignature(@NonNull String ownerTypeDesc, @NonNull String genericSignature) {
-        addTypeArgumentsIfAvailable(ownerTypeDesc, genericSignature);
-
-        int p = genericSignature.lastIndexOf(')') + 1;
-        int q = genericSignature.length();
-        String returnType = genericSignature.substring(p, q);
-        String resolvedReturnType = replaceTypeParametersWithActualTypes(ownerTypeDesc, returnType);
-
-        StringBuilder finalSignature = new StringBuilder(genericSignature);
-        finalSignature.replace(p, q, resolvedReturnType);
-        return finalSignature.toString();
+        Map<String, String> bounds = methodBounds(genericSignature);
+        int start = genericSignature.lastIndexOf(')') + 1;
+        StringBuilder result = new StringBuilder(genericSignature.substring(0, start));
+        for (int i = start; i < genericSignature.length(); i++) {
+            char c = genericSignature.charAt(i);
+            if (c == 'T' && (i == start || "[<;+-*^".indexOf(genericSignature.charAt(i - 1)) >= 0)) {
+                int end = genericSignature.indexOf(';', i);
+                String variable = genericSignature.substring(i, end);
+                String resolved = resolveDescriptor(ownerTypeDesc, variable, bounds);
+                result.append(resolved);
+                i = end - 1;
+            } else {
+                result.append(c);
+            }
+        }
+        return result.toString();
     }
 
+    // Method bounds are local to this signature. Never write them into the owning class's mappings.
     /**
-     * Add type arguments if available.
+     * Method bounds.
      *
-     * @param ownerTypeDesc
-     *            the owner type desc
      * @param signature
      *            the signature
+     *
+     * @return the map
      */
-    private void addTypeArgumentsIfAvailable(@NonNull String ownerTypeDesc, @NonNull String signature) {
-        int firstParen = signature.indexOf('(');
-        if (firstParen == 0) {
-            return;
+    private static Map<String, String> methodBounds(String signature) {
+        if (!signature.startsWith("<")) {
+            return NO_BOUNDS;
         }
-
+        Map<String, String> bounds = new HashMap<>();
         int p = 1;
-        boolean lastMappingFound = false;
-
-        while (!lastMappingFound) {
-            int q = signature.indexOf(':', p);
-            String typeVar = signature.substring(p, q);
-
-            q++;
-
-            if (signature.charAt(q) == ':') {
-                q++; // an unbounded type argument uses ":" as separator, while a bounded one uses "::"
-            }
-
-            int r = signature.indexOf(':', q);
-
-            if (r < 0) {
-                r = firstParen - 2;
-                lastMappingFound = true;
-            } else {
-                r = signature.lastIndexOf(';', r);
-                p = r + 1;
-            }
-
-            String typeArg = signature.substring(q, r);
-            addTypeMapping(ownerTypeDesc, typeVar, typeArg);
+        while (signature.charAt(p) != '>') {
+            int colon = signature.indexOf(':', p);
+            String name = "T" + signature.substring(p, colon);
+            p = colon;
+            do {
+                p++;
+                if (signature.charAt(p) == ':') {
+                    continue;
+                }
+                int start = p;
+                int depth = 0;
+                while (true) {
+                    char c = signature.charAt(p++);
+                    if (c == '<') {
+                        depth++;
+                    } else if (c == '>') {
+                        depth--;
+                    } else if (c == ';' && depth == 0) {
+                        break;
+                    }
+                }
+                String bound = signature.substring(start, p - 1);
+                int arguments = bound.indexOf('<');
+                bounds.putIfAbsent(name, arguments < 0 ? bound : bound.substring(0, arguments));
+            } while (signature.charAt(p) == ':');
         }
+        return bounds;
     }
 
     /**
-     * Replace type parameters with actual types.
+     * Resolve descriptor.
      *
-     * @param ownerTypeDesc
-     *            the owner type desc
-     * @param typeDesc
-     *            the type desc
-     *
-     * @return the string
-     */
-    @NonNull
-    private String replaceTypeParametersWithActualTypes(@NonNull String ownerTypeDesc, @NonNull String typeDesc) {
-        if (typeDesc.charAt(0) == 'T' && !typeParametersToTypeArgumentNames.isEmpty()) {
-            return replaceTypeParameters(ownerTypeDesc, typeDesc);
-        }
-
-        int p = typeDesc.indexOf('<');
-
-        if (p < 0) {
-            return typeDesc;
-        }
-
-        String resolvedTypeDesc = typeDesc;
-
-        for (Entry<String, String> paramAndArg : typeParametersToTypeArgumentNames.entrySet()) {
-            String typeMappingKey = paramAndArg.getKey();
-            String typeParam = typeMappingKey.substring(typeMappingKey.indexOf(':') + 1) + ';';
-            String typeArg = paramAndArg.getValue() + ';';
-            resolvedTypeDesc = resolvedTypeDesc.replace(typeParam, typeArg);
-        }
-
-        return resolvedTypeDesc;
-    }
-
-    /**
-     * Replace type parameters.
-     *
-     * @param ownerTypeDesc
-     *            the owner type desc
-     * @param typeDesc
-     *            the type desc
+     * @param owner
+     *            the owner
+     * @param variable
+     *            the variable
+     * @param bounds
+     *            the bounds
      *
      * @return the string
      */
-    @NonNull
-    private String replaceTypeParameters(@NonNull String ownerTypeDesc, @NonNull String typeDesc) {
-        String typeParameter = typeDesc.substring(0, typeDesc.length() - 1);
-
-        while (true) {
-            @Nullable
-            String typeArg = typeParametersToTypeArgumentNames.get(ownerTypeDesc + ':' + typeParameter);
-
-            if (typeArg == null) {
-                return typeDesc;
+    private String resolveDescriptor(String owner, String variable, Map<String, String> bounds) {
+        String current = variable;
+        for (int i = 0; i <= bounds.size(); i++) {
+            String bound = bounds.get(current);
+            if (bound == null) {
+                return typeParametersToTypeArgumentNames.getOrDefault(owner + ':' + current, current);
             }
-
-            if (typeArg.charAt(0) != 'T') {
-                return typeArg + ';';
+            if (!bound.startsWith("T")) {
+                return bound;
             }
-
-            typeParameter = typeArg;
+            current = bound;
         }
+        return variable;
     }
 
     /**
@@ -790,48 +624,19 @@ public final class GenericTypeReflection {
      */
     @NonNull
     public Type resolveTypeVariable(@NonNull TypeVariable<?> typeVariable) {
-        String typeVarKey = getTypeVariableKey(typeVariable);
-        @Nullable
-        Type typeArgument = typeParametersToTypeArguments.get(typeVarKey);
-
-        if (typeArgument == null) {
-            typeArgument = typeVariable.getBounds()[0];
+        Type current = typeVariable;
+        HashSet<TypeVariable<?>> visited = new HashSet<>();
+        while (current instanceof TypeVariable<?>) {
+            TypeVariable<?> variable = (TypeVariable<?>) current;
+            if (!visited.add(variable)) {
+                return Object.class;
+            }
+            current = typeParametersToTypeArguments.get(variable);
+            if (current == null || variable.equals(current)) {
+                current = variable.getBounds()[0];
+            }
         }
-
-        if (typeArgument instanceof TypeVariable<?>) {
-            typeArgument = resolveTypeVariable((TypeVariable<?>) typeArgument);
-        }
-
-        return typeArgument;
-    }
-
-    /**
-     * Get type variable key.
-     *
-     * @param typeVariable
-     *            the type variable
-     *
-     * @return the string
-     */
-    @NonNull
-    private static String getTypeVariableKey(@NonNull TypeVariable<?> typeVariable) {
-        String ownerClassDesc = getOwnerClassDesc(typeVariable);
-        return ownerClassDesc + ':' + typeVariable.getName();
-    }
-
-    /**
-     * Get owner class desc.
-     *
-     * @param typeVariable
-     *            the type variable
-     *
-     * @return the string
-     */
-    @NonNull
-    private static String getOwnerClassDesc(@NonNull TypeVariable<?> typeVariable) {
-        GenericDeclaration owner = typeVariable.getGenericDeclaration();
-        Class<?> ownerClass = owner instanceof Member ? ((Member) owner).getDeclaringClass() : (Class<?>) owner;
-        return getOwnerClassDesc(ownerClass);
+        return current;
     }
 
     /**
@@ -933,9 +738,7 @@ public final class GenericTypeReflection {
      * @return true, if successful
      */
     private boolean areMatchingTypes(@NonNull TypeVariable<?> declarationType, @NonNull Type realizationType) {
-        String typeVarKey = getTypeVariableKey(declarationType);
-        @Nullable
-        Type resolvedType = typeParametersToTypeArguments.get(typeVarKey);
+        Type resolvedType = typeParametersToTypeArguments.get(declarationType);
 
         return resolvedType != null && (resolvedType.equals(realizationType)
                 || typeSatisfiesResolvedTypeVariable(resolvedType, realizationType));
@@ -1002,9 +805,7 @@ public final class GenericTypeReflection {
      */
     @SuppressWarnings("RedundantIfStatement")
     private boolean areMatchingTypeArguments(@NonNull TypeVariable<?> declaredType, @NonNull Type concreteType) {
-        String typeVarKey = getTypeVariableKey(declaredType);
-        @Nullable
-        Type resolvedType = typeParametersToTypeArguments.get(typeVarKey);
+        Type resolvedType = typeParametersToTypeArguments.get(declaredType);
 
         if (resolvedType != null) {
             if (resolvedType.equals(concreteType) || concreteType instanceof Class<?>

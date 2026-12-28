@@ -12,11 +12,15 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import mockit.internal.reflection.FieldReflection;
 import mockit.internal.reflection.GenericTypeReflection;
@@ -35,6 +39,15 @@ public final class InjectionState {
     /** The instantiated dependencies. */
     @NonNull
     private final Map<InjectionPoint, Object> instantiatedDependencies;
+    /** The persistence managers. */
+    private final List<Object> persistenceManagers = new ArrayList<>();
+    /** The global persistence users. */
+    private static final Set<InjectionPoint> globalPersistenceUsers = ConcurrentHashMap.newKeySet();
+    /** The global target. */
+    InjectionPoint globalTarget;
+    /** The defer persistence cleanup. */
+    boolean deferPersistenceCleanup;
+
     /** The injection providers. */
     @NonNull
     public final InjectionProviders injectionProviders;
@@ -165,7 +178,7 @@ public final class InjectionState {
     private Object findPreviouslyInstantiatedDependency(@NonNull InjectionPoint injectionPoint) {
         Object dependency = instantiatedDependencies.get(injectionPoint);
 
-        if (dependency == null) {
+        if (dependency == null && !injectionPoint.qualified) {
             InjectionPoint injectionPointWithTypeOnly = new InjectionPoint(injectionPoint.type);
             dependency = instantiatedDependencies.get(injectionPointWithTypeOnly);
 
@@ -296,6 +309,33 @@ public final class InjectionState {
         return dependency;
     }
 
+    // Spring requests a name without a required type and performs its own type check afterwards.
+    /**
+     * Get bean by name.
+     *
+     * @param name
+     *            the name
+     *
+     * @return the object
+     */
+    Object getBeanByName(InjectionPoint name) {
+        for (Map<InjectionPoint, Object> objects : List.of(testedObjects, instantiatedDependencies, globalObjects)) {
+            Object found = null;
+            for (Entry<InjectionPoint, Object> entry : objects.entrySet()) {
+                if (name.hasSameName(entry.getKey())) {
+                    if (found != null && found != entry.getValue()) {
+                        return null;
+                    }
+                    found = entry.getValue();
+                }
+            }
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
     /**
      * Find matching object.
      *
@@ -316,30 +356,37 @@ public final class InjectionState {
         }
 
         GenericTypeReflection reflection = testedClass == null ? null : testedClass.reflection;
-        Type dependencyType = injectionPoint.type;
-        Object found = null;
-
-        for (Entry<InjectionPoint, Object> injectionPointAndObject : availableObjects.entrySet()) {
-            InjectionPoint dependencyIP = injectionPointAndObject.getKey();
-            Object dependencyObject = injectionPointAndObject.getValue();
-
-            if (injectionPoint.equals(dependencyIP)) {
-                return dependencyObject;
-            }
-
-            if (reflection != null) {
-                if (!reflection.areMatchingTypes(dependencyType, dependencyIP.type)) {
-                    continue;
-                }
-                found = dependencyObject;
-            }
-
-            if (injectionPoint.hasSameName(dependencyIP)) {
-                return dependencyObject;
-            }
+        Object exact = availableObjects.get(injectionPoint);
+        if (exact != null) {
+            return exact;
         }
 
-        return injectionPoint.qualified ? null : found;
+        // A qualifier requires a name match. Otherwise prefer matching names, then exact types.
+        // Equally good distinct objects are ambiguous, regardless of iteration order.
+        int best = 0;
+        Object found = null;
+        boolean ambiguous = false;
+        for (Entry<InjectionPoint, Object> entry : availableObjects.entrySet()) {
+            InjectionPoint candidate = entry.getKey();
+            boolean sameName = injectionPoint.hasSameName(candidate);
+            if (injectionPoint.qualified && !sameName) {
+                continue;
+            }
+            boolean sameType = injectionPoint.type.equals(candidate.type);
+            if (!sameType
+                    && (reflection == null || !reflection.areMatchingTypes(injectionPoint.type, candidate.type))) {
+                continue;
+            }
+            int rank = sameName ? 3 : sameType ? 2 : 1;
+            if (rank > best) {
+                best = rank;
+                found = entry.getValue();
+                ambiguous = false;
+            } else if (rank == best && found != entry.getValue()) {
+                ambiguous = true;
+            }
+        }
+        return ambiguous ? null : found;
     }
 
     /**
@@ -372,6 +419,94 @@ public final class InjectionState {
     void clearTestedObjectsAndInstantiatedDependencies() {
         testedObjects.clear();
         instantiatedDependencies.clear();
+        if (!deferPersistenceCleanup) {
+            closePersistenceManagers();
+        }
+    }
+
+    /**
+     * Finish persistence scope.
+     */
+    void finishPersistenceScope() {
+        deferPersistenceCleanup = false;
+        if (!persistenceManagers.isEmpty()) {
+            // Setup may have failed before normal tested-object cleanup ran.
+            clearTestedObjectsAndInstantiatedDependencies();
+        }
+    }
+
+    /**
+     * Close persistence managers.
+     */
+    private void closePersistenceManagers() {
+        try {
+            PersistenceResources.release(persistenceManagers);
+        } finally {
+            persistenceManagers.clear();
+        }
+    }
+
+    /**
+     * Persistence factory.
+     *
+     * @param <F>
+     *            the f
+     * @param key
+     *            the key
+     * @param create
+     *            the create
+     * @param close
+     *            the close
+     *
+     * @return the f
+     */
+    @SuppressWarnings("unchecked")
+    public <F> F persistenceFactory(InjectionPoint key, Supplier<F> create, Consumer<F> close) {
+        F supplied = (F) getInstantiatedDependency(null, key);
+        return supplied != null ? supplied : PersistenceResources.factory(key, create, close);
+    }
+
+    /**
+     * Save persistence manager.
+     *
+     * @param key
+     *            the key
+     * @param manager
+     *            the manager
+     * @param close
+     *            the close
+     */
+    public void savePersistenceManager(InjectionPoint key, Object manager, Runnable close) {
+        PersistenceResources.register(manager, close);
+        persistenceManagers.add(manager);
+        saveInstantiatedDependency(key, manager);
+    }
+
+    /**
+     * Retain for global target.
+     *
+     * @param dependency
+     *            the dependency
+     */
+    public void retainForGlobalTarget(Object dependency) {
+        if (globalTarget != null && PersistenceResources.owns(dependency)) {
+            persistenceManagers.removeIf(manager -> manager == dependency);
+            globalPersistenceUsers.add(globalTarget);
+        }
+    }
+
+    /**
+     * Remove owned globals.
+     *
+     * @param factories
+     *            the factories
+     * @param managers
+     *            the managers
+     */
+    static void removeOwnedGlobals(Map<Object, Runnable> factories, Map<Object, Runnable> managers) {
+        globalObjects.entrySet().removeIf(entry -> factories.containsKey(entry.getValue())
+                || managers.containsKey(entry.getValue()) || globalPersistenceUsers.contains(entry.getKey()));
+        globalPersistenceUsers.clear();
     }
 
     /**

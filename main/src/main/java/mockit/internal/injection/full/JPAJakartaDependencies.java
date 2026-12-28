@@ -14,21 +14,11 @@ import jakarta.persistence.Persistence;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceUnit;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.annotation.Annotation;
-
-import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.parsers.SAXParser;
-import javax.xml.parsers.SAXParserFactory;
 
 import mockit.internal.injection.InjectionPoint;
 import mockit.internal.injection.InjectionProvider;
 import mockit.internal.injection.InjectionState;
-
-import org.xml.sax.Attributes;
-import org.xml.sax.SAXException;
-import org.xml.sax.helpers.DefaultHandler;
 
 /**
  * Detects and resolves dependencies belonging to the <code>jakarta.persistence</code> API, namely
@@ -106,29 +96,7 @@ final class JPAJakartaDependencies {
             return defaultPersistenceUnitName;
         }
 
-        defaultPersistenceUnitName = "<unknown>";
-        InputStream xmlFile = getClass().getResourceAsStream("/META-INF/persistence.xml");
-
-        if (xmlFile != null) {
-            try {
-                SAXParserFactory factory = SAXParserFactory.newInstance();
-                factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-                factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
-                factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-                SAXParser parser = factory.newSAXParser();
-                parser.parse(xmlFile, new DefaultHandler() {
-                    @Override
-                    public void startElement(String uri, String localName, String qName, Attributes attributes) {
-                        if ("persistence-unit".equals(qName)) {
-                            defaultPersistenceUnitName = attributes.getValue("name");
-                        }
-                    }
-                });
-                xmlFile.close();
-            } catch (ParserConfigurationException | SAXException | IOException ignore) {
-            }
-        }
-
+        defaultPersistenceUnitName = PersistenceUnitDiscovery.defaultUnit();
         return defaultPersistenceUnitName;
     }
 
@@ -199,11 +167,9 @@ final class JPAJakartaDependencies {
      * @return the entity manager factory
      */
     @NonNull
-    private static EntityManagerFactory createAndRegisterEntityManagerFactory(@NonNull InjectionPoint injectionPoint) {
-        String persistenceUnitName = injectionPoint.name;
-        EntityManagerFactory emFactory = Persistence.createEntityManagerFactory(persistenceUnitName);
-        InjectionState.saveGlobalDependency(injectionPoint, emFactory);
-        return emFactory;
+    private EntityManagerFactory createAndRegisterEntityManagerFactory(@NonNull InjectionPoint injectionPoint) {
+        return injectionState.persistenceFactory(injectionPoint,
+                () -> Persistence.createEntityManagerFactory(injectionPoint.name), EntityManagerFactory::close);
     }
 
     /**
@@ -217,14 +183,9 @@ final class JPAJakartaDependencies {
     @NonNull
     private EntityManager createAndRegisterEntityManager(@NonNull InjectionPoint injectionPoint) {
         InjectionPoint emFactoryKey = createFactoryInjectionPoint(injectionPoint);
-        EntityManagerFactory emFactory = InjectionState.getGlobalDependency(emFactoryKey);
-
-        if (emFactory == null) {
-            emFactory = createAndRegisterEntityManagerFactory(emFactoryKey);
-        }
-
+        EntityManagerFactory emFactory = createAndRegisterEntityManagerFactory(emFactoryKey);
         EntityManager entityManager = emFactory.createEntityManager();
-        injectionState.saveInstantiatedDependency(injectionPoint, entityManager);
+        injectionState.savePersistenceManager(injectionPoint, entityManager, entityManager::close);
         return entityManager;
     }
 }

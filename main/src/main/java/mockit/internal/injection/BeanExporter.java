@@ -41,7 +41,7 @@ public final class BeanExporter {
     @Nullable
     public Object getBean(@NonNull String name) {
         InjectionPoint injectionPoint = new InjectionPoint(Object.class, name, true);
-        return injectionState.getInstantiatedDependency(null, injectionPoint);
+        return injectionState.getBeanByName(injectionPoint);
     }
 
     /**

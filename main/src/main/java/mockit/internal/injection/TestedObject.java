@@ -116,6 +116,36 @@ abstract class TestedObject {
      *            the test class instance
      */
     void instantiateWithInjectableValues(@NonNull Object testClassInstance) {
+        InjectionPoint previous = injectionState.globalTarget;
+        if (metadata.availableDuringSetup()) {
+            injectionState.deferPersistenceCleanup = true;
+        }
+        if (metadata.global()) {
+            injectionState.globalTarget = new InjectionPoint(testedClass.declaredType, testedName);
+        }
+        try {
+            instantiate(testClassInstance);
+        } catch (RuntimeException | Error failure) {
+            try {
+                injectionState.finishPersistenceScope();
+            } catch (RuntimeException | Error cleanup) {
+                if (cleanup != failure) {
+                    failure.addSuppressed(cleanup);
+                }
+            }
+            throw failure;
+        } finally {
+            injectionState.globalTarget = previous;
+        }
+    }
+
+    /**
+     * Instantiate.
+     *
+     * @param testClassInstance
+     *            the test class instance
+     */
+    private void instantiate(Object testClassInstance) {
         if (alreadyInstantiated(testClassInstance)) {
             return;
         }

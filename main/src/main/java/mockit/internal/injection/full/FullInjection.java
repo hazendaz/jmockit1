@@ -126,6 +126,7 @@ public final class FullInjection {
         Object dependency = injectionState.getInstantiatedDependency(testedClass, injectionPoint);
 
         if (dependency != null) {
+            injectionState.retainForGlobalTarget(dependency);
             return dependency;
         }
 
@@ -139,7 +140,9 @@ public final class FullInjection {
             return null;
         }
 
-        return createInstance(testedClass, injector, injectionProvider, injectionPoint);
+        dependency = createInstance(testedClass, injector, injectionProvider, injectionPoint);
+        injectionState.retainForGlobalTarget(dependency);
+        return dependency;
     }
 
     /**

@@ -20,6 +20,7 @@ import mockit.integration.TestRunnerDecorator;
 import mockit.internal.expectations.RecordAndReplayExecution;
 import mockit.internal.expectations.invocation.MissingInvocation;
 import mockit.internal.faking.FakeStates;
+import mockit.internal.injection.PersistenceResources;
 import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
 import mockit.internal.state.TestSession;
@@ -119,6 +120,11 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @SuppressWarnings("deprecation")
     private static void acquireClassSession(ExtensionContext context) {
         TestSession.checkAccess();
+        ExtensionContext.Store root = context.getRoot().getStore(EXCEPTIONS);
+        if (root.get(PersistenceResources.class) == null) {
+            PersistenceResources run = PersistenceResources.openRun();
+            root.put(PersistenceResources.class, (ExtensionContext.Store.CloseableResource & AutoCloseable) run::close);
+        }
         ExtensionContext.Store store = context.getStore(EXCEPTIONS);
         if (store.get(TestSession.class) == null) {
             TestSession session = TestSession.enter();
@@ -337,9 +343,13 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @Override
     public void afterEach(@NonNull ExtensionContext context) {
         TestSession.checkAccess();
-        if (savePointForTest != null) {
-            savePointForTest.rollback();
-            savePointForTest = null;
+        try {
+            finishPersistenceScope();
+        } finally {
+            if (savePointForTest != null) {
+                savePointForTest.rollback();
+                savePointForTest = null;
+            }
         }
     }
 

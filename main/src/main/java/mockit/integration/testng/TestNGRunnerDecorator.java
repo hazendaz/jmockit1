@@ -15,6 +15,7 @@ import java.lang.reflect.Method;
 import mockit.Expectations;
 import mockit.coverage.testRedundancy.TestCoverage;
 import mockit.integration.TestRunnerDecorator;
+import mockit.internal.injection.PersistenceResources;
 import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
 import mockit.internal.state.TestSession;
@@ -43,6 +44,8 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
     /** The session. */
     @Nullable
     private volatile TestSession session;
+    /** The persistence run. */
+    private PersistenceResources persistenceRun;
     /** The invoked. */
     private volatile boolean invoked;
 
@@ -239,7 +242,9 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         TestSession active = session;
         if (active != null) {
             session = null;
-            active.close();
+            try (TestSession ignored = active) {
+                finishPersistenceScope();
+            }
         }
     }
 
@@ -426,10 +431,21 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
 
     @Override
     public void onExecutionStart() {
+        persistenceRun = PersistenceResources.openRun();
     }
 
     @Override
     public void onExecutionFinish() {
+        try (PersistenceResources run = persistenceRun) {
+            persistenceRun = null;
+            cleanUpExecution();
+        }
+    }
+
+    /**
+     * Clean up execution.
+     */
+    private void cleanUpExecution() {
         // Platform discovery also starts empty TestNG executions. They own no state to clean up.
         if (!invoked) {
             return;

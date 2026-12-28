@@ -27,6 +27,8 @@ public final class TestedParameters {
     /** The injection state. */
     @NonNull
     private final InjectionState injectionState;
+    /** The tested classes. */
+    private final TestedClassInstantiations testedClasses;
 
     /**
      * Instantiates a new tested parameters.
@@ -37,8 +39,9 @@ public final class TestedParameters {
     public TestedParameters(@NonNull TestMethod testMethod) {
         this.testMethod = testMethod;
 
-        TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
-        injectionState = testedClasses == null ? new InjectionState() : testedClasses.injectionState;
+        TestedClassInstantiations existing = TestRun.getTestedClassInstantiations();
+        testedClasses = existing == null ? new TestedClassInstantiations() : existing;
+        injectionState = testedClasses.injectionState;
     }
 
     /**
@@ -57,6 +60,8 @@ public final class TestedParameters {
             TestedParameter testedParameter = createTestedParameterIfApplicable(i);
 
             if (testedParameter != null) {
+                // Parameter-only tests also need an owner for termination and resource cleanup.
+                TestRun.setTestedClassInstantiations(testedClasses);
                 instantiateTestedObject(testClassInstance, testedParameter);
             }
         }
