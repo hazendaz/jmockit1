@@ -17,6 +17,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import mockit.coverage.CoveragePaths;
+
 import org.checkerframework.checker.index.qual.NonNegative;
 
 /**
@@ -98,14 +100,15 @@ public final class InputFile {
     @Nullable
     private static File getSourceFile(@NonNull File sourceDir, @NonNull final String topLevelPackage,
             @NonNull String filePath) {
-        File file = sourceDir.toPath().resolve(filePath).toFile();
+        File file = CoveragePaths.resolve(sourceDir.toPath(), filePath).toFile();
 
         if (file.exists()) {
             return file;
         }
 
-        File[] subDirs = sourceDir.listFiles((FileFilter) subDir -> subDir.isDirectory() && !subDir.isHidden()
-                && !subDir.getName().equals(topLevelPackage));
+        File[] subDirs = sourceDir
+                .listFiles((FileFilter) subDir -> subDir.isDirectory() && !Files.isSymbolicLink(subDir.toPath())
+                        && !subDir.isHidden() && !subDir.getName().equals(topLevelPackage));
 
         if (subDirs != null && subDirs.length > 0) {
             for (File subDir : subDirs) {

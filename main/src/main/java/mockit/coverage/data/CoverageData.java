@@ -12,6 +12,8 @@ import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InvalidObjectException;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.OutputStream;
@@ -27,6 +29,7 @@ import java.util.Map.Entry;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
+import mockit.coverage.CoveragePaths;
 import mockit.coverage.CoveragePercentage;
 import mockit.internal.util.Utilities;
 
@@ -108,7 +111,7 @@ public final class CoverageData implements Serializable {
      * @return the file coverage data
      */
     @NonNull
-    public FileCoverageData getOrAddFile(@NonNull String file, @Nullable String kindOfTopLevelType) {
+    public synchronized FileCoverageData getOrAddFile(@NonNull String file, @Nullable String kindOfTopLevelType) {
         FileCoverageData fileData = fileToFileData.get(file);
 
         // For a class with nested/inner classes, a previous class in the same source file may already have been added.
@@ -133,7 +136,7 @@ public final class CoverageData implements Serializable {
      * @return the file coverage data
      */
     @NonNull
-    public FileCoverageData getFileData(@NonNull String file) {
+    public synchronized FileCoverageData getFileData(@NonNull String file) {
         return fileToFileData.get(file);
     }
 
@@ -146,7 +149,7 @@ public final class CoverageData implements Serializable {
      * @return the file coverage data
      */
     @NonNull
-    public FileCoverageData getFileData(@NonNegative int fileIndex) {
+    public synchronized FileCoverageData getFileData(@NonNegative int fileIndex) {
         return indexedFileData.get(fileIndex);
     }
 
@@ -354,9 +357,32 @@ public final class CoverageData implements Serializable {
      */
     @NonNull
     public static CoverageData readDataFromFile(@NonNull File dataFile) throws IOException {
+        if (Files.size(dataFile.toPath()) > 256L * 1024 * 1024) {
+            throw new InvalidObjectException("Coverage data exceeds 256 MiB");
+        }
         try (ObjectInputStream input = new ObjectInputStream(
                 new BufferedInputStream(Files.newInputStream(dataFile.toPath())))) {
-            return (CoverageData) input.readObject();
+            input.setObjectInputFilter(ObjectInputFilter.Config
+                    .createFilter("maxdepth=64;maxrefs=5000000;maxarray=2000000;maxbytes=268435456;"
+                            + "mockit.coverage.data.CoverageData;mockit.coverage.data.FileCoverageData;"
+                            + "mockit.coverage.dataItems.PerFileDataCoverage;mockit.coverage.dataItems.FieldData;"
+                            + "mockit.coverage.dataItems.StaticFieldData;mockit.coverage.dataItems.InstanceFieldData;"
+                            + "mockit.coverage.lines.PerFileLineCoverage;mockit.coverage.lines.LineCoverageData;"
+                            + "mockit.coverage.lines.LineSegmentData;mockit.coverage.lines.BranchCoverageData;mockit.coverage.CallPoint;"
+                            + "java.lang.Object;java.lang.StackTraceElement;java.lang.Number;java.lang.Integer;java.lang.Boolean;"
+                            + "java.util.HashMap;java.util.LinkedHashMap;java.util.Map$Entry;java.util.ArrayList;"
+                            + "java.util.CollSer;java.util.ImmutableCollections$List*;java.util.Collections$EmptyList;!*"));
+            Object root = input.readObject();
+            if (!(root instanceof CoverageData)) {
+                throw new InvalidObjectException("Expected JMockit coverage data");
+            }
+            CoverageData data = (CoverageData) root;
+            for (String name : data.fileToFileData.keySet()) {
+                if (name == null || !name.endsWith(".java") || !CoveragePaths.isRelativeName(name)) {
+                    throw new InvalidObjectException("Invalid coverage source name");
+                }
+            }
+            return data;
         } catch (ClassNotFoundException e) {
             throw new RuntimeException(
                     "Serialized class in coverage data file \"" + dataFile + "\" not found in classpath", e);

@@ -93,7 +93,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      * @param line
      *            the line
      */
-    public void addLine(@NonNegative int line) {
+    public synchronized void addLine(@NonNegative int line) {
         if (!lineToLineData.containsKey(line)) {
             lineToLineData.put(line, null);
         }
@@ -122,7 +122,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      * @return the line coverage data
      */
     @NonNull
-    public LineCoverageData getOrCreateLineData(@NonNegative int line) {
+    public synchronized LineCoverageData getOrCreateLineData(@NonNegative int line) {
         LineCoverageData lineData = lineToLineData.get(line);
 
         if (lineData == null) {
@@ -144,7 +144,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      * @return the branch coverage data
      */
     @NonNull
-    public BranchCoverageData getBranchData(@NonNegative int line, @NonNegative int index) {
+    public synchronized BranchCoverageData getBranchData(@NonNegative int line, @NonNegative int index) {
         LineCoverageData lineData = lineToLineData.get(line);
         return lineData.getBranchData(index);
     }
@@ -155,7 +155,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      * @param line
      *            the line
      */
-    public void markLastLineSegmentAsEmpty(@NonNegative int line) {
+    public synchronized void markLastLineSegmentAsEmpty(@NonNegative int line) {
         LineCoverageData lineData = lineToLineData.get(line);
         lineData.markLastSegmentAsEmpty();
     }
@@ -168,7 +168,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      *
      * @return true, if successful
      */
-    public boolean acceptsAdditionalCallPoints(@NonNegative int line) {
+    public synchronized boolean acceptsAdditionalCallPoints(@NonNegative int line) {
         LineCoverageData lineData = getOrCreateLineData(line);
         return lineData.acceptsAdditionalCallPoints();
     }
@@ -184,7 +184,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      * @return the int
      */
     @NonNegative
-    public int registerExecution(@NonNegative int line, @Nullable CallPoint callPoint) {
+    public synchronized int registerExecution(@NonNegative int line, @Nullable CallPoint callPoint) {
         if (executionCounts == NO_EXECUTIONS_YET) {
             executionCounts = new int[lastLine + 1];
         }
@@ -209,7 +209,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      *
      * @return true, if successful
      */
-    public boolean hasValidBranch(@NonNegative int line, @NonNegative int branchIndex) {
+    public synchronized boolean hasValidBranch(@NonNegative int line, @NonNegative int branchIndex) {
         LineCoverageData lineData = lineToLineData.get(line);
         return lineData.isValidBranch(branchIndex);
     }
@@ -224,7 +224,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      *
      * @return true, if successful
      */
-    public boolean acceptsAdditionalCallPoints(@NonNegative int line, @NonNegative int branchIndex) {
+    public synchronized boolean acceptsAdditionalCallPoints(@NonNegative int line, @NonNegative int branchIndex) {
         LineCoverageData lineData = lineToLineData.get(line);
         return lineData.acceptsAdditionalCallPoints(branchIndex);
     }
@@ -242,7 +242,8 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      * @return the int
      */
     @NonNegative
-    public int registerExecution(@NonNegative int line, @NonNegative int branchIndex, @Nullable CallPoint callPoint) {
+    public synchronized int registerExecution(@NonNegative int line, @NonNegative int branchIndex,
+            @Nullable CallPoint callPoint) {
         LineCoverageData lineData = lineToLineData.get(line);
         return lineData.registerExecution(branchIndex, callPoint);
     }
@@ -276,7 +277,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      * @return true, if successful
      */
     public boolean hasLineData(@NonNegative int line) {
-        return executionCounts != NO_EXECUTIONS_YET && lineToLineData.containsKey(line);
+        return lineToLineData.containsKey(line);
     }
 
     /**
@@ -295,7 +296,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
             data = sharedLineData;
         }
 
-        data.setExecutionCount(executionCounts[line]);
+        data.setExecutionCount(Math.max(0, getExecutionCount(line)));
         return data;
     }
 
@@ -305,7 +306,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      * @param line
      *            the line
      */
-    public void markLineAsReachable(@NonNegative int line) {
+    public synchronized void markLineAsReachable(@NonNegative int line) {
         LineCoverageData data = lineToLineData.get(line);
 
         if (data != null) {
@@ -322,7 +323,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      * @return the int
      */
     public int getExecutionCount(@NonNegative int line) {
-        return line < executionCounts.length ? executionCounts[line] : -1;
+        return line < executionCounts.length ? executionCounts[line] : hasLineData(line) ? 0 : -1;
     }
 
     @Override

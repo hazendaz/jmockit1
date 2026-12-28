@@ -8,6 +8,7 @@ package mockit.coverage.reporting;
 import edu.umd.cs.findbugs.annotations.NonNull;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -80,7 +81,7 @@ final class SourceFiles {
         }
 
         for (File subDir : files) {
-            if (subDir.isDirectory()) {
+            if (subDir.isDirectory() && !Files.isSymbolicLink(subDir.toPath())) {
                 String subDirName = subDir.getName();
 
                 if ("src".equals(subDirName)) {

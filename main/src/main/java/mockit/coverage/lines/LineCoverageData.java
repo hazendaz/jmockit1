@@ -49,7 +49,7 @@ public final class LineCoverageData extends LineSegmentData {
      * @return the int
      */
     @NonNegative
-    public int addBranchingPoint(@NonNull Label jumpSource, @NonNull Label jumpTarget) {
+    public synchronized int addBranchingPoint(@NonNull Label jumpSource, @NonNull Label jumpTarget) {
         int initialIndex = branches.size();
 
         if (initialIndex == 0) {
@@ -64,7 +64,7 @@ public final class LineCoverageData extends LineSegmentData {
     /**
      * Mark last segment as empty.
      */
-    void markLastSegmentAsEmpty() {
+    synchronized void markLastSegmentAsEmpty() {
         BranchCoverageData lastBranch = branches.get(branches.size() - 1);
         lastBranch.markAsEmpty();
     }
@@ -87,7 +87,7 @@ public final class LineCoverageData extends LineSegmentData {
      * @return the branch coverage data
      */
     @NonNull
-    public BranchCoverageData getBranchData(@NonNegative int index) {
+    public synchronized BranchCoverageData getBranchData(@NonNegative int index) {
         return branches.get(index);
     }
 
@@ -99,7 +99,7 @@ public final class LineCoverageData extends LineSegmentData {
      *
      * @return true, if successful
      */
-    boolean acceptsAdditionalCallPoints(@NonNegative int branchIndex) {
+    synchronized boolean acceptsAdditionalCallPoints(@NonNegative int branchIndex) {
         BranchCoverageData data = branches.get(branchIndex);
         return data.acceptsAdditionalCallPoints();
     }
@@ -115,7 +115,7 @@ public final class LineCoverageData extends LineSegmentData {
      * @return the int
      */
     @NonNegative
-    int registerExecution(@NonNegative int branchIndex, @Nullable CallPoint callPoint) {
+    synchronized int registerExecution(@NonNegative int branchIndex, @Nullable CallPoint callPoint) {
         BranchCoverageData data = branches.get(branchIndex);
         return data.registerExecution(callPoint);
     }
@@ -147,7 +147,7 @@ public final class LineCoverageData extends LineSegmentData {
      *
      * @return true, if successful
      */
-    boolean isValidBranch(@NonNegative int branchIndex) {
+    synchronized boolean isValidBranch(@NonNegative int branchIndex) {
         return branches.get(branchIndex) != BranchCoverageData.INVALID;
     }
 

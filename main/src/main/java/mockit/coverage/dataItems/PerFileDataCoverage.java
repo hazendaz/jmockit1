@@ -73,7 +73,7 @@ public final class PerFileDataCoverage implements PerFileCoverage {
      * @param isStatic
      *            the is static
      */
-    public void addField(@NonNull String className, @NonNull String fieldName, boolean isStatic) {
+    public synchronized void addField(@NonNull String className, @NonNull String fieldName, boolean isStatic) {
         String classAndField = className + '.' + fieldName;
 
         if (!allFields.contains(classAndField)) {
@@ -81,9 +81,9 @@ public final class PerFileDataCoverage implements PerFileCoverage {
         }
 
         if (isStatic) {
-            staticFieldsData.put(classAndField, new StaticFieldData());
+            staticFieldsData.putIfAbsent(classAndField, new StaticFieldData());
         } else {
-            instanceFieldsData.put(classAndField, new InstanceFieldData());
+            instanceFieldsData.putIfAbsent(classAndField, new InstanceFieldData());
         }
     }
 
@@ -95,7 +95,7 @@ public final class PerFileDataCoverage implements PerFileCoverage {
      *
      * @return true, if successful
      */
-    public boolean isFieldWithCoverageData(@NonNull String classAndFieldNames) {
+    public synchronized boolean isFieldWithCoverageData(@NonNull String classAndFieldNames) {
         return instanceFieldsData.containsKey(classAndFieldNames) || staticFieldsData.containsKey(classAndFieldNames);
     }
 
@@ -105,7 +105,7 @@ public final class PerFileDataCoverage implements PerFileCoverage {
      * @param classAndFieldNames
      *            the class and field names
      */
-    public void registerAssignmentToStaticField(@NonNull String classAndFieldNames) {
+    public synchronized void registerAssignmentToStaticField(@NonNull String classAndFieldNames) {
         StaticFieldData staticData = getStaticFieldData(classAndFieldNames);
 
         if (staticData != null) {
@@ -122,7 +122,7 @@ public final class PerFileDataCoverage implements PerFileCoverage {
      * @return the static field data
      */
     @Nullable
-    public StaticFieldData getStaticFieldData(@NonNull String classAndFieldNames) {
+    public synchronized StaticFieldData getStaticFieldData(@NonNull String classAndFieldNames) {
         return staticFieldsData.get(classAndFieldNames);
     }
 
@@ -132,7 +132,7 @@ public final class PerFileDataCoverage implements PerFileCoverage {
      * @param classAndFieldNames
      *            the class and field names
      */
-    public void registerReadOfStaticField(@NonNull String classAndFieldNames) {
+    public synchronized void registerReadOfStaticField(@NonNull String classAndFieldNames) {
         StaticFieldData staticData = getStaticFieldData(classAndFieldNames);
 
         if (staticData != null) {
@@ -148,7 +148,8 @@ public final class PerFileDataCoverage implements PerFileCoverage {
      * @param classAndFieldNames
      *            the class and field names
      */
-    public void registerAssignmentToInstanceField(@NonNull Object instance, @NonNull String classAndFieldNames) {
+    public synchronized void registerAssignmentToInstanceField(@NonNull Object instance,
+            @NonNull String classAndFieldNames) {
         InstanceFieldData instanceData = getInstanceFieldData(classAndFieldNames);
 
         if (instanceData != null) {
@@ -165,7 +166,7 @@ public final class PerFileDataCoverage implements PerFileCoverage {
      * @return the instance field data
      */
     @Nullable
-    public InstanceFieldData getInstanceFieldData(@NonNull String classAndFieldNames) {
+    public synchronized InstanceFieldData getInstanceFieldData(@NonNull String classAndFieldNames) {
         return instanceFieldsData.get(classAndFieldNames);
     }
 
@@ -177,7 +178,7 @@ public final class PerFileDataCoverage implements PerFileCoverage {
      * @param classAndFieldNames
      *            the class and field names
      */
-    public void registerReadOfInstanceField(@NonNull Object instance, @NonNull String classAndFieldNames) {
+    public synchronized void registerReadOfInstanceField(@NonNull Object instance, @NonNull String classAndFieldNames) {
         InstanceFieldData instanceData = getInstanceFieldData(classAndFieldNames);
 
         if (instanceData != null) {

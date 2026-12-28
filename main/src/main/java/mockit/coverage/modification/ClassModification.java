@@ -9,10 +9,12 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.security.ProtectionDomain;
-import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import mockit.asm.classes.ClassReader;
 
@@ -20,9 +22,37 @@ import mockit.asm.classes.ClassReader;
  * The Class ClassModification.
  */
 public final class ClassModification {
-    /** The modified classes. */
-    @NonNull
-    private final Set<String> modifiedClasses;
+    /**
+     * The Class LoaderState.
+     */
+    static final class LoaderState {
+        /** The modified. */
+        final Set<String> modified = ConcurrentHashMap.newKeySet();
+        /** The inner classes. */
+        final Map<String, byte[]> innerClasses = new ConcurrentHashMap<>();
+
+        /**
+         * Instantiates a new loader state.
+         */
+        LoaderState() {
+        }
+    }
+
+    /** The loaders. */
+    private final Map<ClassLoader, LoaderState> loaders = new IdentityHashMap<>();
+
+    /**
+     * State for.
+     *
+     * @param loader
+     *            the loader
+     *
+     * @return the loader state
+     */
+    private synchronized LoaderState stateFor(ClassLoader loader) {
+        return loaders.computeIfAbsent(loader, ignored -> new LoaderState());
+    }
+
     /** The protection domains with unique locations. */
     @NonNull
     final List<ProtectionDomain> protectionDomainsWithUniqueLocations;
@@ -34,8 +64,7 @@ public final class ClassModification {
      * Instantiates a new class modification.
      */
     public ClassModification() {
-        modifiedClasses = new HashSet<>();
-        protectionDomainsWithUniqueLocations = new ArrayList<>();
+        protectionDomainsWithUniqueLocations = new CopyOnWriteArrayList<>();
         classSelection = new ClassSelection();
     }
 
@@ -59,7 +88,8 @@ public final class ClassModification {
      * @return true, if successful
      */
     boolean isToBeConsideredForCoverage(@NonNull String className, @NonNull ProtectionDomain protectionDomain) {
-        return !modifiedClasses.contains(className) && classSelection.isSelected(className, protectionDomain);
+        return classSelection.isSelected(className, protectionDomain)
+                && !stateFor(protectionDomain.getClassLoader()).modified.contains(className);
     }
 
     /**
@@ -77,55 +107,58 @@ public final class ClassModification {
     @Nullable
     public byte[] modifyClass(@NonNull String className, @NonNull ProtectionDomain protectionDomain,
             @NonNull byte[] originalClassfile) {
-        if (isToBeConsideredForCoverage(className, protectionDomain)) {
-            try {
-                byte[] modifiedClassfile = modifyClassForCoverage(className, originalClassfile);
-                registerModifiedClass(className, protectionDomain);
-                return modifiedClassfile;
-            } catch (VisitInterruptedException ignore) {
-                // Ignore the class if the modification was refused for some reason.
-            } catch (RuntimeException | AssertionError | ClassCircularityError e) {
-                e.printStackTrace();
-            }
-        }
-
-        return null;
+        return modifyClass(className, protectionDomain.getClassLoader(), protectionDomain, originalClassfile);
     }
 
     /**
-     * Modify class for coverage.
+     * Modify class.
      *
      * @param className
      *            the class name
-     * @param classBytecode
-     *            the class bytecode
+     * @param loader
+     *            the loader
+     * @param pd
+     *            the pd
+     * @param original
+     *            the original
      *
      * @return the byte[]
      */
-    @NonNull
-    private static byte[] modifyClassForCoverage(@NonNull String className, @NonNull byte[] classBytecode) {
-        byte[] modifiedBytecode = CoverageModifier.recoverModifiedByteCodeIfAvailable(className);
-
-        if (modifiedBytecode != null) {
-            return modifiedBytecode;
+    @Nullable
+    public byte[] modifyClass(String className, ClassLoader loader, ProtectionDomain pd, byte[] original) {
+        if (loader == null || !classSelection.isSelected(className, pd)) {
+            return null;
         }
-
-        ClassReader cr = new ClassReader(classBytecode);
-        CoverageModifier modifier = new CoverageModifier(cr);
-        cr.accept(modifier);
-        return modifier.toByteArray();
+        LoaderState state = stateFor(loader);
+        if (!state.modified.add(className)) {
+            return null;
+        }
+        try {
+            byte[] modified = state.innerClasses.remove(className);
+            if (modified == null) {
+                ClassReader reader = new ClassReader(original);
+                CoverageModifier modifier = new CoverageModifier(reader, loader, state);
+                reader.accept(modifier);
+                modified = modifier.toByteArray();
+            }
+            registerModifiedClass(pd);
+            return modified;
+        } catch (VisitInterruptedException ignored) {
+            // The class has no usable coverage metadata.
+        } catch (RuntimeException | AssertionError | ClassCircularityError e) {
+            e.printStackTrace();
+        }
+        state.modified.remove(className);
+        return null;
     }
 
     /**
      * Register modified class.
      *
-     * @param className
-     *            the class name
      * @param pd
      *            the pd
      */
-    private void registerModifiedClass(@NonNull String className, @NonNull ProtectionDomain pd) {
-        modifiedClasses.add(className);
+    private void registerModifiedClass(ProtectionDomain pd) {
 
         if (pd.getClassLoader() != null && pd.getCodeSource() != null && pd.getCodeSource().getLocation() != null) {
             addProtectionDomainIfHasUniqueNewPath(pd);
@@ -138,11 +171,14 @@ public final class ClassModification {
      * @param newPD
      *            the new pd
      */
-    private void addProtectionDomainIfHasUniqueNewPath(@NonNull ProtectionDomain newPD) {
+    private synchronized void addProtectionDomainIfHasUniqueNewPath(@NonNull ProtectionDomain newPD) {
         String newPath = newPD.getCodeSource().getLocation().getPath();
 
         for (int i = protectionDomainsWithUniqueLocations.size() - 1; i >= 0; i--) {
             ProtectionDomain previousPD = protectionDomainsWithUniqueLocations.get(i);
+            if (previousPD.getClassLoader() != newPD.getClassLoader()) {
+                continue;
+            }
             String previousPath = previousPD.getCodeSource().getLocation().getPath();
 
             if (previousPath.startsWith(newPath)) {

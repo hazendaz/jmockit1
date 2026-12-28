@@ -14,6 +14,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.regex.Pattern;
 
+import mockit.coverage.CoveragePaths;
+
 /**
  * The Class OutputFile.
  */
@@ -96,7 +98,7 @@ public final class OutputFile extends PrintWriter {
     static File getOutputFile(@NonNull String outputDir, @NonNull String sourceFilePath) {
         int p = sourceFilePath.lastIndexOf('.');
         String outputFileName = sourceFilePath.substring(0, p) + ".html";
-        return Path.of(outputDir).resolve(outputFileName).toFile();
+        return CoveragePaths.resolve(Path.of(outputDir), outputFileName).toFile();
     }
 
     /**

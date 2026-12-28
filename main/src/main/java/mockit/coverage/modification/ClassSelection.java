@@ -15,7 +15,6 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import java.net.URL;
 import java.security.CodeSource;
 import java.security.ProtectionDomain;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import mockit.coverage.Configuration;
@@ -41,21 +40,16 @@ final class ClassSelection {
     boolean loadedOnly;
     /** The classes to include. */
     @Nullable
-    private Matcher classesToInclude;
+    private Pattern classesToInclude;
     /** The classes to exclude. */
     @Nullable
-    private Matcher classesToExclude;
-    /** The test code. */
-    @NonNull
-    private final Matcher testCode;
-    /** The configuration read. */
-    private boolean configurationRead;
+    private Pattern classesToExclude;
 
     /**
      * Instantiates a new class selection.
      */
     ClassSelection() {
-        testCode = TEST_CLASS_NAME.matcher("");
+        readConfiguration();
     }
 
     /**
@@ -67,7 +61,7 @@ final class ClassSelection {
      * @return the matcher
      */
     @Nullable
-    private static Matcher newMatcherForClassSelection(@NonNull String specification) {
+    private static Pattern newMatcherForClassSelection(@NonNull String specification) {
         if (specification.isEmpty()) {
             return null;
         }
@@ -94,7 +88,7 @@ final class ClassSelection {
         }
 
         String finalRegex = finalRegexBuilder.toString();
-        return finalRegex.isEmpty() ? null : compile(finalRegex).matcher("");
+        return finalRegex.isEmpty() ? null : compile(finalRegex);
     }
 
     /**
@@ -121,16 +115,12 @@ final class ClassSelection {
             return false;
         }
 
-        if (!configurationRead) {
-            readConfiguration();
-        }
-
         if (isClassExcludedFromCoverage(className)) {
             return false;
         }
 
         if (classesToInclude != null) {
-            return classesToInclude.reset(className).matches();
+            return classesToInclude.matcher(className).matches();
         }
 
         return !isClassFromExternalLibrary(location);
@@ -209,8 +199,8 @@ final class ClassSelection {
      * @return true, if successful
      */
     private boolean isClassExcludedFromCoverage(@NonNull String className) {
-        return classesToExclude != null && classesToExclude.reset(className).matches()
-                || testCode.reset(className).matches();
+        return classesToExclude != null && classesToExclude.matcher(className).matches()
+                || TEST_CLASS_NAME.matcher(className).matches();
     }
 
     /**
@@ -241,6 +231,5 @@ final class ClassSelection {
         String excludes = Configuration.getProperty("excludes", "");
         classesToExclude = newMatcherForClassSelection(excludes);
 
-        configurationRead = true;
     }
 }

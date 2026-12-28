@@ -24,7 +24,7 @@ public final class TestRun {
     /** The lock. */
     private static final ReentrantLock LOCK = new ReentrantLock();
     /** The terminated. */
-    private static boolean terminated;
+    private static volatile boolean terminated;
 
     /**
      * Instantiates a new test run.
@@ -47,6 +47,9 @@ public final class TestRun {
 
         LOCK.lock();
         try {
+            if (terminated) {
+                return;
+            }
             CoverageData coverageData = CoverageData.instance();
             PerFileLineCoverage fileData = coverageData.getFileData(fileIndex).lineCoverageInfo;
             CallPoint callPoint = null;
@@ -93,6 +96,9 @@ public final class TestRun {
 
         LOCK.lock();
         try {
+            if (terminated) {
+                return;
+            }
             CoverageData coverageData = CoverageData.instance();
             PerFileLineCoverage fileData = coverageData.getFileData(fileIndex).lineCoverageInfo;
 
@@ -126,6 +132,9 @@ public final class TestRun {
 
         LOCK.lock();
         try {
+            if (terminated) {
+                return;
+            }
             CoverageData coverageData = CoverageData.instance();
             FileCoverageData fileData = coverageData.getFileData(file);
             fileData.dataCoverageInfo.registerAssignmentToStaticField(classAndFieldNames);
@@ -149,6 +158,9 @@ public final class TestRun {
 
         LOCK.lock();
         try {
+            if (terminated) {
+                return;
+            }
             CoverageData coverageData = CoverageData.instance();
             FileCoverageData fileData = coverageData.getFileData(file);
             fileData.dataCoverageInfo.registerReadOfStaticField(classAndFieldNames);
@@ -175,6 +187,9 @@ public final class TestRun {
 
         LOCK.lock();
         try {
+            if (terminated) {
+                return;
+            }
             CoverageData coverageData = CoverageData.instance();
             FileCoverageData fileData = coverageData.getFileData(file);
             fileData.dataCoverageInfo.registerAssignmentToInstanceField(instance, classAndFieldNames);
@@ -200,6 +215,9 @@ public final class TestRun {
 
         LOCK.lock();
         try {
+            if (terminated) {
+                return;
+            }
             CoverageData coverageData = CoverageData.instance();
             FileCoverageData fileData = coverageData.getFileData(file);
             fileData.dataCoverageInfo.registerReadOfInstanceField(instance, classAndFieldNames);
@@ -212,7 +230,12 @@ public final class TestRun {
      * Terminate.
      */
     static void terminate() {
-        terminated = true;
+        LOCK.lock();
+        try {
+            terminated = true;
+        } finally {
+            LOCK.unlock();
+        }
     }
 
     /**

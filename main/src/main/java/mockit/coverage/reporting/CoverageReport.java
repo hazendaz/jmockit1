@@ -20,6 +20,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 import mockit.coverage.Configuration;
+import mockit.coverage.CoveragePaths;
 import mockit.coverage.data.CoverageData;
 import mockit.coverage.data.FileCoverageData;
 import mockit.coverage.reporting.packages.IndexPage;
@@ -131,7 +132,7 @@ public final class CoverageReport {
      */
     @Nullable
     private File createOutputFileForIndexPage() throws IOException {
-        File outputFile = Path.of(outputDir).resolve("index.html").toFile();
+        File outputFile = CoveragePaths.resolve(Path.of(outputDir), "index.html").toFile();
 
         if (outputFile.exists() && !outputFile.canWrite()) {
             logger.info("JMockit: {} is read-only; report generation canceled", outputFile.getCanonicalPath());

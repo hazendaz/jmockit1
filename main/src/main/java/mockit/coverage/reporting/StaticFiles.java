@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.CodeSource;
 
+import mockit.coverage.CoveragePaths;
 import mockit.internal.util.Utilities;
 
 /**
@@ -76,7 +77,7 @@ final class StaticFiles {
      *             the io exception
      */
     private void copyFile(@NonNull String fileName) throws IOException {
-        File outputFile = Path.of(outputDir).resolve(fileName).toFile();
+        File outputFile = CoveragePaths.resolve(Path.of(outputDir), fileName).toFile();
 
         if (outputFile.exists() && outputFile.lastModified() > getLastModifiedTimeOfCoverageJar()) {
             return;

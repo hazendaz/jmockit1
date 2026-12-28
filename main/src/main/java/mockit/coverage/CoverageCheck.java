@@ -59,7 +59,7 @@ final class CoverageCheck {
         private final String scopeDescription;
         /** The min percentage. */
         @NonNegative
-        private int minPercentage;
+        private final int minPercentage;
 
         /**
          * Instantiates a new threshold.
@@ -68,7 +68,10 @@ final class CoverageCheck {
          *            the configuration parameter
          */
         Threshold(@NonNull String configurationParameter) {
-            String[] sourceFilePrefixAndMinPercentage = PARAMETER_SEPARATORS.split(configurationParameter);
+            String[] sourceFilePrefixAndMinPercentage = PARAMETER_SEPARATORS.split(configurationParameter, -1);
+            if (sourceFilePrefixAndMinPercentage.length > 2 || sourceFilePrefixAndMinPercentage[0].trim().isEmpty()) {
+                throw new IllegalArgumentException("Invalid coverage-check scope: " + configurationParameter);
+            }
             String textualPercentage;
 
             if (sourceFilePrefixAndMinPercentage.length == 1) {
@@ -89,10 +92,12 @@ final class CoverageCheck {
                 textualPercentage = sourceFilePrefixAndMinPercentage[1];
             }
 
-            try {
-                minPercentage = Integer.parseInt(textualPercentage.trim());
-            } catch (NumberFormatException ignore) {
+            String value = textualPercentage.trim();
+            if (!value.matches("[0-9]{1,3}") || Integer.parseInt(value) > 100) {
+                throw new IllegalArgumentException(
+                        "Expected coverage-check percentage 0-100: " + configurationParameter);
             }
+            minPercentage = Integer.parseInt(value);
         }
 
         /**
@@ -122,7 +127,11 @@ final class CoverageCheck {
                 percentage = coverageData.getPercentage(sourceFilePrefix);
             }
 
-            return percentage < 0 || verifyMinimum(percentage);
+            if (percentage < 0 || percentage == Integer.MAX_VALUE) {
+                logger.warn("JMockit: no measurable coverage{}", scopeDescription);
+                return Boolean.parseBoolean(Configuration.getProperty("allowEmpty", "false"));
+            }
+            return verifyMinimum(percentage);
         }
 
         /**
@@ -146,20 +155,28 @@ final class CoverageCheck {
     /** The thresholds. */
     @NonNull
     private final List<Threshold> thresholds;
+    /** The invalid configuration. */
+    private boolean invalidConfiguration;
     // Build integrations check this location independently of the report directory.
     /** The indicator file. */
-    private final Path indicatorFile = Path.of(Configuration.getOrChooseOutputDirectory(""), "coverage.check.failed");
+    private final Path indicatorFile = CoveragePaths.resolve(Path.of(Configuration.getOrChooseOutputDirectory("")),
+            "coverage.check.failed");
 
     /**
      * Instantiates a new coverage check.
      */
     private CoverageCheck() {
-        String[] configurationParameters = configuration.split(";");
+        String[] configurationParameters = configuration.split(";", -1);
         int n = configurationParameters.length;
         thresholds = new ArrayList<>(n);
 
         for (String configurationParameter : configurationParameters) {
-            thresholds.add(new Threshold(configurationParameter));
+            try {
+                thresholds.add(new Threshold(configurationParameter));
+            } catch (IllegalArgumentException e) {
+                logger.error("JMockit: {}", e.getMessage());
+                invalidConfiguration = true;
+            }
         }
     }
 
@@ -170,7 +187,7 @@ final class CoverageCheck {
      *            the report failed
      */
     void verifyThresholds(boolean reportFailed) {
-        boolean passed = true;
+        boolean passed = !invalidConfiguration;
         for (Threshold threshold : thresholds) {
             passed &= threshold.verifyMinimum();
         }

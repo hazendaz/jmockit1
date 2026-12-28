@@ -10,6 +10,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.lang.instrument.ClassFileTransformer;
 import java.security.ProtectionDomain;
+import java.util.concurrent.Phaser;
 
 import mockit.coverage.data.CoverageData;
 import mockit.coverage.modification.ClassModification;
@@ -23,6 +24,23 @@ public final class CodeCoverage implements ClassFileTransformer {
     /** The class modification. */
     @NonNull
     private final ClassModification classModification;
+    /** The transformations. */
+    private final Phaser transformations = new Phaser(1);
+    /** The closing. */
+    private boolean closing;
+
+    /**
+     * Begin transformation.
+     *
+     * @return true, if successful
+     */
+    private synchronized boolean beginTransformation() {
+        if (closing) {
+            return false;
+        }
+        transformations.register();
+        return true;
+    }
 
     /**
      * Main.
@@ -105,7 +123,12 @@ public final class CodeCoverage implements ClassFileTransformer {
                 new ClassesNotLoaded(classModification).gatherCoverageData();
             }
         } finally {
+            synchronized (this) {
+                closing = true;
+            }
             Startup.instrumentation().removeTransformer(this);
+            // Wait without holding a lock needed by recursive class loading.
+            transformations.arriveAndAwaitAdvance();
         }
         if (generate) {
             generator.generate();
@@ -117,11 +140,16 @@ public final class CodeCoverage implements ClassFileTransformer {
     public byte[] transform(@Nullable ClassLoader loader, @NonNull String internalClassName,
             @Nullable Class<?> classBeingRedefined, @Nullable ProtectionDomain protectionDomain,
             @NonNull byte[] originalClassfile) {
-        if (loader == null || classBeingRedefined != null || protectionDomain == null) {
+        if (loader == null || internalClassName == null || classBeingRedefined != null || protectionDomain == null
+                || !beginTransformation()) {
             return null;
         }
 
-        String className = internalClassName.replace('/', '.');
-        return classModification.modifyClass(className, protectionDomain, originalClassfile);
+        try {
+            String className = internalClassName.replace('/', '.');
+            return classModification.modifyClass(className, loader, protectionDomain, originalClassfile);
+        } finally {
+            transformations.arriveAndDeregister();
+        }
     }
 }

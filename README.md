@@ -23,6 +23,12 @@ XML and serialized reports default to `target/` when `basedir` is set or `target
 
 With `-Dcoverage-check=80`, fail the build if `coverage.check.failed` exists in the default directory after the JVM exits. The marker stays there even with a custom report directory. A shutdown hook failure can leave the Java exit code at zero, so also check that the requested reports were created in a clean output directory.
 
+Thresholds accept whole percentages from 0 through 100. Separate multiple checks with semicolons, for example `-Dcoverage-check=80;perFile:60;com.example:90` (quote the argument in your shell). An empty selection fails the check. For modules that intentionally have no measurable code, `-Dcoverage-allowEmpty=true` turns that failure into a warning. Invalid percentages still fail.
+
+Coverage instruments classes separately for each defining loader. Definitions that map to the same source file share its line hits. Use separate runs for incompatible builds of the same source. Reports include executable lines even when no code in their file ran, which can lower previously reported coverage.
+
+Use serialized coverage data only from trusted builds. Append and aggregation accept files up to 256 MiB and restrict the serialized types and graph size. Choose trusted source and output directories and keep them stable during reporting. Derived paths must be relative and cannot traverse symbolic links below those directories.
+
 How to build the project:
 * use JDK 21 or newer
 * use Maven 3.9.16 or newer; the following are the top-level modules:

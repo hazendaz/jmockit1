@@ -11,14 +11,10 @@ import static mockit.asm.jvmConstants.Access.ENUM;
 import static mockit.asm.jvmConstants.Access.FINAL;
 import static mockit.asm.jvmConstants.Access.INTERFACE;
 import static mockit.asm.jvmConstants.Access.STATIC;
-import static mockit.asm.jvmConstants.Access.SUPER;
 import static mockit.asm.jvmConstants.Access.SYNTHETIC;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
-
-import java.util.HashMap;
-import java.util.Map;
 
 import mockit.asm.classes.ClassInfo;
 import mockit.asm.classes.ClassReader;
@@ -35,24 +31,12 @@ import mockit.internal.ClassFile;
  * The Class CoverageModifier.
  */
 final class CoverageModifier extends WrappingClassVisitor {
-    /** The inner class modifiers. */
-    private static final Map<String, CoverageModifier> INNER_CLASS_MODIFIERS = new HashMap<>();
     /** The field modifiers to ignore. */
     private static final int FIELD_MODIFIERS_TO_IGNORE = FINAL + SYNTHETIC;
-
-    /**
-     * Recover modified byte code if available.
-     *
-     * @param innerClassName
-     *            the inner class name
-     *
-     * @return the byte[]
-     */
-    @Nullable
-    static byte[] recoverModifiedByteCodeIfAvailable(@NonNull String innerClassName) {
-        CoverageModifier modifier = INNER_CLASS_MODIFIERS.remove(innerClassName);
-        return modifier == null ? null : modifier.toByteArray();
-    }
+    /** The loader. */
+    private final ClassLoader loader;
+    /** The state. */
+    private final ClassModification.LoaderState state;
 
     /** The internal class name. */
     @Nullable
@@ -81,7 +65,7 @@ final class CoverageModifier extends WrappingClassVisitor {
      *            the cr
      */
     CoverageModifier(@NonNull ClassReader cr) {
-        this(cr, false);
+        this(cr, CoverageModifier.class.getClassLoader(), new ClassModification.LoaderState());
     }
 
     /**
@@ -89,11 +73,32 @@ final class CoverageModifier extends WrappingClassVisitor {
      *
      * @param cr
      *            the cr
+     * @param loader
+     *            the loader
+     * @param state
+     *            the state
+     */
+    CoverageModifier(ClassReader cr, ClassLoader loader, ClassModification.LoaderState state) {
+        this(cr, loader, state, false);
+    }
+
+    /**
+     * Instantiates a new coverage modifier.
+     *
+     * @param cr
+     *            the cr
+     * @param loader
+     *            the loader
+     * @param state
+     *            the state
      * @param forInnerClass
      *            the for inner class
      */
-    private CoverageModifier(@NonNull ClassReader cr, boolean forInnerClass) {
+    private CoverageModifier(ClassReader cr, ClassLoader loader, ClassModification.LoaderState state,
+            boolean forInnerClass) {
         super(new ClassWriter(cr));
+        this.loader = loader;
+        this.state = state;
         sourceFileName = "";
         this.forInnerClass = forInnerClass;
     }
@@ -110,7 +115,7 @@ final class CoverageModifier extends WrappingClassVisitor {
      */
     private CoverageModifier(@NonNull ClassReader cr, @NonNull CoverageModifier other,
             @Nullable String simpleClassName) {
-        this(cr, true);
+        this(cr, other.loader, other.state, true);
         sourceFileName = other.sourceFileName;
         fileData = other.fileData;
         internalClassName = other.internalClassName;
@@ -143,7 +148,6 @@ final class CoverageModifier extends WrappingClassVisitor {
                 throw VisitInterruptedException.INSTANCE;
             }
 
-            registerAsInnerClassModifierIfApplicable(access, name, nestedType);
             createFileData(sourceFileDebugName);
         }
 
@@ -219,22 +223,6 @@ final class CoverageModifier extends WrappingClassVisitor {
     }
 
     /**
-     * Register as inner class modifier if applicable.
-     *
-     * @param access
-     *            the access
-     * @param name
-     *            the name
-     * @param nestedType
-     *            the nested type
-     */
-    private void registerAsInnerClassModifierIfApplicable(int access, @NonNull String name, boolean nestedType) {
-        if (!forEnumClass && (access & SUPER) != 0 && nestedType) {
-            INNER_CLASS_MODIFIERS.put(name.replace('/', '.'), this);
-        }
-    }
-
-    /**
      * Create file data.
      *
      * @param sourceFileDebugName
@@ -256,16 +244,16 @@ final class CoverageModifier extends WrappingClassVisitor {
 
         String innerClassName = name.replace('/', '.');
 
-        if (INNER_CLASS_MODIFIERS.containsKey(innerClassName)) {
+        if (state.modified.contains(innerClassName) || state.innerClasses.containsKey(innerClassName)) {
             return;
         }
 
-        ClassReader innerCR = ClassFile.createClassReader(CoverageModifier.class.getClassLoader(), name);
+        ClassReader innerCR = ClassFile.createClassReader(loader, name);
 
         if (innerCR != null) {
             CoverageModifier innerClassModifier = new CoverageModifier(innerCR, this, innerName);
             innerCR.accept(innerClassModifier);
-            INNER_CLASS_MODIFIERS.put(innerClassName, innerClassModifier);
+            state.innerClasses.putIfAbsent(innerClassName, innerClassModifier.toByteArray());
         }
     }
 
