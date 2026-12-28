@@ -13,15 +13,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
-import java.util.jar.Attributes;
-import java.util.jar.JarOutputStream;
-import java.util.jar.Manifest;
 import java.util.stream.IntStream;
 
+import mockit.AgentProcess;
 import mockit.coverage.data.CoverageData;
 import mockit.coverage.lines.PerFileLineCoverage;
-import mockit.internal.startup.Startup;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -54,33 +50,31 @@ class StandaloneCoverageTest {
      *             the exception
      */
     private String run(String format, String... properties) throws Exception {
-        // The current build's classes are on the child class path even before Maven packages the agent.
-        Manifest manifest = new Manifest();
-        Attributes attributes = manifest.getMainAttributes();
-        attributes.putValue("Manifest-Version", "1.0");
-        attributes.putValue("Premain-Class", Startup.class.getName());
-        attributes.putValue("Can-Redefine-Classes", "true");
-        attributes.putValue("Can-Retransform-Classes", "true");
-        try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(dir.resolve("agent.jar")), manifest)) {
-            jar.finish();
-        }
         String program = "otherTests.coverage.StandaloneProgram";
-        List<String> command = new ArrayList<>(List.of(
-                Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-javaagent:agent.jar=coverage",
-                "-Dcoverage-classes=" + program, "-Dcoverage-output=" + format));
-        command.addAll(List.of(properties));
-        command.addAll(List.of("-cp", System.getProperty("java.class.path"), program));
-        Path log = dir.resolve("child.log");
-        Process child = new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true)
-                .redirectOutput(log.toFile()).start();
-        try {
-            assertTrue(child.waitFor(45, TimeUnit.SECONDS), "Coverage JVM timed out");
-            String output = Files.readString(log);
-            assertEquals(0, child.exitValue(), output);
-            return output;
-        } finally {
-            child.destroyForcibly();
+        List<String> settings = new ArrayList<>(
+                List.of("-Dcoverage-classes=" + program, "-Dcoverage-output=" + format));
+        settings.addAll(List.of(properties));
+        return AgentProcess.run(dir, program, "=coverage", settings);
+    }
+
+    /**
+     * Standalone reports and append.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    void invalidAndEmptyChecksLeaveAFailureMarker() throws Exception {
+        Path marker = dir.resolve("coverage.check.failed");
+        for (String invalid : List.of("abc", "-1", "101", "pkg:", "0;", "missing:50", "a:2:3")) {
+            String output = run("xml", "-Dcoverage-check=" + invalid);
+            assertTrue(Files.exists(marker), output);
+            Files.delete(marker);
         }
+        String output = run("xml", "-Dcoverage-check=missing:50", "-Dcoverage-allowEmpty=true");
+        assertFalse(Files.exists(marker), output);
+        output = run("xml", "-Dcoverage-excludes=otherTests.coverage.*", "-Dcoverage-check=perFile:50");
+        assertTrue(Files.exists(marker), output);
     }
 
     /**

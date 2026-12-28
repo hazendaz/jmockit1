@@ -1,0 +1,54 @@
+/*
+ * MIT License
+ * Copyright (c) 2006-2025 JMockit developers
+ * See LICENSE file for full license text.
+ */
+package mockit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.jar.Attributes;
+import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
+
+import mockit.internal.startup.Startup;
+
+/** Runs a test program in a bounded JVM with the current build of the agent. */
+public final class AgentProcess {
+    private AgentProcess() {
+    }
+
+    public static String run(Path dir, String program, String options, List<String> properties) throws Exception {
+        // The current build's classes are on the child class path even before Maven packages the agent.
+        Manifest manifest = new Manifest();
+        Attributes attributes = manifest.getMainAttributes();
+        attributes.putValue("Manifest-Version", "1.0");
+        attributes.putValue("Premain-Class", Startup.class.getName());
+        attributes.putValue("Can-Redefine-Classes", "true");
+        attributes.putValue("Can-Retransform-Classes", "true");
+        try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(dir.resolve("agent.jar")), manifest)) {
+            jar.finish();
+        }
+        List<String> command = new ArrayList<>(List.of(
+                Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-javaagent:agent.jar" + options));
+        command.addAll(properties);
+        command.addAll(List.of("-cp", System.getProperty("java.class.path"), program));
+        Path log = dir.resolve("child.log");
+        Process child = new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true)
+                .redirectOutput(log.toFile()).start();
+        try {
+            assertTrue(child.waitFor(45, TimeUnit.SECONDS), "Child JVM timed out");
+            String output = Files.readString(log);
+            assertEquals(0, child.exitValue(), output);
+            return output;
+        } finally {
+            child.destroyForcibly();
+        }
+    }
+}

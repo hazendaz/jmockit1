@@ -19,9 +19,11 @@ import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
 import mockit.internal.state.TestSession;
 
+import org.testng.IClassListener;
 import org.testng.IExecutionListener;
 import org.testng.IInvokedMethod;
 import org.testng.IInvokedMethodListener;
+import org.testng.ITestClass;
 import org.testng.ITestNGMethod;
 import org.testng.ITestResult;
 import org.testng.TestException;
@@ -34,7 +36,7 @@ import org.testng.annotations.Test;
  * This class is not supposed to be accessed from user code; it will be automatically loaded at startup.
  */
 public final class TestNGRunnerDecorator extends TestRunnerDecorator
-        implements IInvokedMethodListener, IExecutionListener {
+        implements IInvokedMethodListener, IExecutionListener, IClassListener {
     /** The save point. */
     @Nullable
     private SavePoint savePoint;
@@ -48,6 +50,20 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
      * Instantiates a new test ng runner decorator.
      */
     public TestNGRunnerDecorator() {
+    }
+
+    @Override
+    public void onBeforeClass(@NonNull ITestClass testClass) {
+        // A previous @Capturing Runnable can intercept TestNG's workers before their first beforeInvocation.
+        try (TestSession ignored = TestSession.enterTestNG()) {
+            TestRun.enterNoMockingZone();
+            try {
+                updateTestClassState(null, testClass.getRealClass());
+                invoked = true;
+            } finally {
+                TestRun.exitNoMockingZone();
+            }
+        }
     }
 
     @Override

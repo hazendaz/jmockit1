@@ -8,8 +8,21 @@ package mockit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.testng.ITestListener;
+import org.testng.ITestResult;
 import org.testng.TestNG;
+
+import otherTests.testng.ParallelExecutionTest;
+import otherTests.testng.TestNGSharedMockFieldTest;
 
 /**
  * The Class TestNGExecutionBoundaryTest.
@@ -98,6 +111,36 @@ class TestNGExecutionBoundaryTest {
     void repeatedFirstClassGetsAFreshRollbackPoint() {
         runSuite(FullyMocked.class);
         runSuite(FullyMocked.class, RealAccount.class);
+    }
+
+    @Test
+    void runnableCaptureEndsBeforeTestNGStartsWorkers(@TempDir Path dir) throws Exception {
+        AgentProcess.run(dir, TestNGExecutionBoundaryTest.class.getName(), "", List.of());
+    }
+
+    // Use a separate JVM because the parent Jupiter session owns the runner thread.
+    public static void main(String[] args) throws Exception {
+        // Load the executor machinery before capturing Runnable, as happens in a full suite.
+        ExecutorService pool = Executors.newFixedThreadPool(1);
+        try {
+            pool.submit(() -> 1).get(5, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+        TestNG suite = new TestNG(false);
+        suite.setPreserveOrder(true);
+        suite.setTestClasses(new Class<?>[] { TestNGSharedMockFieldTest.class, ParallelExecutionTest.class });
+        List<Class<?>> passed = new CopyOnWriteArrayList<>();
+        suite.addListener(new ITestListener() {
+            @Override
+            public void onTestSuccess(ITestResult result) {
+                passed.add(result.getTestClass().getRealClass());
+            }
+        });
+        suite.run();
+        assertEquals(0, suite.getStatus());
+        assertEquals(TestNGSharedMockFieldTest.class, passed.get(0));
+        assertEquals(10, passed.stream().filter(ParallelExecutionTest.class::equals).count());
     }
 
     /**
