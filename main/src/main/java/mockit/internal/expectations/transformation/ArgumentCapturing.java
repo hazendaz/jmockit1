@@ -5,6 +5,7 @@
  */
 package mockit.internal.expectations.transformation;
 
+import static mockit.asm.jvmConstants.Opcodes.ALOAD;
 import static mockit.asm.jvmConstants.Opcodes.ASTORE;
 import static mockit.asm.jvmConstants.Opcodes.CHECKCAST;
 import static mockit.asm.jvmConstants.Opcodes.ISTORE;
@@ -13,10 +14,9 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
+import mockit.asm.controlFlow.Label;
 import mockit.asm.types.ReferenceType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
@@ -25,8 +25,21 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * The Class ArgumentCapturing.
  */
 public final class ArgumentCapturing {
-    /** The var index to type desc. */
-    private static final Map<Integer, String> varIndexToTypeDesc = new HashMap<>();
+    private static final class ListLocal {
+        final int index;
+        final String elementType;
+        final Label start;
+        final Label end;
+
+        ListLocal(int index, String elementType, Label start, Label end) {
+            this.index = index;
+            this.elementType = elementType;
+            this.start = start;
+            this.end = end;
+        }
+    }
+
+    private final List<ListLocal> lists = new ArrayList<>();
 
     /** The modifier. */
     @NonNull
@@ -70,12 +83,7 @@ public final class ArgumentCapturing {
 
         if (withCaptureMethod) {
             if (methodDesc.contains("List")) {
-                if (lastLoadedVarIndex > 0) {
-                    int parameterIndex = modifier.argumentMatching.getMatcherCount();
-                    Capture capture = new Capture(modifier, lastLoadedVarIndex, parameterIndex);
-                    addCapture(capture);
-                }
-
+                registerListCapture(lastLoadedVarIndex);
                 parameterForCapture = false;
             } else {
                 parameterForCapture = true;
@@ -101,26 +109,36 @@ public final class ArgumentCapturing {
         }
     }
 
-    /**
-     * Register type to capture into list if applicable.
-     *
-     * @param varIndex
-     *            the var index
-     * @param signature
-     *            the signature
-     */
-    static void registerTypeToCaptureIntoListIfApplicable(@NonNegative int varIndex, @NonNull String signature) {
-        if (signature.startsWith("Ljava/util/List<")) {
-            String typeDesc = signature.substring(16, signature.length() - 2);
-            int p = typeDesc.indexOf('<');
-
-            if (p > 0) {
-                typeDesc = typeDesc.substring(0, p) + ';';
+    private void registerListCapture(int index) {
+        // The writer resolves labels as it emits instructions. Slots can be reused after the end label.
+        for (ListLocal local : lists) {
+            if (local.index == index && local.start.isResolved() && !local.end.isResolved()) {
+                int parameterIndex = modifier.argumentMatching.getMatcherCount();
+                addCapture(new Capture(modifier, ALOAD, index, local.elementType, parameterIndex));
+                return;
             }
-
-            ReferenceType type = ReferenceType.createFromTypeDescriptor(typeDesc);
-            varIndexToTypeDesc.put(varIndex, type.getInternalName());
         }
+    }
+
+    void registerList(int index, String signature, Label start, Label end) {
+        String prefix = "Ljava/util/List<";
+        if (!signature.startsWith(prefix)) {
+            return;
+        }
+        String descriptor = signature.substring(prefix.length(), signature.length() - 2);
+        int dimensions = 0;
+        while (descriptor.charAt(dimensions) == '[') {
+            dimensions++;
+        }
+        if (dimensions == 0 && !descriptor.startsWith("L") || descriptor.charAt(dimensions) == 'T') {
+            return; // No concrete runtime element type.
+        }
+        int generic = descriptor.indexOf('<');
+        if (generic > 0) {
+            descriptor = descriptor.substring(0, generic) + ';';
+        }
+        String elementType = ReferenceType.createFromTypeDescriptor(descriptor).getInternalName();
+        lists.add(new ListLocal(index, elementType, start, end));
     }
 
     /**
@@ -197,18 +215,5 @@ public final class ArgumentCapturing {
 
             captures = null;
         }
-    }
-
-    /**
-     * Extract argument type.
-     *
-     * @param varIndex
-     *            the var index
-     *
-     * @return the string
-     */
-    @Nullable
-    public static String extractArgumentType(@NonNegative int varIndex) {
-        return varIndexToTypeDesc.remove(varIndex);
     }
 }

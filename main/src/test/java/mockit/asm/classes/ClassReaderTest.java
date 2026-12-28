@@ -5,6 +5,7 @@
  */
 package mockit.asm.classes;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,6 +22,26 @@ final class ClassReaderTest {
      * Instantiates a new class reader test.
      */
     ClassReaderTest() {
+    }
+
+    @Test
+    void enclosingMethodBelongsOnlyToTheOriginalClass() {
+        class Local {
+        }
+        byte[] code = ClassFile.readBytesFromClassFile(Local.class);
+        ClassReader reader = new ClassReader(code);
+        ClassWriter writer = new ClassWriter(reader);
+        reader.accept(writer);
+        assertTrue(hasClassAttribute(writer.toByteArray(), "EnclosingMethod"));
+
+        ClassWriter generated = new ClassWriter(reader);
+        reader.accept(new WrappingClassVisitor(generated) {
+            @Override
+            public void visit(int version, int access, String name, ClassInfo info) {
+                super.visit(version, access, name + "Generated", info);
+            }
+        });
+        assertFalse(hasClassAttribute(generated.toByteArray(), "EnclosingMethod"));
     }
 
     /**

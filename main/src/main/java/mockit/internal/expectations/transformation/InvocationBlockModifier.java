@@ -427,12 +427,14 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
     }
 
     @Override
+    public void visitLocalVariableType(@NonNegative int index, @NonNull String signature, @NonNull Label start,
+            @NonNull Label end) {
+        argumentCapturing.registerList(index, signature, start, end);
+    }
+
+    @Override
     public void visitLocalVariable(@NonNull String name, @NonNull String desc, @Nullable String signature,
             @NonNull Label start, @NonNull Label end, @NonNegative int index) {
-        if (signature != null) {
-            ArgumentCapturing.registerTypeToCaptureIntoListIfApplicable(index, signature);
-        }
-
         // In classes instrumented with EMMA some local variable information can be lost, so we discard it entirely to
         // avoid a ClassFormatError.
         if (end.position > 0) {

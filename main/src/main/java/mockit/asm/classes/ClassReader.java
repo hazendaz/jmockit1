@@ -118,6 +118,8 @@ public final class ClassReader extends AnnotatedReader {
 
         codeIndex = header + 2;
         String classDesc = readNonnullClass();
+        classInfo.sourceName = classDesc;
+        classInfo.sourceCode = code;
         codeIndex += 2;
 
         readInterfaces();
@@ -166,6 +168,12 @@ public final class ClassReader extends AnnotatedReader {
         }
 
         if ("EnclosingMethod".equals(attributeName)) {
+            classInfo.enclosingMethodOffset = codeIndex;
+            return false;
+        }
+
+        if ("Record".equals(attributeName)) {
+            classInfo.recordOffset = codeIndex;
             return false;
         }
 

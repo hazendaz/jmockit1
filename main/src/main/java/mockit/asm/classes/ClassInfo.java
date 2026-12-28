@@ -13,6 +13,14 @@ import edu.umd.cs.findbugs.annotations.Nullable;
  * {@link #hostClassName}.
  */
 public final class ClassInfo {
+    // Raw class attributes refer to the original constant pool. Generated classes have no source.
+    @Nullable
+    byte[] sourceCode;
+    @Nullable
+    String sourceName;
+    int recordOffset;
+    int enclosingMethodOffset;
+
     /** The no interfaces. */
     private static final String[] NO_INTERFACES = {};
 

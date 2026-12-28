@@ -512,9 +512,13 @@ public final class MethodReader extends AnnotatedReader {
 
         while (typeTableSize > 0) {
             int startIndex = readUnsignedShort();
-            int signatureCodeIndex = codeIndex + 4;
-            codeIndex += 6;
+            int endIndex = startIndex + readUnsignedShort();
+            codeIndex += 2; // name
+            int signatureCodeIndex = codeIndex;
+            String signature = readNonnullUTF8();
             int varIndex = readUnsignedShort();
+            mv.visitLocalVariableType(varIndex, signature, getOrCreateDebugLabel(startIndex),
+                    getOrCreateDebugLabel(endIndex));
 
             typeTableSize--;
             typeTable[typeTableSize] = signatureCodeIndex;

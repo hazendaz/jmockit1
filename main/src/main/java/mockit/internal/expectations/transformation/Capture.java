@@ -40,7 +40,7 @@ final class Capture {
     private final int varIndex;
     /** The type to capture. */
     @Nullable
-    private String typeToCapture;
+    private final String typeToCapture;
     /** The parameter index. */
     @NonNegative
     private int parameterIndex;
@@ -69,25 +69,6 @@ final class Capture {
         this.opcode = opcode;
         this.varIndex = varIndex;
         this.typeToCapture = typeToCapture;
-        this.parameterIndex = parameterIndex;
-    }
-
-    /**
-     * Instantiates a new capture.
-     *
-     * @param invocationBlockModifier
-     *            the invocation block modifier
-     * @param varIndex
-     *            the var index
-     * @param parameterIndex
-     *            the parameter index
-     */
-    Capture(@NonNull InvocationBlockModifier invocationBlockModifier, @NonNegative int varIndex,
-            @NonNegative int parameterIndex) {
-        this.invocationBlockModifier = invocationBlockModifier;
-        mw = invocationBlockModifier.getMethodWriter();
-        opcode = ALOAD;
-        this.varIndex = varIndex;
         this.parameterIndex = parameterIndex;
     }
 
@@ -160,8 +141,10 @@ final class Capture {
     void generateCallToSetArgumentTypeIfNeeded() {
         if (opcode == ALOAD) {
             mw.visitIntInsn(SIPUSH, parameterIndex);
-            mw.visitLdcInsn(varIndex);
-            invocationBlockModifier.generateCallToActiveInvocationsMethod("setExpectedArgumentType", "(II)V");
+            assert typeToCapture != null;
+            mw.visitLdcInsn(typeToCapture);
+            invocationBlockModifier.generateCallToActiveInvocationsMethod("setExpectedMultiArgumentType",
+                    "(ILjava/lang/String;)V");
         } else if (typeToCapture != null && !isTypeToCaptureSameAsParameterType(typeToCapture)) {
             mw.visitIntInsn(SIPUSH, parameterIndex);
             mw.visitLdcInsn(typeToCapture);

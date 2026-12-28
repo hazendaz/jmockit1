@@ -154,10 +154,33 @@ public final class ClassWriter extends ClassVisitor {
         createSourceFileWriterIfApplicable(additionalInfo.sourceFileName);
         createNestWritersIfApplicable(additionalInfo.hostClassName, additionalInfo.nestMembers);
         createPermittedSubclassesWriterIfApplicable(additionalInfo.permittedSubclasses);
+        if (additionalInfo.sourceCode == code && name.equals(additionalInfo.sourceName)) {
+            copyClassAttribute(additionalInfo.recordOffset);
+            copyClassAttribute(additionalInfo.enclosingMethodOffset);
+        }
 
         if (superName != null) {
             ClassLoad.addSuperClass(name, superName);
         }
+    }
+
+    // Copy the entire attribute_info, including nested record component signatures and annotations.
+    private void copyClassAttribute(int offset) {
+        if (offset == 0) {
+            return;
+        }
+        int length = java.nio.ByteBuffer.wrap(code).getInt(offset - 4);
+        attributeWriters.add(new AttributeWriter(cp) {
+            @Override
+            public int getSize() {
+                return 6 + length;
+            }
+
+            @Override
+            public void put(@NonNull ByteVector out) {
+                out.putByteArray(code, offset - 6, getSize());
+            }
+        });
     }
 
     /**

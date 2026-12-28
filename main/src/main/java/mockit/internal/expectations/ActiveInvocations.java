@@ -20,7 +20,6 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import mockit.internal.expectations.argumentMatching.ArgumentMatcher;
-import mockit.internal.expectations.transformation.ArgumentCapturing;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.ClassLoad;
 
@@ -171,22 +170,16 @@ public final class ActiveInvocations {
      *
      * @param parameterIndex
      *            the parameter index
-     * @param varIndex
-     *            the var index
+     * @param typeDesc
+     *            the element type of the capture list
      */
-    public static void setExpectedArgumentType(@NonNegative int parameterIndex, int varIndex) {
+    public static void setExpectedMultiArgumentType(@NonNegative int parameterIndex, @NonNull String typeDesc) {
         RecordAndReplayExecution instance = TestRun.getRecordAndReplayForRunningTest();
 
         if (instance != null) {
-            String typeDesc = ArgumentCapturing.extractArgumentType(varIndex);
-
-            if (typeDesc != null) {
-                TestOnlyPhase currentPhase = instance.getCurrentTestOnlyPhase();
-
-                if (currentPhase != null) {
-                    Class<?> argumentType = ClassLoad.loadByInternalName(typeDesc);
-                    currentPhase.setExpectedMultiArgumentType(parameterIndex, argumentType);
-                }
+            TestOnlyPhase currentPhase = instance.getCurrentTestOnlyPhase();
+            if (currentPhase != null) {
+                currentPhase.setExpectedMultiArgumentType(parameterIndex, ClassLoad.loadByInternalName(typeDesc));
             }
         }
     }
