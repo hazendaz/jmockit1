@@ -6,11 +6,11 @@
 package mockit.internal;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
-import java.util.Map;
 
 import mockit.asm.classes.ClassReader;
 
@@ -58,13 +58,14 @@ final class ClassFileTest {
     }
 
     /**
-     * Create reader or get from cache returns cached reader.
+     * Create reader or get from cache returns independent readers.
      */
     @Test
-    void createReaderOrGetFromCacheReturnsCachedReader() {
+    void createReaderOrGetFromCacheReturnsIndependentReaders() {
         // Call twice to test caching
         ClassReader reader1 = ClassFile.createReaderOrGetFromCache(Integer.class);
         ClassReader reader2 = ClassFile.createReaderOrGetFromCache(Integer.class);
+        assertNotSame(reader1, reader2);
         assertNotNull(reader1);
         assertNotNull(reader2);
     }
@@ -162,11 +163,8 @@ final class ClassFileTest {
     void createReaderOrGetFromCacheWithCacheClearedForcesSavingInCache() throws Exception {
         Field classFilesField = ClassFile.class.getDeclaredField("CLASS_FILES");
         classFilesField.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        Map<String, ClassReader> classFiles = (Map<String, ClassReader>) classFilesField.get(null);
-
-        String classDesc = ClassFile.class.getName().replace('.', '/');
-        classFiles.remove(classDesc);
+        ClassValue<?> classFiles = (ClassValue<?>) classFilesField.get(null);
+        classFiles.remove(ClassFile.class);
 
         ClassReader reader = ClassFile.createReaderOrGetFromCache(ClassFile.class);
         assertNotNull(reader);
@@ -182,11 +180,8 @@ final class ClassFileTest {
     void createReaderFromLastRedefinitionIfAnyWithNonCachedClass() throws Exception {
         Field classFilesField = ClassFile.class.getDeclaredField("CLASS_FILES");
         classFilesField.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        Map<String, ClassReader> classFiles = (Map<String, ClassReader>) classFilesField.get(null);
-
-        String classDesc = ClassFile.class.getName().replace('.', '/');
-        classFiles.remove(classDesc);
+        ClassValue<?> classFiles = (ClassValue<?>) classFilesField.get(null);
+        classFiles.remove(ClassFile.class);
 
         ClassReader reader = ClassFile.createReaderFromLastRedefinitionIfAny(ClassFile.class);
         assertNotNull(reader);

@@ -47,9 +47,6 @@ public final class ConstructorSearch {
     /** The tested class. */
     @NonNull
     private final TestedClass testedClass;
-    /** The tested class desc. */
-    @NonNull
-    private final String testedClassDesc;
     /** The parameter providers. */
     @NonNull
     public List<InjectionProvider> parameterProviders;
@@ -77,7 +74,7 @@ public final class ConstructorSearch {
         this.injectionState = injectionState;
         this.testedClass = testedClass;
         Class<?> declaredClass = testedClass.getDeclaredClass();
-        testedClassDesc = ParameterNameExtractor.extractNames(declaredClass);
+        ParameterNameExtractor.extractNames(declaredClass);
         parameterProviders = new ArrayList<>();
         this.withFullInjection = withFullInjection;
     }
@@ -288,7 +285,7 @@ public final class ConstructorSearch {
             Type parameterType = parameterTypes[i];
             injectionProviders.setTypeOfInjectionPoint(parameterType, kindOfInjectionPoint);
 
-            String parameterName = ParameterNames.getName(testedClassDesc, constructorDesc, i);
+            String parameterName = ParameterNames.getName(testedClass.getDeclaredClass(), constructorDesc, i);
             Annotation[] appliedAnnotations = parameterAnnotations[i];
             InjectionProvider provider = findOrCreateInjectionProvider(parameterType, parameterName,
                     appliedAnnotations);

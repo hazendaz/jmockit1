@@ -21,9 +21,29 @@ import mockit.internal.startup.Startup;
 
 /** Runs a test program in a bounded JVM with the current build of the agent. */
 public final class AgentProcess {
+    /**
+     * Instantiates a new agent process.
+     */
     private AgentProcess() {
     }
 
+    /**
+     * Run.
+     *
+     * @param dir
+     *            the dir
+     * @param program
+     *            the program
+     * @param options
+     *            the options
+     * @param properties
+     *            the properties
+     *
+     * @return the string
+     *
+     * @throws Exception
+     *             the exception
+     */
     public static String run(Path dir, String program, String options, List<String> properties) throws Exception {
         // The current build's classes are on the child class path even before Maven packages the agent.
         Manifest manifest = new Manifest();

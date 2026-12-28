@@ -12,6 +12,7 @@ import static mockit.asm.jvmConstants.Access.PUBLIC;
 import static mockit.asm.jvmConstants.Access.isSynthetic;
 import static mockit.asm.jvmConstants.Opcodes.ALOAD;
 import static mockit.asm.jvmConstants.Opcodes.INVOKESPECIAL;
+import static mockit.internal.util.Utilities.getClassType;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -47,6 +48,8 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
     /** The mocked type info. */
     @NonNull
     private final MockedTypeInfo mockedTypeInfo;
+    /** The loader. */
+    private final ClassLoader loader;
     /** The implementation class desc. */
     @NonNull
     private final String implementationClassDesc;
@@ -74,6 +77,7 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
     public InterfaceImplementationGenerator(@NonNull ClassReader cr, @NonNull Type mockedType,
             @NonNull String implementationClassName) {
         super(cr);
+        loader = getClassType(mockedType).getClassLoader();
         mockedTypeInfo = new MockedTypeInfo(mockedType);
         implementationClassDesc = implementationClassName.replace('.', '/');
         implementedMethods = new ArrayList<>();
@@ -286,7 +290,7 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
     private void generateImplementationsForInterfaceMethodsRecurringToSuperInterfaces(@NonNull String anInterface) {
         methodOwner = anInterface;
 
-        byte[] interfaceBytecode = ClassFile.getClassFile(anInterface);
+        byte[] interfaceBytecode = ClassFile.getClassFile(loader, anInterface);
         ClassMetadataReader cmr = new ClassMetadataReader(interfaceBytecode, SIGNATURE);
         String[] superInterfaces = cmr.getInterfaces();
 

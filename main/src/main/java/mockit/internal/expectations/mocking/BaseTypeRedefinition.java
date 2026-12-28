@@ -79,10 +79,18 @@ class BaseTypeRedefinition {
 
     /** The mocked classes. */
     @NonNull
-    private static final Map<Integer, MockedClass> mockedClasses = new HashMap<>();
+    private static final Map<List<Object>, MockedClass> mockedClasses = new HashMap<>();
     /** The mock implementations. */
     @NonNull
     private static final Map<Type, Class<?>> mockImplementations = new HashMap<>();
+
+    /**
+     * Clear caches.
+     */
+    static void clearCaches() {
+        mockedClasses.clear();
+        mockImplementations.clear();
+    }
 
     /** The target class. */
     Class<?> targetClass;
@@ -415,7 +423,7 @@ class BaseTypeRedefinition {
      *            the type to mock
      */
     private void redefineTargetClassAndCreateInstanceFactory(@NonNull Type typeToMock) {
-        Integer mockedClassId = redefineClassesFromCache();
+        List<Object> mockedClassId = redefineClassesFromCache(typeToMock);
 
         if (mockedClassId == null) {
             return;
@@ -451,12 +459,17 @@ class BaseTypeRedefinition {
     /**
      * Redefine classes from cache.
      *
-     * @return the integer
+     * @param typeToMock
+     *            the type to mock
+     *
+     * @return the cache key on a miss, or null after applying cached definitions
      */
     @Nullable
-    private Integer redefineClassesFromCache() {
+    private List<Object> redefineClassesFromCache(Type typeToMock) {
         // noinspection ConstantConditions
-        Integer mockedClassId = typeMetadata.hashCode();
+        List<Object> mockedClassId = List.of(targetClass, typeToMock, getClass(),
+                typeMetadata.isFinalFieldOrParameter(), typeMetadata.injectable,
+                typeMetadata.isClassInitializationToBeStubbedOut(), typeMetadata.withInstancesToCapture());
         MockedClass mockedClass = mockedClasses.get(mockedClassId);
 
         if (mockedClass != null) {
@@ -475,7 +488,7 @@ class BaseTypeRedefinition {
      * @param mockedClassId
      *            the mocked class id
      */
-    private void storeRedefinedClassesInCache(@NonNull Integer mockedClassId) {
+    private void storeRedefinedClassesInCache(@NonNull List<Object> mockedClassId) {
         assert mockedClassDefinitions != null;
         ClassDefinition[] classDefs = mockedClassDefinitions.toArray(CLASS_DEFINITIONS);
         MockedClass mockedClass = new MockedClass(instanceFactory, classDefs);

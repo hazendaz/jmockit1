@@ -71,19 +71,16 @@ public class TestRunnerDecorator {
             if (target != null) {
                 handleMockFieldsForWholeTestClass(target);
             }
-        } catch (Error e) {
+        } catch (RuntimeException | Error failure) {
             try {
                 rollbackForTestClass();
-            } catch (Error err) {
-                StackTrace.filterStackTrace(err);
-                throw err;
+            } catch (RuntimeException | Error restoration) {
+                if (failure != restoration) {
+                    failure.addSuppressed(restoration);
+                }
             }
-
-            throw e;
-        } catch (RuntimeException e) {
-            rollbackForTestClass();
-            StackTrace.filterStackTrace(e);
-            throw e;
+            StackTrace.filterStackTrace(failure);
+            throw failure;
         }
     }
 
@@ -187,6 +184,7 @@ public class TestRunnerDecorator {
             fieldTypeRedefinitions.cleanUp();
             TestRun.setFieldTypeRedefinitions(null);
         }
+        TypeRedefinitions.clearMockCaches();
     }
 
     /**
@@ -371,18 +369,42 @@ public class TestRunnerDecorator {
             boolean thrownAsExpected) throws Throwable {
         TestRun.enterNoMockingZone();
 
-        Error expectationsFailure = RecordAndReplayExecution.endCurrentReplayIfAny();
-        FakeStates fakeStates = TestRun.getFakeStates();
-
+        Error expectationsFailure;
+        Throwable primary = thrownAsExpected ? null : thrownByTest;
         try {
-            clearTestedObjectsIfAny();
-            if (expectationsFailure == null && (thrownByTest == null || thrownAsExpected)) {
-                fakeStates.verifyMissingInvocations();
+            expectationsFailure = RecordAndReplayExecution.endCurrentReplayIfAny();
+            if (primary == null) {
+                primary = expectationsFailure;
             }
+            FakeStates fakeStates = TestRun.getFakeStates();
+            try {
+                clearTestedObjectsIfAny();
+                if (primary == null) {
+                    fakeStates.verifyMissingInvocations();
+                }
+            } finally {
+                fakeStates.resetExpectations();
+            }
+        } catch (RuntimeException | Error failure) {
+            if (primary == null) {
+                primary = failure;
+            } else if (failure != primary) {
+                primary.addSuppressed(failure);
+            }
+            throw primary;
         } finally {
-            fakeStates.resetExpectations();
-            savePoint.rollback();
-            TestRun.exitNoMockingZone();
+            try {
+                savePoint.rollback();
+            } catch (RuntimeException | Error restoration) {
+                if (primary == null) {
+                    throw restoration;
+                }
+                if (primary != restoration) {
+                    primary.addSuppressed(restoration);
+                }
+            } finally {
+                TestRun.exitNoMockingZone();
+            }
         }
 
         if (thrownByTest != null) {

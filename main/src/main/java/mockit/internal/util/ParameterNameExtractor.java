@@ -8,7 +8,9 @@ package mockit.internal.util;
 import edu.umd.cs.findbugs.annotations.NonNull;
 
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import mockit.asm.metadata.ClassMetadataReader;
 import mockit.asm.metadata.ClassMetadataReader.Attribute;
@@ -42,20 +44,22 @@ public final class ParameterNameExtractor {
         String className = classOfInterest.getName();
         String classDesc = className.replace('.', '/');
 
-        if (!ParameterNames.hasNamesForClass(classDesc)) {
-            byte[] classfile = ClassFile.readBytesFromClassFile(classDesc);
+        if (!ParameterNames.hasNamesForClass(classOfInterest)) {
+            byte[] classfile = ClassFile.readBytesFromClassFile(classOfInterest);
             ClassMetadataReader cmr = new ClassMetadataReader(classfile, PARAMETERS);
             List<MethodInfo> methods = cmr.getMethods();
 
+            Map<String, String[]> names = new HashMap<>();
             for (MethodInfo method : methods) {
                 if (!method.isSynthetic()) {
                     String[] parameters = method.parameters;
 
                     if (parameters != null) {
-                        ParameterNames.register(classDesc, method.name, method.desc, parameters);
+                        names.put(method.name + method.desc, parameters);
                     }
                 }
             }
+            ParameterNames.register(classOfInterest, names);
         }
 
         return classDesc;

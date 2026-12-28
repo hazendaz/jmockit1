@@ -9,6 +9,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import mockit.internal.state.TestRun;
@@ -23,7 +24,7 @@ public final class ClassLoad {
     /** The this cl. */
     private static final ClassLoader THIS_CL = ClassLoad.class.getClassLoader();
     /** The loaded classes. */
-    private static final Map<String, Class<?>> LOADED_CLASSES = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Boolean> LOADED_CLASSES = new WeakHashMap<>();
     /** The super classes. */
     private static final Map<String, String> SUPER_CLASSES = new ConcurrentHashMap<>();
 
@@ -39,8 +40,32 @@ public final class ClassLoad {
      * @param aClass
      *            the a class
      */
-    public static void registerLoadedClass(@NonNull Class<?> aClass) {
-        LOADED_CLASSES.put(aClass.getName(), aClass);
+    public static synchronized void registerLoadedClass(@NonNull Class<?> aClass) {
+        LOADED_CLASSES.put(aClass, Boolean.TRUE);
+    }
+
+    /**
+     * Registered class.
+     *
+     * @param name
+     *            the name
+     *
+     * @return the class
+     */
+    private static synchronized Class<?> registeredClass(String name) {
+        ClassLoader context = Thread.currentThread().getContextClassLoader();
+        Class<?> match = null;
+        boolean ambiguous = false;
+        for (Class<?> type : LOADED_CLASSES.keySet()) {
+            if (name.equals(type.getName())) {
+                if (type.getClassLoader() == context) {
+                    return type;
+                }
+                ambiguous |= match != null;
+                match = type;
+            }
+        }
+        return ambiguous ? null : match;
     }
 
     /**
@@ -71,7 +96,7 @@ public final class ClassLoad {
     @NonNull
     public static <T> Class<T> loadClass(@NonNull String className) {
         @Nullable
-        Class<?> loadedClass = LOADED_CLASSES.get(className);
+        Class<?> loadedClass = registeredClass(className);
 
         if (loadedClass == null) {
             try {

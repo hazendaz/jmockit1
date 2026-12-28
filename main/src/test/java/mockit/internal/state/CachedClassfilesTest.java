@@ -57,16 +57,17 @@ final class CachedClassfilesTest {
         CachedClassfiles cache = CachedClassfiles.INSTANCE;
         Field pending = CachedClassfiles.class.getDeclaredField("classBeingCached");
         pending.setAccessible(true);
-        Object previous = pending.get(cache);
+        @SuppressWarnings("unchecked")
+        ThreadLocal<Class<?>> request = (ThreadLocal<Class<?>>) pending.get(cache);
 
         try {
             // Simulate verification loading another class before the JVM calls the outer transformer.
-            pending.set(cache, OuterTarget.class);
+            request.set(OuterTarget.class);
             String nested = NestedTarget.class.getName().replace('.', '/');
             assertNotNull(CachedClassfiles.getClassfile(nested));
-            assertSame(OuterTarget.class, pending.get(cache));
+            assertSame(OuterTarget.class, request.get());
         } finally {
-            pending.set(cache, previous);
+            request.remove();
         }
     }
 }

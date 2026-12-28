@@ -213,11 +213,9 @@ public final class MockFixture {
             ClassDefinition classDef = new ClassDefinition(modifiedClass, modifiedClassfile);
             classDefs[i] = classDef;
             i++;
-
-            addRedefinedClass(classDef);
         }
 
-        Startup.redefineMethods(classDefs);
+        redefineClasses(classDefs);
     }
 
     /**

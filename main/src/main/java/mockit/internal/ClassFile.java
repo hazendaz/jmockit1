@@ -10,8 +10,6 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import mockit.asm.classes.ClassReader;
 import mockit.internal.state.CachedClassfiles;
@@ -22,7 +20,12 @@ import mockit.internal.state.TestRun;
  */
 public final class ClassFile {
     /** The class files. */
-    private static final Map<String, ClassReader> CLASS_FILES = new ConcurrentHashMap<>();
+    private static final ClassValue<byte[]> CLASS_FILES = new ClassValue<>() {
+        @Override
+        protected byte[] computeValue(Class<?> type) {
+            return readBytesFromClassFile(type);
+        }
+    };
 
     /**
      * Instantiates a new class file.
@@ -156,30 +159,7 @@ public final class ClassFile {
             return new ClassReader(cachedClassfile);
         }
 
-        String classDesc = aClass.getName().replace('.', '/');
-        ClassReader reader = CLASS_FILES.get(classDesc);
-
-        if (reader == null) {
-            reader = readFromFileSavingInCache(classDesc);
-        }
-
-        return reader;
-    }
-
-    /**
-     * Read from file saving in cache.
-     *
-     * @param classDesc
-     *            the class desc
-     *
-     * @return the class reader
-     */
-    @NonNull
-    private static ClassReader readFromFileSavingInCache(@NonNull String classDesc) {
-        byte[] classfileBytes = readBytesFromClassFile(classDesc);
-        ClassReader cr = new ClassReader(classfileBytes);
-        CLASS_FILES.put(classDesc, cr);
-        return cr;
+        return new ClassReader(CLASS_FILES.get(aClass));
     }
 
     /**
@@ -202,8 +182,7 @@ public final class ClassFile {
             return new ClassReader(classfile);
         }
 
-        String classDesc = aClass.getName().replace('.', '/');
-        return readFromFileSavingInCache(classDesc);
+        return new ClassReader(CLASS_FILES.get(aClass));
     }
 
     /**
@@ -240,7 +219,14 @@ public final class ClassFile {
         byte[] classfileBytes = CachedClassfiles.getClassfile(loader, internalClassName);
 
         if (classfileBytes == null) {
-            classfileBytes = readBytesFromClassFile(internalClassName);
+            if (loader == null) {
+                try {
+                    return readBytesFromClassFile(Class.forName(internalClassName.replace('/', '.'), false, null));
+                } catch (ClassNotFoundException e) {
+                    throw new NotFoundException(internalClassName);
+                }
+            }
+            return readResource(loader.getResourceAsStream(internalClassName + ".class"), internalClassName);
         }
 
         return classfileBytes;
@@ -303,7 +289,26 @@ public final class ClassFile {
     @NonNull
     public static byte[] readBytesFromClassFile(@NonNull Class<?> aClass) {
         String classDesc = aClass.getName().replace('.', '/');
-        return readBytesFromClassFile(classDesc);
+        return readResource(aClass.getResourceAsStream("/" + classDesc + ".class"), classDesc);
+    }
+
+    /**
+     * Read resource.
+     *
+     * @param stream
+     *            the stream
+     * @param name
+     *            the name
+     *
+     * @return the byte[]
+     */
+    private static byte[] readResource(InputStream stream, String name) {
+        verifyClassFileFound(stream, name);
+        try {
+            return readClass(stream);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to read class file for " + name, e);
+        }
     }
 
     /**

@@ -213,7 +213,16 @@ public final class MethodFormatter {
      * Append parameter name.
      */
     private void appendParameterName() {
-        String name = ParameterNames.getName(classDesc, methodDesc, parameterIndex);
+        if (classDesc == null) {
+            return;
+        }
+        Class<?> type;
+        try {
+            type = Class.forName(classDesc.replace('/', '.'), false, Thread.currentThread().getContextClassLoader());
+        } catch (ClassNotFoundException | LinkageError unavailable) {
+            return;
+        }
+        String name = ParameterNames.getName(type, methodDesc, parameterIndex);
 
         if (name != null) {
             out.append(' ').append(name);

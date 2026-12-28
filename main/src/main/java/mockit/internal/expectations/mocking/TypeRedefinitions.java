@@ -18,6 +18,13 @@ import mockit.internal.state.TestRun;
  * The Class TypeRedefinitions.
  */
 public class TypeRedefinitions {
+    /**
+     * Clear mock caches.
+     */
+    public static void clearMockCaches() {
+        BaseTypeRedefinition.clearCaches();
+    }
+
     /** The target classes. */
     @NonNull
     private final List<Class<?>> targetClasses;

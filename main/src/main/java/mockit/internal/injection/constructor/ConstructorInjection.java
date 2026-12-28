@@ -186,9 +186,9 @@ public final class ConstructorInjection extends Injector {
         Object argument = injectionState.getValueToInject(injectable);
 
         if (argument == null) {
-            String classDesc = getClassDesc();
             String constructorDesc = getConstructorDesc();
-            String parameterName = ParameterNames.getName(classDesc, constructorDesc, parameterIndex);
+            String parameterName = ParameterNames.getName(constructor.getDeclaringClass(), constructorDesc,
+                    parameterIndex);
 
             if (parameterName == null) {
                 parameterName = injectable.getName();

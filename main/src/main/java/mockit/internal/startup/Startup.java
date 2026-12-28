@@ -96,13 +96,17 @@ public final class Startup {
      * Retransform class.
      *
      * @param aClass
-     *            the a class
+     *            the class to retransform
+     *
+     * @return false when the VM does not permit retransformation of this class
      */
     @SuppressWarnings("ConstantConditions")
-    public static void retransformClass(@NonNull Class<?> aClass) {
+    public static boolean retransformClass(@NonNull Class<?> aClass) {
         try {
             instrumentation.retransformClasses(aClass);
-        } catch (UnmodifiableClassException ignore) {
+            return true;
+        } catch (UnmodifiableClassException unsupported) {
+            return false;
         }
     }
 
@@ -152,15 +156,14 @@ public final class Startup {
             // This can happen if a class is in a restricted JDK module that the JVM does not allow to be modified.
             // Provide a clear error to help the user understand what to do.
             throw new IllegalArgumentException(buildUnmockableErrorMessage(classDefs), e);
-        } catch (InternalError ignore) {
-            // If a class to be redefined hasn't been loaded yet, the JVM may get a NoClassDefFoundError during
-            // redefinition. Unfortunately, it then throws a plain InternalError instead.
-            for (ClassDefinition classDef : classDefs) {
-                detectMissingDependenciesIfAny(classDef.getDefinitionClass());
+        } catch (InternalError failure) {
+            StringBuilder message = new StringBuilder("JVM failed to redefine");
+            for (ClassDefinition definition : classDefs) {
+                Class<?> type = definition.getDefinitionClass();
+                message.append(' ').append(type.getName()).append(" (").append(type.getModule()).append(", loader ")
+                        .append(type.getClassLoader()).append(')');
             }
-
-            // If the above didn't throw upon detecting a NoClassDefFoundError, then ignore the original error and
-            // continue, in order to prevent secondary failures.
+            throw new IllegalStateException(message.toString(), failure);
         }
     }
 
@@ -198,22 +201,6 @@ public final class Startup {
     }
 
     /**
-     * Detect missing dependencies if any.
-     *
-     * @param mockedClass
-     *            the mocked class
-     */
-    private static void detectMissingDependenciesIfAny(@NonNull Class<?> mockedClass) {
-        try {
-            Class.forName(mockedClass.getName(), false, mockedClass.getClassLoader());
-        } catch (NoClassDefFoundError e) {
-            throw new RuntimeException("Unable to mock " + mockedClass + " due to a missing dependency", e);
-        } catch (ClassNotFoundException ignore) {
-            // Shouldn't happen since the mocked class would already have been found in the classpath.
-        }
-    }
-
-    /**
      * Get class if loaded.
      *
      * @param classDescOrName
@@ -227,12 +214,19 @@ public final class Startup {
         @SuppressWarnings("ConstantConditions")
         Class<?>[] loadedClasses = instrumentation.getAllLoadedClasses();
 
+        ClassLoader context = Thread.currentThread().getContextClassLoader();
+        Class<?> match = null;
+        boolean ambiguous = false;
         for (Class<?> aClass : loadedClasses) {
             if (aClass.getName().equals(className)) {
-                return aClass;
+                if (aClass.getClassLoader() == context) {
+                    return aClass;
+                }
+                ambiguous |= match != null;
+                match = aClass;
             }
         }
 
-        return null;
+        return ambiguous ? null : match;
     }
 }

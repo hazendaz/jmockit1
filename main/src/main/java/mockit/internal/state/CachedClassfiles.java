@@ -9,10 +9,12 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.lang.instrument.ClassFileTransformer;
+import java.lang.ref.WeakReference;
 import java.security.ProtectionDomain;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 import mockit.internal.startup.Startup;
 
@@ -31,33 +33,82 @@ public final class CachedClassfiles implements ClassFileTransformer {
     @NonNull
     public static final CachedClassfiles INSTANCE = new CachedClassfiles();
 
-    /** The class loaders and classfiles. */
-    @NonNull
-    private final Map<ClassLoader, Map<String, byte[]>> classLoadersAndClassfiles;
+    /**
+     * The Class LoaderCache.
+     */
+    private static final class LoaderCache extends WeakReference<ClassLoader> {
+        /** The definitions. */
+        final Map<String, byte[]> definitions = new HashMap<>();
+
+        /**
+         * Instantiates a new loader cache.
+         *
+         * @param loader
+         *            the loader
+         */
+        LoaderCache(ClassLoader loader) {
+            super(loader);
+        }
+    }
+
+    /** The loaders. */
+    private final List<LoaderCache> loaders = new ArrayList<>();
+    /** The bootstrap. */
+    private final Map<String, byte[]> bootstrap = new HashMap<>();
     /** The class being cached. */
-    @Nullable
-    private Class<?> classBeingCached;
+    private final ThreadLocal<Class<?>> classBeingCached = new ThreadLocal<>();
 
     /**
      * Instantiates a new cached classfiles.
      */
     private CachedClassfiles() {
-        classLoadersAndClassfiles = new WeakHashMap<>(2);
     }
 
     @Nullable
     @Override
-    public byte[] transform(@Nullable ClassLoader loader, String classDesc,
-            @Nullable Class<?> classBeingRedefinedOrRetransformed, @Nullable ProtectionDomain protectionDomain,
-            @NonNull byte[] classfileBuffer) {
-        // can be null for Java 8 lambdas
-        if (classDesc != null && classBeingRedefinedOrRetransformed != null
-                && classBeingRedefinedOrRetransformed == classBeingCached) {
+    public byte[] transform(@Nullable ClassLoader loader, String classDesc, @Nullable Class<?> type,
+            @Nullable ProtectionDomain protectionDomain, @NonNull byte[] classfileBuffer) {
+        if (classDesc != null && type != null && type == classBeingCached.get()) {
             addClassfile(loader, classDesc, classfileBuffer);
-            classBeingCached = null;
+            classBeingCached.remove();
         }
-
         return null;
+    }
+
+    // Only called under the cache monitor. Loader identity must not depend on user-defined equals/hashCode.
+    /**
+     * Definitions.
+     *
+     * @param loader
+     *            the loader
+     * @param create
+     *            the create
+     *
+     * @return the map
+     */
+    private Map<String, byte[]> definitions(ClassLoader loader, boolean create) {
+        if (loader == null) {
+            return bootstrap;
+        }
+        Map<String, byte[]> found = null;
+        for (int i = loaders.size() - 1; i >= 0; i--) {
+            LoaderCache cache = loaders.get(i);
+            ClassLoader owner = cache.get();
+            if (owner == null) {
+                loaders.remove(i);
+            } else if (owner == loader) {
+                found = cache.definitions;
+            }
+        }
+        if (found != null) {
+            return found;
+        }
+        if (!create) {
+            return Map.of();
+        }
+        LoaderCache cache = new LoaderCache(loader);
+        loaders.add(cache);
+        return cache.definitions;
     }
 
     /**
@@ -65,49 +116,13 @@ public final class CachedClassfiles implements ClassFileTransformer {
      *
      * @param loader
      *            the loader
-     * @param classDesc
-     *            the class desc
-     * @param classfile
-     *            the classfile
+     * @param name
+     *            the name
+     * @param bytes
+     *            the bytes
      */
-    private void addClassfile(@Nullable ClassLoader loader, @NonNull String classDesc, @NonNull byte[] classfile) {
-        Map<String, byte[]> classfiles = getClassfiles(loader);
-        classfiles.put(classDesc, classfile);
-    }
-
-    /**
-     * Get classfiles.
-     *
-     * @param loader
-     *            the loader
-     *
-     * @return the map
-     */
-    @NonNull
-    private Map<String, byte[]> getClassfiles(@Nullable ClassLoader loader) {
-        return classLoadersAndClassfiles.computeIfAbsent(loader, k -> new HashMap<>(100));
-    }
-
-    /**
-     * Find classfile.
-     *
-     * @param aClass
-     *            the a class
-     *
-     * @return the byte[]
-     */
-    @Nullable
-    private byte[] findClassfile(@NonNull Class<?> aClass) {
-        String className = aClass.getName();
-
-        // Discards an invalid numerical suffix from a synthetic Java 8 class, if detected.
-        int p = className.indexOf('/');
-        if (p > 0) {
-            className = className.substring(0, p);
-        }
-
-        Map<String, byte[]> classfiles = getClassfiles(aClass.getClassLoader());
-        return classfiles.get(className.replace('.', '/'));
+    private synchronized void addClassfile(ClassLoader loader, String name, byte[] bytes) {
+        definitions(loader, true).put(name, bytes);
     }
 
     /**
@@ -119,91 +134,50 @@ public final class CachedClassfiles implements ClassFileTransformer {
      * @return the byte[]
      */
     @Nullable
-    public static synchronized byte[] getClassfile(@NonNull String classDesc) {
-        return INSTANCE.findClassfile(classDesc);
-    }
-
-    /**
-     * Find classfile.
-     *
-     * @param classDesc
-     *            the class desc
-     *
-     * @return the byte[]
-     */
-    @Nullable
-    private byte[] findClassfile(@NonNull String classDesc) {
-        byte[] classfile = null;
-
-        for (Map<String, byte[]> classfiles : classLoadersAndClassfiles.values()) {
-            classfile = classfiles.get(classDesc);
-
-            if (classfile != null) {
-                return classfile;
-            }
+    public static byte[] getClassfile(@NonNull String classDesc) {
+        byte[] cached = getClassfile(Thread.currentThread().getContextClassLoader(), classDesc);
+        if (cached != null) {
+            return cached;
         }
-
-        Class<?> desiredClass = Startup.getClassIfLoaded(classDesc);
-
-        if (desiredClass != null) {
-            cacheClassfile(desiredClass);
-            ClassLoader classLoader = desiredClass.getClassLoader();
-            classfile = INSTANCE.findClassfile(classLoader, classDesc);
-        }
-
-        return classfile;
-    }
-
-    /**
-     * Find classfile.
-     *
-     * @param loader
-     *            the loader
-     * @param classDesc
-     *            the class desc
-     *
-     * @return the byte[]
-     */
-    @Nullable
-    private synchronized byte[] findClassfile(@Nullable ClassLoader loader, @NonNull String classDesc) {
-        Map<String, byte[]> classfiles = getClassfiles(loader);
-        return classfiles.get(classDesc);
+        Class<?> type = Startup.getClassIfLoaded(classDesc);
+        return type == null ? null : getClassfile(type);
     }
 
     /**
      * Get classfile.
      *
-     * @param aClass
-     *            the a class
+     * @param type
+     *            the type
      *
      * @return the byte[]
      */
     @Nullable
-    public static synchronized byte[] getClassfile(@NonNull Class<?> aClass) {
-        byte[] cached = INSTANCE.findClassfile(aClass);
+    public static byte[] getClassfile(@NonNull Class<?> type) {
+        ClassLoader loader = type.getClassLoader();
+        String name = type.getName().replace('.', '/');
+        byte[] cached = getClassfile(loader, name);
         if (cached != null) {
             return cached;
         }
 
-        INSTANCE.cacheClassfile(aClass);
-        return INSTANCE.findClassfile(aClass);
-    }
-
-    /**
-     * Cache classfile.
-     *
-     * @param aClass
-     *            the a class
-     */
-    private void cacheClassfile(@NonNull Class<?> aClass) {
-        // Verification can trigger another cache lookup before transform receives the outer class.
-        Class<?> previous = classBeingCached;
-        classBeingCached = aClass;
-        try {
-            Startup.retransformClass(aClass);
-        } finally {
-            classBeingCached = previous;
+        // Retransformation calls back synchronously and can itself trigger a nested lookup.
+        Class<?> previous = INSTANCE.classBeingCached.get();
+        if (previous == type) {
+            return null;
         }
+        INSTANCE.classBeingCached.set(type);
+        try {
+            if (!Startup.retransformClass(type)) {
+                return null;
+            }
+        } finally {
+            if (previous == null) {
+                INSTANCE.classBeingCached.remove();
+            } else {
+                INSTANCE.classBeingCached.set(previous);
+            }
+        }
+        return getClassfile(loader, name);
     }
 
     /**
@@ -218,18 +192,20 @@ public final class CachedClassfiles implements ClassFileTransformer {
      */
     @Nullable
     public static byte[] getClassfile(@Nullable ClassLoader loader, @NonNull String internalClassName) {
-        return INSTANCE.findClassfile(loader, internalClassName);
+        synchronized (INSTANCE) {
+            return INSTANCE.definitions(loader, false).get(internalClassName);
+        }
     }
 
     /**
      * Add classfile.
      *
-     * @param aClass
-     *            the a class
+     * @param type
+     *            the type
      * @param classfile
      *            the classfile
      */
-    public static void addClassfile(@NonNull Class<?> aClass, @NonNull byte[] classfile) {
-        INSTANCE.addClassfile(aClass.getClassLoader(), aClass.getName().replace('.', '/'), classfile);
+    public static void addClassfile(@NonNull Class<?> type, @NonNull byte[] classfile) {
+        INSTANCE.addClassfile(type.getClassLoader(), type.getName().replace('.', '/'), classfile);
     }
 }

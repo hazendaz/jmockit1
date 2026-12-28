@@ -113,12 +113,30 @@ class TestNGExecutionBoundaryTest {
         runSuite(FullyMocked.class, RealAccount.class);
     }
 
+    /**
+     * Runnable capture ends before test ng starts workers.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void runnableCaptureEndsBeforeTestNGStartsWorkers(@TempDir Path dir) throws Exception {
         AgentProcess.run(dir, TestNGExecutionBoundaryTest.class.getName(), "", List.of());
     }
 
     // Use a separate JVM because the parent Jupiter session owns the runner thread.
+    /**
+     * Main.
+     *
+     * @param args
+     *            the args
+     *
+     * @throws Exception
+     *             the exception
+     */
     public static void main(String[] args) throws Exception {
         // Load the executor machinery before capturing Runnable, as happens in a full suite.
         ExecutorService pool = Executors.newFixedThreadPool(1);

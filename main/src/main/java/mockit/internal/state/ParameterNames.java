@@ -8,8 +8,8 @@ package mockit.internal.state;
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import mockit.internal.util.TestMethod;
 
@@ -19,8 +19,13 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * The Class ParameterNames.
  */
 public final class ParameterNames {
-    /** The classes to methods to parameters. */
-    private static final Map<String, Map<String, String[]>> classesToMethodsToParameters = new HashMap<>();
+    /** The names. */
+    private static final ClassValue<AtomicReference<Map<String, String[]>>> NAMES = new ClassValue<>() {
+        @Override
+        protected AtomicReference<Map<String, String[]>> computeValue(Class<?> type) {
+            return new AtomicReference<>();
+        }
+    };
 
     /**
      * Instantiates a new parameter names.
@@ -31,38 +36,26 @@ public final class ParameterNames {
     /**
      * Has names for class.
      *
-     * @param classDesc
-     *            the class desc
+     * @param type
+     *            the declaring class
      *
      * @return true, if successful
      */
-    public static boolean hasNamesForClass(@NonNull String classDesc) {
-        return classesToMethodsToParameters.containsKey(classDesc);
+    public static boolean hasNamesForClass(@NonNull Class<?> type) {
+        return NAMES.get(type).get() != null;
     }
 
+    // Publish a complete class at once, including classes without any parameter metadata.
     /**
      * Register.
      *
-     * @param classDesc
-     *            the class desc
-     * @param memberName
-     *            the member name
-     * @param memberDesc
-     *            the member desc
-     * @param names
-     *            the names
+     * @param type
+     *            the type
+     * @param methods
+     *            the methods
      */
-    public static void register(@NonNull String classDesc, @NonNull String memberName, @NonNull String memberDesc,
-            @NonNull String[] names) {
-        Map<String, String[]> methodsToParameters = classesToMethodsToParameters.get(classDesc);
-
-        if (methodsToParameters == null) {
-            methodsToParameters = new HashMap<>();
-            classesToMethodsToParameters.put(classDesc, methodsToParameters);
-        }
-
-        String methodKey = memberName + memberDesc;
-        methodsToParameters.put(methodKey, names);
+    public static void register(Class<?> type, Map<String, String[]> methods) {
+        NAMES.get(type).compareAndSet(null, Map.copyOf(methods));
     }
 
     /**
@@ -77,15 +70,15 @@ public final class ParameterNames {
      */
     @NonNull
     public static String getName(@NonNull TestMethod method, @NonNegative int index) {
-        String name = getName(method.testClassDesc, method.testMethodDesc, index);
+        String name = getName(method.testClass, method.testMethodDesc, index);
         return name == null ? "param" + index : name;
     }
 
     /**
      * Get name.
      *
-     * @param classDesc
-     *            the class desc
+     * @param type
+     *            the declaring class
      * @param methodDesc
      *            the method desc
      * @param index
@@ -94,14 +87,9 @@ public final class ParameterNames {
      * @return the string
      */
     @Nullable
-    public static String getName(@NonNull String classDesc, @NonNull String methodDesc, @NonNegative int index) {
-        Map<String, String[]> methodsToParameters = classesToMethodsToParameters.get(classDesc);
-
-        if (methodsToParameters == null) {
-            return null;
-        }
-
-        String[] parameterNames = methodsToParameters.get(methodDesc);
-        return parameterNames[index];
+    public static String getName(@NonNull Class<?> type, @NonNull String methodDesc, @NonNegative int index) {
+        Map<String, String[]> methods = NAMES.get(type).get();
+        String[] parameters = methods == null ? null : methods.get(methodDesc);
+        return parameters == null || index >= parameters.length ? null : parameters[index];
     }
 }

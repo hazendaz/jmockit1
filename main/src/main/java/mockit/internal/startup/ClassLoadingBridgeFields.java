@@ -14,8 +14,9 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.Instrumentation;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
 import java.security.ProtectionDomain;
-import java.security.Provider;
 
 import mockit.asm.classes.ClassReader;
 import mockit.asm.classes.ClassVisitor;
@@ -44,19 +45,62 @@ final class ClassLoadingBridgeFields {
      *            the instrumentation
      */
     static void createSyntheticFieldsInJREClassToHoldClassLoadingBridges(@NonNull Instrumentation instrumentation) {
-        FieldAdditionTransformer fieldAdditionTransformer = new FieldAdditionTransformer(instrumentation);
-        instrumentation.addTransformer(fieldAdditionTransformer);
+        install(instrumentation, "java.lang.NegativeArraySizeException", "java.security.Provider",
+                "java.io.UTFDataFormatException", "java.util.TooManyListenersException",
+                "java.lang.IllegalThreadStateException");
+    }
 
-        // Loads some JRE classes expected to not be loaded yet.
-        NegativeArraySizeException.class.getName();
-        String hostClassName = fieldAdditionTransformer.hostClassName;
-
-        if (hostClassName == null) {
-            Provider.class.getName();
-            hostClassName = fieldAdditionTransformer.hostClassName;
+    /**
+     * Install.
+     *
+     * @param instrumentation
+     *            the instrumentation
+     * @param candidates
+     *            the candidates
+     */
+    static void install(Instrumentation instrumentation, String... candidates) {
+        FieldAdditionTransformer transformer = new FieldAdditionTransformer();
+        instrumentation.addTransformer(transformer);
+        try {
+            for (String candidate : candidates) {
+                transformer.expected = candidate.replace('.', '/');
+                try {
+                    Class<?> host = Class.forName(candidate, false, null);
+                    if (hasBridge(host, MockedBridge.MB) && hasBridge(host, FakeBridge.MB)
+                            && hasBridge(host, FakeMethodBridge.MB)) {
+                        ClassLoadingBridge.hostJREClassName = transformer.expected;
+                        return;
+                    }
+                } catch (ClassNotFoundException | NoSuchFieldException unavailable) {
+                    // Already loaded hosts cannot acquire fields through redefinition.
+                }
+            }
+            throw new IllegalStateException("No bootstrap class available for JMockit bridges. "
+                    + "Start the JMockit javaagent before other agents.");
+        } finally {
+            transformer.expected = null;
+            instrumentation.removeTransformer(transformer);
         }
+    }
 
-        ClassLoadingBridge.hostJREClassName = hostClassName;
+    /**
+     * Has bridge.
+     *
+     * @param host
+     *            the host
+     * @param bridge
+     *            the bridge
+     *
+     * @return true, if successful
+     *
+     * @throws NoSuchFieldException
+     *             the no such field exception
+     */
+    private static boolean hasBridge(Class<?> host, ClassLoadingBridge bridge) throws NoSuchFieldException {
+        Field field = host.getDeclaredField(bridge.id);
+        return field.isSynthetic() && isPublic(field.getModifiers())
+                && java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                && field.getType() == InvocationHandler.class;
     }
 
     /**
@@ -65,34 +109,24 @@ final class ClassLoadingBridgeFields {
     private static final class FieldAdditionTransformer implements ClassFileTransformer {
         /** The field access. */
         private static final int FIELD_ACCESS = PUBLIC + STATIC + Access.SYNTHETIC;
-        /** The instrumentation. */
-        @NonNull
-        private final Instrumentation instrumentation;
-        /** The host class name. */
-        String hostClassName;
+        /** The expected. */
+        @Nullable
+        private volatile String expected;
 
         /**
          * Instantiates a new field addition transformer.
-         *
-         * @param instrumentation
-         *            the instrumentation
          */
-        FieldAdditionTransformer(@NonNull Instrumentation instrumentation) {
-            this.instrumentation = instrumentation;
+        private FieldAdditionTransformer() {
         }
 
-        @Nullable
         @Override
         public byte[] transform(@Nullable ClassLoader loader, @NonNull String className,
                 @Nullable Class<?> classBeingRedefined, @Nullable ProtectionDomain protectionDomain,
                 @NonNull byte[] classfileBuffer) {
-            if (loader == null && hostClassName == null) {
-                // adds the fields to the first public JRE class to be loaded
+            if (loader == null && classBeingRedefined == null && className != null && className.equals(expected)) {
                 ClassReader cr = new ClassReader(classfileBuffer);
 
                 if (isPublic(cr.getAccess())) {
-                    instrumentation.removeTransformer(this);
-                    hostClassName = className;
                     return getModifiedJREClassWithAddedFields(cr);
                 }
             }

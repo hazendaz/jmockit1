@@ -36,27 +36,7 @@ import org.checkerframework.checker.index.qual.NonNegative;
 /**
  * The Class MockedType.
  */
-@SuppressWarnings("EqualsAndHashcode")
 public final class MockedType extends InjectionProvider {
-    /** The dummy. */
-    @Mocked
-    private static final Object DUMMY = null;
-    /** The dummy hashcode. */
-    private static final int DUMMY_HASHCODE;
-
-    static {
-        int h = 0;
-
-        try {
-            Field dummyField = MockedType.class.getDeclaredField("DUMMY");
-            Mocked mocked = dummyField.getAnnotation(Mocked.class);
-            h = mocked.hashCode();
-        } catch (NoSuchFieldException ignore) {
-        }
-
-        DUMMY_HASHCODE = h;
-    }
-
     /** The field. */
     @Nullable
     public final Field field;
@@ -380,28 +360,5 @@ public final class MockedType extends InjectionProvider {
         Object defaultValue = DefaultValues.defaultValueForPrimitiveType(fieldType);
 
         return value.equals(defaultValue) ? providedValue : value;
-    }
-
-    @Override
-    public int hashCode() {
-        int result = declaredType.hashCode();
-
-        if (isFinal(accessModifiers)) {
-            result *= 31;
-        }
-
-        if (injectable) {
-            result *= 37;
-        }
-
-        if (mocked != null) {
-            int h = mocked.hashCode();
-
-            if (h != DUMMY_HASHCODE) {
-                result = 31 * result + h;
-            }
-        }
-
-        return result;
     }
 }

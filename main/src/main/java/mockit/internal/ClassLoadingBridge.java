@@ -143,7 +143,7 @@ public abstract class ClassLoadingBridge implements InvocationHandler {
      * @return the host class name
      */
     @NonNull
-    static String getHostClassName() {
+    static synchronized String getHostClassName() {
         if (!fieldsSet) {
             setBridgeFields();
             fieldsSet = true;
@@ -173,9 +173,8 @@ public abstract class ClassLoadingBridge implements InvocationHandler {
     private static void setBridgeField(@NonNull Class<?> hostClass, @NonNull ClassLoadingBridge bridge) {
         try {
             hostClass.getDeclaredField(bridge.id).set(null, bridge);
-        } catch (NoSuchFieldException ignore) {
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot install " + bridge.id + " on " + hostClass.getName(), e);
         }
     }
 }

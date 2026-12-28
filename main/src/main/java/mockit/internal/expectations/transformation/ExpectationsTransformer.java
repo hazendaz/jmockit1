@@ -9,7 +9,10 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.lang.instrument.ClassFileTransformer;
+import java.lang.ref.WeakReference;
 import java.security.ProtectionDomain;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import mockit.asm.classes.ClassReader;
 import mockit.asm.classes.ClassVisitor;
@@ -25,7 +28,59 @@ import mockit.internal.util.VisitInterruptedException;
  */
 public final class ExpectationsTransformer implements ClassFileTransformer {
     /** The base classes. */
-    private static final String BASE_CLASSES = "mockit/Expectations mockit/Verifications mockit/VerificationsInOrder mockit/FullVerifications";
+    private static final Set<String> BASE_CLASSES = Set.of("mockit/Expectations", "mockit/Verifications",
+            "mockit/VerificationsInOrder", "mockit/FullVerifications");
+
+    // Instrumentation treats a thrown exception as an unchanged class. Fail before the block can execute.
+    /** The failures. */
+    private static final CopyOnWriteArrayList<Failure> failures = new CopyOnWriteArrayList<>();
+
+    /**
+     * The Class Failure.
+     */
+    private static final class Failure extends WeakReference<ClassLoader> {
+        /** The name. */
+        final String name;
+        /** The reason. */
+        final String reason;
+        /** The bootstrap. */
+        final boolean bootstrap;
+
+        /**
+         * Instantiates a new failure.
+         *
+         * @param loader
+         *            the loader
+         * @param className
+         *            the class name
+         * @param cause
+         *            the cause
+         */
+        Failure(ClassLoader loader, String className, Throwable cause) {
+            super(loader);
+            bootstrap = loader == null;
+            name = className.replace('/', '.');
+            reason = cause.toString();
+        }
+    }
+
+    /**
+     * Check transformation.
+     *
+     * @param block
+     *            the block
+     */
+    public static void checkTransformation(Class<?> block) {
+        for (Failure failure : failures) {
+            ClassLoader loader = failure.get();
+            if (loader == null && !failure.bootstrap) {
+                failures.remove(failure);
+            } else if (loader == block.getClassLoader() && failure.name.equals(block.getName())) {
+                throw new IllegalStateException(
+                        "Failed to transform invocation block " + failure.name + ": " + failure.reason);
+            }
+        }
+    }
 
     /**
      * Instantiates a new expectations transformer.
@@ -49,7 +104,13 @@ public final class ExpectationsTransformer implements ClassFileTransformer {
                     return null;
                 }
 
-                return modifyInvocationsSubclass(cr, className);
+                try {
+                    return modifyInvocationsSubclass(cr, className);
+                } catch (VisitInterruptedException ignored) {
+                    return null;
+                } catch (RuntimeException | Error failure) {
+                    failures.add(new Failure(loader, className, failure));
+                }
             }
         }
 
@@ -97,14 +158,7 @@ public final class ExpectationsTransformer implements ClassFileTransformer {
             }
         };
 
-        try {
-            cr.accept(modifier);
-            return modifier.toByteArray();
-        } catch (VisitInterruptedException ignore) {
-        } catch (Throwable e) {
-            e.printStackTrace();
-        }
-
-        return null;
+        cr.accept(modifier);
+        return modifier.toByteArray();
     }
 }

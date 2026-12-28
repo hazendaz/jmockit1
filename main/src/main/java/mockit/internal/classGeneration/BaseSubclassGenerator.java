@@ -246,7 +246,7 @@ public class BaseSubclassGenerator extends BaseClassModifier {
      */
     private void generateImplementationsForAbstractMethods(@NonNull String typeName, boolean abstractClass) {
         if (!"java/lang/Object".equals(typeName)) {
-            byte[] typeBytecode = ClassFile.getClassFile(typeName);
+            byte[] typeBytecode = ClassFile.getClassFile(baseClass.getClassLoader(), typeName);
             ClassMetadataReader cmr = new ClassMetadataReader(typeBytecode);
             String[] interfaces = cmr.getInterfaces();
 

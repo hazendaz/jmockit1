@@ -31,6 +31,7 @@ import mockit.internal.expectations.argumentMatching.SamenessMatcher;
 import mockit.internal.expectations.argumentMatching.StringContainmentMatcher;
 import mockit.internal.expectations.argumentMatching.StringPrefixMatcher;
 import mockit.internal.expectations.argumentMatching.StringSuffixMatcher;
+import mockit.internal.expectations.transformation.ExpectationsTransformer;
 import mockit.internal.startup.Startup;
 import mockit.internal.util.DefaultValues;
 
@@ -377,6 +378,7 @@ class Invocations {
      * Instantiates a new invocations.
      */
     Invocations() {
+        ExpectationsTransformer.checkTransformation(getClass());
     }
 
     /**
