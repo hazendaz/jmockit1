@@ -25,12 +25,31 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * The Class ArgumentCapturing.
  */
 public final class ArgumentCapturing {
+    /**
+     * The Class ListLocal.
+     */
     private static final class ListLocal {
+        /** The index. */
         final int index;
+        /** The element type. */
         final String elementType;
+        /** The start. */
         final Label start;
+        /** The end. */
         final Label end;
 
+        /**
+         * Instantiates a new list local.
+         *
+         * @param index
+         *            the index
+         * @param elementType
+         *            the element type
+         * @param start
+         *            the start
+         * @param end
+         *            the end
+         */
         ListLocal(int index, String elementType, Label start, Label end) {
             this.index = index;
             this.elementType = elementType;
@@ -39,6 +58,7 @@ public final class ArgumentCapturing {
         }
     }
 
+    /** The lists. */
     private final List<ListLocal> lists = new ArrayList<>();
 
     /** The modifier. */
@@ -109,6 +129,12 @@ public final class ArgumentCapturing {
         }
     }
 
+    /**
+     * Register list capture.
+     *
+     * @param index
+     *            the index
+     */
     private void registerListCapture(int index) {
         // The writer resolves labels as it emits instructions. Slots can be reused after the end label.
         for (ListLocal local : lists) {
@@ -120,6 +146,18 @@ public final class ArgumentCapturing {
         }
     }
 
+    /**
+     * Register list.
+     *
+     * @param index
+     *            the index
+     * @param signature
+     *            the signature
+     * @param start
+     *            the start
+     * @param end
+     *            the end
+     */
     void registerList(int index, String signature, Label start, Label end) {
         String prefix = "Ljava/util/List<";
         if (!signature.startsWith(prefix)) {

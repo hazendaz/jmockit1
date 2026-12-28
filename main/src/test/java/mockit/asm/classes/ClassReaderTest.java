@@ -24,9 +24,21 @@ final class ClassReaderTest {
     ClassReaderTest() {
     }
 
+    /**
+     * Enclosing method belongs only to the original class.
+     */
     @Test
     void enclosingMethodBelongsOnlyToTheOriginalClass() {
+        /**
+         * The Class Local.
+         */
         class Local {
+
+            /**
+             * Instantiates a new local.
+             */
+            Local() {
+            }
         }
         byte[] code = ClassFile.readBytesFromClassFile(Local.class);
         ClassReader reader = new ClassReader(code);

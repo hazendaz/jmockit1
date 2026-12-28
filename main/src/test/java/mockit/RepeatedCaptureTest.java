@@ -13,14 +13,36 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * The Class RepeatedCaptureTest.
+ */
 class RepeatedCaptureTest {
+    /**
+     * The Interface Sink.
+     */
     interface Sink {
+        /**
+         * Take.
+         *
+         * @param value
+         *            the value
+         */
         void take(Object value);
     }
 
+    /** The sink. */
     @Injectable
     Sink sink;
 
+    /**
+     * Instantiates a new repeated capture test.
+     */
+    RepeatedCaptureTest() {
+    }
+
+    /**
+     * Repeated blocks keep their own element types.
+     */
     @Test
     void repeatedBlocksKeepTheirOwnElementTypes() {
         sink.take("s");
@@ -43,6 +65,9 @@ class RepeatedCaptureTest {
         }
     }
 
+    /**
+     * Reused slot follows the local scope.
+     */
     @Test
     void reusedSlotFollowsTheLocalScope() {
         List<?>[] array = { List.of("s") };

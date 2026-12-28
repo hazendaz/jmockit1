@@ -26,7 +26,24 @@ import mockit.internal.state.SavePoint;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * The Class ClassMetadataTest.
+ */
 class ClassMetadataTest {
+    /**
+     * Instantiates a new class metadata test.
+     */
+    ClassMetadataTest() {
+    }
+
+    /**
+     * Instrument.
+     *
+     * @param bytes
+     *            the bytes
+     *
+     * @return the byte[]
+     */
     private static byte[] instrument(byte[] bytes) {
         ClassReader reader = new ClassReader(bytes);
         CoverageModifier modifier = new CoverageModifier(reader);
@@ -34,6 +51,15 @@ class ClassMetadataTest {
         return modifier.toByteArray();
     }
 
+    /**
+     * Local and anonymous classes keep their enclosing method.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void localAndAnonymousClassesKeepTheirEnclosingMethod(@TempDir Path dir) throws Exception {
         Path source = dir.resolve("Outer.java");
@@ -52,6 +78,19 @@ class ClassMetadataTest {
         }
     }
 
+    /**
+     * Compile.
+     *
+     * @param dir
+     *            the dir
+     * @param source
+     *            the source
+     * @param release
+     *            the release
+     *
+     * @throws Exception
+     *             the exception
+     */
     private static void compile(Path dir, Path source, String release) throws Exception {
         assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", release, "-d",
                 dir.toString(), source.toString()));
@@ -64,6 +103,15 @@ class ClassMetadataTest {
     }
 
     // Compile the fixture separately so the main test suite can still target Java 11.
+    /**
+     * Record survives coverage faking and restoration.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void recordSurvivesCoverageFakingAndRestoration(@TempDir Path dir) throws Exception {
         org.junit.jupiter.api.Assumptions.assumeTrue(Runtime.version().feature() >= 17);
@@ -80,6 +128,11 @@ class ClassMetadataTest {
             SavePoint point = new SavePoint();
             try {
                 new MockUp<Object>(ticket) {
+                    /**
+                     * Cost.
+                     *
+                     * @return the int
+                     */
                     @Mock
                     public int cost() {
                         return 7;
@@ -94,6 +147,19 @@ class ClassMetadataTest {
         }
     }
 
+    /**
+     * Check record.
+     *
+     * @param ticket
+     *            the ticket
+     * @param value
+     *            the value
+     * @param cost
+     *            the cost
+     *
+     * @throws Exception
+     *             the exception
+     */
     private static void checkRecord(Class<?> ticket, Object value, int cost) throws Exception {
         assertTrue((boolean) Class.class.getMethod("isRecord").invoke(ticket));
         Object[] components = (Object[]) Class.class.getMethod("getRecordComponents").invoke(ticket);

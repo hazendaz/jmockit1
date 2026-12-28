@@ -111,7 +111,18 @@ public class MethodVisitor extends BaseWriter {
     public void visitVarInsn(int opcode, @NonNegative int varIndex) {
     }
 
-    /** Provides generic local scopes before visiting the instructions that use them. */
+    /**
+     * Provides generic local scopes before visiting the instructions that use them.
+     *
+     * @param index
+     *            the index
+     * @param signature
+     *            the signature
+     * @param start
+     *            the start
+     * @param end
+     *            the end
+     */
     public void visitLocalVariableType(@NonNegative int index, @NonNull String signature, @NonNull Label start,
             @NonNull Label end) {
     }

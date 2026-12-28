@@ -164,7 +164,12 @@ public final class ClassWriter extends ClassVisitor {
         }
     }
 
-    // Copy the entire attribute_info, including nested record component signatures and annotations.
+    /**
+     * Copy the entire attribute_info, including nested record component signatures and annotations.
+     *
+     * @param offset
+     *            the offset
+     */
     private void copyClassAttribute(int offset) {
         if (offset == 0) {
             return;
