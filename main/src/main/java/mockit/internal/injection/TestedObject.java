@@ -316,7 +316,7 @@ abstract class TestedObject {
      *            the during tear down
      */
     void clearIfAutomaticCreation(@NonNull Object testClassInstance, boolean duringTearDown) {
-        if (createAutomatically && (duringTearDown || !isAvailableDuringSetup())) {
+        if (createAutomatically && (duringTearDown ? !metadata.global() : !isAvailableDuringSetup())) {
             setInstance(testClassInstance, null);
 
             if (fullInjection != null) {

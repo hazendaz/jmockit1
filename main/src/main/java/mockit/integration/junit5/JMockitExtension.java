@@ -6,11 +6,12 @@
 package mockit.integration.junit5;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.lang.reflect.Method;
-import java.util.Arrays;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import mockit.Capturing;
 import mockit.Injectable;
@@ -19,14 +20,20 @@ import mockit.Tested;
 import mockit.integration.TestRunnerDecorator;
 import mockit.internal.expectations.RecordAndReplayExecution;
 import mockit.internal.expectations.invocation.MissingInvocation;
+import mockit.internal.expectations.mocking.ParameterTypeRedefinitions;
 import mockit.internal.faking.FakeStates;
 import mockit.internal.injection.PersistenceResources;
+import mockit.internal.injection.TestedClassInstantiations;
+import mockit.internal.injection.TestedParameters;
 import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
 import mockit.internal.state.TestSession;
+import mockit.internal.util.ParameterNameExtractor;
 import mockit.internal.util.StackTrace;
-import mockit.internal.util.Utilities;
+import mockit.internal.util.TestMethod;
 
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -41,6 +48,7 @@ import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolver;
 import org.junit.jupiter.api.extension.TestExecutionExceptionHandler;
 import org.junit.jupiter.api.extension.TestInstancePostProcessor;
+import org.junit.platform.commons.support.AnnotationSupport;
 import org.opentest4j.TestAbortedException;
 
 /**
@@ -53,20 +61,47 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     private static final ExtensionContext.Namespace EXCEPTIONS = ExtensionContext.Namespace
             .create(JMockitExtension.class);
 
-    /** The save point for test class. */
-    @Nullable
-    private SavePoint savePointForTestClass;
-    /** The save point for test. */
-    @Nullable
-    private SavePoint savePointForTest;
-    /** The save point for test method. */
-    @Nullable
-    private SavePoint savePointForTestMethod;
-    /** The parameter values. */
-    private Object[] parameterValues;
-    /** The init context. */
-    private ParamValueInitContext initContext = new ParamValueInitContext(null, null, null,
-            "No callbacks have been processed, preventing parameter population");
+    /**
+     * The Class Scope.
+     */
+    private static final class Scope {
+        /** The arguments. */
+        final Map<Method, Object[]> arguments = new HashMap<>();
+        /** The class cleanup. */
+        final List<Runnable> classCleanup = new ArrayList<>();
+        /** The outer. */
+        SavePoint outer;
+        /** The method. */
+        SavePoint method;
+        /** The needs cleanup. */
+        boolean needsCleanup;
+
+        /**
+         * Instantiates a new scope.
+         */
+        private Scope() {
+        }
+    }
+
+    // Stores inherit entries from ancestors, so a nested test must use its own key.
+    /**
+     * Scope.
+     *
+     * @param context
+     *            the context
+     *
+     * @return the scope
+     */
+    private static Scope scope(ExtensionContext context) {
+        ExtensionContext.Store store = context.getStore(EXCEPTIONS);
+        String key = context.getUniqueId();
+        Scope scope = store.get(key, Scope.class);
+        if (scope == null) {
+            scope = new Scope();
+            store.put(key, scope);
+        }
+        return scope;
+    }
 
     /**
      * Instantiates a new j mockit extension.
@@ -77,40 +112,19 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @Override
     public void beforeAll(@NonNull ExtensionContext context) {
         if (!isRegularTestClass(context)) {
+            TestSession.checkAccess();
+            scope(context).outer = new SavePoint();
             return;
         }
 
         acquireClassSession(context);
-        @Nullable
-        Class<?> testClass = context.getTestClass().orElse(null);
-        savePointForTestClass = new SavePoint();
-        // Ensure JMockit state and test class logic is handled before any test instance is created
-        if (testClass != null) {
-            updateTestClassState(null, testClass);
-        }
-
-        if (testClass == null) {
-            initContext = new ParamValueInitContext(null, null, null,
-                    "@BeforeAll setup failed to acquire 'Class' of test");
-            return;
-        }
-
-        // @BeforeAll can be used on instance methods depending on @TestInstance(PER_CLASS) usage
-        Object testInstance = context.getTestInstance().orElse(null);
-        Method beforeAllMethod = Utilities.getAnnotatedDeclaredMethod(testClass, BeforeAll.class);
-        if (testInstance == null) {
-            initContext = new ParamValueInitContext(null, testClass, beforeAllMethod,
-                    "@BeforeAll setup failed to acquire instance of test class");
-            return;
-        }
-
-        if (beforeAllMethod != null) {
-            initContext = new ParamValueInitContext(testInstance, testClass, beforeAllMethod, null);
-            parameterValues = createInstancesForAnnotatedParameters(testInstance, beforeAllMethod, null);
+        Scope scope = scope(context);
+        if (scope.outer == null) {
+            scope.outer = new SavePoint();
+            updateTestClassState(null, context.getRequiredTestClass());
         }
     }
 
-    // The store releases ownership even if PER_CLASS instance creation or beforeAll fails.
     /**
      * Acquire class session.
      *
@@ -155,7 +169,11 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
         TestRun.enterNoMockingZone();
 
         try {
-            handleMockFieldsForWholeTestClass(testInstance);
+            // PER_CLASS creates the instance before beforeAll. Switch classes before scanning fields.
+            if (context.getTestMethod().isEmpty() && scope(context).outer == null) {
+                scope(context).outer = new SavePoint();
+            }
+            updateTestClassState(testInstance, context.getRequiredTestClass());
         } finally {
             TestRun.exitNoMockingZone();
         }
@@ -166,92 +184,128 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @Override
     public void beforeEach(@NonNull ExtensionContext context) {
         TestSession.checkAccess();
-        Object testInstance = context.getTestInstance().orElse(null);
-        Class<?> testClass = context.getTestClass().orElse(null);
-        if (testInstance == null) {
-            initContext = new ParamValueInitContext(null, null, null,
-                    "@BeforeEach setup failed to acquire instance of test class");
-            return;
-        }
-
+        Scope scope = scope(context);
         TestRun.prepareForNextTest();
-        TestRun.enterNoMockingZone();
+        scope.outer = new SavePoint();
+        scope.needsCleanup = true;
+        Object owner = fieldOwner(context);
+        TestRun.setRunningIndividualTest(owner);
+        createInstancesForTestedFieldsBeforeSetup(owner);
+    }
 
-        try {
-            savePointForTest = new SavePoint();
-            createInstancesForTestedFieldsBeforeSetup(testInstance);
-
-            if (testClass == null) {
-                initContext = new ParamValueInitContext(null, null, null,
-                        "@BeforeEach setup failed to acquire Class<?> of test");
-                return;
-            }
-
-            Method beforeEachMethod = Utilities.getAnnotatedDeclaredMethod(testClass, BeforeEach.class);
-            if (beforeEachMethod != null) {
-                initContext = new ParamValueInitContext(testInstance, testClass, beforeEachMethod, null);
-                parameterValues = createInstancesForAnnotatedParameters(testInstance, beforeEachMethod, null);
-            }
-        } finally {
-            TestRun.exitNoMockingZone();
-        }
+    /**
+     * Field owner.
+     *
+     * @param context
+     *            the context
+     *
+     * @return the object
+     */
+    private static Object fieldOwner(ExtensionContext context) {
+        // Nested methods run on the inner instance, but the extension scans fields on the outer class.
+        return context.getRequiredTestInstances().getAllInstances().get(0);
     }
 
     @Override
     public void beforeTestExecution(@NonNull ExtensionContext context) {
-        Class<?> testClass = context.getTestClass().orElse(null);
-        Method testMethod = context.getTestMethod().orElse(null);
-        Object testInstance = context.getTestInstance().orElse(null);
-
-        if (testMethod == null || testInstance == null) {
-            initContext = new ParamValueInitContext(testInstance, testClass, testMethod,
-                    "@Test failed to acquire instance of test class, or target method");
-            return;
-        }
-
-        TestRun.enterNoMockingZone();
-
+        Scope scope = scope(context);
+        Method method = context.getRequiredTestMethod();
         try {
-            savePointForTestMethod = new SavePoint();
-            createInstancesForTestedFieldsFromBaseClasses(testInstance);
-            initContext = new ParamValueInitContext(testInstance, testClass, testMethod, null);
-            parameterValues = createInstancesForAnnotatedParameters(testInstance, testMethod, null);
-            createInstancesForTestedFields(testInstance);
+            scope.method = new SavePoint();
+            Object owner = fieldOwner(context);
+            createInstancesForTestedFieldsFromBaseClasses(owner);
+            if (method.getParameterCount() > 0) {
+                arguments(scope, method, owner);
+            }
+            createInstancesForTestedFields(owner);
         } catch (Throwable e) {
             if (isExpectedException(context, e)) {
                 throw new TestAbortedException("Expected exception occurred in setup: " + e.getMessage());
             }
             throw e;
+        }
+    }
+
+    @Override
+    public boolean supportsParameter(@NonNull ParameterContext parameter, @NonNull ExtensionContext context) {
+        if (!(parameter.getDeclaringExecutable() instanceof Method)) {
+            return false;
+        }
+        Method method = (Method) parameter.getDeclaringExecutable();
+        boolean supported = context.getTestMethod().filter(method::equals).isPresent()
+                || AnnotationSupport.isAnnotated(method, BeforeEach.class)
+                || AnnotationSupport.isAnnotated(method, AfterEach.class)
+                || AnnotationSupport.isAnnotated(method, BeforeAll.class)
+                || AnnotationSupport.isAnnotated(method, AfterAll.class);
+        return supported && (parameter.isAnnotated(Tested.class) || parameter.isAnnotated(Mocked.class)
+                || parameter.isAnnotated(Injectable.class) || parameter.isAnnotated(Capturing.class));
+    }
+
+    @Override
+    public Object resolveParameter(@NonNull ParameterContext parameter, @NonNull ExtensionContext context) {
+        TestSession.checkAccess();
+        Method method = (Method) parameter.getDeclaringExecutable();
+        Scope scope = scope(context);
+        if (context.getTestMethod().isEmpty()) {
+            return scope.arguments.computeIfAbsent(method, m -> classArguments(scope, m, context))[parameter
+                    .getIndex()];
+        }
+        return arguments(scope, method, fieldOwner(context))[parameter.getIndex()];
+    }
+
+    // Class callbacks can run without an instance. Their parameters must never change the owner of test fields.
+    /**
+     * Class arguments.
+     *
+     * @param scope
+     *            the scope
+     * @param method
+     *            the method
+     * @param context
+     *            the context
+     *
+     * @return the object[]
+     */
+    private static Object[] classArguments(Scope scope, Method method, ExtensionContext context) {
+        TestRun.enterNoMockingZone();
+        try {
+            ParameterNameExtractor.extractNames(method.getDeclaringClass());
+            Object[] values = new Object[method.getParameterCount()];
+            TestMethod info = new TestMethod(method, values);
+            ParameterTypeRedefinitions mocks = new ParameterTypeRedefinitions(info, values);
+            scope.classCleanup.add(0, mocks::cleanUp);
+            TestedClassInstantiations objects = new TestedClassInstantiations();
+            scope.classCleanup.add(0, objects::finishPersistenceScope);
+            scope.classCleanup.add(0, objects::clearTestedObjects);
+            Object target = context.getTestInstance().orElse(method.getDeclaringClass());
+            new TestedParameters(info, objects).createTestedParameters(target, mocks.getInjectableParameters());
+            return values;
         } finally {
             TestRun.exitNoMockingZone();
         }
-
-        TestRun.setRunningIndividualTest(testInstance);
     }
 
-    @Override
-    public boolean supportsParameter(@NonNull ParameterContext parameterContext,
-            @NonNull ExtensionContext extensionContext) {
-        return parameterContext.isAnnotated(Tested.class) || parameterContext.isAnnotated(Mocked.class)
-                || parameterContext.isAnnotated(Injectable.class) || parameterContext.isAnnotated(Capturing.class);
-    }
-
-    @Override
-    public Object resolveParameter(@NonNull ParameterContext parameterContext,
-            @NonNull ExtensionContext extensionContext) {
-        int parameterIndex = parameterContext.getIndex();
-        if (parameterValues == null) {
-            String warning = initContext.warning;
-            StringBuilder exceptionMessage = new StringBuilder(
-                    "JMockit failed to provide parameters to JUnit 5 ParameterResolver.");
-            if (warning != null) {
-                exceptionMessage.append("\nAdditional info: ").append(warning);
-            }
-            exceptionMessage.append("\n - Class: ").append(initContext.displayClass());
-            exceptionMessage.append("\n - Method: ").append(initContext.displayMethod());
-            throw new IllegalStateException(exceptionMessage.toString());
+    /**
+     * Arguments.
+     *
+     * @param scope
+     *            the scope
+     * @param method
+     *            the method
+     * @param target
+     *            the target
+     *
+     * @return the object[]
+     */
+    private static Object[] arguments(Scope scope, Method method, Object target) {
+        Object[] values = scope.arguments.get(method);
+        if (values == null) {
+            scope.needsCleanup = true;
+            ParameterNameExtractor.extractNames(method.getDeclaringClass());
+            values = createInstancesForAnnotatedParameters(target, method, null);
+            scope.arguments.put(method, values);
         }
-        return parameterValues[parameterIndex];
+        return values;
     }
 
     @Override
@@ -268,19 +322,11 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public void afterTestExecution(@NonNull ExtensionContext context) {
-        SavePoint methodScope = savePointForTestMethod;
-        if (methodScope == null) {
-            return;
-        }
-
-        savePointForTestMethod = null;
-        TestRun.enterNoMockingZone();
-
-        try {
-            verifyTestExecution(context);
-        } finally {
+        Scope scope = scope(context);
+        if (scope.method != null) {
+            TestRun.enterNoMockingZone();
             try {
-                cleanUpTestMethod(methodScope);
+                runAll(() -> verifyTestExecution(context), () -> cleanUpTestMethod(scope));
             } finally {
                 TestRun.exitNoMockingZone();
             }
@@ -290,18 +336,45 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     /**
      * Clean up test method.
      *
-     * @param methodScope
-     *            the method scope
+     * @param scope
+     *            the scope
      */
-    private static void cleanUpTestMethod(@NonNull SavePoint methodScope) {
-        try {
-            methodScope.rollback();
-        } finally {
-            try {
-                clearTestedObjectsIfAny();
-            } finally {
-                TestRun.finishCurrentTestExecution();
+    private static void cleanUpTestMethod(Scope scope) {
+        SavePoint method = scope.method;
+        scope.method = null;
+        scope.needsCleanup = false;
+        runAll(() -> {
+            if (method != null) {
+                method.rollback();
             }
+        }, TestRunnerDecorator::clearTestedObjectsIfAny, TestRun::finishCurrentTestExecution);
+    }
+
+    // Like try-with-resources, keep the first failure and attach any later cleanup failures.
+    /**
+     * Run all.
+     *
+     * @param steps
+     *            the steps
+     */
+    private static void runAll(Runnable... steps) {
+        Throwable first = null;
+        for (Runnable step : steps) {
+            try {
+                step.run();
+            } catch (RuntimeException | Error failure) {
+                if (first == null) {
+                    first = failure;
+                } else if (first != failure) {
+                    first.addSuppressed(failure);
+                }
+            }
+        }
+        if (first instanceof Error) {
+            throw (Error) first;
+        }
+        if (first != null) {
+            throw (RuntimeException) first;
         }
     }
 
@@ -343,13 +416,34 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @Override
     public void afterEach(@NonNull ExtensionContext context) {
         TestSession.checkAccess();
+        Scope scope = scope(context);
+        scope.arguments.clear();
+        TestRun.enterNoMockingZone();
         try {
-            finishPersistenceScope();
+            // A failed setup can skip afterTestExecution. Teardown can also create new parameters.
+            runAll(() -> {
+                if (scope.needsCleanup) {
+                    runAll(TestRun.getFakeStates()::resetExpectations, () -> cleanUpTestMethod(scope));
+                }
+            }, TestRunnerDecorator::finishPersistenceScope, TestRunnerDecorator::clearTestedObjectsCreatedDuringSetup,
+                    () -> rollback(scope), () -> TestRun.getExecutingTest().setRecordAndReplay(null),
+                    TestRun::clearCurrentTestInstance);
         } finally {
-            if (savePointForTest != null) {
-                savePointForTest.rollback();
-                savePointForTest = null;
-            }
+            TestRun.exitNoMockingZone();
+        }
+    }
+
+    /**
+     * Rollback.
+     *
+     * @param scope
+     *            the scope
+     */
+    private static void rollback(Scope scope) {
+        SavePoint savePoint = scope.outer;
+        scope.outer = null;
+        if (savePoint != null) {
+            savePoint.rollback();
         }
     }
 
@@ -359,93 +453,20 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
             return;
         }
         TestSession.checkAccess();
-        if (savePointForTestClass != null && isRegularTestClass(context)) {
-            savePointForTestClass.rollback();
-            savePointForTestClass = null;
-
-            clearFieldTypeRedefinitions();
-            TestRun.setCurrentTestClass(null);
+        Scope scope = scope(context);
+        scope.classCleanup.add(() -> rollback(scope));
+        if (isRegularTestClass(context)) {
+            scope.classCleanup.add(TestRunnerDecorator::clearFieldTypeRedefinitions);
+            scope.classCleanup.add(() -> TestRun.setTestedClassInstantiations(null));
+            scope.classCleanup.add(() -> TestRun.setCurrentTestClass(null));
         }
-    }
-
-    /**
-     * The Class ParamValueInitContext.
-     */
-    private static class ParamValueInitContext {
-        /** The instance. */
-        private final Object instance;
-        /** The clazz. */
-        private final Class<?> clazz;
-        /** The method. */
-        private final Method method;
-        /** The warning. */
-        private final String warning;
-
-        /**
-         * Instantiates a new param value init context.
-         *
-         * @param instance
-         *            the instance
-         * @param clazz
-         *            the clazz
-         * @param method
-         *            the method
-         * @param warning
-         *            the warning
-         */
-        ParamValueInitContext(Object instance, Class<?> clazz, Method method, String warning) {
-            this.instance = instance;
-            this.clazz = clazz;
-            this.method = method;
-            this.warning = warning;
-        }
-
-        /**
-         * Checks if is before all method.
-         *
-         * @return true, if successful
-         */
-        boolean isBeforeAllMethod() {
-            return method != null && method.getDeclaredAnnotation(BeforeAll.class) != null;
-        }
-
-        /**
-         * Checks if is before each method.
-         *
-         * @return true, if successful
-         */
-        boolean isBeforeEachMethod() {
-            return method != null && method.getDeclaredAnnotation(BeforeEach.class) != null;
-        }
-
-        /**
-         * Display class.
-         *
-         * @return the string
-         */
-        String displayClass() {
-            return clazz == null ? "<no class reference>" : clazz.getName();
-        }
-
-        /**
-         * Display method.
-         *
-         * @return the string
-         */
-        String displayMethod() {
-            if (method == null) {
-                return "<no method reference>";
-            }
-            String methodPrefix = isBeforeAllMethod() ? "@BeforeAll " : isBeforeEachMethod() ? "@BeforeEach " : "";
-            String args = Arrays.stream(method.getParameterTypes()).map(Class::getName)
-                    .collect(Collectors.joining(", "));
-            return methodPrefix + method.getName() + "(" + args + ")";
-        }
-
-        @Override
-        public String toString() {
-            return "ParamContext{hasInstance=" + (instance == null ? "false" : "true") + ", class=" + clazz
-                    + ", method=" + method + ", warning=" + warning + "}";
+        TestRun.enterNoMockingZone();
+        try {
+            runAll(scope.classCleanup.toArray(new Runnable[0]));
+        } finally {
+            scope.arguments.clear();
+            scope.classCleanup.clear();
+            TestRun.exitNoMockingZone();
         }
     }
 

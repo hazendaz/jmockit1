@@ -121,9 +121,7 @@ public final class RecordAndReplayExecution {
             List<Class<?>> fields = fieldTypeRedefinitions.getTargetClasses();
             List<Class<?>> targetClasses = new ArrayList<>(fields);
 
-            TypeRedefinitions paramTypeRedefinitions = TestRun.getExecutingTest().getParameterRedefinitions();
-
-            if (paramTypeRedefinitions != null) {
+            for (TypeRedefinitions paramTypeRedefinitions : TestRun.getExecutingTest().getParameterRedefinitions()) {
                 targetClasses.addAll(paramTypeRedefinitions.getTargetClasses());
             }
 
@@ -350,9 +348,7 @@ public final class RecordAndReplayExecution {
      */
     private boolean handleCallToConstructor(@NonNull Object mock, @NonNull String classDesc) {
         if (replayPhase != null) {
-            TypeRedefinitions paramTypeRedefinitions = TestRun.getExecutingTest().getParameterRedefinitions();
-
-            if (paramTypeRedefinitions != null) {
+            for (TypeRedefinitions paramTypeRedefinitions : TestRun.getExecutingTest().getParameterRedefinitions()) {
                 CaptureOfNewInstances paramTypeCaptures = paramTypeRedefinitions.getCaptureOfNewInstances();
 
                 if (paramTypeCaptures != null && paramTypeCaptures.captureNewInstance(null, mock)) {

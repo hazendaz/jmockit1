@@ -11,6 +11,7 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 
 import mockit.internal.expectations.RecordAndReplayExecution;
@@ -301,11 +302,9 @@ public class TestRunnerDecorator {
         TestedClassInstantiations testedClasses = TestRun.getTestedClassInstantiations();
 
         if (testedClasses != null) {
-            List<? extends InjectionProvider> injectableParameters = List.of();
-            ParameterTypeRedefinitions paramTypeRedefs = TestRun.getExecutingTest().getParameterRedefinitions();
-
-            if (paramTypeRedefs != null) {
-                injectableParameters = paramTypeRedefs.getInjectableParameters();
+            List<InjectionProvider> injectableParameters = new ArrayList<>();
+            for (ParameterTypeRedefinitions parameters : TestRun.getExecutingTest().getParameterRedefinitions()) {
+                injectableParameters.addAll(parameters.getInjectableParameters());
             }
 
             TestRun.enterNoMockingZone();
@@ -350,7 +349,7 @@ public class TestRunnerDecorator {
 
         try {
             ParameterTypeRedefinitions redefinitions = new ParameterTypeRedefinitions(methodInfo, parameterValues);
-            TestRun.getExecutingTest().setParameterRedefinitions(redefinitions);
+            TestRun.getExecutingTest().addParameterRedefinitions(redefinitions);
 
             TestedParameters testedParameters = new TestedParameters(methodInfo);
             List<? extends InjectionProvider> injectableParameters = redefinitions.getInjectableParameters();

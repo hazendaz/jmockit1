@@ -29,6 +29,8 @@ public final class TestedParameters {
     private final InjectionState injectionState;
     /** The tested classes. */
     private final TestedClassInstantiations testedClasses;
+    /** The register for test. */
+    private final boolean registerForTest;
 
     /**
      * Instantiates a new tested parameters.
@@ -37,9 +39,20 @@ public final class TestedParameters {
      *            the test method
      */
     public TestedParameters(@NonNull TestMethod testMethod) {
-        this.testMethod = testMethod;
+        this(testMethod, TestRun.getTestedClassInstantiations());
+    }
 
-        TestedClassInstantiations existing = TestRun.getTestedClassInstantiations();
+    /**
+     * Instantiates a new tested parameters.
+     *
+     * @param testMethod
+     *            the test method
+     * @param existing
+     *            the existing
+     */
+    public TestedParameters(@NonNull TestMethod testMethod, @Nullable TestedClassInstantiations existing) {
+        this.testMethod = testMethod;
+        registerForTest = existing == null;
         testedClasses = existing == null ? new TestedClassInstantiations() : existing;
         injectionState = testedClasses.injectionState;
     }
@@ -61,7 +74,9 @@ public final class TestedParameters {
 
             if (testedParameter != null) {
                 // Parameter-only tests also need an owner for termination and resource cleanup.
-                TestRun.setTestedClassInstantiations(testedClasses);
+                if (registerForTest) {
+                    TestRun.setTestedClassInstantiations(testedClasses);
+                }
                 instantiateTestedObject(testClassInstance, testedParameter);
             }
         }

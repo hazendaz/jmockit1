@@ -25,6 +25,9 @@ final class TestedField extends TestedObject {
     /** The tested field. */
     @NonNull
     private final Field testedField;
+    /** The early instance. */
+    @Nullable
+    private Object earlyInstance;
 
     /**
      * Instantiates a new tested field.
@@ -84,6 +87,15 @@ final class TestedField extends TestedObject {
 
     @Override
     void setInstance(@NonNull Object testClassInstance, @Nullable Object testedInstance) {
+        if (isAvailableDuringSetup() && !metadata.global()) {
+            if (testedInstance == null && getFieldValue(testedField, testClassInstance) != earlyInstance) {
+                // User teardown replaced the object. Only release the reference we assigned.
+                earlyInstance = null;
+                createAutomatically = false;
+                return;
+            }
+            earlyInstance = testedInstance;
+        }
         setFieldValue(testedField, testClassInstance, testedInstance);
     }
 }

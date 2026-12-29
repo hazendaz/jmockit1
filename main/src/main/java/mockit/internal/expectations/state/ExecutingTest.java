@@ -42,8 +42,8 @@ public final class ExecutingTest {
     private boolean proceeding;
 
     /** The parameter type redefinitions. */
-    @Nullable
-    private ParameterTypeRedefinitions parameterTypeRedefinitions;
+    @NonNull
+    private final List<ParameterTypeRedefinitions> parameterTypeRedefinitions = new ArrayList<>();
 
     /** The regular mocks. */
     @NonNull
@@ -231,19 +231,19 @@ public final class ExecutingTest {
      *
      * @return the parameter redefinitions
      */
-    @Nullable
-    public ParameterTypeRedefinitions getParameterRedefinitions() {
+    @NonNull
+    public List<ParameterTypeRedefinitions> getParameterRedefinitions() {
         return parameterTypeRedefinitions;
     }
 
     /**
-     * Sets the parameter redefinitions.
+     * Adds the parameters from one executable in this test.
      *
      * @param redefinitions
      *            the redefinitions
      */
-    public void setParameterRedefinitions(@NonNull ParameterTypeRedefinitions redefinitions) {
-        parameterTypeRedefinitions = redefinitions;
+    public void addParameterRedefinitions(@NonNull ParameterTypeRedefinitions redefinitions) {
+        parameterTypeRedefinitions.add(redefinitions);
     }
 
     /**
@@ -343,12 +343,14 @@ public final class ExecutingTest {
         recordAndReplayForLastTestMethod = currentRecordAndReplay;
         currentRecordAndReplay = null;
 
-        if (parameterTypeRedefinitions != null) {
-            parameterTypeRedefinitions.cleanUp();
-            parameterTypeRedefinitions = null;
+        try {
+            for (ParameterTypeRedefinitions parameters : parameterTypeRedefinitions) {
+                parameters.cleanUp();
+            }
+        } finally {
+            parameterTypeRedefinitions.clear();
+            cascadingTypes.clearNonSharedCascadingTypes();
         }
-
-        cascadingTypes.clearNonSharedCascadingTypes();
     }
 
     /**
