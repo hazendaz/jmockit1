@@ -52,6 +52,44 @@ class ClassMetadataTest {
     }
 
     /**
+     * Coverage preserves preview version and uses major for frame decisions.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    void coveragePreservesPreviewVersionAndUsesMajorForFrameDecisions(@TempDir Path dir) throws Exception {
+        Path source = dir.resolve("Branch.java");
+        Files.writeString(source, "package fixture; public class Branch {"
+                + " public int value(boolean flag) { return flag ? 1 : 2; } }");
+        assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "17", "-d",
+                dir.toString(), source.toString()));
+        byte[] bytes = Files.readAllBytes(dir.resolve("fixture/Branch.class"));
+        bytes[4] = bytes[5] = (byte) 0xFF;
+        assertEquals(61, new ClassReader(bytes).getVersion());
+        byte[] modified = instrument(bytes);
+        assertEquals(0xFFFF003D, java.nio.ByteBuffer.wrap(modified).getInt(4));
+
+        // Remove the synthetic preview marker so any supported build JVM can verify the branch frames.
+        modified[4] = modified[5] = 0;
+        Class<?> branch = new ClassLoader(getClass().getClassLoader()) {
+            /**
+             * Define.
+             *
+             * @return the class
+             */
+            Class<?> define() {
+                return defineClass(null, modified, 0, modified.length);
+            }
+        }.define();
+        Object instance = branch.getConstructor().newInstance();
+        assertEquals(2, branch.getMethod("value", boolean.class).invoke(instance, false));
+    }
+
+    /**
      * Local and anonymous classes keep their enclosing method.
      *
      * @param dir

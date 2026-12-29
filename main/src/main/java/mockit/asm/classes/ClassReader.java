@@ -30,7 +30,9 @@ public final class ClassReader extends AnnotatedReader {
     @NonNegative
     final int header;
 
-    /** The version. */
+    /** Minor version, including the unsigned preview marker 65535. */
+    final int minorVersion;
+    /** Major version used for feature comparisons. */
     @NonNegative
     private final int version;
     /** The class info. */
@@ -61,7 +63,8 @@ public final class ClassReader extends AnnotatedReader {
     public ClassReader(@NonNull byte[] code) {
         super(code);
         header = codeIndex; // the class header information starts just after the constant pool
-        version = readShort(6);
+        minorVersion = readUnsignedShort(4);
+        version = readUnsignedShort(6);
         access = readUnsignedShort();
         classInfo = new ClassInfo();
         codeIndex += 2;

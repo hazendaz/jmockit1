@@ -5,6 +5,7 @@
  */
 package mockit.asm.classes;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -163,6 +164,20 @@ final class ClassReaderTest {
         ClassReader reader = new ClassReader(code);
         int version = reader.getVersion();
         assertTrue(version >= 52);
+    }
+
+    /**
+     * Preserves legacy minor version when copying a class.
+     */
+    @Test
+    void preservesLegacyMinorVersionWhenCopyingAClass() {
+        byte[] code = ClassFile.readBytesFromClassFile(ClassReaderTest.class).clone();
+        java.nio.ByteBuffer.wrap(code).putInt(4, 0x0003002D); // 45.3
+        ClassReader reader = new ClassReader(code);
+        ClassWriter writer = new ClassWriter(reader);
+        reader.accept(writer);
+        assertEquals(45, writer.getClassVersion());
+        assertEquals(0x0003002D, java.nio.ByteBuffer.wrap(writer.toByteArray()).getInt(4));
     }
 
     /**

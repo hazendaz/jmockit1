@@ -12,6 +12,7 @@ import java.lang.instrument.ClassFileTransformer;
 import java.security.ProtectionDomain;
 import java.util.concurrent.Phaser;
 
+import mockit.asm.metadata.ClassMetadataReader;
 import mockit.coverage.data.CoverageData;
 import mockit.coverage.modification.ClassModification;
 import mockit.coverage.modification.ClassesNotLoaded;
@@ -137,16 +138,17 @@ public final class CodeCoverage implements ClassFileTransformer {
 
     @Nullable
     @Override
-    public byte[] transform(@Nullable ClassLoader loader, @NonNull String internalClassName,
+    public byte[] transform(@Nullable ClassLoader loader, @Nullable String internalClassName,
             @Nullable Class<?> classBeingRedefined, @Nullable ProtectionDomain protectionDomain,
             @NonNull byte[] originalClassfile) {
-        if (loader == null || internalClassName == null || classBeingRedefined != null || protectionDomain == null
-                || !beginTransformation()) {
+        if (loader == null || classBeingRedefined != null || protectionDomain == null || !beginTransformation()) {
             return null;
         }
 
         try {
-            String className = internalClassName.replace('/', '.');
+            String name = internalClassName == null ? new ClassMetadataReader(originalClassfile).getThisClass()
+                    : internalClassName;
+            String className = name.replace('/', '.');
             return classModification.modifyClass(className, loader, protectionDomain, originalClassfile);
         } finally {
             transformations.arriveAndDeregister();

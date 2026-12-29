@@ -40,9 +40,11 @@ public final class ClassWriter extends ClassVisitor {
     @NonNull
     public final byte[] code;
 
-    /**
-     * Minor and major version numbers of the class to be generated.
-     */
+    /** The original major version. */
+    private final int originalMajorVersion;
+    /** The original minor version. */
+    private final int originalMinorVersion;
+    /** The class version. */
     private int classVersion;
 
     /**
@@ -100,7 +102,9 @@ public final class ClassWriter extends ClassVisitor {
      */
     public ClassWriter(@NonNull ClassReader classReader) {
         code = classReader.code;
-        classVersion = classReader.getVersion();
+        originalMajorVersion = classReader.getVersion();
+        originalMinorVersion = classReader.minorVersion;
+        classVersion = originalMajorVersion;
 
         cp = new ConstantPoolGeneration();
 
@@ -360,7 +364,9 @@ public final class ClassWriter extends ClassVisitor {
      *            the out
      */
     private void putClassAttributes(@NonNull ByteVector out) {
-        out.putInt(0xCAFEBABE).putInt(classVersion);
+        // Generated implementations and upgraded legacy classes can target a different major version.
+        int minorVersion = classVersion == originalMajorVersion ? originalMinorVersion : 0;
+        out.putInt(0xCAFEBABE).putShort(minorVersion).putShort(classVersion);
         cp.put(out);
 
         putAccess(out, 0);

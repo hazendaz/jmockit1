@@ -99,15 +99,29 @@ public final class CaptureTransformer<M> implements ClassFileTransformer {
 
     @Nullable
     @Override
-    public byte[] transform(@Nullable ClassLoader loader, @NonNull String classDesc,
+    public byte[] transform(@Nullable ClassLoader loader, @Nullable String classDesc,
             @Nullable Class<?> classBeingRedefined, @Nullable ProtectionDomain protectionDomain,
             @NonNull byte[] classfileBuffer) {
-        if (classBeingRedefined != null || inactive || isNotToBeCaptured(protectionDomain, classDesc)) {
+        if (classBeingRedefined != null || inactive) {
             return null;
         }
 
-        if (isClassToBeCaptured(loader, classfileBuffer)) {
-            String className = classDesc.replace('/', '.');
+        String name = classDesc;
+        ClassMetadataReader metadata = null;
+        if (name == null) {
+            metadata = new ClassMetadataReader(classfileBuffer);
+            name = metadata.getThisClass();
+        }
+
+        if (isNotToBeCaptured(protectionDomain, name)) {
+            return null;
+        }
+
+        if (metadata == null) {
+            metadata = new ClassMetadataReader(classfileBuffer);
+        }
+        if (isClassToBeCaptured(loader, metadata)) {
+            String className = name.replace('/', '.');
             ClassReader cr = new ClassReader(classfileBuffer);
             return modifyAndRegisterClass(loader, className, cr);
         }
@@ -120,13 +134,12 @@ public final class CaptureTransformer<M> implements ClassFileTransformer {
      *
      * @param loader
      *            the loader
-     * @param classfileBuffer
-     *            the classfile buffer
+     * @param cmr
+     *            the class metadata
      *
      * @return true, if successful
      */
-    private boolean isClassToBeCaptured(@Nullable ClassLoader loader, @NonNull byte[] classfileBuffer) {
-        ClassMetadataReader cmr = new ClassMetadataReader(classfileBuffer);
+    private boolean isClassToBeCaptured(@Nullable ClassLoader loader, @NonNull ClassMetadataReader cmr) {
         String superName = cmr.getSuperClass();
 
         if (capturedTypeDesc.equals(superName)) {
@@ -204,7 +217,7 @@ public final class CaptureTransformer<M> implements ClassFileTransformer {
     private boolean searchSuperType(@Nullable ClassLoader loader, @NonNull String superName) {
         return superTypesSearched.computeIfAbsent(superName, name -> {
             byte[] classfileBytes = ClassFile.getClassFile(loader, name);
-            return isClassToBeCaptured(loader, classfileBytes);
+            return isClassToBeCaptured(loader, new ClassMetadataReader(classfileBytes));
         });
     }
 
