@@ -23,6 +23,7 @@ import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -66,10 +67,10 @@ public final class InjectionPoint {
 
     /** The jakarta instance class. */
     @Nullable
-    private static final Class<? extends Annotation> JAKARTA_INSTANCE_CLASS;
+    private static final Class<?> JAKARTA_INSTANCE_CLASS;
     /** The javax instance class. */
     @Nullable
-    private static final Class<? extends Annotation> JAVAX_INSTANCE_CLASS;
+    private static final Class<?> JAVAX_INSTANCE_CLASS;
 
     /** The jakarta persistence unit class. */
     @Nullable
@@ -313,9 +314,7 @@ public final class InjectionPoint {
             }
 
             if (JAKARTA_INSTANCE_CLASS != null && parameterizedType == jakarta.enterprise.inject.Instance.class) {
-                @SuppressWarnings("unchecked")
-                List<Object> values = (List<Object>) value;
-                return new ListedJakarta(values);
+                return new ListedJakarta<>((Iterable<?>) value);
             }
         }
 
@@ -328,9 +327,7 @@ public final class InjectionPoint {
             }
 
             if (JAVAX_INSTANCE_CLASS != null && parameterizedType == javax.enterprise.inject.Instance.class) {
-                @SuppressWarnings("unchecked")
-                List<Object> values = (List<Object>) value;
-                return new ListedJavax(values);
+                return new ListedJavax<>((Iterable<?>) value);
             }
         }
 
@@ -338,197 +335,274 @@ public final class InjectionPoint {
     }
 
     /**
-     * The Class ListedJakarta.
+     * Is cdi instance.
+     *
+     * @param type
+     *            the type
+     *
+     * @return true, if successful
      */
-    private static final class ListedJakarta implements jakarta.enterprise.inject.Instance<Object> {
+    static boolean isCdiInstance(Type type) {
+        if (!(type instanceof ParameterizedType)) {
+            return false;
+        }
+        Type rawType = ((ParameterizedType) type).getRawType();
+        return rawType == JAKARTA_INSTANCE_CLASS || rawType == JAVAX_INSTANCE_CLASS;
+    }
+
+    // Keep the optional Jakarta and Javax APIs out of the shared implementation.
+    /**
+     * The Class Listed.
+     *
+     * @param <T>
+     *            the t
+     */
+    private abstract static class Listed<T> implements Iterable<T> {
         /** The instances. */
-        @NonNull
-        private final List<Object> instances;
+        final List<T> instances;
 
         /**
-         * Instantiates a new listed jakarta.
+         * Instantiates a new listed.
          *
-         * @param instances
-         *            the instances
+         * @param values
+         *            the values
          */
-        ListedJakarta(@NonNull List<Object> instances) {
-            this.instances = instances;
+        Listed(Iterable<? extends T> values) {
+            List<T> copy = new ArrayList<>();
+            values.forEach(copy::add);
+            instances = Collections.unmodifiableList(copy);
+        }
+
+        /**
+         * Checks if is unsatisfied.
+         *
+         * @return true, if successful
+         */
+        public final boolean isUnsatisfied() {
+            return instances.isEmpty();
+        }
+
+        /**
+         * Checks if is ambiguous.
+         *
+         * @return true, if successful
+         */
+        public final boolean isAmbiguous() {
+            return instances.size() > 1;
         }
 
         @Override
-        public jakarta.enterprise.inject.Instance<Object> select(Annotation... annotations) {
-            return null;
-        }
-
-        @Override
-        public <U> jakarta.enterprise.inject.Instance<U> select(Class<U> uClass, Annotation... annotations) {
-            return null;
-        }
-
-        @Override
-        public <U> jakarta.enterprise.inject.Instance<U> select(jakarta.enterprise.util.TypeLiteral<U> tl,
-                Annotation... annotations) {
-            return null;
-        }
-
-        @Override
-        public boolean isUnsatisfied() {
-            return false;
-        }
-
-        @Override
-        public boolean isAmbiguous() {
-            return false;
-        }
-
-        @Override
-        public void destroy(Object instance) {
-        }
-
-        @Override
-        public Iterator<Object> iterator() {
+        public final Iterator<T> iterator() {
             return instances.iterator();
         }
 
-        @Override
-        public Object get() {
-            throw new RuntimeException("Unexpected");
+        /**
+         * Destroy.
+         *
+         * @param instance
+         *            the instance
+         */
+        public final void destroy(T instance) {
+            // The test owns the supplied instances.
+        }
+
+        /**
+         * Require unqualified.
+         *
+         * @param qualifiers
+         *            the qualifiers
+         */
+        static void requireUnqualified(Annotation[] qualifiers) {
+            if (qualifiers.length != 0) {
+                throw new UnsupportedOperationException("JMockit Instance does not retain CDI qualifiers");
+            }
+        }
+
+        /**
+         * Concrete class.
+         *
+         * @param <U>
+         *            the u
+         * @param type
+         *            the type
+         *
+         * @return the class
+         */
+        @SuppressWarnings("unchecked")
+        static <U> Class<U> concreteClass(Type type) {
+            if (!(type instanceof Class<?>)) {
+                throw new UnsupportedOperationException("Cannot resolve a parameterized CDI subtype from values");
+            }
+            return (Class<U>) type;
+        }
+
+        /**
+         * Matching.
+         *
+         * @param <U>
+         *            the u
+         * @param subtype
+         *            the subtype
+         *
+         * @return the list
+         */
+        final <U extends T> List<U> matching(Class<U> subtype) {
+            List<U> matches = new ArrayList<>();
+            for (T instance : instances) {
+                if (subtype.isInstance(instance)) {
+                    matches.add(subtype.cast(instance));
+                }
+            }
+            return matches;
+        }
+    }
+
+    /**
+     * The Class ListedJakarta.
+     *
+     * @param <T>
+     *            the t
+     */
+    private static final class ListedJakarta<T> extends Listed<T> implements jakarta.enterprise.inject.Instance<T> {
+        /**
+         * Instantiates a new listed jakarta.
+         *
+         * @param values
+         *            the values
+         */
+        ListedJakarta(Iterable<? extends T> values) {
+            super(values);
         }
 
         @Override
-        public Iterable<? extends jakarta.enterprise.inject.Instance.Handle<Object>> handles() {
+        public ListedJakarta<T> select(Annotation... qualifiers) {
+            requireUnqualified(qualifiers);
+            return this;
+        }
+
+        @Override
+        public <U extends T> ListedJakarta<U> select(Class<U> subtype, Annotation... qualifiers) {
+            requireUnqualified(qualifiers);
+            return new ListedJakarta<>(matching(subtype));
+        }
+
+        @Override
+        public <U extends T> ListedJakarta<U> select(jakarta.enterprise.util.TypeLiteral<U> subtype,
+                Annotation... qualifiers) {
+            return select(concreteClass(subtype.getType()), qualifiers);
+        }
+
+        @Override
+        public T get() {
+            if (isUnsatisfied()) {
+                throw new jakarta.enterprise.inject.UnsatisfiedResolutionException("No matching injectable");
+            }
+            if (isAmbiguous()) {
+                throw new jakarta.enterprise.inject.AmbiguousResolutionException("Multiple matching injectables");
+            }
+            return instances.get(0);
+        }
+
+        @Override
+        public Handle<T> getHandle() {
+            return new SimpleHandle<>(get());
+        }
+
+        @Override
+        public Iterable<? extends Handle<T>> handles() {
+            List<Handle<T>> handles = new ArrayList<>(instances.size());
+            for (T instance : instances) {
+                handles.add(new SimpleHandle<>(instance));
+            }
+            return handles;
+        }
+
+        /**
+         * The Class SimpleHandle.
+         *
+         * @param <T>
+         *            the t
+         */
+        private static final class SimpleHandle<T> implements Handle<T> {
+            /** The instance. */
+            private final T instance;
+
             /**
-             * The Class SimpleHandle.
+             * Instantiates a new simple handle.
+             *
+             * @param instance
+             *            the instance
              */
-            class SimpleHandle implements jakarta.enterprise.inject.Instance.Handle<Object> {
-                /** The instance. */
-                private final Object instance;
-
-                /**
-                 * Instantiates a new simple handle.
-                 *
-                 * @param instance
-                 *            the instance
-                 */
-                SimpleHandle(Object instance) {
-                    this.instance = instance;
-                }
-
-                @Override
-                public Object get() {
-                    return instance;
-                }
-
-                @Override
-                public void destroy() {
-                    // No-op
-                }
-
-                @Override
-                public void close() {
-                    // No-op
-                }
-
-                @Override
-                public jakarta.enterprise.inject.spi.Bean<Object> getBean() {
-                    return null;
-                }
+            SimpleHandle(T instance) {
+                this.instance = instance;
             }
-            List<SimpleHandle> handleList = new ArrayList<>();
-            for (Object obj : instances) {
-                handleList.add(new SimpleHandle(obj));
+
+            @Override
+            public T get() {
+                return instance;
             }
-            return handleList;
-        }
 
-        @Override
-        public jakarta.enterprise.inject.Instance.Handle<Object> getHandle() {
-            if (instances.isEmpty()) {
-                throw new RuntimeException("No instance available");
+            @Override
+            public jakarta.enterprise.inject.spi.Bean<T> getBean() {
+                throw new UnsupportedOperationException("JMockit injectables have no CDI bean metadata");
             }
-            return new jakarta.enterprise.inject.Instance.Handle<Object>() {
-                /** The instance. */
-                private final Object instance = instances.get(0);
 
-                @Override
-                public Object get() {
-                    return instance;
-                }
+            @Override
+            public void destroy() {
+                // The test owns the supplied instance.
+            }
 
-                @Override
-                public void destroy() {
-                    // No-op
-                }
-
-                @Override
-                public void close() {
-                    // No-op
-                }
-
-                @Override
-                public jakarta.enterprise.inject.spi.Bean<Object> getBean() {
-                    return null;
-                }
-            };
+            @Override
+            public void close() {
+                destroy();
+            }
         }
     }
 
     /**
      * The Class ListedJavax.
+     *
+     * @param <T>
+     *            the t
      */
-    private static final class ListedJavax implements javax.enterprise.inject.Instance<Object> {
-        /** The instances. */
-        @NonNull
-        private final List<Object> instances;
-
+    private static final class ListedJavax<T> extends Listed<T> implements javax.enterprise.inject.Instance<T> {
         /**
          * Instantiates a new listed javax.
          *
-         * @param instances
-         *            the instances
+         * @param values
+         *            the values
          */
-        ListedJavax(@NonNull List<Object> instances) {
-            this.instances = instances;
+        ListedJavax(Iterable<? extends T> values) {
+            super(values);
         }
 
         @Override
-        public javax.enterprise.inject.Instance<Object> select(Annotation... annotations) {
-            return null;
+        public ListedJavax<T> select(Annotation... qualifiers) {
+            requireUnqualified(qualifiers);
+            return this;
         }
 
         @Override
-        public <U> javax.enterprise.inject.Instance<U> select(Class<U> uClass, Annotation... annotations) {
-            return null;
+        public <U extends T> ListedJavax<U> select(Class<U> subtype, Annotation... qualifiers) {
+            requireUnqualified(qualifiers);
+            return new ListedJavax<>(matching(subtype));
         }
 
         @Override
-        public <U> javax.enterprise.inject.Instance<U> select(javax.enterprise.util.TypeLiteral<U> tl,
-                Annotation... annotations) {
-            return null;
+        public <U extends T> ListedJavax<U> select(javax.enterprise.util.TypeLiteral<U> subtype,
+                Annotation... qualifiers) {
+            return select(concreteClass(subtype.getType()), qualifiers);
         }
 
         @Override
-        public boolean isUnsatisfied() {
-            return false;
-        }
-
-        @Override
-        public boolean isAmbiguous() {
-            return false;
-        }
-
-        @Override
-        public void destroy(Object instance) {
-        }
-
-        @Override
-        public Iterator<Object> iterator() {
-            return instances.iterator();
-        }
-
-        @Override
-        public Object get() {
-            throw new RuntimeException("Unexpected");
+        public T get() {
+            if (isUnsatisfied()) {
+                throw new javax.enterprise.inject.UnsatisfiedResolutionException("No matching injectable");
+            }
+            if (isAmbiguous()) {
+                throw new javax.enterprise.inject.AmbiguousResolutionException("Multiple matching injectables");
+            }
+            return instances.get(0);
         }
     }
 

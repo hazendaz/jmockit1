@@ -117,7 +117,11 @@ public final class InjectionProviders {
             Type elementTypeOfIterable = getElementTypeIfIterable(typeOfInjectionPoint);
 
             if (elementTypeOfIterable != null) {
-                return findInjectablesByTypeOnly(elementTypeOfIterable, testedClass);
+                InjectionProvider provider = findInjectablesByTypeOnly(elementTypeOfIterable, testedClass);
+                if (provider == null && InjectionPoint.isCdiInstance(typeOfInjectionPoint)) {
+                    return new MultiValuedProvider(elementTypeOfIterable);
+                }
+                return provider;
             }
         }
 

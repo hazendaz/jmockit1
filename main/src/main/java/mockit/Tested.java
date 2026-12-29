@@ -62,6 +62,13 @@ import java.lang.annotation.Target;
  * <code>@Tested</code> value. When such a name contains a <code>-</code> (dash) or <code>.</code> (dot) character, the
  * corresponding camel-cased name is used instead.
  * <p>
+ * For an <code>@Inject</code> point of type <code>jakarta.enterprise.inject.Instance</code> or
+ * <code>javax.enterprise.inject.Instance</code>, JMockit provides an iterable view of the matching values.
+ * <code>get()</code> requires exactly one match. Unqualified selection by a runtime class is supported. Selection with
+ * qualifiers or parameterized subtypes and access to CDI bean metadata throw
+ * <code>UnsupportedOperationException</code>. Destroying an instance or closing a Jakarta handle leaves the supplied
+ * value under the test's ownership.
+ * <p>
  * Whenever constructor or field injection is used, the value of each injectable goes into <em>at most one</em> matching
  * constructor parameter or instance field of a tested class.
  * <p>
