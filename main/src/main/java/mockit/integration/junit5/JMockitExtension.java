@@ -221,8 +221,8 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
             }
             createInstancesForTestedFields(owner);
         } catch (Throwable e) {
-            if (isExpectedException(context, e)) {
-                throw new TestAbortedException("Expected exception occurred in setup: " + e.getMessage());
+            if (!(e instanceof TestAbortedException) && isExpectedException(context, e)) {
+                throw new TestAbortedException("Expected exception occurred in setup: " + e.getMessage(), e);
             }
             throw e;
         }

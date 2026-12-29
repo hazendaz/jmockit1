@@ -5,15 +5,14 @@
  */
 package mockit;
 
+import static mockit.TestWorker.onWorker;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
-import java.util.concurrent.Callable;
-import java.util.concurrent.FutureTask;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CountDownLatch;
 import java.util.function.IntSupplier;
 
 import mockit.internal.expectations.RecordAndReplayExecution;
@@ -53,24 +52,65 @@ class ConcurrentRunnerTest {
     }
 
     /**
-     * On worker.
-     *
-     * @param <T>
-     *            the t
-     * @param action
-     *            the action
-     *
-     * @return the t
+     * The Class Service.
+     */
+    static class Service {
+        /**
+         * Instantiates a new service.
+         */
+        Service() {
+        }
+
+        /**
+         * Value.
+         *
+         * @return the int
+         */
+        int value() {
+            return 1;
+        }
+    }
+
+    /**
+     * Worker sees real method after rollback.
      *
      * @throws Exception
      *             the exception
      */
-    private static <T> T onWorker(Callable<T> action) throws Exception {
-        FutureTask<T> result = new FutureTask<>(action);
-        Thread worker = new Thread(result, "competing runner");
-        worker.setDaemon(true);
-        worker.start();
-        return result.get(10, TimeUnit.SECONDS);
+    @Test
+    void workerSeesRealMethodAfterRollback() throws Exception {
+        var point = new mockit.internal.state.SavePoint();
+        CountDownLatch replayed = new CountDownLatch(1);
+        CountDownLatch restored = new CountDownLatch(1);
+        TestWorker<Integer> worker;
+        try {
+            new MockUp<Service>() {
+                /**
+                 * Value.
+                 *
+                 * @return the int
+                 */
+                @Mock
+                int value() {
+                    return 2;
+                }
+            };
+            worker = new TestWorker<>(() -> {
+                Service service = new Service();
+                try {
+                    assertEquals(2, service.value());
+                } finally {
+                    replayed.countDown();
+                }
+                TestWorker.awaitSignal(restored);
+                return service.value();
+            });
+            TestWorker.awaitSignal(replayed);
+        } finally {
+            point.rollback();
+            restored.countDown();
+        }
+        assertEquals(1, worker.await());
     }
 
     /**

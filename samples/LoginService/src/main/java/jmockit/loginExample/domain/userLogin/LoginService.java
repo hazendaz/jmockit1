@@ -94,20 +94,16 @@ public final class LoginService {
      *            the account id
      */
     private void handleFailedLoginAttempt(@NonNull String accountId) {
-        if (previousAccountId == null) {
-            loginAttemptsRemaining--;
-            previousAccountId = accountId;
-        } else if (accountId.equals(previousAccountId)) {
-            loginAttemptsRemaining--;
-
-            if (loginAttemptsRemaining == 0) {
-                // noinspection ConstantConditions
-                account.setRevoked(true);
-                loginAttemptsRemaining = MAX_LOGIN_ATTEMPTS;
-            }
-        } else {
+        if (!accountId.equals(previousAccountId)) {
             loginAttemptsRemaining = MAX_LOGIN_ATTEMPTS;
             previousAccountId = accountId;
+        }
+
+        loginAttemptsRemaining--;
+        if (loginAttemptsRemaining == 0) {
+            // noinspection ConstantConditions
+            account.setRevoked(true);
+            loginAttemptsRemaining = MAX_LOGIN_ATTEMPTS;
         }
     }
 }

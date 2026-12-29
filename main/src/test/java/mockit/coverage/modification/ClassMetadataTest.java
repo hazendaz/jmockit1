@@ -44,7 +44,7 @@ class ClassMetadataTest {
      *
      * @return the byte[]
      */
-    private static byte[] instrument(byte[] bytes) {
+    static byte[] instrument(byte[] bytes) {
         ClassReader reader = new ClassReader(bytes);
         CoverageModifier modifier = new CoverageModifier(reader);
         reader.accept(modifier);

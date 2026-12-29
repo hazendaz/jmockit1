@@ -68,17 +68,10 @@ class MultiThreadedExpectationsTest {
      * Use mocked collaborator from worker thread.
      */
     void useMockedCollaboratorFromWorkerThread() {
-        Thread worker = new Thread() {
-            @Override
-            public void run() {
-                mock.doSomethingElse();
-            }
-        };
-        worker.start();
-        try {
-            worker.join();
-        } catch (InterruptedException ignore) {
-        }
+        TestWorker.onWorker(() -> {
+            mock.doSomethingElse();
+            return null;
+        });
     }
 
     /**
@@ -137,14 +130,7 @@ class MultiThreadedExpectationsTest {
             }
         };
 
-        Thread task = new Thread() {
-            @Override
-            public void run() {
-                mock.doSomething();
-            }
-        };
-        task.start();
-        task.join();
+        assertEquals(0, TestWorker.onWorker(mock::doSomething));
     }
 
     /**
@@ -172,7 +158,7 @@ class MultiThreadedExpectationsTest {
     }
 
     /**
-     * Verify invocations replayed in another thread whose class is no longer mocked.
+     * Verify all worker invocations before the mocks are restored.
      *
      * @param dep
      *            the dep
@@ -182,17 +168,23 @@ class MultiThreadedExpectationsTest {
      *            the runnable
      */
     @Test
-    void verifyInvocationsReplayedInAnotherThreadWhoseClassIsNoLongerMocked(@Mocked final Dependency dep,
-            @Mocked final Graphics2D g2D, @Mocked final Runnable runnable) {
-        new Thread() {
-            @Override
-            public void run() {
+    void verifyInvocationsReplayedInAnotherThread(@Mocked final Dependency dep, @Mocked final Graphics2D g2D,
+            @Mocked final Runnable runnable) {
+        TestWorker.onWorker(() -> {
+            dep.doSomething();
+            g2D.dispose();
+            runnable.run();
+            Dependency.doSomethingElse();
+            return null;
+        });
+        new VerificationsInOrder() {
+            {
                 dep.doSomething();
                 g2D.dispose();
                 runnable.run();
                 Dependency.doSomethingElse();
             }
-        }.start();
+        };
     }
 
     /**

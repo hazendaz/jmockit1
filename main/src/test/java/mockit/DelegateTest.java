@@ -918,12 +918,6 @@ class DelegateTest {
     @Test
     void delegateCausingConcurrentMockInvocation(@Mocked final Collaborator mock) {
         final Collaborator collaborator = new Collaborator();
-        final Thread t = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                collaborator.doSomething(false, null, "");
-            }
-        });
 
         new Expectations() {
             {
@@ -939,10 +933,10 @@ class DelegateTest {
                      *             the exception
                      */
                     int executeInAnotherThread() throws Exception {
-                        t.start();
-                        t.join(5000);
-                        assertFalse(t.isAlive(), "Worker replay blocked inside the delegate");
-                        return 1;
+                        return TestWorker.onWorker(() -> {
+                            collaborator.doSomething(false, null, "");
+                            return 1;
+                        });
                     }
                 };
             }

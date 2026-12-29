@@ -6,10 +6,16 @@
 package mockit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
+import static org.junit.platform.engine.discovery.DiscoverySelectors.selectMethod;
+import static org.junit.platform.launcher.EngineFilter.includeEngines;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import mockit.integration.junit5.ExpectedException;
 import mockit.internal.expectations.invocation.MissingInvocation;
@@ -18,10 +24,12 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.platform.engine.TestExecutionResult;
+import org.junit.platform.engine.support.descriptor.MethodSource;
+import org.junit.platform.launcher.TestExecutionListener;
+import org.junit.platform.launcher.TestIdentifier;
 import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
 import org.junit.platform.launcher.core.LauncherFactory;
-import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
-import org.junit.platform.launcher.listeners.TestExecutionSummary;
 import org.opentest4j.TestAbortedException;
 
 /** Check the engine's verdict, including failures raised after the test method returns. */
@@ -163,6 +171,121 @@ class JupiterVerdictTest {
         void aborted() {
             throw new TestAbortedException("assumption failed");
         }
+
+        /**
+         * Unmet minimum.
+         */
+        @Test
+        @Order(9)
+        void unmetMinimum() {
+            new MockUp<Service>() {
+                /**
+                 * Value.
+                 *
+                 * @return the int
+                 */
+                @Mock(minInvocations = 2)
+                int value() {
+                    return 3;
+                }
+            };
+            assertEquals(3, new Service().value());
+        }
+    }
+
+    /**
+     * The Class AbortingDependency.
+     */
+    static class AbortingDependency {
+        /**
+         * Instantiates a new aborting dependency.
+         */
+        AbortingDependency() {
+            throw new TestAbortedException("user aborted construction");
+        }
+    }
+
+    /**
+     * The Class AbortedSetup.
+     */
+    static class AbortedSetup {
+        /** The dependency. */
+        @Tested
+        AbortingDependency dependency;
+
+        /**
+         * Instantiates a new aborted setup.
+         */
+        AbortedSetup() {
+        }
+
+        /**
+         * User abort.
+         */
+        @Test
+        @ExpectedException(Exception.class)
+        void userAbort() {
+            throw new AssertionError("Body ran after aborted setup");
+        }
+    }
+
+    /**
+     * The Class Outcomes.
+     */
+    private static final class Outcomes implements TestExecutionListener {
+        /** The results. */
+        final Map<String, TestExecutionResult> results = new LinkedHashMap<>();
+        /** The started. */
+        int started;
+
+        /**
+         * Instantiates a new outcomes.
+         */
+        private Outcomes() {
+        }
+
+        @Override
+        public void executionStarted(TestIdentifier id) {
+            if (id.isTest()) {
+                started++;
+            }
+        }
+
+        @Override
+        public void executionFinished(TestIdentifier id, TestExecutionResult result) {
+            if (id.isTest()) {
+                MethodSource source = (MethodSource) id.getSource().orElseThrow();
+                results.put(source.getMethodName(), result);
+            } else if (result.getThrowable().isPresent()) {
+                results.put(id.getUniqueId(), result);
+            }
+        }
+
+        /**
+         * Check.
+         *
+         * @param name
+         *            the name
+         * @param status
+         *            the status
+         * @param type
+         *            the type
+         * @param fragments
+         *            the fragments
+         *
+         * @return the throwable
+         */
+        Throwable check(String name, TestExecutionResult.Status status, Class<?> type, String... fragments) {
+            TestExecutionResult result = results.remove(name);
+            assertNotNull(result, name);
+            assertEquals(status, result.getStatus(), () -> name + ": " + result);
+            Throwable error = result.getThrowable().orElseThrow();
+            assertEquals(type, error.getClass());
+            for (String fragment : fragments) {
+                assertTrue(error.getMessage().contains(fragment), error::getMessage);
+            }
+            return error;
+        }
     }
 
     /**
@@ -176,18 +299,81 @@ class JupiterVerdictTest {
      */
     @Test
     void verifiesOutcomesAcrossInvocations() {
-        SummaryGeneratingListener listener = new SummaryGeneratingListener();
-        LauncherFactory.create().execute(
-                LauncherDiscoveryRequestBuilder.request().selectors(selectClass(Fixtures.class)).build(), listener);
-        TestExecutionSummary summary = listener.getSummary();
-        assertEquals(8, summary.getTestsStartedCount());
-        assertEquals(1, summary.getTestsAbortedCount());
-        assertEquals(4, summary.getTestsSucceededCount());
-        assertEquals(3, summary.getTotalFailureCount());
-        Throwable missing = summary.getFailures().get(0).getException();
-        assertInstanceOf(AssertionError.class, missing);
-        assertTrue(missing.getMessage().contains(IllegalArgumentException.class.getName()));
-        assertInstanceOf(IllegalArgumentException.class, summary.getFailures().get(1).getException());
-        assertInstanceOf(MissingInvocation.class, summary.getFailures().get(2).getException());
+        Outcomes listener = new Outcomes();
+        LauncherFactory.create().execute(LauncherDiscoveryRequestBuilder.request()
+                .filters(includeEngines("junit-jupiter")).selectors(selectClass(Fixtures.class)).build(), listener);
+        assertEquals(9, listener.started);
+        assertEquals(9, listener.results.size());
+        for (String name : new String[] { "matchingBody", "restoredAfterFailure", "creationInsideAssertion",
+                "matchingReplay" }) {
+            assertEquals(TestExecutionResult.Status.SUCCESSFUL, listener.results.remove(name).getStatus(), name);
+        }
+        listener.check("missingException", TestExecutionResult.Status.FAILED, AssertionError.class,
+                "Expected java.lang.IllegalArgumentException to be thrown");
+        listener.check("wrongMessage", TestExecutionResult.Status.FAILED, IllegalArgumentException.class, "not exact");
+        listener.check("uncalledFake", TestExecutionResult.Status.FAILED, MissingInvocation.class, "exactly 1",
+                "value()", "invoked 0 time(s)");
+        listener.check("unmetMinimum", TestExecutionResult.Status.FAILED, MissingInvocation.class, "at least 2",
+                "value()", "invoked 1 time(s)");
+        assertNull(listener
+                .check("aborted", TestExecutionResult.Status.ABORTED, TestAbortedException.class, "assumption failed")
+                .getCause());
+        assertTrue(listener.results.isEmpty());
+    }
+
+    /**
+     * Setup aborts preserve the original failure.
+     */
+    @Test
+    void setupAbortsPreserveTheOriginalFailure() {
+        Outcomes listener = new Outcomes();
+        LauncherFactory.create().execute(LauncherDiscoveryRequestBuilder.request()
+                .filters(includeEngines("junit-jupiter")).selectors(selectClass(AbortedSetup.class)).build(), listener);
+        assertEquals(1, listener.started);
+        assertEquals(1, listener.results.size());
+        Throwable userAbort = listener.check("userAbort", TestExecutionResult.Status.ABORTED,
+                TestAbortedException.class, "user aborted construction");
+        assertEquals("user aborted construction", userAbort.getMessage());
+        assertNull(userAbort.getCause());
+
+        checkSetup("mockit.TestedFieldWithFailedConstructorDITest",
+                "attemptToUseTestedObjectWhoseCreationFailedDueToInjectableWithoutAValue", "java.lang.String",
+                "No injectable value available for parameter \"value\" in constructor ClassWithOneParameter(Integer value)");
+        int checked = 0;
+        for (var method : JREMockingTest.class.getDeclaredMethods()) {
+            if (method.getName().equals("attemptToMockUnmockableJREClass")) {
+                String type = method.getParameterTypes()[0].getName();
+                String message = type.startsWith("java.io.") ? "Class " + type + " cannot be @Mocked fully"
+                        : type + " is not mockable";
+                checkSetup(JREMockingTest.class.getName(), method.getName(), type, message);
+                checked++;
+            }
+        }
+        assertEquals(24, checked);
+    }
+
+    /**
+     * Check setup.
+     *
+     * @param fixture
+     *            the fixture
+     * @param method
+     *            the method
+     * @param parameter
+     *            the parameter
+     * @param message
+     *            the message
+     */
+    private static void checkSetup(String fixture, String method, String parameter, String message) {
+        Outcomes listener = new Outcomes();
+        LauncherFactory.create().execute(LauncherDiscoveryRequestBuilder.request()
+                .filters(includeEngines("junit-jupiter")).selectors(selectMethod(fixture, method, parameter)).build(),
+                listener);
+        assertEquals(1, listener.started);
+        assertEquals(1, listener.results.size());
+        Throwable abort = listener.check(method, TestExecutionResult.Status.ABORTED, TestAbortedException.class,
+                "Expected exception occurred in setup", message);
+        assertEquals(IllegalArgumentException.class, abort.getCause().getClass());
+        assertTrue(abort.getCause().getMessage().contains(message));
     }
 }

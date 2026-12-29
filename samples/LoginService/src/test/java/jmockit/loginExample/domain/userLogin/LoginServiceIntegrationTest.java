@@ -5,9 +5,15 @@
  */
 package jmockit.loginExample.domain.userLogin;
 
+import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertThrows;
 import static org.testng.Assert.assertTrue;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import mockit.Mock;
 import mockit.MockUp;
@@ -35,6 +41,10 @@ public final class LoginServiceIntegrationTest {
 
     /** The account. */
     UserAccount account;
+    /** The accounts. */
+    private final Map<String, UserAccount> accounts = new HashMap<>();
+    /** The lookups. */
+    private final List<UserAccount> lookups = new ArrayList<>();
 
     /**
      * Instantiates a new login service integration test.
@@ -50,6 +60,9 @@ public final class LoginServiceIntegrationTest {
         userId = "john";
         userPassword = "password";
         account = new UserAccount(userId, userPassword);
+        accounts.clear();
+        accounts.put(userId, account);
+        lookups.clear();
 
         new MockUp<UserAccount>() {
             /**
@@ -62,7 +75,9 @@ public final class LoginServiceIntegrationTest {
              */
             @Mock
             UserAccount find(String accountId) {
-                return account;
+                UserAccount found = accounts.get(accountId);
+                lookups.add(found);
+                return found;
             }
         };
     }
@@ -110,14 +125,20 @@ public final class LoginServiceIntegrationTest {
     @Test
     public void notRevokeSecondAccountAfterTwoFailedAttemptsOnFirstAccount() throws Exception {
         UserAccount secondAccount = new UserAccount("roger", "password");
-        String accountId = account.getId();
-        account = secondAccount;
+        accounts.put(secondAccount.getId(), secondAccount);
 
-        service.login(accountId, "wrong password");
-        service.login(accountId, "wrong password");
+        service.login(userId, "wrong password");
+        service.login(userId, "wrong password");
         service.login(secondAccount.getId(), "wrong password");
 
+        assertEquals(lookups, List.of(account, account, secondAccount));
+        assertFalse(account.isRevoked());
         assertFalse(secondAccount.isRevoked());
+        service.login(secondAccount.getId(), "wrong password");
+        assertFalse(secondAccount.isRevoked());
+        service.login(secondAccount.getId(), "wrong password");
+        assertTrue(secondAccount.isRevoked());
+        assertFalse(account.isRevoked());
     }
 
     /**
@@ -137,8 +158,6 @@ public final class LoginServiceIntegrationTest {
      */
     @Test
     public void throwExceptionIfAccountNotFound() {
-        account = null;
-
         assertThrows(UserAccountNotFoundException.class, () -> {
             service.login("roger", "password");
         });
