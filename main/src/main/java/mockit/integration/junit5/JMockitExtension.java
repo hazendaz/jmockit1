@@ -52,7 +52,9 @@ import org.junit.platform.commons.support.AnnotationSupport;
 import org.opentest4j.TestAbortedException;
 
 /**
- * The Class JMockitExtension.
+ * Integrates JMockit with JUnit Jupiter. The startup agent enables extension autodetection by default. With
+ * {@code -Djunit.jupiter.extensions.autodetection.enabled=false}, register this extension explicitly using
+ * {@code @ExtendWith(JMockitExtension.class)} on each test class that uses JMockit.
  */
 public final class JMockitExtension extends TestRunnerDecorator implements BeforeAllCallback, AfterAllCallback,
         TestInstancePostProcessor, BeforeEachCallback, AfterEachCallback, BeforeTestExecutionCallback,

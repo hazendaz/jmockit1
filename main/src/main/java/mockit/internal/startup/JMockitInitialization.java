@@ -63,7 +63,8 @@ final class JMockitInitialization {
         }
 
         if (searchTypeInClasspath("org.junit.jupiter.api.extension.Extension", true) != null) {
-            System.setProperty("junit.jupiter.extensions.autodetection.enabled", "true");
+            // Jupiter discovers every service-loaded extension, so respect a JVM-wide opt-out.
+            System.getProperties().putIfAbsent("junit.jupiter.extensions.autodetection.enabled", "true");
         }
     }
 

@@ -19,6 +19,14 @@ Run `./mvnw -pl main -am integration-test` to check the agent before installing 
 
 The consumer checks the manifest and service registrations, runs one test each through JUnit Jupiter, JUnit Vintage and TestNG, and verifies that a fake is removed after the Jupiter test. To check TestNG discovery in the LoginService sample, run `./mvnw -pl samples/LoginService -am test` and look for both `LoginServiceIntegrationTest` and `LoginServiceNGTest`.
 
+### Choosing JUnit Jupiter extensions
+
+When Jupiter is on the classpath, the JMockit agent defaults the JVM property `junit.jupiter.extensions.autodetection.enabled` to `true`. Jupiter then discovers JMockit and **all other service-loaded extensions**. The agent preserves an explicit JVM setting.
+
+To disable automatic discovery, pass `-Djunit.jupiter.extensions.autodetection.enabled=false` to the test JVM at startup. Keep `-javaagent` and annotate the test classes that use JMockit with `@ExtendWith(JMockitExtension.class)`. Import `org.junit.jupiter.api.extension.ExtendWith` and `mockit.integration.junit5.JMockitExtension`.
+
+If your build already sets the JVM property to `false`, earlier agent versions overrode it. Add the annotation or remove that setting before upgrading.
+
 ### Running tests concurrently
 
 JMockit changes class definitions for the entire JVM. Run test classes and methods sequentially within a JVM and use separate JVM forks for parallel execution. JUnit rejects a competing runner thread while another test owns JMockit state. TestNG workers wait up to five seconds for an active invocation to finish before reporting a conflict. Keep setup, recording, verification and teardown on the runner thread. Worker threads can replay expectations during a test.
