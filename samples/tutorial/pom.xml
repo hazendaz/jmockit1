@@ -28,6 +28,17 @@
         <module.name>com.github.hazendaz.jmockit.tutorial</module.name>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- Keep Commons Email on the patched javax.mail-compatible line. -->
+            <dependency>
+                <groupId>com.sun.mail</groupId>
+                <artifactId>jakarta.mail</artifactId>
+                <version>1.6.8</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <!-- Production code -->
         <dependency>
