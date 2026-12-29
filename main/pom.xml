@@ -116,12 +116,6 @@
             <artifactId>testng</artifactId>
             <version>7.12.0</version>
             <optional>true</optional>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.beust</groupId>
-                    <artifactId>jcommander</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.junit.support</groupId>
@@ -272,9 +266,10 @@
             </resource>
             <resource>
                 <directory>..</directory>
+                <targetPath>META-INF</targetPath>
                 <includes>
-                    <include>LICENSE.txt</include>
-                    <include>NOTICE.txt</include>
+                    <include>LICENSE</include>
+                    <include>NOTICE</include>
                 </includes>
             </resource>
         </resources>

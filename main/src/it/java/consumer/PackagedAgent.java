@@ -46,6 +46,9 @@ public final class PackagedAgent {
         checkSource(jar, Startup.class);
         checkSource(jar, MockUp.class);
         try (JarFile file = new JarFile(jar.toFile())) {
+            for (String name : new String[] { "META-INF/LICENSE", "META-INF/NOTICE" }) {
+                check(file.getEntry(name) != null && file.getEntry(name).getSize() > 0, "Missing or empty " + name);
+            }
             Attributes attributes = file.getManifest().getMainAttributes();
             check(Startup.class.getName().equals(attributes.getValue("Premain-Class")), "Wrong Premain-Class");
             for (String flag : new String[] { "Can-Redefine-Classes", "Can-Retransform-Classes" }) {
