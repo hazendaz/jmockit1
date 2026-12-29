@@ -16,7 +16,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
-import org.objenesis.instantiator.sun.SunReflectionFactoryInstantiator;
+import org.objenesis.ObjenesisHelper;
 
 /**
  * The Class ConstructorReflection.
@@ -73,9 +73,7 @@ public final class ConstructorReflection {
      */
     @NonNull
     public static <T> T invokeAccessible(@NonNull Constructor<T> constructor, @NonNull Object... initArgs) {
-        if (!constructor.isAccessible()) {
-            constructor.setAccessible(true);
-        }
+        ensureThatMemberIsAccessible(constructor);
         try {
             return constructor.newInstance(initArgs);
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
@@ -215,7 +213,6 @@ public final class ConstructorReflection {
      */
     @NonNull
     public static <T> T newUninitializedInstance(@NonNull Class<T> aClass) {
-        SunReflectionFactoryInstantiator<T> ref = new SunReflectionFactoryInstantiator<>(aClass);
-        return ref.newInstance();
+        return ObjenesisHelper.newInstance(aClass);
     }
 }

@@ -5,6 +5,7 @@
  */
 package mockit.internal.reflection;
 
+import static java.lang.reflect.Modifier.isFinal;
 import static java.lang.reflect.Modifier.isStatic;
 
 import static mockit.internal.util.Utilities.ensureThatMemberIsAccessible;
@@ -44,14 +45,9 @@ public final class FieldReflection {
     public static <T> T getFieldValue(@NonNull Field field, @Nullable Object targetObject) {
         ensureThatMemberIsAccessible(field);
 
-        if (targetObject != null && !field.getDeclaringClass().isInstance(targetObject)) {
-            Field outerInstanceField = getDeclaredField(targetObject.getClass(), "this$0", true);
-            targetObject = getFieldValue(outerInstanceField, targetObject);
-        }
-
         try {
             // noinspection unchecked
-            return (T) field.get(targetObject);
+            return (T) field.get(receiver(field, targetObject));
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }
@@ -305,6 +301,63 @@ public final class FieldReflection {
     }
 
     /**
+     * Receiver.
+     *
+     * @param field
+     *            the field
+     * @param target
+     *            the target
+     *
+     * @return the object
+     */
+    @Nullable
+    private static Object receiver(Field field, @Nullable Object target) {
+        if (target == null || isStatic(field.getModifiers()) || field.getDeclaringClass().isInstance(target)) {
+            return target;
+        }
+
+        // An inner class can omit its enclosing reference entirely if it never uses it.
+        Class<?> type = target.getClass();
+        Object current = target;
+        while (type != null && current != null) {
+            Field enclosing = enclosingReference(type);
+            if (enclosing == null) {
+                type = type.getSuperclass();
+                continue;
+            }
+            current = getFieldValue(enclosing, current);
+            if (field.getDeclaringClass().isInstance(current)) {
+                return current;
+            }
+            type = enclosing.getType();
+        }
+        throw new IllegalArgumentException("No enclosing instance of " + field.getDeclaringClass().getName()
+                + " for field " + field.getName() + " on " + target.getClass().getName());
+    }
+
+    /**
+     * Enclosing reference.
+     *
+     * @param type
+     *            the type
+     *
+     * @return the field
+     */
+    @Nullable
+    private static Field enclosingReference(Class<?> type) {
+        Class<?> outer = type.getEnclosingClass();
+        if (outer != null && !isStatic(type.getModifiers())) {
+            for (Field candidate : type.getDeclaredFields()) {
+                if (candidate.isSynthetic() && !isStatic(candidate.getModifiers()) && candidate.getType() == outer
+                        && candidate.getName().startsWith("this$")) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
      * Set field value.
      *
      * @param field
@@ -317,14 +370,13 @@ public final class FieldReflection {
     public static void setFieldValue(@NonNull Field field, @Nullable Object targetObject, @Nullable Object value) {
         ensureThatMemberIsAccessible(field);
 
-        if (targetObject != null && !field.getDeclaringClass().isInstance(targetObject)) {
-            Field outerInstanceField = getDeclaredField(targetObject.getClass(), "this$0", true);
-            targetObject = getFieldValue(outerInstanceField, targetObject);
-        }
-
         try {
-            field.set(targetObject, value);
+            field.set(receiver(field, targetObject), value);
         } catch (IllegalAccessException e) {
+            if (isFinal(field.getModifiers()) && !isStatic(field.getModifiers())) {
+                throw new IllegalStateException(
+                        "Cannot write final field " + field + ". Supply its value through the constructor instead.", e);
+            }
             throw new RuntimeException(e);
         }
     }

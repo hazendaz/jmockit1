@@ -17,6 +17,7 @@ import java.util.Map.Entry;
 
 import mockit.MockUp;
 import mockit.internal.util.ClassLoad;
+import mockit.internal.util.Utilities;
 
 /**
  * The Class FakeClasses.
@@ -30,10 +31,10 @@ public final class FakeClasses {
     static {
         try {
             INVOKED_INSTANCE_FIELD = MockUp.class.getDeclaredField("invokedInstance");
-            INVOKED_INSTANCE_FIELD.setAccessible(true);
+            Utilities.ensureThatMemberIsAccessible(INVOKED_INSTANCE_FIELD);
 
             ON_TEAR_DOWN_METHOD = MockUp.class.getDeclaredMethod("onTearDown");
-            ON_TEAR_DOWN_METHOD.setAccessible(true);
+            Utilities.ensureThatMemberIsAccessible(ON_TEAR_DOWN_METHOD);
         } catch (NoSuchFieldException | NoSuchMethodException e) {
             throw new RuntimeException(e);
         }

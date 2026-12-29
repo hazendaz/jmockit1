@@ -123,6 +123,12 @@ public abstract class ImplementationClass<T> {
             return generatedClass;
         } catch (ClassNotFoundException e) {
             throw new RuntimeException("Unable to define class: " + generatedClassName, e);
+        } catch (IllegalAccessError e) {
+            IllegalAccessError failure = new IllegalAccessError("Cannot define " + generatedClassName
+                    + " in a child loader for " + sourceClass.getName() + " in " + sourceClass.getModule()
+                    + " (package " + sourceClass.getPackageName() + "): " + e.getMessage());
+            failure.initCause(e);
+            throw failure;
         }
     }
 

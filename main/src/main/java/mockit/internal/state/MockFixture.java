@@ -10,6 +10,7 @@ import static java.lang.reflect.Modifier.isAbstract;
 import static mockit.internal.util.GeneratedClasses.getMockedClass;
 import static mockit.internal.util.GeneratedClasses.getMockedClassOrInterfaceType;
 import static mockit.internal.util.GeneratedClasses.isGeneratedImplementationClass;
+import static mockit.internal.util.Utilities.ensureThatMemberIsAccessible;
 import static mockit.internal.util.Utilities.getClassType;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
@@ -655,7 +656,7 @@ public final class MockFixture {
 
         if (registerNatives != null) {
             try {
-                registerNatives.setAccessible(true);
+                ensureThatMemberIsAccessible(registerNatives);
                 registerNatives.invoke(null);
             } catch (IllegalAccessException | InvocationTargetException ignore) {
             } // won't happen

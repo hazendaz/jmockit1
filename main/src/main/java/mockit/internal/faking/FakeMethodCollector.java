@@ -27,6 +27,7 @@ import mockit.internal.ClassFile;
 import mockit.internal.faking.FakeMethods.FakeMethod;
 import mockit.internal.util.ClassLoad;
 import mockit.internal.util.TypeDescriptor;
+import mockit.internal.util.Utilities;
 
 /**
  * Responsible for collecting the signatures of all methods defined in a given fake class which are explicitly annotated
@@ -192,7 +193,7 @@ final class FakeMethodCollector {
             Method method = fakeClass.getDeclaredMethod(methodInfo.name, parameterTypes);
 
             try {
-                method.setAccessible(true);
+                Utilities.ensureThatMemberIsAccessible(method);
             } catch (SecurityException ignore) {
                 // Best-effort only; access will still work for public/protected members.
             }

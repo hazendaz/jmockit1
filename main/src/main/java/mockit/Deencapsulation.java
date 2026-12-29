@@ -13,7 +13,9 @@ import mockit.internal.reflection.MethodReflection;
 import mockit.internal.util.ClassLoad;
 
 /**
- * Provides utility methods that enable access to ("de-encapsulate") otherwise non-accessible fields.
+ * Provides utility methods that enable access to ("de-encapsulate") otherwise non-accessible fields. Private members in
+ * named modules require the declaring package to be open to JMockit. Opening a package does not guarantee permission to
+ * mutate final fields. Prefer supplying final values through a constructor.
  *
  * @see #getField(Object, String)
  * @see #setField(Object, String, Object)

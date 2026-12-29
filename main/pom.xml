@@ -265,8 +265,8 @@
                 <directory>${project.basedir}/src/main/resources</directory>
             </resource>
             <resource>
-                <directory>..</directory>
                 <targetPath>META-INF</targetPath>
+                <directory>..</directory>
                 <includes>
                     <include>LICENSE</include>
                     <include>NOTICE</include>

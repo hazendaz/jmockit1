@@ -87,6 +87,10 @@ final class TestedField extends TestedObject {
 
     @Override
     void setInstance(@NonNull Object testClassInstance, @Nullable Object testedInstance) {
+        // A previously registered dependency must not overwrite a user-owned final field.
+        if (isFinal(testedField.getModifiers())) {
+            return;
+        }
         if (isAvailableDuringSetup() && !metadata.global()) {
             if (testedInstance == null && getFieldValue(testedField, testClassInstance) != earlyInstance) {
                 // User teardown replaced the object. Only release the reference we assigned.

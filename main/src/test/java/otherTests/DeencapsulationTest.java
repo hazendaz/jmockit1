@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -484,10 +485,28 @@ final class DeencapsulationTest {
 
     /**
      * Set final instance fields.
+     *
+     * @throws NoSuchFieldException
+     *             the no such field exception
      */
     @Test
-    void setFinalInstanceFields() {
+    void setFinalInstanceFields() throws NoSuchFieldException {
         Subclass obj = new Subclass();
+
+        // Determine the VM's policy independently of JMockit, including strict final-field mutation mode.
+        var field = Subclass.class.getDeclaredField("INITIAL_VALUE");
+        assertTrue(field.trySetAccessible());
+        try {
+            field.setInt(new Subclass(), 123);
+        } catch (IllegalAccessException denied) {
+            int original = obj.INITIAL_VALUE;
+            var failure = assertThrows(IllegalStateException.class,
+                    () -> Deencapsulation.setField(obj, "INITIAL_VALUE", 123));
+            assertTrue(failure.getCause() instanceof IllegalAccessException);
+            assertTrue(failure.getMessage().contains("INITIAL_VALUE"));
+            assertEquals(original, obj.INITIAL_VALUE);
+            return;
+        }
 
         Deencapsulation.setField(obj, "INITIAL_VALUE", 123);
         Deencapsulation.setField(obj, "initialValue", 123);

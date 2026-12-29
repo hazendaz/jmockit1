@@ -11,6 +11,8 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.GenericArrayType;
+import java.lang.reflect.InaccessibleObjectException;
+import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -53,9 +55,12 @@ public final class Utilities {
      *            the class member
      */
     public static void ensureThatMemberIsAccessible(@NonNull AccessibleObject classMember) {
-        // noinspection deprecation
-        if (!classMember.isAccessible()) {
-            classMember.setAccessible(true);
+        if (!classMember.trySetAccessible()) {
+            Class<?> owner = ((Member) classMember).getDeclaringClass();
+            Module caller = Utilities.class.getModule();
+            throw new InaccessibleObjectException(
+                    "Cannot access " + classMember + " from " + caller + " (" + Utilities.class.getName() + "): "
+                            + owner.getModule() + " does not open package " + owner.getPackageName() + " to " + caller);
         }
     }
 
