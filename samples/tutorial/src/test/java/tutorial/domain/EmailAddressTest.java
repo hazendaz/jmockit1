@@ -14,6 +14,18 @@ import org.junit.jupiter.api.Test;
 
 /** Exercise the real mail provider without sending a message. */
 class EmailAddressTest {
+    /**
+     * Instantiates a new email address test.
+     */
+    EmailAddressTest() {
+    }
+
+    /**
+     * Validates recipients before sending.
+     *
+     * @throws EmailException
+     *             the email exception
+     */
     @Test
     void validatesRecipientsBeforeSending() throws EmailException {
         SimpleEmail email = new SimpleEmail();
