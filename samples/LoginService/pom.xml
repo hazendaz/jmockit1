@@ -44,6 +44,12 @@
             </exclusions>
         </dependency>
         <dependency>
+            <groupId>org.junit.support</groupId>
+            <artifactId>testng-engine</artifactId>
+            <version>${testng-engine.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.webjars</groupId>
             <artifactId>jquery</artifactId>
             <version>4.1.0</version>
@@ -68,12 +74,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <!-- TODO: Figure out why 3.6.0 fails 2 tests -->
-                <version>3.7.0</version>
                 <configuration>
-                    <excludes>
-                        <exclude>**/LoginServiceJUnitTest.class</exclude>
-                    </excludes>
                     <systemPropertyVariables>
                         <coverage-output>html</coverage-output>
                         <coverage-maxCallPoints>20</coverage-maxCallPoints>

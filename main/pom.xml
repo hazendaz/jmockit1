@@ -126,7 +126,7 @@
         <dependency>
             <groupId>org.junit.support</groupId>
             <artifactId>testng-engine</artifactId>
-            <version>1.1.0</version>
+            <version>${testng-engine.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -368,19 +368,10 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <!-- TODO: Figure out why 3.6.0+ fails 2 tests -->
-                <!-- [ERROR]   TestedAbstractClassTest.exerciseTestedObject:94 » ClassCast class java.lang.Class cannot be cast to class java.lang.Integer (java.lang.Class and java.lang.Integer are in module java.base of loader 'bootstrap') -->
-                <!-- [ERROR]   TestedAbstractClassTest.exerciseTestedObjectAgain:151 » ClassCast class java.lang.Class cannot be cast to class java.lang.Integer (java.lang.Class and java.lang.Integer are in module java.base of loader 'bootstrap') -->
-                <version>3.7.0</version>
                 <configuration>
                     <runOrder>alphabetical</runOrder>
-                    <properties>
-                        <property>
-                            <name>junit</name>
-                            <value>false</value>
-                        </property>
-                    </properties>
                     <excludes>
+                        <!-- Deliberate failures. TestNG method annotations can override the disabled class. -->
                         <exclude>**/TestNGViolatedExpectationsTest.class</exclude>
                     </excludes>
                     <threadCount>1</threadCount>
@@ -393,6 +384,44 @@
                         <version>2.3.0</version>
                     </dependency>
                 </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>packaged-agent</id>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <phase>integration-test</phase>
+                        <configuration>
+                            <skip>${skipTests}</skip>
+                            <target>
+                                <property location="${project.build.directory}/${project.build.finalName}.jar" name="agent.jar" />
+                                <property location="${project.build.directory}/consumer-classes" name="consumer.classes" />
+                                <!-- No reactor classes, test classes or Surefire plugin dependencies. -->
+                                <path id="consumer.path">
+                                    <pathelement location="${agent.jar}" />
+                                    <restrict>
+                                        <path refid="maven.test.classpath" />
+                                        <type type="file" />
+                                    </restrict>
+                                </path>
+                                <mkdir dir="${consumer.classes}" />
+                                <javac classpathref="consumer.path" destdir="${consumer.classes}" includeantruntime="false" release="${java.release.version}" srcdir="src/it/java" />
+                                <java classname="consumer.PackagedAgent" failonerror="true" fork="true">
+                                    <classpath>
+                                        <pathelement location="${consumer.classes}" />
+                                        <path refid="consumer.path" />
+                                    </classpath>
+                                    <jvmarg value="-javaagent:${agent.jar}" />
+                                    <arg file="${agent.jar}" />
+                                </java>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

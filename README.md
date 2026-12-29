@@ -13,6 +13,12 @@ All releases under 'hazendaz' since 1.49 are located in github releases
 
 See site pages [here](https://hazendaz.github.io/jmockit1/)
 
+### Verifying the packaged agent
+
+Run `./mvnw -pl main -am integration-test` to check the agent before installing it. The earlier `test` phase uses a released agent archive because the reactor JAR has yet to be built. After packaging, a separate JVM uses the newly built JAR for both `-javaagent` and the JMockit API, with the reactor class directories excluded.
+
+The consumer checks the manifest and service registrations, runs one test each through JUnit Jupiter, JUnit Vintage and TestNG, and verifies that a fake is removed after the Jupiter test. To check TestNG discovery in the LoginService sample, run `./mvnw -pl samples/LoginService -am test` and look for both `LoginServiceIntegrationTest` and `LoginServiceNGTest`.
+
 ### Running tests concurrently
 
 JMockit changes class definitions for the entire JVM. Run test classes and methods sequentially within a JVM and use separate JVM forks for parallel execution. JUnit rejects a competing runner thread while another test owns JMockit state. TestNG workers wait up to five seconds for an active invocation to finish before reporting a conflict. Keep setup, recording, verification and teardown on the runner thread. Worker threads can replay expectations during a test.
