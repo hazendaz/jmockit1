@@ -422,7 +422,7 @@
                                 <property name="jacoco.arg" value="-javaagent:${jacoco.agent}=output=none,includes=consumer.PackagedAgent$Service" />
                                 <macrodef name="run-consumer">
                                     <attribute name="mode" />
-                                    <element name="agents" implicit="true" optional="true" />
+                                    <element implicit="true" name="agents" optional="true" />
                                     <sequential>
                                         <java classname="consumer.PackagedAgent" failonerror="true" fork="true" timeout="60000">
                                             <classpath>

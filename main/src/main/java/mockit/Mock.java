@@ -48,14 +48,17 @@ public @interface Mock {
      * number of times or not at all during any test which uses it.
      * <p>
      * A non-negative value is equivalent to setting {@link #minInvocations minInvocations} and {@link #maxInvocations
-     * maxInvocations} to that same value.
+     * maxInvocations} to that same value. Use either an exact count or a range. For example,
+     * {@code @Mock(invocations = 1)} rejects the second call immediately. If the method was never called, verification
+     * reports the missing call at the end of the test.
      *
      * @return Number of expected invocations of the mock method
      */
     int invocations() default -1;
 
     /**
-     * Minimum number of expected invocations of the mock method, starting from 0 (zero, which is the default).
+     * Minimum number of expected invocations of the mock method, starting from 0 (zero, which is the default). JMockit
+     * checks this lower bound during end-of-test verification.
      *
      * @return Minimum number of expected invocations of the mock method
      *
@@ -67,6 +70,7 @@ public @interface Mock {
     /**
      * Maximum number of expected invocations of the mock method, if positive. If zero the mock is not expected to be
      * called at all. A negative value (the default) means there is no expectation on the maximum number of invocations.
+     * The first call above the limit fails immediately, before the fake method body runs.
      *
      * @return Maximum number of expected invocations of the mock method
      *

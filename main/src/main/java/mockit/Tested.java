@@ -152,29 +152,34 @@ public @interface Tested {
      * <li>Jakarta {@link jakarta.enterprise.context.Conversation}: an object that emulates a web application's
      * conversation context is created.</li>
      * </ul>
+     * This option supplies dependencies for the test. It does not start a CDI container.
      *
-     * @return true, if successful
+     * @return whether JMockit should recursively initialize dependencies
      */
     boolean fullyInitialized() default false;
 
     /**
      * Indicates whether the tested class gets instantiated and initialized <em>before</em> the execution of test setup
-     * methods (ie, those annotated as <code>@Before</code> or <code>@BeforeMethod</code>), or <em>after</em> them.
+     * methods (such as {@code @BeforeEach}, {@code @Before} or {@code @BeforeMethod}), or <em>after</em> them.
      * <p>
      * Typically, the early creation of tested objects is useful in a test setup method, which can use them for the
      * initialization of other objects. Another potential use is to affect the initialization of other tested objects in
      * the same test class, during their creation <em>after</em> setup. Finally, objects made available during setup are
-     * also available during the execution of any tear-down methods.
+     * also available during the execution of any tear-down methods. In Jupiter, JMockit normally clears automatically
+     * created, non-global tested fields before {@code @AfterEach}. With this option enabled, cleanup of those fields
+     * follows {@code @AfterEach}.
      *
-     * @return true, if successful
+     * @return whether to create the tested object before setup
      */
     boolean availableDuringSetup() default false;
 
     /**
      * Indicates whether a single <em>named</em> instance of the tested class is to be created and used for the whole
-     * test run. The name is the same as the annotated field or test method parameter.
+     * test run. The name is the same as the annotated field or test method parameter. Tests that reuse this instance
+     * also share its mutable state. Reset that state explicitly between tests or leave this option disabled for
+     * per-test isolation.
      *
-     * @return true, if successful
+     * @return whether to reuse the named instance across tests
      */
     boolean global() default false;
 }
