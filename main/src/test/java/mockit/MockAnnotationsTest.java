@@ -28,7 +28,6 @@ import mockit.internal.expectations.invocation.MissingInvocation;
 import mockit.internal.expectations.invocation.UnexpectedInvocation;
 
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -232,10 +231,11 @@ public final class MockAnnotationsTest {
     /**
      * Attempt to set up mock for class lacking a matching real method.
      */
-    @Disabled("Mocked method must be checked if it exists in the calling class.")
     @Test
     public void attemptToSetUpMockForClassLackingAMatchingRealMethod() {
-        Assertions.assertThrows(IllegalArgumentException.class, () -> new MockForClassWithoutRealMethod());
+        IllegalArgumentException failure = Assertions.assertThrows(IllegalArgumentException.class,
+                MockForClassWithoutRealMethod::new);
+        assertTrue(failure.getMessage().contains(Collaborator.class.getName() + "#noMatchingRealMethod"));
     }
 
     /**
@@ -249,9 +249,9 @@ public final class MockAnnotationsTest {
         }
 
         /**
-         * No matching real method.
+         * A rejected fake must not leave an invocation constraint behind.
          */
-        @Mock
+        @Mock(invocations = 1)
         void noMatchingRealMethod() {
         }
     }

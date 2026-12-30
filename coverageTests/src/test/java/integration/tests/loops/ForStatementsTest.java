@@ -8,11 +8,12 @@ package integration.tests.loops;
 import static java.util.Arrays.asList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import integration.tests.CoverageTest;
@@ -106,9 +107,13 @@ class ForStatementsTest extends CoverageTest {
     /**
      * For with nested if which returns.
      */
-    @Disabled("for issue #254")
     @Test
     void forWithNestedIfWhichReturns() {
-        tested.forWithNestedIfWhichReturns(2, 1, 2, 3);
+        assertTrue(tested.forWithNestedIfWhichReturns(2, 1, 2, 3));
+        assertFalse(tested.forWithNestedIfWhichReturns(4, 1, 2, 3));
+
+        assertBranchingPoints(144, 2, 2);
+        assertLine(145, 1, 1, 1);
+        assertLine(149, 1, 1, 1);
     }
 }

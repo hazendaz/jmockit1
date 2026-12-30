@@ -7,7 +7,6 @@ package integration.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -116,16 +115,18 @@ class IfElseStatementsTest extends CoverageTest {
     /**
      * Another if with boolean and operator.
      */
-    @Disabled
     @Test
     void anotherIfWithBooleanAndOperator() {
         tested.anotherIfWithBooleanAndOperator(true, true);
         tested.anotherIfWithBooleanAndOperator(true, false);
+        assertBranchingPoints(308, 4, 3);
+        tested.anotherIfWithBooleanAndOperator(false, true);
 
-        assertLines(177, 180, 3);
-        assertLine(177, 3, 2, 2, 2, 0);
-        assertLine(178, 1, 1, 1);
-        assertLine(180, 1, 1, 2);
+        assertLines(308, 311, 3);
+        // JaCoCo can split the condition into extra segments. The four short-circuit edges stay the same.
+        assertBranchingPoints(308, 4, 4);
+        assertLine(309, 1, 1, 1);
+        assertLine(311, 1, 1, 3);
     }
 
     /**

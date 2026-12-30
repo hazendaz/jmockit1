@@ -164,15 +164,15 @@ class FakeInvocationProceedTest {
     void proceedFromFakeMethodWithoutParameters() {
         new MockUp<ClassToBeFaked>() {
             /**
-             * Method to be mocked.
+             * Method to be faked.
              *
              * @param inv
              *            the inv
              *
              * @return true, if successful
              */
-            @Mock
-            boolean methodToBeMocked(Invocation inv) {
+            @Mock(invocations = 1)
+            boolean methodToBeFaked(Invocation inv) {
                 return inv.proceed();
             }
         };

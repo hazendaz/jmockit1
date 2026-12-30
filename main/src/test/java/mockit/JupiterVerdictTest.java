@@ -336,8 +336,32 @@ class JupiterVerdictTest {
         assertEquals("user aborted construction", userAbort.getMessage());
         assertNull(userAbort.getCause());
 
+        checkSetup("mockit.ClassLoadingAndJREMocksTest", "attemptToMockJREClassThatIsNeverMockable", "java.lang.Class",
+                IllegalArgumentException.class, "java.lang.Class is not mockable");
+        checkSetup("mockit.MisusedMockingAPITest", "attemptingToMockAllInstancesOfExceptionSubclass",
+                "mockit.MisusedMockingAPITest$CustomException", IllegalArgumentException.class,
+                "CustomException is not mockable (mock parameter \"anyCustomException\")");
+        checkSetup("mockit.StandardDI2Test",
+                "attemptToCreateTestedObjectThroughAnnotatedConstructorWithMissingInjectables", "",
+                IllegalArgumentException.class, "no tested/injectable value was found for parameter \"action\"");
+        checkSetup("mockit.TestedClassInjectedFromMockParametersTest",
+                "attemptToInstantiateTestedClassWithNoInjectables", "", IllegalArgumentException.class,
+                "no tested/injectable value was found for parameter \"first\"");
+        checkSetup("mockit.TestedClassWithAnnotatedDITest", "failForAnnotatedFieldWhichLacksAnInjectable", "",
+                IllegalStateException.class,
+                "Missing @Tested or @Injectable for field Runnable action2 (\"secondAction\")");
+        checkSetup("mockit.TestedClassWithAnnotatedDITest",
+                "failForAnnotatedFieldHavingAnInjectableOfTheSameTypeWhichWasAlreadyConsumed", "java.lang.Runnable",
+                IllegalStateException.class, "Missing @Tested or @Injectable for field int anotherValue");
+        for (String suffix : new String[] { "", "2" }) {
+            checkSetup("mockit.TestedFieldWithFailedFullDITest",
+                    "attemptToUseTestedObjectWhoseCreationFailedDueToInjectableWithNullValue" + suffix, "",
+                    IllegalStateException.class,
+                    "Missing @Tested or @Injectable for parameter \"value\" in constructor ClassWithParameterizedConstructor(int value)");
+        }
         checkSetup("mockit.TestedFieldWithFailedConstructorDITest",
                 "attemptToUseTestedObjectWhoseCreationFailedDueToInjectableWithoutAValue", "java.lang.String",
+                IllegalArgumentException.class,
                 "No injectable value available for parameter \"value\" in constructor ClassWithOneParameter(Integer value)");
         int checked = 0;
         for (var method : JREMockingTest.class.getDeclaredMethods()) {
@@ -345,7 +369,8 @@ class JupiterVerdictTest {
                 String type = method.getParameterTypes()[0].getName();
                 String message = type.startsWith("java.io.") ? "Class " + type + " cannot be @Mocked fully"
                         : type + " is not mockable";
-                checkSetup(JREMockingTest.class.getName(), method.getName(), type, message);
+                checkSetup(JREMockingTest.class.getName(), method.getName(), type, IllegalArgumentException.class,
+                        message);
                 checked++;
             }
         }
@@ -361,10 +386,13 @@ class JupiterVerdictTest {
      *            the method
      * @param parameter
      *            the parameter
+     * @param causeType
+     *            the original setup exception type
      * @param message
      *            the message
      */
-    private static void checkSetup(String fixture, String method, String parameter, String message) {
+    private static void checkSetup(String fixture, String method, String parameter,
+            Class<? extends Throwable> causeType, String message) {
         Outcomes listener = new Outcomes();
         LauncherFactory.create().execute(LauncherDiscoveryRequestBuilder.request()
                 .filters(includeEngines("junit-jupiter")).selectors(selectMethod(fixture, method, parameter)).build(),
@@ -373,7 +401,8 @@ class JupiterVerdictTest {
         assertEquals(1, listener.results.size());
         Throwable abort = listener.check(method, TestExecutionResult.Status.ABORTED, TestAbortedException.class,
                 "Expected exception occurred in setup", message);
-        assertEquals(IllegalArgumentException.class, abort.getCause().getClass());
+        assertNotNull(abort.getCause(), method);
+        assertEquals(causeType, abort.getCause().getClass(), method);
         assertTrue(abort.getCause().getMessage().contains(message));
     }
 }

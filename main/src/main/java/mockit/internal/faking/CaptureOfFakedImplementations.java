@@ -35,6 +35,8 @@ public final class CaptureOfFakedImplementations extends CaptureOfImplementation
     public CaptureOfFakedImplementations(@NonNull MockUp<?> fake, @NonNull Type baseType) {
         Class<?> baseClassType = getClassType(baseType);
         fakeClassSetup = new FakeClassSetup(baseClassType, baseType, fake, null);
+        // Implementations can be loaded after the capture has been installed.
+        fakeClassSetup.registerFakeClassAndItsStates();
     }
 
     @NonNull

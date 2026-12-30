@@ -95,7 +95,6 @@ public final class FakeClassSetup {
         rcReader = realClassCode == null ? null : new ClassReader(realClassCode);
         fakeMethods = new FakeMethods(realClass, fakedType);
         collectFakeMethods();
-        registerFakeClassAndItsStates();
     }
 
     /**
@@ -109,7 +108,7 @@ public final class FakeClassSetup {
     /**
      * Register fake class and its states.
      */
-    private void registerFakeClassAndItsStates() {
+    void registerFakeClassAndItsStates() {
         fakeMethods.registerFakeStates(fake, forStartupFake);
 
         FakeClasses fakeClasses = TestRun.getFakeClasses();
@@ -125,6 +124,7 @@ public final class FakeClassSetup {
      * Redefine methods in generated class.
      */
     void redefineMethodsInGeneratedClass() {
+        registerFakeClassAndItsStates();
         byte[] modifiedClassFile = modifyRealClass(realClass);
 
         if (modifiedClassFile != null) {
@@ -136,6 +136,7 @@ public final class FakeClassSetup {
      * Redefine methods.
      */
     public void redefineMethods() {
+        boolean registered = false;
         @Nullable
         Class<?> classToModify = realClass;
 
@@ -143,6 +144,10 @@ public final class FakeClassSetup {
             byte[] modifiedClassFile = modifyRealClass(classToModify);
 
             if (modifiedClassFile != null) {
+                if (!registered) {
+                    registerFakeClassAndItsStates();
+                    registered = true;
+                }
                 applyClassModifications(classToModify, modifiedClassFile);
             }
 
@@ -151,6 +156,13 @@ public final class FakeClassSetup {
             rcReader = null;
         }
 
+        if (!registered) {
+            // A teardown-only fake still needs registration. A misspelled method must not leave states behind.
+            if (!forStartupFake && realClass == fakeMethods.getRealClass()) {
+                fakeMethods.checkForUnmatchedMethods();
+            }
+            registerFakeClassAndItsStates();
+        }
     }
 
     /**

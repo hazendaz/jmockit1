@@ -528,6 +528,18 @@ final class FakeMethods {
     }
 
     /**
+     * Report an ordinary fake method when the entire target hierarchy was left unchanged.
+     */
+    void checkForUnmatchedMethods() {
+        for (FakeMethod method : methods) {
+            if (!method.hasMatchingRealMethod && !method.name.equals("$init") && !method.name.equals("$clinit")) {
+                throw new IllegalArgumentException(
+                        "No matching real method for " + realClass.getName() + '#' + method.name + method.desc);
+            }
+        }
+    }
+
+    /**
      * Register fake states.
      *
      * @param fake

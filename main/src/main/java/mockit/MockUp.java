@@ -40,7 +40,10 @@ import mockit.internal.state.TestRun;
  *
  * One or more <em>fake methods</em> annotated {@linkplain Mock as such} must be defined in the concrete subclass. Each
  * <code>@Mock</code> method should have a matching method or constructor in the faked class. At runtime, the execution
- * of a faked method/constructor will get redirected to the corresponding fake method.
+ * of a faked method/constructor will get redirected to the corresponding fake method. When directly faking a concrete
+ * class, setup throws {@link IllegalArgumentException} if ordinary fake methods are declared but none match and the
+ * entire class hierarchy remains unchanged. A successful match does not validate every other fake method. A fake with
+ * only a teardown callback is permitted.
  * <p>
  * When the type to be faked is specified indirectly through a {@linkplain TypeVariable type variable}, then that type
  * is taken as a <em>base</em> type whose concrete implementation classes should <em>also</em> get faked. Example:

@@ -11,6 +11,7 @@ import static mockit.asm.jvmConstants.Opcodes.SIPUSH;
 import edu.umd.cs.findbugs.annotations.NonNull;
 
 import mockit.asm.methods.MethodWriter;
+import mockit.asm.types.ArrayType;
 import mockit.asm.types.JavaType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
@@ -202,7 +203,10 @@ final class ArgumentMatching {
         for (int i = 0; i < parameterTypes.length && nextMatcher < matcherCount; i++) {
             stack += parameterTypes[i].getSize();
 
-            if (stack == matcherStack || stack == matcherStack + 1) {
+            // javac keeps the array on the stack while pushing its duplicate, index and element for the store.
+            boolean firstVararg = i == parameterTypes.length - 1 && parameterTypes[i] instanceof ArrayType
+                    && matcherStack == stack + 3;
+            if (stack == matcherStack || stack == matcherStack + 1 || firstVararg) {
                 if (nextMatcher < i) {
                     generateCallToMoveArgMatcher(nextMatcher, i);
                     modifier.argumentCapturing.updateCaptureIfAny(nextMatcher, i);

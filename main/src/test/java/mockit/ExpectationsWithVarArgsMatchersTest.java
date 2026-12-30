@@ -18,7 +18,6 @@ import mockit.integration.junit5.ExpectedException;
 import mockit.integration.junit5.JMockitExtension;
 import mockit.internal.expectations.invocation.MissingInvocation;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -625,14 +624,31 @@ class ExpectationsWithVarArgsMatchersTest {
      * Record varargs method with regular parameter using matcher for varargs only.
      */
     @Test
-    @Disabled("issue #292")
     void recordVarargsMethodWithRegularParameterUsingMatcherForVarargsOnly() {
         new Expectations() {
             {
                 Collaborator.doSomething(123, anyString);
+                result = true;
             }
         };
 
-        Collaborator.doSomething(123, "test");
+        assertFalse(Collaborator.doSomething(456, "test"));
+        assertTrue(Collaborator.doSomething(123, "test"));
+    }
+
+    /**
+     * Keeps all fixed arguments literal when several varargs use matchers.
+     */
+    @Test
+    void matchMultipleVarargsAfterFixedArguments() {
+        new Expectations() {
+            {
+                mock.anotherOperation(1, true, "fixed", anyString, anyString);
+                result = 123;
+            }
+        };
+
+        assertEquals(0, mock.anotherOperation(1, true, "other", "a", "b"));
+        assertEquals(123, mock.anotherOperation(1, true, "fixed", "a", "b"));
     }
 }
