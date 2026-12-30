@@ -62,12 +62,13 @@ class StandaloneMergeTest {
         assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "-g", "-proc:none", "-d",
                 classes.toString(), source.toString()));
 
+        // The explicit constructor contributes two executable lines that main never calls.
         run(classes, "serial", true, true);
-        checkReport(1, 0, 2, 7);
+        checkReport(1, 0, 2, 6);
         run(classes, "serial-append", true, false);
-        checkReport(1, 1, 3, 10);
+        checkReport(1, 1, 3, 9);
         run(classes, "serial-append", false, false);
-        checkReport(1, 2, 4, 10);
+        checkReport(1, 2, 4, 9);
 
         // A changed build must not inherit hits. Losing the source must also retire the old HTML page.
         Path bytecode = classes.resolve("fixture/BranchProgram.class");
@@ -75,7 +76,7 @@ class StandaloneMergeTest {
                 FileTime.fromMillis(Files.getLastModifiedTime(bytecode).toMillis() - 10000));
         Files.delete(source);
         run(classes, "serial-append", false, false);
-        checkReport(0, 1, 1, 6);
+        checkReport(0, 1, 1, 5);
         assertFalse(Files.exists(dir.resolve("report/fixture/BranchProgram.html")));
     }
 
@@ -131,7 +132,7 @@ class StandaloneMergeTest {
         assertEquals(2, data.dataCoverageInfo.getTotalItems());
         assertEquals(left > 0 && right > 0 ? 2 : 1, data.dataCoverageInfo.getCoveredItems());
         assertEquals(covered, data.getCoveredItems());
-        assertEquals(10, data.getTotalItems());
+        assertEquals(11, data.getTotalItems());
 
         var xml = DocumentBuilderFactory.newInstance().newDocumentBuilder()
                 .parse(report.resolve("coverage.xml").toFile());
@@ -148,7 +149,7 @@ class StandaloneMergeTest {
         assertEquals(Boolean.toString(right > 0), byLine.get(condition + 4).getAttribute("covered"));
 
         String index = Files.readString(report.resolve("index.html"));
-        assertTrue(index.contains("Items: " + covered + "/10"));
+        assertTrue(index.contains("Items: " + covered + "/11"));
         boolean hasSource = Files.exists(dir.resolve("src/fixture/BranchProgram.java"));
         assertEquals(hasSource, index.contains("href='fixture/BranchProgram.html'"));
         for (String name : List.of("left", "right")) {
