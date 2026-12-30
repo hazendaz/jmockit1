@@ -7,11 +7,84 @@
 
 ![hazendaz](src/site/resources/images/hazendaz-banner.jpg)
 
-Codebase for JMockit 1.x releases - [Documentation](https://jmockit.github.io) - [Historical Release notes](https://jmockit.github.io/changes.html)
+This fork continues JMockit 1.x. The [upstream documentation](https://jmockit.github.io) and [release notes](https://jmockit.github.io/changes.html) are historical. Use the fork coordinates below for 2.x.
 
 All releases under 'hazendaz' since 1.49 are located in github releases
 
 See site pages [here](https://hazendaz.github.io/jmockit1/)
+
+### Building this repository
+
+Use JDK 25 and the Maven wrapper (`mvnw.cmd` on Windows). Run `./mvnw integration-test` from the repository root. The default build can update formatting and license headers.
+
+| Component | Java requirements | Test execution |
+| --- | --- | --- |
+| Maven build | Maven 3.9.16 or later. Base parent 64 admits JDK 21, 25, 27 and 28. | Use JDK 25 for the full build. The inherited rewrite step can fail on JDK 27. |
+| JMockit and coverage tests | Java 11 bytecode. The test engine can require a newer runtime. | JUnit 6 Jupiter, Vintage for JUnit 3 and 4, and the TestNG engine for TestNG 7 |
+| Samples | Java 17 bytecode, including the Java 8 language examples in `java8testing` | Jupiter and TestNG. PetClinic demonstrates Jakarta EE 11 integration. |
+
+As of 2026-12-30, [Java CI](.github/workflows/ci.yaml) selects Temurin 25 on Linux, macOS and Windows. See [workflow runs](https://github.com/hazendaz/jmockit1/actions/workflows/ci.yaml) for results by commit. The build JDK list does not establish runtime compatibility on every JVM.
+
+### Using the agent in another project
+
+Add JMockit to the test classpath and start the **test JVM** with the same JAR as a Java agent. The examples use 2.3.0. Change the version in one place when upgrading. Keep your existing test engine dependencies.
+
+#### Maven
+
+Merge these elements into your POM and run `mvn test`. Surefire must fork a JVM. The empty `argLine` default also works when JaCoCo is disabled. If you already define it, keep your existing value. Surefire evaluates `@{argLine}` after JaCoCo's `prepare-agent` goal sets the property.
+
+```xml
+<properties>
+  <jmockit.version>2.3.0</jmockit.version>
+  <argLine/>
+</properties>
+<dependencies>
+  <dependency>
+    <groupId>com.github.hazendaz.jmockit</groupId>
+    <artifactId>jmockit</artifactId>
+    <version>${jmockit.version}</version>
+    <scope>test</scope>
+  </dependency>
+</dependencies>
+<build>
+  <plugins>
+    <plugin>
+      <groupId>org.jacoco</groupId>
+      <artifactId>jacoco-maven-plugin</artifactId>
+      <version>0.8.15</version>
+      <executions>
+        <execution><goals><goal>prepare-agent</goal></goals></execution>
+      </executions>
+    </plugin>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-surefire-plugin</artifactId>
+      <version>3.7.0</version>
+      <configuration>
+        <argLine>@{argLine} "-javaagent:${settings.localRepository}/com/github/hazendaz/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar"</argLine>
+      </configuration>
+    </plugin>
+  </plugins>
+</build>
+```
+
+#### Gradle
+
+For a Java project using JUnit Platform, add this to `build.gradle` (Groovy) and run `./gradlew test`. The separate configuration resolves just the agent JAR, even if the test classpath contains other dependencies.
+
+```groovy
+repositories { mavenCentral() }
+configurations { jmockitAgent { transitive = false } }
+def jmockit = 'com.github.hazendaz.jmockit:jmockit:2.3.0'
+dependencies {
+    testImplementation jmockit
+    jmockitAgent jmockit
+}
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    jvmArgs "-javaagent:${configurations.jmockitAgent.singleFile.absolutePath}"
+}
+```
 
 ### Verifying the packaged agent
 
@@ -33,6 +106,8 @@ JMockit changes class definitions for the entire JVM. Run test classes and metho
 
 ### Checking coverage in a build
 
+JaCoCo's Maven agent records its own execution data in `target/jacoco.exec`. To use JMockit's built-in coverage instead, omit the JaCoCo plugin, append `=coverage` to the JMockit agent path inside the quotes and pass `-Dcoverage-output=xml` to the test JVM. For a single Maven module with a clean `target` directory, check the result after the tests with `test -s target/coverage.xml && test ! -e target/coverage.check.failed` in a POSIX shell.
+
 XML and serialized reports default to `target/` when `basedir` is set or `target/` already exists. Otherwise they go in the working directory. Set `-Dcoverage-outputDir=reports` to choose a different report directory.
 
 With `-Dcoverage-check=80`, fail the build if `coverage.check.failed` exists in the default directory after the JVM exits. The marker stays there even with a custom report directory. A shutdown hook failure can leave the Java exit code at zero, so also check that the requested reports were created in a clean output directory.
@@ -42,14 +117,6 @@ Thresholds accept whole percentages from 0 through 100. Separate multiple checks
 Coverage instruments classes separately for each defining loader. Definitions that map to the same source file share its line hits. Use separate runs for incompatible builds of the same source. Reports include executable lines even when no code in their file ran, which can lower previously reported coverage.
 
 Use serialized coverage data only from trusted builds. Append and aggregation accept files up to 256 MiB and restrict the serialized types and graph size. Choose trusted source and output directories and keep them stable during reporting. Derived paths must be relative and cannot traverse symbolic links below those directories.
-
-How to build the project:
-* use JDK 21 or newer
-* use Maven 3.9.16 or newer; the following are the top-level modules:
-    1. main/pom.xml: builds jmockit-2.n.jar, running JUnit 3|4|5|6 and TestNG test suites
-    2. coverageTests/pom.xml: runs JUnit 6 tests for the coverage tool
-    3. samples/pom.xml: various sample test suites (tutorial, LoginService, java8testing) using JUnit 6 or TestNG 7
-    4. samples/petclinic/pom.xml: integration testing example using Java EE 11
 
 This fork contains pull requests from main repo as well as updated libraries within build.
 
