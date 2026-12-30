@@ -48,6 +48,25 @@ public final class AgentProcess {
         return run(dir, program, options, properties, System.getProperty("java.class.path"));
     }
 
+    /**
+     * Run.
+     *
+     * @param dir
+     *            the dir
+     * @param program
+     *            the program
+     * @param options
+     *            the options
+     * @param properties
+     *            the properties
+     * @param classPath
+     *            the class path
+     *
+     * @return the string
+     *
+     * @throws Exception
+     *             the exception
+     */
     public static String run(Path dir, String program, String options, List<String> properties, String classPath)
             throws Exception {
         // The current build's classes are on the child class path even before Maven packages the agent.

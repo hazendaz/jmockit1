@@ -11,7 +11,21 @@ import java.util.function.Consumer;
 
 import mockit.Verifications;
 
+/**
+ * The Class CaptureBlock.
+ */
 public class CaptureBlock {
+    /**
+     * Instantiates a new capture block.
+     */
+    public CaptureBlock() {
+    }
+
+    /**
+     * Verify.
+     *
+     * @param sink the sink
+     */
     public static void verify(Consumer<Object> sink) {
         new Verifications() {{
             List<String> values = new ArrayList<>();

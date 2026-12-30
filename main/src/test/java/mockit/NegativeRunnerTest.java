@@ -38,17 +38,47 @@ import otherTests.testng.TestNGViolatedExpectationsTest;
 
 /** Deliberate failures never participate in ordinary discovery. */
 class NegativeRunnerTest {
+    /**
+     * Instantiates a new negative runner test.
+     */
+    NegativeRunnerTest() {
+    }
+
+    /**
+     * Verifies expected failures in an isolated jvm.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void verifiesExpectedFailuresInAnIsolatedJvm(@TempDir Path dir) throws Exception {
         AgentProcess.run(dir, getClass().getName(), "", List.of());
     }
 
+    /**
+     * Main.
+     *
+     * @param args
+     *            the args
+     *
+     * @throws Exception
+     *             the exception
+     */
     public static void main(String[] args) throws Exception {
         checkJUnit4();
         checkTestNG();
         checkSealedBuffer();
     }
 
+    /**
+     * Check j unit4.
+     *
+     * @throws Exception
+     *             the exception
+     */
     private static void checkJUnit4() throws Exception {
         // An explicit runner bypasses the class-level @Ignore for this launch alone.
         var result = new JUnitCore().run(new BlockJUnit4ClassRunner(JUnit4ViolatedExpectationsTest.class));
@@ -67,6 +97,9 @@ class NegativeRunnerTest {
         }
     }
 
+    /**
+     * Check test ng.
+     */
     private static void checkTestNG() {
         TestNG suite = new TestNG(false);
         suite.setVerbose(0);
@@ -89,6 +122,20 @@ class NegativeRunnerTest {
         failure(failures, 6, AssertionError.class, "nothing was thrown");
     }
 
+    /**
+     * Failure.
+     *
+     * @param failures
+     *            the failures
+     * @param id
+     *            the id
+     * @param type
+     *            the type
+     * @param fragment
+     *            the fragment
+     *
+     * @return the throwable
+     */
     private static Throwable failure(Map<String, Throwable> failures, int id, Class<?> type, String fragment) {
         Throwable error = failures.get("expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_" + id);
         assertEquals(type, error.getClass(), error::toString);
@@ -96,6 +143,12 @@ class NegativeRunnerTest {
         return error;
     }
 
+    /**
+     * Check sealed buffer.
+     *
+     * @throws Exception
+     *             the exception
+     */
     private static void checkSealedBuffer() throws Exception {
         var request = LauncherDiscoveryRequestBuilder.request().filters(includeEngines("junit-jupiter"))
                 .configurationParameter("junit.jupiter.conditions.deactivate",

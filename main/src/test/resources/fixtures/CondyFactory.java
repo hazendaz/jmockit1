@@ -10,7 +10,21 @@ import java.lang.constant.ConstantDescs;
 import java.lang.constant.DynamicConstantDesc;
 import java.lang.constant.MethodTypeDesc;
 
+/**
+ * The Class CondyFactory.
+ */
 public class CondyFactory {
+    /**
+     * Instantiates a new condy factory.
+     */
+    public CondyFactory() {
+    }
+
+    /**
+     * Build.
+     *
+     * @return the byte[]
+     */
     public static byte[] build() {
         ClassDesc day = ClassDesc.of("java.time.DayOfWeek");
         var monday = DynamicConstantDesc.ofNamed(ConstantDescs.BSM_ENUM_CONSTANT, "MONDAY", day);

@@ -21,6 +21,7 @@ import org.testng.annotations.Test;
  */
 @Test(enabled = false)
 public final class TestNGViolatedExpectationsTest {
+    /** The mock. */
     @Mocked
     Collaborator mock;
 
