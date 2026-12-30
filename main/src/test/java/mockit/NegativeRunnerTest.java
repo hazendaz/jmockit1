@@ -1,0 +1,129 @@
+/*
+ * MIT License
+ * Copyright (c) 2006-2025 JMockit developers
+ * See LICENSE file for full license text.
+ */
+package mockit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.platform.engine.discovery.DiscoverySelectors.selectMethod;
+import static org.junit.platform.launcher.EngineFilter.includeEngines;
+
+import java.nio.ByteBuffer;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IllegalFormatCodePointException;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import mockit.internal.expectations.invocation.MissingInvocation;
+import mockit.internal.expectations.invocation.UnexpectedInvocation;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.platform.engine.support.descriptor.MethodSource;
+import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
+import org.junit.platform.launcher.core.LauncherFactory;
+import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
+import org.junit.runner.JUnitCore;
+import org.junit.runners.BlockJUnit4ClassRunner;
+import org.testng.TestListenerAdapter;
+import org.testng.TestNG;
+
+import otherTests.junit4.JUnit4ViolatedExpectationsTest;
+import otherTests.testng.TestNGViolatedExpectationsTest;
+
+/** Deliberate failures never participate in ordinary discovery. */
+class NegativeRunnerTest {
+    @Test
+    void verifiesExpectedFailuresInAnIsolatedJvm(@TempDir Path dir) throws Exception {
+        AgentProcess.run(dir, getClass().getName(), "", List.of());
+    }
+
+    public static void main(String[] args) throws Exception {
+        checkJUnit4();
+        checkTestNG();
+        checkSealedBuffer();
+    }
+
+    private static void checkJUnit4() throws Exception {
+        // An explicit runner bypasses the class-level @Ignore for this launch alone.
+        var result = new JUnitCore().run(new BlockJUnit4ClassRunner(JUnit4ViolatedExpectationsTest.class));
+        assertEquals(5, result.getRunCount());
+        assertEquals(5, result.getFailureCount());
+        Map<String, Throwable> failures = new HashMap<>();
+        for (var failure : result.getFailures()) {
+            failures.put(failure.getDescription().getMethodName(), failure.getException());
+        }
+        failure(failures, 1, MissingInvocation.class, "Collaborator#doSomething()");
+        failure(failures, 2, IllegalFormatCodePointException.class, "0x78");
+        for (int id : new int[] { 4, 5, 6 }) {
+            Throwable wrapper = failure(failures, id, Exception.class, "Unexpected exception");
+            assertEquals(id == 5 ? IllegalFormatCodePointException.class : MissingInvocation.class,
+                    wrapper.getCause().getClass());
+        }
+    }
+
+    private static void checkTestNG() {
+        TestNG suite = new TestNG(false);
+        suite.setVerbose(0);
+        suite.setTestClasses(new Class<?>[] { TestNGViolatedExpectationsTest.class });
+        var listener = new TestListenerAdapter();
+        suite.addListener(listener);
+        suite.run();
+        assertEquals(6, listener.getFailedTests().size());
+        assertTrue(listener.getConfigurationFailures().isEmpty());
+        Map<String, Throwable> failures = new HashMap<>();
+        for (var result : listener.getFailedTests()) {
+            failures.put(result.getName(), result.getThrowable());
+        }
+        failure(failures, 1, MissingInvocation.class, "Collaborator#doSomething()");
+        failure(failures, 2, IllegalFormatCodePointException.class, "0x78");
+        failure(failures, 3, UnexpectedInvocation.class, "Collaborator#Collaborator()");
+        failure(failures, 4, MissingInvocation.class, "Collaborator#doSomething()");
+        Throwable wrong = failure(failures, 5, AssertionError.class, "IllegalFormatCodePointException");
+        assertEquals(IllegalFormatCodePointException.class, wrong.getCause().getClass());
+        failure(failures, 6, AssertionError.class, "nothing was thrown");
+    }
+
+    private static Throwable failure(Map<String, Throwable> failures, int id, Class<?> type, String fragment) {
+        Throwable error = failures.get("expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_" + id);
+        assertEquals(type, error.getClass(), error::toString);
+        assertTrue(error.getMessage().contains(fragment), error::toString);
+        return error;
+    }
+
+    private static void checkSealedBuffer() throws Exception {
+        var request = LauncherDiscoveryRequestBuilder.request().filters(includeEngines("junit-jupiter"))
+                .configurationParameter("junit.jupiter.conditions.deactivate",
+                        "org.junit.jupiter.engine.extension.DisabledCondition");
+        Set<String> names = new HashSet<>();
+        for (var method : InstanceSpecificMockingTest.class.getDeclaredMethods()) {
+            if (method.getName().startsWith("mockByteBuffer")) {
+                names.add(method.getName());
+                request.selectors(selectMethod(InstanceSpecificMockingTest.class, method));
+            }
+        }
+        var listener = new SummaryGeneratingListener();
+        LauncherFactory.create().execute(request.build(), listener);
+        var summary = listener.getSummary();
+        assertEquals(4, summary.getTestsStartedCount());
+        if (!(boolean) Class.class.getMethod("isSealed").invoke(ByteBuffer.class)) {
+            assertEquals(4, summary.getTestsSucceededCount());
+            return;
+        }
+        assertEquals(4, summary.getTestsFailedCount());
+        for (var failure : summary.getFailures()) {
+            MethodSource source = (MethodSource) failure.getTestIdentifier().getSource().orElseThrow();
+            assertTrue(names.remove(source.getMethodName()));
+            Throwable error = failure.getException();
+            assertEquals(IncompatibleClassChangeError.class, error.getClass(), error::toString);
+            assertTrue(error.getMessage().contains("ByteBuffer") && error.getMessage().contains("sealed"),
+                    error::toString);
+        }
+        assertTrue(names.isEmpty());
+    }
+}

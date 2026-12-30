@@ -3,7 +3,7 @@
  * Copyright (c) 2006-2025 JMockit developers
  * See LICENSE file for full license text.
  */
-package mockit.integration.junit4;
+package otherTests.junit4;
 
 import java.util.IllegalFormatCodePointException;
 
@@ -14,10 +14,7 @@ import mockit.integration.Collaborator;
 import org.junit.Ignore;
 import org.junit.Test;
 
-// These tests are expected to fail, so they are kept inactive.
-/**
- * The Class JUnit4ViolatedExpectationsTest.
- */
+/** Run only through NegativeRunnerTest. Expectation blocks must be outside mockit.integration. */
 @Ignore
 public final class JUnit4ViolatedExpectationsTest {
     /**
@@ -47,7 +44,7 @@ public final class JUnit4ViolatedExpectationsTest {
      * @param mock
      *            the mock
      */
-    @Test // fails with a "missing invocation" error
+    @Test // fails with the exception thrown by tested code
     public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_2(@Mocked final Collaborator mock) {
         new Expectations() {
             {

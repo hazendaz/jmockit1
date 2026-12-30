@@ -45,6 +45,11 @@ public final class AgentProcess {
      *             the exception
      */
     public static String run(Path dir, String program, String options, List<String> properties) throws Exception {
+        return run(dir, program, options, properties, System.getProperty("java.class.path"));
+    }
+
+    public static String run(Path dir, String program, String options, List<String> properties, String classPath)
+            throws Exception {
         // The current build's classes are on the child class path even before Maven packages the agent.
         Manifest manifest = new Manifest();
         Attributes attributes = manifest.getMainAttributes();
@@ -58,7 +63,7 @@ public final class AgentProcess {
         List<String> command = new ArrayList<>(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-javaagent:agent.jar" + options));
         command.addAll(properties);
-        command.addAll(List.of("-cp", System.getProperty("java.class.path"), program));
+        command.addAll(List.of("-cp", classPath, program));
         Path log = dir.resolve("child.log");
         Process child = new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true)
                 .redirectOutput(log.toFile()).start();

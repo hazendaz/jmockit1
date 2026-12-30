@@ -21,6 +21,9 @@ import org.testng.annotations.Test;
  */
 @Test(enabled = false)
 public final class TestNGViolatedExpectationsTest {
+    @Mocked
+    Collaborator mock;
+
     /**
      * Instantiates a new test ng violated expectations test.
      */
@@ -29,12 +32,9 @@ public final class TestNGViolatedExpectationsTest {
 
     /**
      * Expect invocation which does not occur in tested code that throws an exception 1.
-     *
-     * @param mock
-     *            the mock
      */
     @Test // fails with a "missing invocation" error
-    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_1(@Mocked final Collaborator mock) {
+    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_1() {
         new Expectations() {
             {
                 mock.doSomething();
@@ -44,12 +44,9 @@ public final class TestNGViolatedExpectationsTest {
 
     /**
      * Expect invocation which does not occur in tested code that throws an exception 2.
-     *
-     * @param mock
-     *            the mock
      */
     @Test // fails with the exception thrown by tested code
-    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_2(@Mocked final Collaborator mock) {
+    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_2() {
         new Expectations() {
             {
                 mock.doSomething();
@@ -62,12 +59,9 @@ public final class TestNGViolatedExpectationsTest {
 
     /**
      * Expect invocation which does not occur in tested code that throws an exception 3.
-     *
-     * @param mock
-     *            the mock
      */
     @Test // fails with an "unexpected invocation" error
-    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_3(@Mocked Collaborator mock) {
+    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_3() {
         new Expectations() {
             {
                 new Collaborator();
@@ -81,12 +75,9 @@ public final class TestNGViolatedExpectationsTest {
 
     /**
      * Expect invocation which does not occur in tested code that throws an exception 4.
-     *
-     * @param mock
-     *            the mock
      */
     @Test
-    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_4(@Mocked final Collaborator mock) {
+    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_4() {
         new Expectations() {
             {
                 mock.doSomething();
@@ -103,12 +94,9 @@ public final class TestNGViolatedExpectationsTest {
 
     /**
      * Expect invocation which does not occur in tested code that throws an exception 5.
-     *
-     * @param mock
-     *            the mock
      */
     @Test
-    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_5(@Mocked final Collaborator mock) {
+    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_5() {
         new Expectations() {
             {
                 mock.doSomething();
@@ -124,12 +112,9 @@ public final class TestNGViolatedExpectationsTest {
 
     /**
      * Expect invocation which does not occur in tested code that throws an exception 6.
-     *
-     * @param mock
-     *            the mock
      */
     @Test
-    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_6(@Mocked final Collaborator mock) {
+    public void expectInvocationWhichDoesNotOccurInTestedCodeThatThrowsAnException_6() {
         new Expectations() {
             {
                 // fails without the expected exception being thrown
