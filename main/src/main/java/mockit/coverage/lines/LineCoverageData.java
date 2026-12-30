@@ -274,12 +274,10 @@ public final class LineCoverageData extends LineSegmentData {
                 sourcesAndTargetsCovered++;
             }
 
-            if (targetBranch.isCovered()) {
-                int targetLine = targetBranch.getLine();
-
-                if (targetLine == sourceBranch.getLine()) {
-                    sourcesAndTargetsCovered++;
-                }
+            // A cross-line jump has no extra source segment, but still has a measurable taken edge.
+            if (targetBranch.getExecutionCount() > 0
+                    || targetBranch.isCovered() && targetBranch.getLine() == sourceBranch.getLine()) {
+                sourcesAndTargetsCovered++;
             }
         }
 

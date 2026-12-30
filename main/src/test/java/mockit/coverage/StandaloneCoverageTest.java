@@ -123,6 +123,10 @@ class StandaloneCoverageTest {
         assertTrue(output.contains("failed to generate coverage output"), output);
         assertTrue(output.contains("minimum coverage percentages not reached"), output);
         assertTrue(Files.exists(dir.resolve("coverage.check.failed")), output);
+        Files.delete(dir.resolve("blocked"));
+        output = run("xml", "-Dcoverage-outputDir=blocked", "-Dcoverage-check=0");
+        assertTrue(Files.exists(dir.resolve("blocked/coverage.xml")), output);
+        assertFalse(Files.exists(dir.resolve("coverage.check.failed")), output);
     }
 
     /**

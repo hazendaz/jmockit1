@@ -115,7 +115,7 @@ final class CFGTracking {
     }
 
     /**
-     * After conditional jump.
+     * Register both edges before emitting the jump.
      *
      * @param methodModifier
      *            the method modifier
@@ -123,25 +123,24 @@ final class CFGTracking {
      *            the jump source
      * @param jumpTarget
      *            the jump target
+     *
+     * @return the int
      */
-    void afterConditionalJump(@NonNull MethodModifier methodModifier, @NonNull Label jumpSource,
+    int registerConditionalJump(@NonNull MethodModifier methodModifier, @NonNull Label jumpSource,
             @NonNull Label jumpTarget) {
         int currentLine = methodModifier.currentLine;
 
         if (currentLine == 0 || ignoreUntilNextLabel || ignoreUntilNextSwitch > 0
                 || visitedLabels.contains(jumpTarget)) {
             assertFoundInCurrentLine = false;
-            return;
+            return -1;
         }
 
         jumpSource.jumpTargetLine = currentLine;
 
-        if (!jumpTargetsForCurrentLine.contains(jumpTarget)) {
-            jumpTargetsForCurrentLine.add(jumpTarget);
-        }
-
         LineCoverageData lineData = lineCoverageInfo.getOrCreateLineData(currentLine);
         int sourceBranchIndex = lineData.addBranchingPoint(jumpSource, jumpTarget);
+        jumpTargetsForCurrentLine.add(jumpTarget);
         pendingBranches.add(sourceBranchIndex);
 
         if (assertFoundInCurrentLine) {
@@ -149,9 +148,19 @@ final class CFGTracking {
             branchData.markAsUnreachable();
         }
 
+        return sourceBranchIndex;
+    }
+
+    /**
+     * After conditional jump.
+     *
+     * @param methodModifier
+     *            the method modifier
+     */
+    void afterConditionalJump(@NonNull MethodModifier methodModifier) {
         lineExpectingInstructionAfterJump = 0;
         generateCallToRegisterBranchTargetExecutionIfPending(methodModifier);
-        lineExpectingInstructionAfterJump = currentLine;
+        lineExpectingInstructionAfterJump = methodModifier.currentLine;
     }
 
     /**

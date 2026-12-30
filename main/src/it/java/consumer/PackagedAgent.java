@@ -10,6 +10,7 @@ import static org.junit.platform.launcher.EngineFilter.includeEngines;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.ServiceLoader;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
@@ -45,6 +46,18 @@ public final class PackagedAgent {
         Path jar = Path.of(args[0]).toRealPath();
         checkSource(jar, Startup.class);
         checkSource(jar, MockUp.class);
+        String mode = args[1];
+        if ("no-agent".equals(mode)) {
+            try {
+                Startup.verifyInitialization();
+                throw new AssertionError("Startup succeeded without -javaagent");
+            } catch (IllegalStateException expected) {
+                check(expected.getMessage().equals("JMockit didn't get initialized; please check the -javaagent JVM initialization parameter was used"),
+                        expected.toString());
+            }
+            System.out.println("Verified missing agent diagnostic");
+            return;
+        }
         try (JarFile file = new JarFile(jar.toFile())) {
             for (String name : new String[] { "META-INF/LICENSE", "META-INF/NOTICE" }) {
                 check(file.getEntry(name) != null && file.getEntry(name).getSize() > 0, "Missing or empty " + name);
@@ -61,11 +74,41 @@ public final class PackagedAgent {
         checkProvider(jar, Extension.class, "mockit.integration.junit5.JMockitExtension");
         checkProvider(jar, ITestNGListener.class, "mockit.integration.testng.TestNGRunnerDecorator");
 
+        boolean withJacoco = !"standalone".equals(mode);
+        if (withJacoco) {
+            verifyProbes();
+        }
         run("junit-jupiter", Jupiter.class);
         check(new Service().value() == 1, "Fake survived test teardown");
+        if (withJacoco) {
+            verifyProbes();
+        }
         run("junit-vintage", Vintage.class);
         run("testng", TestNG.class);
-        System.out.println("Verified packaged JMockit agent " + jar);
+        System.out.println("Verified packaged JMockit agent " + jar + " (" + mode + ")");
+    }
+
+    /**
+     * Verify probes.
+     *
+     * @throws Exception the exception
+     */
+    private static void verifyProbes() throws Exception {
+        // Check that the transformed dependency still records execution after JMockit restores it.
+        var init = Arrays.stream(Service.class.getDeclaredMethods())
+                .filter(method -> method.isSynthetic() && method.getName().equals("$jacocoInit"))
+                .findFirst().orElseThrow(() -> new AssertionError("Service was not instrumented by JaCoCo"));
+        check(init.trySetAccessible(), "Cannot access JaCoCo probes");
+        boolean[] probes = (boolean[]) init.invoke(null, new Object[init.getParameterCount()]);
+        Service service = new Service();
+        Arrays.fill(probes, false);
+        check(service.value() == 1, "Expected original method");
+        for (boolean hit : probes) {
+            if (hit) {
+                return;
+            }
+        }
+        throw new AssertionError("No JaCoCo probe fired");
     }
 
     /**

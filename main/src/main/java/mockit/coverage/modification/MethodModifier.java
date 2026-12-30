@@ -16,6 +16,7 @@ import static mockit.asm.jvmConstants.Opcodes.GETFIELD;
 import static mockit.asm.jvmConstants.Opcodes.GETSTATIC;
 import static mockit.asm.jvmConstants.Opcodes.GOTO;
 import static mockit.asm.jvmConstants.Opcodes.ICONST_0;
+import static mockit.asm.jvmConstants.Opcodes.IF_ACMPNE;
 import static mockit.asm.jvmConstants.Opcodes.INVOKESPECIAL;
 import static mockit.asm.jvmConstants.Opcodes.INVOKESTATIC;
 import static mockit.asm.jvmConstants.Opcodes.INVOKEVIRTUAL;
@@ -133,13 +134,30 @@ final class MethodModifier extends WrappingMethodVisitor {
         Label jumpSource = mw.getCurrentBlock();
         assert jumpSource != null;
 
-        mw.visitJumpInsn(opcode, label);
-
         if (opcode == GOTO) {
+            mw.visitJumpInsn(opcode, label);
             cfgTracking.afterGoto();
-        } else {
-            cfgTracking.afterConditionalJump(this, jumpSource, label);
+            return;
         }
+
+        int branch = cfgTracking.registerConditionalJump(this, jumpSource, label);
+        if (branch < 0) {
+            mw.visitJumpInsn(opcode, label);
+            return;
+        }
+
+        if (label.line > 0 && label.line != currentLine) {
+            // A new line clears pending probes. Measure this edge before the shared destination.
+            Label fallThrough = new Label();
+            int inverse = opcode <= IF_ACMPNE ? ((opcode + 1) ^ 1) - 1 : opcode ^ 1;
+            mw.visitJumpInsn(inverse, fallThrough);
+            generateCallToRegisterBranchTargetExecution(branch + 1);
+            mw.visitJumpInsn(GOTO, label);
+            mw.visitLabel(fallThrough);
+        } else {
+            mw.visitJumpInsn(opcode, label);
+        }
+        cfgTracking.afterConditionalJump(this);
     }
 
     /**

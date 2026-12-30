@@ -383,6 +383,14 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>org.jacoco.agent</artifactId>
+                        <version>${jacoco.plugin}</version>
+                        <classifier>runtime</classifier>
+                    </dependency>
+                </dependencies>
                 <executions>
                     <execution>
                         <id>packaged-agent</id>
@@ -405,14 +413,40 @@
                                 </path>
                                 <mkdir dir="${consumer.classes}" />
                                 <javac classpathref="consumer.path" destdir="${consumer.classes}" includeantruntime="false" release="${java.release.version}" srcdir="src/it/java" />
-                                <java classname="consumer.PackagedAgent" failonerror="true" fork="true">
-                                    <classpath>
-                                        <pathelement location="${consumer.classes}" />
-                                        <path refid="consumer.path" />
-                                    </classpath>
+                                <pathconvert property="jacoco.agent">
+                                    <restrict>
+                                        <path refid="maven.plugin.classpath" />
+                                        <name regex=".*org[.]jacoco[.]agent-.*-runtime[.]jar$" />
+                                    </restrict>
+                                </pathconvert>
+                                <property name="jacoco.arg" value="-javaagent:${jacoco.agent}=output=none,includes=consumer.PackagedAgent$Service" />
+                                <macrodef name="run-consumer">
+                                    <attribute name="mode" />
+                                    <element name="agents" implicit="true" optional="true" />
+                                    <sequential>
+                                        <java classname="consumer.PackagedAgent" failonerror="true" fork="true" timeout="60000">
+                                            <classpath>
+                                                <pathelement location="${consumer.classes}" />
+                                                <path refid="consumer.path" />
+                                            </classpath>
+                                            <agents />
+                                            <arg file="${agent.jar}" />
+                                            <arg value="@{mode}" />
+                                        </java>
+                                    </sequential>
+                                </macrodef>
+                                <run-consumer mode="no-agent" />
+                                <run-consumer mode="standalone">
                                     <jvmarg value="-javaagent:${agent.jar}" />
-                                    <arg file="${agent.jar}" />
-                                </java>
+                                </run-consumer>
+                                <run-consumer mode="jacoco-first">
+                                    <jvmarg value="${jacoco.arg}" />
+                                    <jvmarg value="-javaagent:${agent.jar}" />
+                                </run-consumer>
+                                <run-consumer mode="jmockit-first">
+                                    <jvmarg value="-javaagent:${agent.jar}" />
+                                    <jvmarg value="${jacoco.arg}" />
+                                </run-consumer>
                             </target>
                         </configuration>
                     </execution>
