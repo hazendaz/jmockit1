@@ -5,8 +5,8 @@
  */
 package otherTests.testng;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import javax.naming.Reference;
 
@@ -47,13 +47,13 @@ public final class TestNGDecoratorTest extends BaseTestNGDecoratorTest {
      */
     @Test
     public void applyAndUseSomeFakes() {
-        assertEquals(new SimpleComponent().getInfo(), "TEST1");
-        assertEquals(new Reference("REAL2").getClassName(), "REAL2");
+        assertEquals("TEST1", new SimpleComponent().getInfo());
+        assertEquals("REAL2", new Reference("REAL2").getClassName());
 
         new FakeClass2();
 
-        assertEquals(new Reference("").getClassName(), "TEST2");
-        assertEquals(new SimpleComponent().getInfo(), "TEST1");
+        assertEquals("TEST2", new Reference("").getClassName());
+        assertEquals("TEST1", new SimpleComponent().getInfo());
     }
 
     /**
@@ -61,13 +61,13 @@ public final class TestNGDecoratorTest extends BaseTestNGDecoratorTest {
      */
     @Test
     public void applyAndUseFakesAgain() {
-        assertEquals(new SimpleComponent().getInfo(), "TEST1");
-        assertEquals(new Reference("REAL2").getClassName(), "REAL2");
+        assertEquals("TEST1", new SimpleComponent().getInfo());
+        assertEquals("REAL2", new Reference("REAL2").getClassName());
 
         new FakeClass2();
 
-        assertEquals(new Reference("").getClassName(), "TEST2");
-        assertEquals(new SimpleComponent().getInfo(), "TEST1");
+        assertEquals("TEST2", new Reference("").getClassName());
+        assertEquals("TEST1", new SimpleComponent().getInfo());
     }
 
     /**
@@ -75,7 +75,7 @@ public final class TestNGDecoratorTest extends BaseTestNGDecoratorTest {
      */
     @AfterMethod
     public void afterTest() {
-        assertEquals(new Reference("REAL2").getClassName(), "REAL2");
+        assertEquals("REAL2", new Reference("REAL2").getClassName());
     }
 
     /**
@@ -117,7 +117,6 @@ public final class TestNGDecoratorTest extends BaseTestNGDecoratorTest {
      */
     @Test(dataProvider = "data")
     public void checkNoMockingOfParametersWhenUsingDataProvider(Temp t) {
-        // noinspection MisorderedAssertEqualsArgumentsTestNG
-        assertSame(t, temp);
+        assertSame(temp, t);
     }
 }

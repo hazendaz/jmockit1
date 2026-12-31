@@ -5,8 +5,8 @@
  */
 package otherTests.testng;
 
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import mockit.Expectations;
 import mockit.Mocked;
