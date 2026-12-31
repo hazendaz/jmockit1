@@ -5,7 +5,7 @@
  */
 package jmockit.loginExample.domain.userLogin;
 
-import static org.testng.Assert.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import mockit.Expectations;
 import mockit.Mocked;
@@ -156,7 +156,7 @@ public final class LoginServiceNGTest {
             }
         };
 
-        assertThrows(AccountLoginLimitReachedException.class, () -> {
+        assertThatExceptionOfType(AccountLoginLimitReachedException.class).isThrownBy(() -> {
             service.login("john", "password");
         });
     }
@@ -173,7 +173,7 @@ public final class LoginServiceNGTest {
             }
         };
 
-        assertThrows(UserAccountNotFoundException.class, () -> {
+        assertThatExceptionOfType(UserAccountNotFoundException.class).isThrownBy(() -> {
             service.login("roger", "password");
         });
     }
@@ -192,7 +192,7 @@ public final class LoginServiceNGTest {
             }
         };
 
-        assertThrows(UserAccountRevokedException.class, () -> {
+        assertThatExceptionOfType(UserAccountRevokedException.class).isThrownBy(() -> {
             service.login("john", "password");
         });
     }
