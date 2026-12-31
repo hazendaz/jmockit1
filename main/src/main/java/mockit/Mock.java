@@ -8,6 +8,8 @@ package mockit;
 import static java.lang.annotation.ElementType.METHOD;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
+import com.google.errorprone.annotations.Keep;
+
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
@@ -38,6 +40,7 @@ import java.lang.annotation.Target;
  *
  * @see <a href="http://jmockit.github.io/tutorial/Faking.html#fakes" target="tutorial">Tutorial</a>
  */
+@Keep
 @Retention(RUNTIME)
 @Target(METHOD)
 public @interface Mock {

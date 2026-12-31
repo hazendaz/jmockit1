@@ -302,7 +302,7 @@ final class CoverageModifier extends WrappingClassVisitor {
             @Nullable String[] exceptions) {
         MethodWriter mw = cw.visitMethod(access, name, desc, signature, exceptions);
 
-        if ((access & SYNTHETIC) != 0 || fileData == null || "<clinit>".equals(name) && forEnumClass) {
+        if ((access & SYNTHETIC) != 0 || fileData == null || ("<clinit>".equals(name) && forEnumClass)) {
             return mw;
         }
 

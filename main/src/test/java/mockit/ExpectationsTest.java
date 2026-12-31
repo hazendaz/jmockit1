@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
+import java.util.Locale;
 
 import mockit.integration.junit5.ExpectedException;
 import mockit.integration.junit5.JMockitExtension;
@@ -470,7 +471,7 @@ class ExpectationsTest {
          * @return the string
          */
         String doSomething(String s) {
-            return s.toLowerCase();
+            return s.toLowerCase(Locale.ROOT);
         }
 
         /**

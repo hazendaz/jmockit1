@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.nio.CharBuffer;
+import java.util.Locale;
 
 import mockit.integration.junit5.JMockitExtension;
 
@@ -136,7 +137,7 @@ class MockedParametersWithCapturingTest {
 
         @Override
         String getStr() {
-            return super.getStr().toUpperCase();
+            return super.getStr().toUpperCase(Locale.ROOT);
         }
     }
 
@@ -247,7 +248,7 @@ class MockedParametersWithCapturingTest {
 
             @Override
             String getStr() {
-                return super.getStr().toLowerCase();
+                return super.getStr().toLowerCase(Locale.ROOT);
             }
         }
         DerivedClass2 impl3 = new DerivedClass2();

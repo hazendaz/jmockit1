@@ -5,6 +5,8 @@
  */
 package mockit.internal.util;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -47,7 +49,7 @@ public final class ObjectMethods {
     public static Object evaluateOverride(@NonNull Object obj, @NonNull String methodNameAndDesc,
             @NonNull Object[] args) {
         if ("equals(Ljava/lang/Object;)Z".equals(methodNameAndDesc)) {
-            return obj == args[0];
+            return sameInstance(obj, args[0]);
         }
         if ("hashCode()I".equals(methodNameAndDesc)) {
             return System.identityHashCode(obj);
@@ -59,7 +61,7 @@ public final class ObjectMethods {
                 && obj instanceof Comparable<?>) {
             Object arg = args[0];
 
-            if (obj == arg) {
+            if (sameInstance(obj, arg)) {
                 return 0;
             }
 
@@ -80,9 +82,9 @@ public final class ObjectMethods {
      * @return true, if successful
      */
     public static boolean isMethodFromObject(@NonNull String name, @NonNull String desc) {
-        return "equals".equals(name) && "(Ljava/lang/Object;)Z".equals(desc)
-                || "hashCode".equals(name) && "()I".equals(desc)
-                || "toString".equals(name) && "()Ljava/lang/String;".equals(desc)
-                || "finalize".equals(name) && "()V".equals(desc);
+        return ("equals".equals(name) && "(Ljava/lang/Object;)Z".equals(desc))
+                || ("hashCode".equals(name) && "()I".equals(desc))
+                || ("toString".equals(name) && "()Ljava/lang/String;".equals(desc))
+                || ("finalize".equals(name) && "()V".equals(desc));
     }
 }

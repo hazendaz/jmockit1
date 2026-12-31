@@ -28,6 +28,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
  */
 @ExtendWith(JMockitExtension.class)
 @TestMethodOrder(MethodName.class)
+// These fixtures exercise return types inferred solely from the invocation context.
+@SuppressWarnings("TypeParameterUnusedInFormals")
 class CascadingWithGenericsTest {
 
     /**
@@ -313,7 +315,7 @@ class CascadingWithGenericsTest {
         /**
          * Gets the b.
          *
-         * @return the b
+         * @return the result
          */
         B<?> getB() {
             return null;
@@ -591,19 +593,19 @@ class CascadingWithGenericsTest {
     /**
      * The Interface GenericInterfaceWithBoundedTypeParameter.
      *
-     * @param <B>
+     * @param <R>
      *            the generic type
      */
-    public interface GenericInterfaceWithBoundedTypeParameter<B extends Serializable> {
+    public interface GenericInterfaceWithBoundedTypeParameter<R extends Serializable> {
         /**
          * Gets the.
          *
          * @param id
          *            the id
          *
-         * @return the b
+         * @return the result
          */
-        B get(int id);
+        R get(int id);
     }
 
     /**
@@ -683,16 +685,16 @@ class CascadingWithGenericsTest {
     /**
      * The Interface BaseGenericInterface.
      *
-     * @param <B>
+     * @param <R>
      *            the generic type
      */
-    public interface BaseGenericInterface<B> {
+    public interface BaseGenericInterface<R> {
         /**
          * Generic method.
          *
-         * @return the b
+         * @return the result
          */
-        B genericMethod();
+        R genericMethod();
     }
 
     /**

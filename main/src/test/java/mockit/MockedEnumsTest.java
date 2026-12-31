@@ -228,7 +228,7 @@ class MockedEnumsTest {
     void mockNonAbstractMethodsInEnumWithAbstractMethod(@Mocked final TimeUnit tm) throws Exception {
         new Expectations() {
             {
-                tm.convert(anyLong, TimeUnit.SECONDS);
+                long unused = tm.convert(anyLong, TimeUnit.SECONDS);
                 result = 1L;
                 tm.sleep(anyLong);
             }

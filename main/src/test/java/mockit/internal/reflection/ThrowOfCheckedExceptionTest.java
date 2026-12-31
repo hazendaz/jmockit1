@@ -5,6 +5,7 @@
  */
 package mockit.internal.reflection;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
@@ -27,17 +28,8 @@ final class ThrowOfCheckedExceptionTest {
      */
     @Test
     void doThrowThrowsCheckedException() {
-        // ThrowOfCheckedException.doThrow should throw the given checked exception
-        assertThrows(IOException.class, () -> {
-            try {
-                ThrowOfCheckedException.doThrow(new IOException("test checked exception"));
-            } catch (Exception e) {
-                if (e instanceof IOException) {
-                    throw (IOException) e;
-                }
-                throw e;
-            }
-        });
+        IOException failure = new IOException("test checked exception");
+        assertSame(failure, assertThrows(IOException.class, () -> ThrowOfCheckedException.doThrow(failure)));
     }
 
     /**
@@ -45,7 +37,7 @@ final class ThrowOfCheckedExceptionTest {
      */
     @Test
     void doThrowWithRuntimeExceptionSubclass() {
-        // Test with a non-runtime checked exception
-        assertThrows(Exception.class, () -> ThrowOfCheckedException.doThrow(new Exception("generic")));
+        IllegalStateException failure = new IllegalStateException("runtime");
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> ThrowOfCheckedException.doThrow(failure)));
     }
 }

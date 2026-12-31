@@ -17,6 +17,7 @@ import java.io.ByteArrayInputStream;
 import java.io.StringReader;
 import java.lang.reflect.Array;
 import java.nio.CharBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -181,7 +182,7 @@ public final class ReturnTypeConversion {
             addArray();
         } else if (returnType.isAssignableFrom(ListIterator.class)) {
             addListIterator();
-        } else if (addCollectionWithSingleElement() || JAVA8 && addJava8ObjectIfApplicable()) {
+        } else if (addCollectionWithSingleElement() || (JAVA8 && addJava8ObjectIfApplicable())) {
             // Do nothing
         } else if (valueToReturn instanceof CharSequence) {
             addCharSequence((CharSequence) valueToReturn);
@@ -239,7 +240,7 @@ public final class ReturnTypeConversion {
 
         if (returnType.isAssignableFrom(ByteArrayInputStream.class)) {
             // noinspection resource
-            convertedValue = new ByteArrayInputStream(textualValue.toString().getBytes());
+            convertedValue = new ByteArrayInputStream(textualValue.toString().getBytes(StandardCharsets.UTF_8));
         } else if (returnType.isAssignableFrom(StringReader.class)) {
             // noinspection resource
             convertedValue = new StringReader(textualValue.toString());
@@ -265,7 +266,7 @@ public final class ReturnTypeConversion {
      */
     private boolean addByteArrayIfApplicable() {
         if (returnType == byte[].class && valueToReturn instanceof CharSequence) {
-            addReturnValue(valueToReturn.toString().getBytes());
+            addReturnValue(valueToReturn.toString().getBytes(StandardCharsets.UTF_8));
             return true;
         }
 

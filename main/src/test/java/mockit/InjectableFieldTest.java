@@ -9,12 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.List;
 
 import mockit.integration.junit5.JMockitExtension;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -132,11 +132,7 @@ class InjectableFieldTest {
      */
     @Test
     void cascadeOneLevel() {
-        try {
-            new Foo().doSomething("");
-            fail();
-        } catch (RuntimeException ignore) {
-        }
+        Assertions.assertThrows(RuntimeException.class, () -> new Foo().doSomething(""));
 
         new Expectations() {
             {

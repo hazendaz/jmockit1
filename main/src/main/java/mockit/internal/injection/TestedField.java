@@ -9,6 +9,7 @@ import static java.lang.reflect.Modifier.isFinal;
 
 import static mockit.internal.reflection.FieldReflection.getFieldValue;
 import static mockit.internal.reflection.FieldReflection.setFieldValue;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -92,7 +93,7 @@ final class TestedField extends TestedObject {
             return;
         }
         if (isAvailableDuringSetup() && !metadata.global()) {
-            if (testedInstance == null && getFieldValue(testedField, testClassInstance) != earlyInstance) {
+            if (testedInstance == null && !sameInstance(getFieldValue(testedField, testClassInstance), earlyInstance)) {
                 // User teardown replaced the object. Only release the reference we assigned.
                 earlyInstance = null;
                 createAutomatically = false;

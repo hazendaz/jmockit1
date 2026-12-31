@@ -13,7 +13,6 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -34,10 +33,10 @@ public final class FakeStates {
      * runtime state will be kept here.
      */
     @NonNull
-    private final Map<Object, List<FakeState>> fakesToFakeStates;
+    private final IdentityHashMap<Object, List<FakeState>> fakesToFakeStates;
     /** The startup fakes to fake states. */
     @NonNull
-    private final Map<Object, List<FakeState>> startupFakesToFakeStates;
+    private final IdentityHashMap<Object, List<FakeState>> startupFakesToFakeStates;
     /** The fake states with expectations. */
     @NonNull
     private final Set<FakeState> fakeStatesWithExpectations;
@@ -116,7 +115,7 @@ public final class FakeStates {
             if (internalNameForOneOrMoreFakeClasses.indexOf(' ') < 0) {
                 removeFakeStates(internalNameForOneOrMoreFakeClasses);
             } else {
-                String[] fakeClassesInternalNames = SPACE.split(internalNameForOneOrMoreFakeClasses);
+                String[] fakeClassesInternalNames = SPACE.split(internalNameForOneOrMoreFakeClasses, 0);
 
                 for (String fakeClassInternalName : fakeClassesInternalNames) {
                     removeFakeStates(fakeClassInternalName);

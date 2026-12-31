@@ -6,6 +6,7 @@
 package mockit.integration;
 
 import static mockit.internal.reflection.ParameterReflection.getParameterCount;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -247,7 +248,7 @@ public class TestRunnerDecorator {
         }
 
         // noinspection ObjectEquality
-        if (target != TestRun.getCurrentTestInstance()) {
+        if (!sameInstance(target, TestRun.getCurrentTestInstance())) {
             fieldTypeRedefinitions.assignNewInstancesToMockFields(target);
         }
     }

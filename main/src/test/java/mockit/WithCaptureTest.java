@@ -30,7 +30,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * The Class WithCaptureTest.
  */
 @ExtendWith(JMockitExtension.class)
-@SuppressWarnings("ConstantConditions")
+// Local assignments identify the arguments captured by the verification block.
+@SuppressWarnings({ "ConstantConditions", "AssignmentExpression" })
 class WithCaptureTest {
 
     /**

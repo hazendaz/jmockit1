@@ -1467,7 +1467,7 @@ public final class Frame {
                 if ((type2 & BASE_KIND) == OBJECT) {
                     // If type1 is also a reference type, and if type2 and type1 have the same dimension
                     // merge(type2, type1) = dim(type1) | common parent of the element types of type2 and type1.
-                    v = type1 & DIM | OBJECT | cp.getMergedType(type1 & BASE_VALUE, type2 & BASE_VALUE);
+                    v = (type1 & DIM) | OBJECT | cp.getMergedType(type1 & BASE_VALUE, type2 & BASE_VALUE);
                 } else {
                     // If type2 and type1 are array types, but not with the same element type,
                     // merge(type2, type1) = dim(type2) - 1 | java/lang/Object.

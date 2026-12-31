@@ -29,6 +29,8 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * @see <a href="http://jmockit.github.io/tutorial/Mocking.html#delegates" target="tutorial">Tutorial (mocking)</a>
  * @see <a href="http://jmockit.github.io/tutorial/Faking.html#invocation" target="tutorial">Tutorial (faking)</a>
  */
+// The caller supplies the expected type of the reflective result through assignment.
+@SuppressWarnings("TypeParameterUnusedInFormals")
 public class Invocation {
 
     /** The invoked instance. */

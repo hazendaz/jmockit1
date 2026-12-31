@@ -207,8 +207,8 @@ public final class ParameterReflection {
      * @return true, if successful
      */
     static boolean isSameTypeIgnoringAutoBoxing(@NonNull Class<?> firstType, @NonNull Class<?> secondType) {
-        return firstType == secondType || firstType.isPrimitive() && isWrapperOfPrimitiveType(firstType, secondType)
-                || secondType.isPrimitive() && isWrapperOfPrimitiveType(secondType, firstType);
+        return firstType == secondType || (firstType.isPrimitive() && isWrapperOfPrimitiveType(firstType, secondType))
+                || (secondType.isPrimitive() && isWrapperOfPrimitiveType(secondType, firstType));
     }
 
     /**

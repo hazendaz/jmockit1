@@ -213,9 +213,9 @@ abstract class TestedObject {
      * @return true, if successful
      */
     static boolean isNonInstantiableType(@NonNull Class<?> targetClass, @Nullable Object currentValue) {
-        return targetClass.isPrimitive() && defaultValueForPrimitiveType(targetClass).equals(currentValue)
-                || currentValue == null && (targetClass.isArray() || targetClass.isEnum() || targetClass.isAnnotation()
-                        || isWrapperOfPrimitiveType(targetClass));
+        return (targetClass.isPrimitive() && defaultValueForPrimitiveType(targetClass).equals(currentValue))
+                || (currentValue == null && (targetClass.isArray() || targetClass.isEnum() || targetClass.isAnnotation()
+                        || isWrapperOfPrimitiveType(targetClass)));
     }
 
     /**

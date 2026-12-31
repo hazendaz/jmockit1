@@ -310,15 +310,15 @@ class DelegateInvocationTest {
                     /**
                      * Static method.
                      *
-                     * @param invocation
-                     *            the invocation
+                     * @param unusedInvocation
+                     *            the unused invocation
                      * @param i
                      *            the i
                      *
                      * @return true, if successful
                      */
                     @Mock
-                    boolean staticMethod(Invocation invocation, Number i) {
+                    boolean staticMethod(Invocation unusedInvocation, Number i) {
                         return i.intValue() > 0;
                     }
                 };

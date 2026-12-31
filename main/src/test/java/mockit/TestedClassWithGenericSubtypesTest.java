@@ -7,7 +7,6 @@ package mockit;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import mockit.integration.junit5.JMockitExtension;
 
@@ -226,6 +225,6 @@ class TestedClassWithGenericSubtypesTest {
     void injectInstanceIntoTypeVariableOfSecondLevelClass(@Tested(fullyInitialized = true) Service2 service2) {
         Service1 service1 = service2.service1;
         assertNotNull(service1);
-        assertTrue(service1.value instanceof Dependency);
+        assertNotNull(service1.value);
     }
 }

@@ -6,10 +6,10 @@
 package mockit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import mockit.integration.junit5.JMockitExtension;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -224,11 +224,7 @@ class FinalMockFieldsTest {
             }
         };
 
-        try {
-            new YetAnotherCollaborator(true);
-            fail();
-        } catch (RuntimeException ignore) {
-        }
+        Assertions.assertThrows(RuntimeException.class, () -> new YetAnotherCollaborator(true));
 
         assertEquals(123, YetAnotherCollaborator.doSomethingStatic());
     }

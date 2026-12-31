@@ -205,12 +205,12 @@ public final class InjectionProviders {
             ParameterizedType parameterizedType = (ParameterizedType) typeOfInjectionPoint;
             Class<?> classOfInjectionPoint = (Class<?>) parameterizedType.getRawType();
 
-            if (kindOfInjectionPoint == KindOfInjectionPoint.Required
-                    && Iterable.class.isAssignableFrom(classOfInjectionPoint)
-                    || (JAKARTA_INJECT_CLASS != null
-                            && jakarta.inject.Provider.class.isAssignableFrom(classOfInjectionPoint)
-                            || JAVAX_INJECT_CLASS != null
-                                    && javax.inject.Provider.class.isAssignableFrom(classOfInjectionPoint))) {
+            if ((kindOfInjectionPoint == KindOfInjectionPoint.Required
+                    && Iterable.class.isAssignableFrom(classOfInjectionPoint))
+                    || ((JAKARTA_INJECT_CLASS != null
+                            && jakarta.inject.Provider.class.isAssignableFrom(classOfInjectionPoint))
+                            || (JAVAX_INJECT_CLASS != null
+                                    && javax.inject.Provider.class.isAssignableFrom(classOfInjectionPoint)))) {
                 Type providedType = parameterizedType.getActualTypeArguments()[0];
 
                 if (providedType.equals(injectableType)) {

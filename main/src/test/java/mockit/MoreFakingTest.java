@@ -315,11 +315,11 @@ final class MoreFakingTest {
             /**
              * Init.
              *
-             * @param fileName
-             *            the file name
+             * @param unusedFileName
+             *            the unused file name
              */
             @Mock
-            void $init(String fileName) {
+            void $init(String unusedFileName) {
                 mockCalled[0] = true;
             }
         };
@@ -343,11 +343,11 @@ final class MoreFakingTest {
             /**
              * Init.
              *
-             * @param fileName
-             *            the file name
+             * @param unusedFileName
+             *            the unused file name
              */
             @Mock
-            void $init(String fileName) {
+            void $init(String unusedFileName) {
                 mockCalled[0] = true;
             }
         };
@@ -380,11 +380,11 @@ final class MoreFakingTest {
             /**
              * Init.
              *
-             * @param fileName
-             *            the file name
+             * @param unusedFileName
+             *            the unused file name
              */
             @Mock
-            void $init(String fileName) {
+            void $init(String unusedFileName) {
                 mockCalled[0] = true;
             }
         };
@@ -613,13 +613,13 @@ final class MoreFakingTest {
             /**
              * Do something.
              *
-             * @param inv
-             *            the inv
+             * @param unusedInv
+             *            the unused inv
              *
              * @return the string
              */
             @Mock
-            String doSomething(Invocation inv) {
+            String doSomething(Invocation unusedInv) {
                 return "faked";
             }
         };
@@ -641,13 +641,13 @@ final class MoreFakingTest {
             /**
              * Get thread specific value.
              *
-             * @param i
-             *            the i
+             * @param unusedI
+             *            the unused i
              *
              * @return the long
              */
             @Mock
-            long getThreadSpecificValue(int i) {
+            long getThreadSpecificValue(int unusedI) {
                 return Thread.currentThread().getId() + 123;
             }
         };

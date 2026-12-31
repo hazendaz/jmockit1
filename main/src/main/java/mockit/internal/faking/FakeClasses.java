@@ -95,13 +95,13 @@ public final class FakeClasses {
 
     /** The startup mocks. */
     @NonNull
-    private final Map<String, MockUp<?>> startupMocks;
+    private final IdentityHashMap<String, MockUp<?>> startupMocks;
     /** The mockup classes to mockup instances. */
     @NonNull
-    private final Map<Class<?>, MockUpInstances> mockupClassesToMockupInstances;
+    private final IdentityHashMap<Class<?>, MockUpInstances> mockupClassesToMockupInstances;
     /** The mocked to mockup instances. */
     @NonNull
-    private final Map<Object, MockUp<?>> mockedToMockupInstances;
+    private final IdentityHashMap<Object, MockUp<?>> mockedToMockupInstances;
     /** The fake states. */
     @NonNull
     public final FakeStates fakeStates;
@@ -297,10 +297,10 @@ public final class FakeClasses {
     public final class SavePoint {
         /** The previous mock instances. */
         @NonNull
-        private final Map<Object, MockUp<?>> previousMockInstances;
+        private final IdentityHashMap<Object, MockUp<?>> previousMockInstances;
         /** The previous mockup classes. */
         @NonNull
-        private final Map<Class<?>, Boolean> previousMockupClasses;
+        private final IdentityHashMap<Class<?>, Boolean> previousMockupClasses;
 
         /**
          * Instantiates a new save point.

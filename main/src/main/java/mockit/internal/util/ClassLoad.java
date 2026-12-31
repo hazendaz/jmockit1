@@ -349,7 +349,7 @@ public final class ClassLoad {
      * @return true, if successful
      */
     public static boolean isClassLoaderWithNoDirectAccess(@Nullable ClassLoader classLoader) {
-        return classLoader == null || classLoader != THIS_CL && classLoader.getParent() != THIS_CL;
+        return classLoader == null || (classLoader != THIS_CL && classLoader.getParent() != THIS_CL);
     }
 
     /**

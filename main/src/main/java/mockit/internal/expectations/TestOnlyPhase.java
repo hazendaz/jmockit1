@@ -5,6 +5,8 @@
  */
 package mockit.internal.expectations;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -168,7 +170,7 @@ public abstract class TestOnlyPhase extends Phase {
 
         if (enumElements != null) {
             for (Object enumElement : enumElements) {
-                if (enumElement == mock) {
+                if (sameInstance(enumElement, mock)) {
                     return true;
                 }
             }

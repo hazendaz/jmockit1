@@ -161,7 +161,7 @@ public final class CFGAnalysis {
             }
 
             // If opcode == ATHROW or xRETURN, ends current block (no successor).
-            if (opcode >= IRETURN && opcode <= RETURN || opcode == ATHROW) {
+            if ((opcode >= IRETURN && opcode <= RETURN) || opcode == ATHROW) {
                 noSuccessor();
             }
         }

@@ -172,7 +172,7 @@ public class LineSegmentData implements Serializable {
      * @return true, if successful
      */
     public final boolean isCovered() {
-        return unreachable || !empty && executionCount > 0;
+        return unreachable || (!empty && executionCount > 0);
     }
 
     /**

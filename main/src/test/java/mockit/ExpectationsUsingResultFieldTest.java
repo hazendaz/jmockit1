@@ -978,21 +978,9 @@ class ExpectationsUsingResultFieldTest {
             }
         };
 
-        try {
-            mock.getBooleanArray();
-            fail();
-        } catch (ClassCastException ignore) {
-        }
-        try {
-            mock.getStringArray();
-            fail();
-        } catch (ClassCastException ignore) {
-        }
-        try {
-            mock.getIntArray();
-            fail();
-        } catch (ClassCastException ignore) {
-        }
+        Assertions.assertThrows(ClassCastException.class, () -> mock.getBooleanArray());
+        Assertions.assertThrows(ClassCastException.class, () -> mock.getStringArray());
+        Assertions.assertThrows(ClassCastException.class, () -> mock.getIntArray());
     }
 
     /**
@@ -1012,16 +1000,8 @@ class ExpectationsUsingResultFieldTest {
             }
         };
 
-        try {
-            mock.getListItems();
-            fail();
-        } catch (ClassCastException ignore) {
-        }
-        try {
-            mock.getSetItems();
-            fail();
-        } catch (ClassCastException ignore) {
-        }
+        Assertions.assertThrows(ClassCastException.class, () -> mock.getListItems());
+        Assertions.assertThrows(ClassCastException.class, () -> mock.getSetItems());
     }
 
     /**
@@ -1314,23 +1294,11 @@ class ExpectationsUsingResultFieldTest {
 
         Collaborator c = new Collaborator();
         assertEquals("Abc", c.getString());
-        try {
-            c.getString();
-            fail();
-        } catch (IllegalStateException ignored) {
-        }
+        Assertions.assertThrows(IllegalStateException.class, () -> c.getString());
         assertEquals("DEF", c.getString());
         assertNull(c.getString());
-        try {
-            c.getString();
-            fail();
-        } catch (UnknownError ignored) {
-        }
-        try {
-            c.getString();
-            fail();
-        } catch (UnknownError ignored) {
-        }
+        Assertions.assertThrows(UnknownError.class, () -> c.getString());
+        Assertions.assertThrows(UnknownError.class, () -> c.getString());
     }
 
     /**
@@ -1349,11 +1317,7 @@ class ExpectationsUsingResultFieldTest {
             }
         };
 
-        try {
-            mock.provideSomeService();
-            fail();
-        } catch (IllegalArgumentException ignored) {
-        }
+        Assertions.assertThrows(IllegalArgumentException.class, () -> mock.provideSomeService());
         mock.provideSomeService();
     }
 
@@ -1382,11 +1346,7 @@ class ExpectationsUsingResultFieldTest {
 
         assertSame(numberValues, mock.getArrayOfGenericElements(2));
         assertSame(integerValues, mock.getArrayOfGenericElements(1));
-        try {
-            mock.getArrayOfGenericElements(3);
-            fail();
-        } catch (ClassCastException ignore) {
-        }
+        Assertions.assertThrows(ClassCastException.class, () -> mock.getArrayOfGenericElements(3));
     }
 
     /**

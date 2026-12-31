@@ -7,24 +7,12 @@ package mockit.internal.reflection;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 
-import java.lang.reflect.InvocationTargetException;
-
-/**
- * The Class ThrowOfCheckedException.
- */
-@SuppressWarnings("UtilityClassWithoutPrivateConstructor")
+/** Rethrows the original checked exception from a reflective invocation without wrapping it. */
 final class ThrowOfCheckedException {
-    /** The exception to throw. */
-    private static Exception exceptionToThrow;
-
     /**
      * Instantiates a new throw of checked exception.
-     *
-     * @throws Exception
-     *             the exception
      */
-    ThrowOfCheckedException() throws Exception {
-        throw exceptionToThrow;
+    private ThrowOfCheckedException() {
     }
 
     /**
@@ -33,14 +21,8 @@ final class ThrowOfCheckedException {
      * @param checkedException
      *            the checked exception
      */
-    static synchronized void doThrow(@NonNull Exception checkedException) {
-        exceptionToThrow = checkedException;
-        try {
-            ThrowOfCheckedException.class.getDeclaredConstructor().newInstance();
-        } catch (InvocationTargetException e) {
-            rethrow(e.getCause());
-        } catch (ReflectiveOperationException ignore) {
-        }
+    static void doThrow(@NonNull Exception checkedException) {
+        ThrowOfCheckedException.<RuntimeException> rethrow(checkedException);
     }
 
     /**

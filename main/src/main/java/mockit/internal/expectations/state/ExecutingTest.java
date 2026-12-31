@@ -14,7 +14,6 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 import mockit.internal.BaseInvocation;
 import mockit.internal.expectations.RecordAndReplayExecution;
@@ -53,7 +52,7 @@ public final class ExecutingTest {
     private final List<Object> injectableMocks;
     /** The original to captured instance. */
     @NonNull
-    private final Map<Object, Object> originalToCapturedInstance;
+    private final IdentityHashMap<Object, Object> originalToCapturedInstance;
     /** The cascading types. */
     @NonNull
     private final CascadingTypes cascadingTypes;
@@ -303,8 +302,8 @@ public final class ExecutingTest {
     public static boolean isInstanceMethodWithStandardBehavior(@Nullable Object mock, @NonNull String nameAndDesc) {
         return mock != null && nameAndDesc.charAt(0) != '<'
                 && ("equals(Ljava/lang/Object;)Z hashCode()I toString()Ljava/lang/String;".contains(nameAndDesc)
-                        || mock instanceof Comparable<?> && nameAndDesc.startsWith("compareTo(L")
-                                && nameAndDesc.endsWith(";)I"));
+                        || (mock instanceof Comparable<?> && nameAndDesc.startsWith("compareTo(L")
+                                && nameAndDesc.endsWith(";)I")));
     }
 
     /**

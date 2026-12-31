@@ -96,9 +96,9 @@ final class CapturedType {
      */
     private static boolean isNonEligibleInternalJDKClass(@NonNull String classNameOrDesc) {
         return classNameOrDesc.startsWith("jdk/")
-                || classNameOrDesc.startsWith("sun") && !hasSubPackage(classNameOrDesc, 4, "management")
-                || classNameOrDesc.startsWith("com") && hasSubPackage(classNameOrDesc, 4, "sun")
-                        && !hasSubPackages(classNameOrDesc, 8, "proxy org");
+                || (classNameOrDesc.startsWith("sun") && !hasSubPackage(classNameOrDesc, 4, "management"))
+                || (classNameOrDesc.startsWith("com") && hasSubPackage(classNameOrDesc, 4, "sun")
+                        && !hasSubPackages(classNameOrDesc, 8, "proxy org"));
     }
 
     /**
@@ -134,8 +134,8 @@ final class CapturedType {
      * @return true, if successful
      */
     private static boolean isNonEligibleClassFromThirdPartyLibrary(@NonNull String classNameOrDesc) {
-        return classNameOrDesc.startsWith("junit") || classNameOrDesc.startsWith("org")
-                && hasSubPackages(classNameOrDesc, 4, "junit testng hamcrest gradle");
+        return classNameOrDesc.startsWith("junit") || (classNameOrDesc.startsWith("org")
+                && hasSubPackages(classNameOrDesc, 4, "junit testng hamcrest gradle"));
     }
 
     /**

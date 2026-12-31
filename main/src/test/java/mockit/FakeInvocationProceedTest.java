@@ -17,7 +17,9 @@ import java.io.FileNotFoundException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -130,7 +132,7 @@ class FakeInvocationProceedTest {
          * @return the string
          */
         public String anotherMethodToBeFaked(String s, boolean b, List<Integer> ints) {
-            return (b ? s.toUpperCase() : s.toLowerCase()) + ints;
+            return (b ? s.toUpperCase(Locale.ROOT) : s.toLowerCase(Locale.ROOT)) + ints;
         }
 
         /**
@@ -302,11 +304,7 @@ class FakeInvocationProceedTest {
             }
         };
 
-        try {
-            ClassToBeFaked.staticMethodToBeFaked();
-            fail();
-        } catch (FileNotFoundException ignored) {
-        }
+        Assertions.assertThrows(FileNotFoundException.class, () -> ClassToBeFaked.staticMethodToBeFaked());
 
         assertThrows(InterruptedException.class, () -> {
             ClassToBeFaked.staticMethodToBeFaked();

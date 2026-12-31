@@ -167,7 +167,7 @@ class ClassInitializationTest {
     static class ClassWhichCallsStaticMethodFromInitializer {
         static {
             String s = someValue();
-            s.length();
+            int unused = s.length();
         }
 
         /**
@@ -214,7 +214,7 @@ class ClassInitializationTest {
      */
     static final class NestedImplementationClass implements BaseType {
         static {
-            new NestedImplementationClass().someValue().length();
+            int unused = new NestedImplementationClass().someValue().length();
         }
 
         /**
@@ -236,7 +236,7 @@ class ClassInitializationTest {
     void loadNestedImplementationClass() {
         // Ensure the class gets loaded, but not initialized, before it gets mocked.
         // The HotSpot VM would (for some reason) already have loaded it, but the J9 VM would not.
-        NestedImplementationClass.class.getName();
+        String unused = NestedImplementationClass.class.getName();
     }
 
     /**
@@ -287,7 +287,7 @@ class ClassInitializationTest {
         }
 
         static {
-            DEPENDENCY.toString();
+            String unused = DEPENDENCY.toString();
         }
     }
 
@@ -306,7 +306,7 @@ class ClassInitializationTest {
         }
 
         static {
-            DEPENDENCY.toString();
+            String unused = DEPENDENCY.toString();
         }
     }
 

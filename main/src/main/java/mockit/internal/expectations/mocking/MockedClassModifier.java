@@ -289,9 +289,9 @@ final class MockedClassModifier extends BaseClassModifier {
      * @return true, if successful
      */
     private boolean isMethodNotToBeMocked(int access, @NonNull String name, @NonNull String desc) {
-        return isNative(access) && (NATIVE_UNSUPPORTED || (access & PUBLIC_OR_PROTECTED) == 0)
-                || (isProxy || executionMode == ExecutionMode.Partial) && (isMethodFromObject(name, desc)
-                        || "annotationType".equals(name) && "()Ljava/lang/Class;".equals(desc));
+        return (isNative(access) && (NATIVE_UNSUPPORTED || (access & PUBLIC_OR_PROTECTED) == 0))
+                || ((isProxy || executionMode == ExecutionMode.Partial) && (isMethodFromObject(name, desc)
+                        || ("annotationType".equals(name) && "()Ljava/lang/Class;".equals(desc))));
     }
 
     /**
@@ -347,7 +347,7 @@ final class MockedClassModifier extends BaseClassModifier {
      * @return true, if successful
      */
     private boolean isMethodNotAllowedByMockingFilters(int access, @NonNull String name) {
-        return baseClassNameForCapturedInstanceMethods != null && (access & STATIC) != 0
+        return (baseClassNameForCapturedInstanceMethods != null && (access & STATIC) != 0)
                 || executionMode.isMethodToBeIgnored(access) || isUnmockableInvocation(name);
     }
 
@@ -388,7 +388,7 @@ final class MockedClassModifier extends BaseClassModifier {
         i++;
         generateCodeToFillArrayElement(i, methodSignature);
         i++;
-        generateCodeToFillArrayElement(i, executionMode.ordinal());
+        generateCodeToFillArrayElement(i, executionMode.code);
         i++;
 
         generateCodeToFillArrayWithParameterValues(argTypes, i, isStatic ? 0 : 1);

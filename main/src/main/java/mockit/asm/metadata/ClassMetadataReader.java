@@ -356,7 +356,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
     /**
      * The Class MemberInfo.
      */
-    private static class MemberInfo extends ObjectWithAttributes {
+    public abstract static class MemberInfo extends ObjectWithAttributes {
         /** The access flags. */
         @NonNegative
         public final int accessFlags;
@@ -379,11 +379,8 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
          *            the name
          * @param desc
          *            the desc
-         * @param attributeCount
-         *            the attribute count
          */
-        MemberInfo(@NonNegative int accessFlags, @NonNull String name, @NonNull String desc,
-                @NonNegative int attributeCount) {
+        MemberInfo(@NonNegative int accessFlags, @NonNull String name, @NonNull String desc) {
             this.accessFlags = accessFlags;
             this.name = name;
             this.desc = desc;
@@ -430,11 +427,9 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
          *            the name
          * @param desc
          *            the desc
-         * @param attributeCount
-         *            the attribute count
          */
-        FieldInfo(int accessFlags, @NonNull String name, @NonNull String desc, @NonNegative int attributeCount) {
-            super(accessFlags, name, desc, attributeCount);
+        FieldInfo(int accessFlags, @NonNull String name, @NonNull String desc) {
+            super(accessFlags, name, desc);
         }
     }
 
@@ -474,7 +469,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
                 int attributeCount = readUnsignedShort(codeIndex);
                 codeIndex += 2;
 
-                FieldInfo fieldInfo = new FieldInfo(accessFlags, fieldName, fieldDesc, attributeCount);
+                FieldInfo fieldInfo = new FieldInfo(accessFlags, fieldName, fieldDesc);
                 codeIndex = readAttributes(attributeCount, fieldInfo, codeIndex);
                 fields.add(fieldInfo);
             }
@@ -659,11 +654,9 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
          *            the name
          * @param desc
          *            the desc
-         * @param attributeCount
-         *            the attribute count
          */
-        MethodInfo(int accessFlags, @NonNull String name, @NonNull String desc, @NonNegative int attributeCount) {
-            super(accessFlags, name, desc, attributeCount);
+        MethodInfo(int accessFlags, @NonNull String name, @NonNull String desc) {
+            super(accessFlags, name, desc);
         }
 
         /**
@@ -927,7 +920,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
             int attributeCount = readUnsignedShort(codeIndex);
             codeIndex += 2;
 
-            MethodInfo methodInfo = new MethodInfo(accessFlags, methodName, methodDesc, attributeCount);
+            MethodInfo methodInfo = new MethodInfo(accessFlags, methodName, methodDesc);
             codeIndex = readAttributes(attributeCount, methodInfo, codeIndex);
             methods.add(methodInfo);
         }

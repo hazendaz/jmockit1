@@ -340,15 +340,15 @@ public final class ByteVector {
                 characters[len] = (byte) c;
             } else {
                 if (c > '\u07FF') {
-                    characters[len] = (byte) (0xE0 | c >> 12 & 0xF);
+                    characters[len] = (byte) (0xE0 | (c >> 12 & 0xF));
                     len++;
-                    characters[len] = (byte) (0x80 | c >> 6 & 0x3F);
+                    characters[len] = (byte) (0x80 | (c >> 6 & 0x3F));
                 } else {
-                    characters[len] = (byte) (0xC0 | c >> 6 & 0x1F);
+                    characters[len] = (byte) (0xC0 | (c >> 6 & 0x1F));
                 }
                 len++;
 
-                characters[len] = (byte) (0x80 | c & 0x3F);
+                characters[len] = (byte) (0x80 | (c & 0x3F));
             }
             len++;
         }

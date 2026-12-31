@@ -105,11 +105,11 @@ class ConstructorInterceptionTest {
             /**
              * Init.
              *
-             * @param path
-             *            the path
+             * @param unusedPath
+             *            the unused path
              */
             @Mock
-            void $init(String path) {
+            void $init(String unusedPath) {
             }
         };
 

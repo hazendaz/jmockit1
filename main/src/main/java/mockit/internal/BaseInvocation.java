@@ -5,6 +5,8 @@
  */
 package mockit.internal;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -142,7 +144,7 @@ public abstract class BaseInvocation extends Invocation {
      * @return true, if successful
      */
     public final boolean isMethodInSuperclass(@Nullable Object mock, @NonNull String classDesc) {
-        if (mock != null && mock == getInvokedInstance() && getInvokedMember() instanceof Method) {
+        if (mock != null && sameInstance(mock, getInvokedInstance()) && getInvokedMember() instanceof Method) {
             Method methodToInvoke = getInvokedMember();
             String invokedClassDesc = methodToInvoke.getDeclaringClass().getName().replace('.', '/');
             return !invokedClassDesc.equals(classDesc);

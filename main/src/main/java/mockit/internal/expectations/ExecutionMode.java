@@ -18,7 +18,7 @@ import mockit.internal.state.TestRun;
  */
 public enum ExecutionMode {
     /** The regular. */
-    Regular {
+    Regular(0) {
         @Override
         boolean isNativeMethodToBeIgnored(int access) {
             return false;
@@ -31,7 +31,7 @@ public enum ExecutionMode {
     },
 
     /** The partial. */
-    Partial {
+    Partial(1) {
         @Override
         boolean isToExecuteRealImplementation(@Nullable Object instance) {
             return instance != null && !TestRun.mockFixture().isInstanceOfMockedClass(instance);
@@ -49,7 +49,7 @@ public enum ExecutionMode {
     },
 
     /** The per instance. */
-    PerInstance {
+    PerInstance(2) {
         @Override
         boolean isStaticMethodToBeIgnored(int access) {
             return isStatic(access);
@@ -65,6 +65,40 @@ public enum ExecutionMode {
             return TestRun.getExecutingTest().isUnmockedInstance(instance);
         }
     };
+
+    /** Stable identifier embedded in instrumented bytecode. */
+    public final int code;
+
+    /**
+     * Instantiates a new execution mode.
+     *
+     * @param code
+     *            the code
+     */
+    ExecutionMode(int code) {
+        this.code = code;
+    }
+
+    /**
+     * From code.
+     *
+     * @param code
+     *            the code
+     *
+     * @return the execution mode
+     */
+    static ExecutionMode fromCode(int code) {
+        if (code == Regular.code) {
+            return Regular;
+        }
+        if (code == Partial.code) {
+            return Partial;
+        }
+        if (code == PerInstance.code) {
+            return PerInstance;
+        }
+        throw new IllegalArgumentException("Unknown execution mode: " + code);
+    }
 
     /**
      * Is method to be ignored.

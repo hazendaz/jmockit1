@@ -168,7 +168,7 @@ public final class ArgumentCapturing {
         while (descriptor.charAt(dimensions) == '[') {
             dimensions++;
         }
-        if (dimensions == 0 && !descriptor.startsWith("L") || descriptor.charAt(dimensions) == 'T') {
+        if ((dimensions == 0 && !descriptor.startsWith("L")) || descriptor.charAt(dimensions) == 'T') {
             return; // No concrete runtime element type.
         }
         int generic = descriptor.indexOf('<');

@@ -444,13 +444,13 @@ final class ReentrantFakeTest {
              *
              * @param inv
              *            the inv
-             * @param key
-             *            the key
+             * @param unusedKey
+             *            the unused key
              *
              * @return the string
              */
             @Mock
-            String getProperty(Invocation inv, String key) {
+            String getProperty(Invocation inv, String unusedKey) {
                 return inv.proceed();
             }
 
@@ -544,13 +544,13 @@ final class ReentrantFakeTest {
             /**
              * New instance.
              *
-             * @param inv
-             *            the inv
+             * @param unusedInv
+             *            the unused inv
              *
              * @return the real class3
              */
             @Mock
-            RealClass3 newInstance(Invocation inv) {
+            RealClass3 newInstance(Invocation unusedInv) {
                 return null;
             }
         };
@@ -637,13 +637,13 @@ final class ReentrantFakeTest {
              *
              * @param inv
              *            the inv
-             * @param i
-             *            the i
+             * @param unusedI
+             *            the unused i
              *
              * @return the int
              */
             @Mock
-            int recursiveMethod(Invocation inv, int i) {
+            int recursiveMethod(Invocation inv, int unusedI) {
                 int ret = inv.proceed();
                 return 1 + ret;
             }

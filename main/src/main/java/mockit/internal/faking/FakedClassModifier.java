@@ -133,7 +133,7 @@ final class FakedClassModifier extends BaseClassModifier {
 
         isConstructor = "<init>".equals(name);
 
-        if (isConstructor && isFakedSuperclass() || !hasFake(access, name, desc, signature)) {
+        if ((isConstructor && isFakedSuperclass()) || !hasFake(access, name, desc, signature)) {
             return cw.visitMethod(access, name, desc, signature, exceptions);
         }
 

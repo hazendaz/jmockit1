@@ -5,6 +5,8 @@
  */
 package mockit.internal.expectations;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -88,7 +90,7 @@ final class PhasedExecutionState {
         }
 
         if (instanceBasedMatching.isToBeMatchedOnInstance(mock)
-                || partiallyMockedInstances != null && partiallyMockedInstances.isToBeMatchedOnInstance(mock)) {
+                || (partiallyMockedInstances != null && partiallyMockedInstances.isToBeMatchedOnInstance(mock))) {
             return true;
         }
 
@@ -181,7 +183,7 @@ final class PhasedExecutionState {
      * @return true, if successful
      */
     private static boolean isSameMockedClass(@Nullable Object mock1, @Nullable Object mock2) {
-        if (mock1 == mock2) {
+        if (sameInstance(mock1, mock2)) {
             return true;
         }
 
@@ -285,8 +287,8 @@ final class PhasedExecutionState {
         }
 
         if (TestRun.getExecutingTest().isInjectableMock(invokedInstance)
-                || partiallyMockedInstances != null
-                        && partiallyMockedInstances.isDynamicMockInstanceOrClass(invokedInstance, invocationInstance)
+                || (partiallyMockedInstances != null
+                        && partiallyMockedInstances.isDynamicMockInstanceOrClass(invokedInstance, invocationInstance))
                 || equivalentInstances.areNonEquivalentInstances(invocationInstance, invokedInstance)) {
             return false;
         }

@@ -13,6 +13,7 @@ import static mockit.internal.injection.InjectionPoint.isJakartaServlet;
 import static mockit.internal.injection.InjectionPoint.isJavaxServlet;
 import static mockit.internal.reflection.ParameterReflection.getParameterCount;
 import static mockit.internal.util.Utilities.NO_ARGS;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -39,11 +40,11 @@ public final class LifecycleMethods {
 
     /** The initialization methods. */
     @NonNull
-    private final Map<Class<?>, Method> initializationMethods;
+    private final IdentityHashMap<Class<?>, Method> initializationMethods;
 
     /** The termination methods. */
     @NonNull
-    private final Map<Class<?>, Method> terminationMethods;
+    private final IdentityHashMap<Class<?>, Method> terminationMethods;
 
     /** One callback per method and instance, in initialization order. */
     @NonNull
@@ -218,7 +219,7 @@ public final class LifecycleMethods {
      */
     private static boolean isTerminationMethod(@NonNull Method method, boolean isServlet) {
         return hasLifecycleAnnotationJakarta(method, false) || hasLifecycleAnnotationJavax(method, false)
-                || isServlet && "destroy".equals(method.getName()) && getParameterCount(method) == 0;
+                || (isServlet && "destroy".equals(method.getName()) && getParameterCount(method) == 0);
     }
 
     /**
@@ -246,7 +247,7 @@ public final class LifecycleMethods {
 
         if (preDestroyMethod != null) {
             for (Entry<Method, Object> pending : pendingTerminations) {
-                if (pending.getValue() == testedObject && pending.getKey().equals(preDestroyMethod)) {
+                if (sameInstance(pending.getValue(), testedObject) && pending.getKey().equals(preDestroyMethod)) {
                     return;
                 }
             }

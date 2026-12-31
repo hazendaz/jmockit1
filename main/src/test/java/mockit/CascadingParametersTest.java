@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -298,11 +297,7 @@ class CascadingParametersTest {
 
         assertEquals("notMocked", Bar.staticMethod());
 
-        try {
-            new Bar();
-            fail();
-        } catch (RuntimeException ignored) {
-        }
+        assertThrows(RuntimeException.class, Bar::new);
     }
 
     /**
@@ -637,7 +632,7 @@ class CascadingParametersTest {
         SocketChannel ch = sk.getChannel();
 
         if (!ch.isConnected()) {
-            SocketAddress sa = new InetSocketAddress("remoteHost", 123);
+            SocketAddress sa = InetSocketAddress.createUnresolved("remoteHost", 123);
             ch.connect(sa);
         }
 

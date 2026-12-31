@@ -12,9 +12,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
@@ -457,11 +458,7 @@ class DelegateTest {
 
         new Collaborator(123);
 
-        try {
-            new Collaborator(-123);
-            fail();
-        } catch (IllegalArgumentException ignore) {
-        }
+        Assertions.assertThrows(IllegalArgumentException.class, () -> new Collaborator(-123));
     }
 
     /**
@@ -689,8 +686,7 @@ class DelegateTest {
                      * @return the string
                      */
                     String delegate(boolean b, int[] i, String s) {
-                        // noinspection ImplicitArrayToString
-                        return b + " " + i + " " + s;
+                        return b + " " + Arrays.toString(i) + " " + s;
                     }
                 };
             }
@@ -1228,7 +1224,7 @@ class DelegateTest {
      */
     @Test
     void returnByteArrayFromDelegateMethod(@Mocked final Collaborator mock) {
-        final byte[] bytes = "test".getBytes();
+        final byte[] bytes = "test".getBytes(StandardCharsets.UTF_8);
         new Expectations() {
             {
                 mock.getArray();

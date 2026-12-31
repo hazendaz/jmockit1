@@ -214,7 +214,7 @@ public class BaseClassModifier extends WrappingClassVisitor {
         generateInstructionToLoadNullableString(genericSignature);
 
         // Sixth argument: indicate regular or special modes of execution.
-        mw.visitLdcInsn(executionMode.ordinal());
+        mw.visitLdcInsn(executionMode.code);
 
         // Seventh argument: array with invocation arguments.
         JavaType[] argTypes = JavaType.getArgumentTypes(desc);

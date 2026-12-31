@@ -271,7 +271,7 @@ public final class PrimitiveType extends JavaType {
 
     @Override
     public boolean equals(Object o) {
-        return this == o || o instanceof PrimitiveType && index == ((PrimitiveType) o).index;
+        return this == o || (o instanceof PrimitiveType && index == ((PrimitiveType) o).index);
     }
 
     @Override

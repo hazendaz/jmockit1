@@ -14,6 +14,7 @@ import static mockit.internal.reflection.ConstructorReflection.invokeAccessible;
 import static mockit.internal.util.Utilities.NO_ARGS;
 import static mockit.internal.util.Utilities.ensureThatMemberIsAccessible;
 import static mockit.internal.util.Utilities.getClassType;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -105,7 +106,7 @@ public final class ConstructorInjection extends Injector {
                 value = getArgumentValueToInject(parameterProvider, i);
             }
 
-            if (value != NULL) {
+            if (!sameInstance(value, NULL)) {
                 Type parameterType = parameterTypes[i];
                 arguments[i] = wrapInProviderIfNeeded(parameterType, value);
             }

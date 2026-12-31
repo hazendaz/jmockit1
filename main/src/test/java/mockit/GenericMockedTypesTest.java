@@ -28,6 +28,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * The Class GenericMockedTypesTest.
  */
 @ExtendWith(JMockitExtension.class)
+// These fixtures exercise return types inferred solely from the invocation context.
+@SuppressWarnings("TypeParameterUnusedInFormals")
 class GenericMockedTypesTest {
 
     /** The mock 2. */

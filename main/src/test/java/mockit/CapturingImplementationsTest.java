@@ -450,10 +450,10 @@ class CapturingImplementationsTest {
         ExecutorService scheduledThreadPoolExecutor = Executors.newScheduledThreadPool(3);
 
         // These calls would throw a NPE unless mocked.
-        singleThreadExecutor.submit((Runnable) null);
-        threadPoolExecutor.submit((Runnable) null);
-        cachedThreadPoolExecutor.submit((Runnable) null);
-        scheduledThreadPoolExecutor.submit((Callable<Object>) null);
+        var unusedSingleThreadExecutor = singleThreadExecutor.submit((Runnable) null);
+        var unusedThreadPoolExecutor = threadPoolExecutor.submit((Runnable) null);
+        var unusedCachedThreadPoolExecutor = cachedThreadPoolExecutor.submit((Runnable) null);
+        var unusedScheduledThreadPoolExecutor = scheduledThreadPoolExecutor.submit((Callable<Object>) null);
     }
 
     /**

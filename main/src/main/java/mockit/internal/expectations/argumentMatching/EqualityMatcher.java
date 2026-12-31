@@ -5,6 +5,8 @@
  */
 package mockit.internal.expectations.argumentMatching;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -30,7 +32,7 @@ public class EqualityMatcher implements ArgumentMatcher<EqualityMatcher> {
 
     @Override
     public final boolean same(@NonNull EqualityMatcher other) {
-        return object == other.object;
+        return sameInstance(object, other.object);
     }
 
     @Override
@@ -58,7 +60,7 @@ public class EqualityMatcher implements ArgumentMatcher<EqualityMatcher> {
             return o2 == null;
         }
 
-        return o2 != null && (o1 == o2 || areEqualWhenNonNull(o1, o2));
+        return o2 != null && (sameInstance(o1, o2) || areEqualWhenNonNull(o1, o2));
     }
 
     /**

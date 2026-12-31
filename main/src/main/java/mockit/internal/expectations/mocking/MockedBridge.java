@@ -48,7 +48,7 @@ public final class MockedBridge extends ClassLoadingBridge {
         Integer executionMode = (Integer) args[5];
         Object[] mockArgs = extractArguments(6, args);
 
-        boolean regularExecutionWithRecordReplayLock = executionMode == ExecutionMode.Regular.ordinal()
+        boolean regularExecutionWithRecordReplayLock = executionMode == ExecutionMode.Regular.code
                 && RECORD_OR_REPLAY_LOCK.isHeldByCurrentThread();
         Object rv;
 

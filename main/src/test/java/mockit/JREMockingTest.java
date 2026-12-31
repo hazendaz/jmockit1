@@ -20,6 +20,7 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Calendar;
@@ -98,7 +99,7 @@ class JREMockingTest {
     @Test
     void fakingOfCalendar() {
         final Calendar calCST = new GregorianCalendar(2010, Calendar.MAY, 15);
-        final TimeZone tzCST = TimeZone.getTimeZone("CST");
+        final TimeZone tzCST = TimeZone.getTimeZone("America/Chicago");
         new MockUp<Calendar>() {
             /**
              * Get instance.
@@ -120,7 +121,7 @@ class JREMockingTest {
         assertSame(calCST, cal1);
         assertEquals(2010, cal1.get(Calendar.YEAR));
 
-        TimeZone tzPST = TimeZone.getTimeZone("PST");
+        TimeZone tzPST = TimeZone.getTimeZone("America/Los_Angeles");
         Calendar cal2 = Calendar.getInstance(tzPST);
         assertNotSame(calCST, cal2);
     }
@@ -196,7 +197,7 @@ class JREMockingTest {
             }
         };
 
-        stream.write("Hello world".getBytes());
+        stream.write("Hello world".getBytes(StandardCharsets.UTF_8));
         writer.append('x');
 
         new Verifications() {

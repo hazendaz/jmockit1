@@ -32,12 +32,12 @@ import org.slf4j.LoggerFactory;
  * <a href="http://docs.sonarqube.org/display/SONAR/Generic+Test+Data">defined</a> by the SonarQube project:
  *
  * <pre>{@code
- * &lt;coverage version="1">
- *    &lt;file path="com/example/MyClass.java">
- *       &lt;lineToCover lineNumber="5" covered="false"/>
- *       &lt;lineToCover lineNumber="8" covered="true" branchesToCover="2" coveredBranches="1"/>
- *    &lt;/file>
- * &lt;/coverage>
+ * <coverage version="1">
+ *    <file path="com/example/MyClass.java">
+ *       <lineToCover lineNumber="5" covered="false"/>
+ *       <lineToCover lineNumber="8" covered="true" branchesToCover="2" coveredBranches="1"/>
+ *    </file>
+ * </coverage>
  * }</pre>
  */
 final class XmlFile {
@@ -65,7 +65,7 @@ final class XmlFile {
      */
     XmlFile(@NonNull String outputDir, @NonNull CoverageData coverageData) {
         // noinspection DynamicRegexReplaceableByCompiledPattern
-        String firstSrcDir = Configuration.getProperty("srcDirs", "").split("\\s*,\\s*")[0];
+        String firstSrcDir = Configuration.getProperty("srcDirs", "").split("\\s*,\\s*", 2)[0];
         srcDir = firstSrcDir.isEmpty() ? "" : firstSrcDir + '/';
 
         String parentDir = Configuration.getOrChooseOutputDirectory(outputDir);

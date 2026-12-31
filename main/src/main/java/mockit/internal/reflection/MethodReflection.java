@@ -24,6 +24,8 @@ import mockit.internal.util.Utilities;
 /**
  * The Class MethodReflection.
  */
+// The caller supplies the expected type of the reflective result through assignment.
+@SuppressWarnings("TypeParameterUnusedInFormals")
 public final class MethodReflection {
     /** The java lang. */
     @NonNull

@@ -78,7 +78,7 @@ final class NeutralOutput {
         LineElement initialElement = lineParser.getInitialElement();
 
         if (lineParser.isInComments()
-                || previousLineInComments && initialElement.isComment() && initialElement.getNext() == null) {
+                || (previousLineInComments && initialElement.isComment() && initialElement.getNext() == null)) {
             String lineText = initialElement.toString();
 
             if (previousLineInComments) {
@@ -151,7 +151,7 @@ final class NeutralOutput {
         LineElement initialElement = lineParser.getInitialElement();
         boolean isImport = initialElement.isKeyword("import");
 
-        if (!previousLineInImports && isImport || previousLineInImports && (isImport || lineParser.isBlankLine())) {
+        if ((!previousLineInImports && isImport) || (previousLineInImports && (isImport || lineParser.isBlankLine()))) {
             String lineText = initialElement.toString();
 
             if (previousLineInImports) {

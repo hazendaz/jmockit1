@@ -52,7 +52,7 @@ final class FieldTypeRedefinition extends TypeRedefinition {
      */
     @SuppressWarnings("ConstantConditions")
     boolean redefineTypeForFinalField() {
-        if (targetClass == TypeVariable.class || !typeMetadata.injectable && targetClass.isInterface()) {
+        if (targetClass == TypeVariable.class || (!typeMetadata.injectable && targetClass.isInterface())) {
             String mockFieldName = typeMetadata.getName();
             throw new IllegalArgumentException("Final mock field \"" + mockFieldName + "\" must be of a class type");
         }

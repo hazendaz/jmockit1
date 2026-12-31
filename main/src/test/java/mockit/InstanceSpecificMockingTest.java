@@ -11,11 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.LinkedList;
@@ -23,6 +23,7 @@ import java.util.Queue;
 
 import mockit.integration.junit5.JMockitExtension;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -166,11 +167,7 @@ class InstanceSpecificMockingTest {
         assertThatPreviouslyCreatedInstanceIsNotMocked();
         assertThatNewlyCreatedInstanceIsNotMocked();
 
-        try {
-            Collaborator.doSomething(false, null);
-            fail();
-        } catch (IllegalStateException ignore) {
-        }
+        Assertions.assertThrows(IllegalStateException.class, () -> Collaborator.doSomething(false, null));
     }
 
     /**
@@ -267,13 +264,13 @@ class InstanceSpecificMockingTest {
                 result = true;
 
                 // Calling "getBytes()" here indirectly creates a new ByteBuffer, requiring use of @Injectable.
-                buf.put("Test".getBytes());
+                buf.put("Test".getBytes(StandardCharsets.UTF_8));
                 times = 1;
             }
         };
 
         assertTrue(buf.isDirect());
-        buf.put("Test".getBytes());
+        buf.put("Test".getBytes(StandardCharsets.UTF_8));
     }
 
     /**

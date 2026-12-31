@@ -7,9 +7,9 @@ package mockit.coverage.dataItems;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -59,7 +59,7 @@ public final class InstanceFieldData extends FieldData {
         List<Integer> dataForRunningTest = getDataForRunningTest();
         Integer instanceId = System.identityHashCode(instance);
 
-        dataForRunningTest.remove(instanceId);
+        dataForRunningTest.remove((Object) instanceId);
         readCount++;
     }
 
@@ -71,7 +71,7 @@ public final class InstanceFieldData extends FieldData {
     @NonNull
     private List<Integer> getDataForRunningTest() {
         int testId = TestRun.getTestId();
-        return testIdsToAssignments.computeIfAbsent(testId, k -> new LinkedList<>());
+        return testIdsToAssignments.computeIfAbsent(testId, k -> new ArrayList<>());
     }
 
     @Override

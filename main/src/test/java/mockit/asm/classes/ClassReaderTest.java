@@ -421,7 +421,7 @@ final class ClassReaderTest {
      * @return the int
      */
     private static int readUnsignedShort(byte[] b, int i) {
-        return (b[i] & 0xFF) << 8 | b[i + 1] & 0xFF;
+        return (b[i] & 0xFF) << 8 | (b[i + 1] & 0xFF);
     }
 
     /**
@@ -435,6 +435,6 @@ final class ClassReaderTest {
      * @return the int
      */
     private static int readInt(byte[] b, int i) {
-        return (b[i] & 0xFF) << 24 | (b[i + 1] & 0xFF) << 16 | (b[i + 2] & 0xFF) << 8 | b[i + 3] & 0xFF;
+        return (b[i] & 0xFF) << 24 | (b[i + 1] & 0xFF) << 16 | (b[i + 2] & 0xFF) << 8 | (b[i + 3] & 0xFF);
     }
 }

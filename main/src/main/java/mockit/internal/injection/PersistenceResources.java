@@ -8,16 +8,15 @@ package mockit.internal.injection;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /** Shared factories outlive individual tests, including tests in nested runner executions. */
 public final class PersistenceResources implements AutoCloseable {
     /** The managers. */
-    private static final Map<Object, Runnable> managers = new IdentityHashMap<>();
+    private static final IdentityHashMap<Object, Runnable> managers = new IdentityHashMap<>();
     /** The factories. */
-    private static final Map<Object, Runnable> factories = new IdentityHashMap<>();
+    private static final IdentityHashMap<Object, Runnable> factories = new IdentityHashMap<>();
     /** The runs. */
     private static int runs;
     /** The closed. */

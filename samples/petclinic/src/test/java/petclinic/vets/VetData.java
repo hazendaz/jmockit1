@@ -31,7 +31,7 @@ public final class VetData extends TestDatabase {
      */
     @NonNull
     public Vet create(@NonNull String fullName, @NonNull String... specialtyNames) {
-        String[] names = fullName.split(" ");
+        String[] names = fullName.split(" ", 0);
 
         Vet vet = new Vet();
         vet.setFirstName(names[0]);

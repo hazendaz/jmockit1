@@ -94,7 +94,7 @@ public class BaseSubclassGenerator extends BaseClassModifier {
         subClassInfo.superName = name;
         subClassInfo.signature = mockedTypeInfo == null ? additionalInfo.signature
                 : mockedTypeInfo.implementationSignature;
-        int subclassAccess = access & CLASS_ACCESS_MASK | Access.FINAL;
+        int subclassAccess = (access & CLASS_ACCESS_MASK) | Access.FINAL;
 
         super.visit(version, subclassAccess, subclassName, subClassInfo);
 

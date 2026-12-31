@@ -66,11 +66,11 @@ class ClassLoadingAndJREMocksTest {
             /**
              * Init.
              *
-             * @param name
-             *            the name
+             * @param unusedName
+             *            the unused name
              */
             @Mock
-            void $init(String name) {
+            void $init(String unusedName) {
             } // not necessary, except to verify non-occurrence of NPE
 
             /**
@@ -308,15 +308,15 @@ class ClassLoadingAndJREMocksTest {
             /**
              * Init.
              *
-             * @param context
-             *            the context
-             * @param spec
-             *            the spec
-             * @param handler
-             *            the handler
+             * @param unusedContext
+             *            the unused context
+             * @param unusedSpec
+             *            the unused spec
+             * @param unusedHandler
+             *            the unused handler
              */
             @Mock
-            void $init(URL context, String spec, URLStreamHandler handler) {
+            void $init(URL unusedContext, String unusedSpec, URLStreamHandler unusedHandler) {
             }
 
             /**

@@ -9,7 +9,7 @@ import static mockit.internal.util.Utilities.containsReference;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 import mockit.internal.util.GeneratedClasses;
@@ -26,7 +26,7 @@ final class InstanceBasedMatching {
      * Instantiates a new instance based matching.
      */
     InstanceBasedMatching() {
-        mockedTypesToMatchOnInstances = new LinkedList<>();
+        mockedTypesToMatchOnInstances = new ArrayList<>();
     }
 
     /**

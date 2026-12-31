@@ -193,7 +193,7 @@ class VerificationsInOrderTest {
 
         mock.setSomething(1);
 
-        MissingInvocation e = Assertions.assertThrows(MissingInvocation.class, () -> {
+        Assertions.assertThrows(MissingInvocation.class, () -> {
             new VerificationsInOrder() {
                 {
                     mock.setSomething(1);

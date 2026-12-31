@@ -12,6 +12,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 
 /**
  * The Class Message.
@@ -103,7 +104,7 @@ public final class Message {
          *            the output
          */
         private void sendMessage(OutputStream output) {
-            new PrintWriter(output, true).println(contents);
+            new PrintWriter(output, true, StandardCharsets.UTF_8).println(contents);
             listener.messageSent(client);
         }
 
@@ -117,7 +118,7 @@ public final class Message {
          *             the io exception
          */
         private void readRequiredReceipts(InputStream input) throws IOException {
-            BufferedReader in = new BufferedReader(new InputStreamReader(input));
+            BufferedReader in = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
 
             // Wait for display receipt:
             in.readLine();

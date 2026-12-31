@@ -53,7 +53,7 @@ public final class BranchCoverageData extends LineSegmentData {
 
     @Override
     public boolean isEmpty() {
-        return empty || label.line == 0 && label.jumpTargetLine == 0;
+        return empty || (label.line == 0 && label.jumpTargetLine == 0);
     }
 
     /**

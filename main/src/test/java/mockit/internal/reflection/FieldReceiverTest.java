@@ -6,6 +6,7 @@
 package mockit.internal.reflection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -192,6 +193,7 @@ class FieldReceiverTest {
             @Injectable Dependency mutable, @Tested Subject subject) {
         assertSame(dependency, subject.dependency);
         assertSame(mutable, subject.mutable);
-        assertTrue(subject.original != dependency && subject.original != mutable);
+        assertNotSame(dependency, subject.original);
+        assertNotSame(mutable, subject.original);
     }
 }

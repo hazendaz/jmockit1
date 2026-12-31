@@ -5,6 +5,8 @@
  */
 package mockit.internal.reflection;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -68,7 +70,7 @@ public final class MockInvocationHandler implements InvocationHandler {
 
         if (declaringClass == Object.class) {
             if ("equals".equals(methodName)) {
-                return args != null && args.length > 0 && proxy == args[0];
+                return args != null && args.length > 0 && sameInstance(proxy, args[0]);
             }
             if ("hashCode".equals(methodName)) {
                 return System.identityHashCode(proxy);

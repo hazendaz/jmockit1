@@ -349,12 +349,12 @@ class MockInstanceMatchingTest {
     void verifyExpectationsMatchingOnMultipleMockParametersButReplayedOutOfOrder(
             @Mocked final AbstractExecutorService es1, @Mocked final AbstractExecutorService es2) {
         es2.execute(null);
-        es1.submit((Runnable) null);
+        var unusedFuture = es1.submit((Runnable) null);
 
         new VerificationsInOrder() {
             {
                 es1.execute((Runnable) any);
-                es2.submit((Runnable) any);
+                var unusedFuture = es2.submit((Runnable) any);
             }
         };
     }

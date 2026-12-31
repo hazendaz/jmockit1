@@ -141,6 +141,21 @@ public final class Utilities {
     }
 
     /**
+     * Compare by identity without calling a potentially mocked equals method.
+     *
+     * @param first
+     *            the first
+     * @param second
+     *            the second
+     *
+     * @return true, if successful
+     */
+    @SuppressWarnings("ReferenceEquality")
+    public static boolean sameInstance(@Nullable Object first, @Nullable Object second) {
+        return first == second;
+    }
+
+    /**
      * Contains reference.
      *
      * @param references
@@ -152,7 +167,7 @@ public final class Utilities {
      */
     public static boolean containsReference(@NonNull List<?> references, @Nullable Object toBeFound) {
         for (Object reference : references) {
-            if (reference == toBeFound) {
+            if (sameInstance(reference, toBeFound)) {
                 return true;
             }
         }

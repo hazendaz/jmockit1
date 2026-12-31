@@ -139,7 +139,7 @@ public abstract class BaseVerificationPhase extends TestOnlyPhase {
         if (invocation.isMatch(mock, mockClassDesc, mockNameAndDesc, replacementMap)) {
             boolean matching;
 
-            if (mock == null || invocation.instance == null || constructor && !matchInstance) {
+            if (mock == null || invocation.instance == null || (constructor && !matchInstance)) {
                 matching = true;
             } else {
                 matching = executionState.equivalentInstances.areMatchingInstances(matchInstance, invocation.instance,

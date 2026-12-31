@@ -5,6 +5,8 @@
  */
 package mockit.internal.expectations.argumentMatching;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -38,7 +40,7 @@ public final class HamcrestAdapter implements ArgumentMatcher<HamcrestAdapter> {
 
     @Override
     public boolean same(@NonNull HamcrestAdapter other) {
-        return hamcrestMatcher == other.hamcrestMatcher;
+        return sameInstance(hamcrestMatcher, other.hamcrestMatcher);
     }
 
     @Override

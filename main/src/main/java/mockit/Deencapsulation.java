@@ -20,6 +20,8 @@ import mockit.internal.util.ClassLoad;
  * @see #getField(Object, String)
  * @see #setField(Object, String, Object)
  */
+// The caller supplies the expected type of the reflective result through assignment.
+@SuppressWarnings("TypeParameterUnusedInFormals")
 public final class Deencapsulation {
     /**
      * Instantiates a new deencapsulation.

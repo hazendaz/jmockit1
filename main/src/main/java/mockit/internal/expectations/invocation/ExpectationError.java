@@ -26,6 +26,7 @@ final class ExpectationError extends AssertionError {
 
     @NonNull
     @Override
+    @SuppressWarnings("OverrideThrowableToString") // Keep the failure text free of internal exception class names.
     public String toString() {
         return message;
     }

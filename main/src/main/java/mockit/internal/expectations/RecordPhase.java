@@ -6,6 +6,7 @@
 package mockit.internal.expectations;
 
 import static mockit.internal.expectations.state.ExecutingTest.isInstanceMethodWithStandardBehavior;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -101,7 +102,7 @@ public final class RecordPhase extends TestOnlyPhase {
 
         Map<Object, Object> replacementMap = getReplacementMap();
         Object replacementInstance = replacementMap.get(mock);
-        matchInstance = mock == replacementInstance || isEnumElement(mock);
+        matchInstance = sameInstance(mock, replacementInstance) || isEnumElement(mock);
         return mock;
     }
 

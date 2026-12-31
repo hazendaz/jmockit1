@@ -5,6 +5,8 @@
  */
 package mockit.internal.expectations.invocation;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -162,8 +164,14 @@ abstract class ArgumentValuesAndMatchers {
      */
     private static boolean isNotEqual(@Nullable Object expected, @Nullable Object actual,
             @NonNull Map<Object, Object> instanceMap) {
-        return actual == null == (expected != null) || actual != null && actual != expected
-                && expected != instanceMap.get(actual) && !EqualityMatcher.areEqualWhenNonNull(actual, expected);
+        if (sameInstance(actual, expected)) {
+            return false;
+        }
+        if (actual == null || expected == null) {
+            return true;
+        }
+        return !sameInstance(expected, instanceMap.get(actual))
+                && !EqualityMatcher.areEqualWhenNonNull(actual, expected);
     }
 
     /**
@@ -199,7 +207,7 @@ abstract class ArgumentValuesAndMatchers {
             return true;
         }
 
-        if (arg1 == arg2 && matcher1MatchesArg2 == matcher2MatchesArg1) { // both matchers fail
+        if (sameInstance(arg1, arg2) && matcher1MatchesArg2 == matcher2MatchesArg1) { // both matchers fail
             ArgumentMismatch desc1 = new ArgumentMismatch();
             matcher1.writeMismatchPhrase(desc1);
             ArgumentMismatch desc2 = new ArgumentMismatch();
@@ -243,8 +251,8 @@ abstract class ArgumentValuesAndMatchers {
                 if (!EqualityMatcher.areEqual(values[i], other.values[i])) {
                     return -1;
                 }
-            } else if (matcher1 != matcher2 && (matcher1.getClass() != matcher2.getClass()
-                    || !matcher1.same((M1) matcher2) && areNonEquivalentMatches(other, matcher1, matcher2, i))) {
+            } else if (!sameInstance(matcher1, matcher2) && (matcher1.getClass() != matcher2.getClass()
+                    || (!matcher1.same((M1) matcher2) && areNonEquivalentMatches(other, matcher1, matcher2, i)))) {
                 return -1;
             }
         }

@@ -774,8 +774,8 @@ public final class GenericTypeReflection {
         Type resolvedType = typeParametersToTypeArguments.get(declaredType);
 
         if (resolvedType != null) {
-            if (resolvedType.equals(concreteType) || concreteType instanceof Class<?>
-                    && typeSatisfiesResolvedTypeVariable(resolvedType, (Class<?>) concreteType)) {
+            if (resolvedType.equals(concreteType) || (concreteType instanceof Class<?>
+                    && typeSatisfiesResolvedTypeVariable(resolvedType, (Class<?>) concreteType))) {
                 return true;
             }
 

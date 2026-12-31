@@ -21,7 +21,7 @@ import mockit.internal.state.CachedClassfiles;
 /**
  * This is the "agent class" that initializes the JMockit "Java agent", provided the JVM is initialized with
  *
- * <pre>{@code -javaagent:&lt;properPathTo>/jmockit-1-x.jar }</pre>
+ * <pre>{@code -javaagent:<properPathTo>/jmockit-1-x.jar }</pre>
  *
  * .
  *

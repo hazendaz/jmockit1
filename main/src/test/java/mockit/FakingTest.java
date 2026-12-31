@@ -256,15 +256,15 @@ final class FakingTest {
              *
              * @param inv
              *            the inv
-             * @param w
-             *            the w
-             * @param h
-             *            the h
+             * @param unusedW
+             *            the unused w
+             * @param unusedH
+             *            the unused h
              *
              * @return the int
              */
             @Mock
-            int getBaseline(Invocation inv, int w, int h) {
+            int getBaseline(Invocation inv, int unusedW, int unusedH) {
                 return inv.proceed();
             }
         };
@@ -541,13 +541,13 @@ final class FakingTest {
              *
              * @param inv
              *            the inv
-             * @param command
-             *            the command
+             * @param unusedCommand
+             *            the unused command
              *
              * @return the process builder
              */
             @Mock
-            ProcessBuilder command(Invocation inv, String... command) {
+            ProcessBuilder command(Invocation inv, String... unusedCommand) {
                 String[] newArgs = { "replaced" };
                 return inv.proceed((Object) newArgs);
             }

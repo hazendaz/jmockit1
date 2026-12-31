@@ -523,7 +523,7 @@ class CascadingFieldTest {
          *            the arg
          */
         void consume(Baz arg) {
-            arg.toString();
+            assertNotNull(arg);
         }
     }
 

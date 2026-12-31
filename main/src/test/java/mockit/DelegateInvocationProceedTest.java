@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.AbstractExecutorService;
 
 import mockit.integration.junit5.JMockitExtension;
@@ -151,7 +152,7 @@ class DelegateInvocationProceedTest {
          * @return the string
          */
         String anotherMethodToBeMocked(String s, boolean b, List<Integer> ints) {
-            return (b ? s.toUpperCase() : s.toLowerCase()) + ints;
+            return (b ? s.toUpperCase(Locale.ROOT) : s.toLowerCase(Locale.ROOT)) + ints;
         }
     }
 
@@ -242,13 +243,13 @@ class DelegateInvocationProceedTest {
                      *
                      * @param inv
                      *            the inv
-                     * @param i
-                     *            the i
+                     * @param unusedI
+                     *            the unused i
                      *
                      * @return the int
                      */
                     @Mock
-                    int delegate(Invocation inv, int i) {
+                    int delegate(Invocation inv, int unusedI) {
                         Integer j = inv.proceed();
                         return j + 1;
                     }
@@ -262,15 +263,15 @@ class DelegateInvocationProceedTest {
                      *
                      * @param inv
                      *            the inv
-                     * @param i
-                     *            the i
+                     * @param unusedI
+                     *            the unused i
                      * @param args
                      *            the args
                      *
                      * @return the integer
                      */
                     @Mock
-                    Integer delegate(Invocation inv, int i, Object... args) {
+                    Integer delegate(Invocation inv, int unusedI, Object... args) {
                         args[2] = "mock";
                         return inv.proceed();
                     }
@@ -369,15 +370,15 @@ class DelegateInvocationProceedTest {
                      *
                      * @param inv
                      *            the inv
-                     * @param i
-                     *            the i
-                     * @param args
-                     *            the args
+                     * @param unusedI
+                     *            the unused i
+                     * @param unusedArgs
+                     *            the unused args
                      *
                      * @return the integer
                      */
                     @Mock
-                    Integer delegate2(Invocation inv, int i, Object... args) {
+                    Integer delegate2(Invocation inv, int unusedI, Object... unusedArgs) {
                         Object[] newArgs = { 2, "3" };
                         return inv.proceed(1, newArgs);
                     }
@@ -644,7 +645,7 @@ class DelegateInvocationProceedTest {
             @Mocked final ClassToBeMocked c2) throws Exception {
         new Expectations() {
             {
-                c1.submit((Runnable) any);
+                var unusedFuture = c1.submit((Runnable) any);
                 result = new Delegate<Object>() {
                     /**
                      * Delegate.
@@ -661,7 +662,7 @@ class DelegateInvocationProceedTest {
         };
 
         try {
-            c1.submit((Runnable) null);
+            var unusedFuture = c1.submit((Runnable) null);
             fail();
         } catch (NullPointerException ignored) {
             new Expectations() {

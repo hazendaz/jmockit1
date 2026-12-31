@@ -676,13 +676,13 @@ final class FakingBaseTypesTest {
             /**
              * Read.
              *
-             * @param cb
-             *            the cb
+             * @param unusedCb
+             *            the unused cb
              *
              * @return the int
              */
             @Mock
-            int read(CharBuffer cb) {
+            int read(CharBuffer unusedCb) {
                 return 123;
             }
         };

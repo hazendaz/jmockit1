@@ -125,8 +125,8 @@ final class InterfaceResolution {
             Method method = typeAndMethod.getValue();
             Type targetType = acceptedType.getActualTypeArguments()[0];
 
-            if (targetType == anInterface || targetType instanceof WildcardType
-                    && satisfiesUpperBounds(anInterface, (WildcardType) targetType)) {
+            if (targetType == anInterface || (targetType instanceof WildcardType
+                    && satisfiesUpperBounds(anInterface, (WildcardType) targetType))) {
                 Class<?> implementationClass = invoke(testClassInstance, method, anInterface);
 
                 if (implementationClass != null) {

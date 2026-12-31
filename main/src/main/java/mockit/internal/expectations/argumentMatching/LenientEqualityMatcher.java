@@ -5,6 +5,8 @@
  */
 package mockit.internal.expectations.argumentMatching;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -39,7 +41,7 @@ public final class LenientEqualityMatcher extends EqualityMatcher {
         if (object == null) {
             return false;
         }
-        if (argValue == object || instanceMap.get(argValue) == object) {
+        if (sameInstance(argValue, object) || sameInstance(instanceMap.get(argValue), object)) {
             return true;
         }
 

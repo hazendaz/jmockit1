@@ -66,7 +66,7 @@ final class ClassSelection {
             return null;
         }
 
-        String[] specs = CSV.split(specification);
+        String[] specs = CSV.split(specification, 0);
         StringBuilder finalRegexBuilder = new StringBuilder();
         String sep = "";
 
@@ -152,15 +152,15 @@ final class ClassSelection {
     private static boolean canAccessJMockitFromClassToBeMeasured(@NonNull ProtectionDomain protectionDomain) {
         ClassLoader loaderOfClassToBeMeasured = protectionDomain.getClassLoader();
 
-        if (loaderOfClassToBeMeasured != null) {
-            try {
-                Class<?> thisClass = loaderOfClassToBeMeasured.loadClass(THIS_CLASS_NAME);
-                return thisClass == ClassSelection.class;
-            } catch (ClassNotFoundException ignore) {
-            }
+        if (loaderOfClassToBeMeasured == null) {
+            return false;
         }
-
-        return false;
+        try {
+            Class<?> thisClass = loaderOfClassToBeMeasured.loadClass(THIS_CLASS_NAME);
+            return thisClass == ClassSelection.class;
+        } catch (ClassNotFoundException ignore) {
+            return false;
+        }
     }
 
     /**
@@ -199,7 +199,7 @@ final class ClassSelection {
      * @return true, if successful
      */
     private boolean isClassExcludedFromCoverage(@NonNull String className) {
-        return classesToExclude != null && classesToExclude.matcher(className).matches()
+        return (classesToExclude != null && classesToExclude.matcher(className).matches())
                 || TEST_CLASS_NAME.matcher(className).matches();
     }
 

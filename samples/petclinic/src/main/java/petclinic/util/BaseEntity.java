@@ -65,11 +65,9 @@ public class BaseEntity implements Serializable {
         if (this == other) {
             return true;
         }
-        if (!(other instanceof BaseEntity)) {
+        if (!(other instanceof BaseEntity otherEntity)) {
             return false;
         }
-
-        BaseEntity otherEntity = (BaseEntity) other;
 
         return id != null ? id.equals(otherEntity.id) : otherEntity.id == null;
     }

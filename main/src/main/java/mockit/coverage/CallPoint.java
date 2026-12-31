@@ -158,7 +158,7 @@ public final class CallPoint implements Serializable {
     public boolean isSameTestMethod(@NonNull CallPoint other) {
         StackTraceElement thisSTE = ste;
         StackTraceElement otherSTE = other.ste;
-        return thisSTE == otherSTE || thisSTE.getClassName().equals(otherSTE.getClassName())
+        return thisSTE.getClassName().equals(otherSTE.getClassName())
                 && thisSTE.getMethodName().equals(otherSTE.getMethodName());
     }
 
@@ -278,7 +278,7 @@ public final class CallPoint implements Serializable {
         Method method = findMethod(testClass, methodName);
 
         return method != null && (containsATestFrameworkAnnotation(method.getDeclaredAnnotations())
-                || checkIfTestCaseSubclass && isJUnit3xTestMethod(testClass, method));
+                || (checkIfTestCaseSubclass && isJUnit3xTestMethod(testClass, method)));
     }
 
     /**
@@ -299,10 +299,10 @@ public final class CallPoint implements Serializable {
                     return method;
                 }
             }
+            return null;
         } catch (NoClassDefFoundError ignore) {
+            return null;
         }
-
-        return null;
     }
 
     /**

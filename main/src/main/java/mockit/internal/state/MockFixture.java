@@ -92,7 +92,7 @@ public final class MockFixture {
      * @see #addRedefinedClass(String, ClassDefinition)
      */
     @NonNull
-    private final Map<Class<?>, String> realClassesToFakeClasses;
+    private final IdentityHashMap<Class<?>, String> realClassesToFakeClasses;
 
     /**
      * A list of classes that are currently mocked. Said classes are also added to {@link #mockedTypesAndInstances}.
@@ -115,7 +115,7 @@ public final class MockFixture {
      * @see #removeMockedClasses(List)
      */
     @NonNull
-    private final Map<Type, InstanceFactory> mockedTypesAndInstances;
+    private final IdentityHashMap<Type, InstanceFactory> mockedTypesAndInstances;
 
     /**
      * A list of "capturing" class file transformers, used by both the mocking and faking APIs.

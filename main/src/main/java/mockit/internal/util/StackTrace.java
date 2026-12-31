@@ -105,7 +105,7 @@ public final class StackTrace {
     private static boolean isJDKOr3rdPartyLibraryInternalMethod(@NonNull StackTraceElement ste) {
         String className = ste.getClassName();
 
-        return className.startsWith("sun.") && !ste.isNativeMethod() || className.startsWith("jdk.")
+        return (className.startsWith("sun.") && !ste.isNativeMethod()) || className.startsWith("jdk.")
                 || className.startsWith("java.util.") || className.contains(".reflect.")
                 || className.contains(".surefire.") || className.contains(".gradle.")
                 || className.contains(".intellij.") || className.contains(".jdt.");

@@ -80,15 +80,15 @@ public final class ClassFile {
         String classFileName = internalClassName + ".class";
         InputStream classFile = cl.getResourceAsStream(classFileName);
 
-        if (classFile != null) { // ignore the class if the ".class" file wasn't located
-            try {
-                byte[] bytecode = readClass(classFile);
-                return new ClassReader(bytecode);
-            } catch (IOException ignore) {
-            }
+        if (classFile == null) {
+            return null;
         }
-
-        return null;
+        try {
+            byte[] bytecode = readClass(classFile);
+            return new ClassReader(bytecode);
+        } catch (IOException ignore) {
+            return null;
+        }
     }
 
     /**

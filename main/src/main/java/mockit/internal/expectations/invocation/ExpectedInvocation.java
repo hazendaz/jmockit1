@@ -6,11 +6,11 @@
 package mockit.internal.expectations.invocation;
 
 import static mockit.internal.util.TypeDescriptor.getClassForType;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -226,7 +226,7 @@ public final class ExpectedInvocation {
      * @return true, if successful
      */
     public boolean isMatch(@Nullable Object mock, @NonNull String invokedClassDesc, @NonNull String invokedMethod) {
-        return (invokedClassDesc.equals(getClassDesc()) || mock != null && TestRun.mockFixture().isCaptured(mock))
+        return (invokedClassDesc.equals(getClassDesc()) || (mock != null && TestRun.mockFixture().isCaptured(mock)))
                 && (isMatchingGenericMethod(mock, invokedMethod) || isMatchingMethod(invokedMethod));
     }
 
@@ -422,8 +422,8 @@ public final class ExpectedInvocation {
      */
     private boolean isEquivalentInstance(@Nullable Object mockedInstance,
             @Nullable Map<Object, Object> replacementMap) {
-        return mockedInstance == instance || mockedInstance != null && instance != null && replacementMap != null
-                && replacementMap.get(mockedInstance) == instance;
+        return sameInstance(mockedInstance, instance) || (mockedInstance != null && instance != null
+                && replacementMap != null && sameInstance(replacementMap.get(mockedInstance), instance));
     }
 
     // Creation of Error instances for invocation mismatch reporting
@@ -613,7 +613,7 @@ public final class ExpectedInvocation {
     public String toString(@Nullable Object otherInstance) {
         StringBuilder desc = new StringBuilder().append(arguments.toString());
 
-        if (instance != otherInstance && instance != null) {
+        if (!sameInstance(instance, otherInstance) && instance != null) {
             desc.append("\n   on mock instance: ").append(ObjectMethods.objectIdentity(instance));
         }
 
@@ -646,12 +646,9 @@ public final class ExpectedInvocation {
      * @param errorMessage
      *            the error message
      */
-    private void printCause(@NonNull Appendable errorMessage) {
+    private void printCause(@NonNull StringBuilder errorMessage) {
         if (invocationCause != null) {
-            try {
-                errorMessage.append('\n');
-            } catch (IOException ignore) {
-            }
+            errorMessage.append('\n');
 
             StackTrace st = new StackTrace(invocationCause);
             st.filter();
@@ -669,7 +666,7 @@ public final class ExpectedInvocation {
      */
     @Nullable
     public Object getDefaultValueForReturnType() {
-        if (defaultReturnValue == UNDEFINED_DEFAULT_RETURN) {
+        if (sameInstance(defaultReturnValue, UNDEFINED_DEFAULT_RETURN)) {
             Class<?> resolvedReturnType = getReturnTypeAsResolvedFromClassArgument();
 
             if (resolvedReturnType != null) {

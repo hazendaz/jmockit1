@@ -33,8 +33,11 @@ import mockit.internal.state.TestRun;
  * can be used as <em>fake implementations</em> for use in unit or integration tests. For example:
  *
  * <pre>{@code
- * public final class FakeSystem <strong>extends MockUp&lt;System></strong> {
- *    <strong>&#64;Mock</strong> public static long nanoTime() { return 123L; }
+ * public final class FakeSystem extends MockUp<System> {
+ *     @Mock
+ *     public static long nanoTime() {
+ *         return 123L;
+ *     }
  * }
  * }</pre>
  *
@@ -48,17 +51,22 @@ import mockit.internal.state.TestRun;
  * When the type to be faked is specified indirectly through a {@linkplain TypeVariable type variable}, then that type
  * is taken as a <em>base</em> type whose concrete implementation classes should <em>also</em> get faked. Example:
  *
- * <pre>{@code
+ * <pre>
+ * {@code
  * &#64;Test
- * public &lt;<strong>BC extends SomeBaseClass</strong>> void someTest() {
- *     new MockUp&lt;<strong>BC</strong>>() {
- *        &#64;Mock int someMethod(int i) { return i + 1; }
+ * public <BC extends SomeBaseClass> void someTest() {
+ *     new MockUp<BC>() {
+ *         @Mock
+ *         int someMethod(int i) {
+ *             return i + 1;
+ *         }
  *     };
  *
  *     int i = new AConcreteSubclass().someMethod(1);
  *     assertEquals(2, i);
  * }
- * }</pre>
+ * }
+ * </pre>
  *
  * @param <T>
  *            specifies the type to be faked; if a type variable is used, then all implementation classes extending or

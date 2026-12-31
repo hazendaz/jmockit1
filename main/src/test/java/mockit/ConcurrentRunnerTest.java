@@ -126,7 +126,7 @@ class ConcurrentRunnerTest {
     void rejectsOverlappingClassWithoutDisturbingReplay(@Injectable IntSupplier value) throws Exception {
         new Expectations() {
             {
-                value.getAsInt();
+                int unused = value.getAsInt();
                 result = 42;
             }
         };
@@ -165,7 +165,7 @@ class ConcurrentRunnerTest {
                     });
                     return null;
                 });
-                value.getAsInt();
+                int unused = value.getAsInt();
                 result = 7;
             }
         };

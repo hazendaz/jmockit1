@@ -25,6 +25,7 @@ public final class MissingInvocation extends Error {
     }
 
     @Override
+    @SuppressWarnings("OverrideThrowableToString") // Keep the failure text free of internal exception class names.
     public String toString() {
         return getMessage();
     }

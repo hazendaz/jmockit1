@@ -76,7 +76,7 @@ public abstract class AnnotatedReader extends BytecodeReader {
 
             Boolean outcome = readAttribute(attributeName);
 
-            if (outcome == Boolean.TRUE) {
+            if (Boolean.TRUE.equals(outcome)) {
                 continue;
             }
 

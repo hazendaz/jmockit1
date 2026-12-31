@@ -249,7 +249,7 @@ public final class FullInjection {
 
         int typeModifiers = type.getModifiers();
 
-        if ((typeModifiers & INVALID_TYPES) != 0 || !isStatic(typeModifiers) && type.isMemberClass()) {
+        if ((typeModifiers & INVALID_TYPES) != 0 || (!isStatic(typeModifiers) && type.isMemberClass())) {
             return false;
         }
 

@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -444,7 +445,7 @@ final class FakeClassInstantiationPerSetupTest {
             URL it = inv.getInvokedInstance();
 
             if ("test".equals(it.getHost())) {
-                return new ByteArrayInputStream("response".getBytes());
+                return new ByteArrayInputStream("response".getBytes(StandardCharsets.UTF_8));
             }
 
             return it.openStream();
@@ -463,6 +464,6 @@ final class FakeClassInstantiationPerSetupTest {
 
         InputStream response = URI.create("http://test").toURL().openStream();
 
-        assertEquals("response", new Scanner(response).nextLine());
+        assertEquals("response", new Scanner(response, StandardCharsets.UTF_8).nextLine());
     }
 }

@@ -29,7 +29,7 @@ public final class OwnerData extends TestDatabase {
      */
     @NonNull
     public Owner create(@NonNull String fullName) {
-        String[] names = fullName.split(" ");
+        String[] names = fullName.split(" ", 0);
 
         Owner owner = new Owner();
         owner.setFirstName(names[0]);

@@ -18,7 +18,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -131,7 +133,7 @@ public final class MockInvocationProceedTest {
          * @return the string
          */
         public String anotherMethodToBeMocked(String s, boolean b, List<Integer> ints) {
-            return (b ? s.toUpperCase() : s.toLowerCase()) + ints;
+            return (b ? s.toUpperCase(Locale.ROOT) : s.toLowerCase(Locale.ROOT)) + ints;
         }
 
         /**
@@ -309,11 +311,7 @@ public final class MockInvocationProceedTest {
             }
         };
 
-        try {
-            ClassToBeMocked.staticMethodToBeMocked();
-            fail();
-        } catch (FileNotFoundException ignored) {
-        }
+        Assertions.assertThrows(FileNotFoundException.class, () -> ClassToBeMocked.staticMethodToBeMocked());
 
         assertThrows(InterruptedException.class, () -> {
             ClassToBeMocked.staticMethodToBeMocked();

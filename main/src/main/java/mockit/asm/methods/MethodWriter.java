@@ -215,9 +215,9 @@ public final class MethodWriter extends MethodVisitor {
             int opt;
 
             if (opcode < ISTORE) { // ILOAD_0
-                opt = 26 + (opcode - ILOAD << 2) + varIndex;
+                opt = 26 + ((opcode - ILOAD) << 2) + varIndex;
             } else { // ISTORE_0
-                opt = 59 + (opcode - ISTORE << 2) + varIndex;
+                opt = 59 + ((opcode - ISTORE) << 2) + varIndex;
             }
 
             code.putByte(opt);

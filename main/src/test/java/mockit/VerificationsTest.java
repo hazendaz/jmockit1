@@ -151,7 +151,7 @@ class VerificationsTest {
         mock.setSomething(123);
         mock.prepare();
 
-        MissingInvocation e = assertThrows(MissingInvocation.class, () -> {
+        assertThrows(MissingInvocation.class, () -> {
             new Verifications() {
                 {
                     mock.editABunchMoreStuff();

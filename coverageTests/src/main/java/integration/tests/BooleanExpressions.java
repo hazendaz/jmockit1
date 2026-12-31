@@ -114,8 +114,8 @@ public final class BooleanExpressions {
      * @return true, if is same type ignoring auto boxing
      */
     static boolean isSameTypeIgnoringAutoBoxing(Class<?> firstType, Class<?> secondType) {
-        return firstType == secondType || firstType.isPrimitive() && isWrapperOfPrimitiveType(firstType, secondType)
-                || secondType.isPrimitive() && isWrapperOfPrimitiveType(secondType, firstType);
+        return firstType == secondType || (firstType.isPrimitive() && isWrapperOfPrimitiveType(firstType, secondType))
+                || (secondType.isPrimitive() && isWrapperOfPrimitiveType(secondType, firstType));
     }
 
     /**
@@ -129,11 +129,11 @@ public final class BooleanExpressions {
      * @return true, if is wrapper of primitive type
      */
     static boolean isWrapperOfPrimitiveType(Class<?> primitiveType, Class<?> otherType) {
-        return primitiveType == int.class && otherType == Integer.class
-                || primitiveType == long.class && otherType == Long.class
-                || primitiveType == double.class && otherType == Double.class
-                || primitiveType == float.class && otherType == Float.class
-                || primitiveType == boolean.class && otherType == Boolean.class;
+        return (primitiveType == int.class && otherType == Integer.class)
+                || (primitiveType == long.class && otherType == Long.class)
+                || (primitiveType == double.class && otherType == Double.class)
+                || (primitiveType == float.class && otherType == Float.class)
+                || (primitiveType == boolean.class && otherType == Boolean.class);
     }
 
     /**
@@ -219,7 +219,7 @@ public final class BooleanExpressions {
      * @return true, if successful
      */
     public boolean methodWithTooManyConditionsForPathAnalysis(int i, int j, boolean b) {
-        if (i > 0 && j < 5 || (b ? i > 1 : j > 5) || (i <= 3 || j >= 4) && b) {
+        if ((i > 0 && j < 5) || (b ? i > 1 : j > 5) || ((i <= 3 || j >= 4) && b)) {
             return i + j == 3 == b;
         }
         if (i < 0 || j < 0) {

@@ -171,7 +171,7 @@ public final class MethodFormatter {
     private void appendParameterTypesAndNames(@NonNull String typeDescs) {
         String sep = "";
 
-        for (String typeDesc : typeDescs.split(";")) {
+        for (String typeDesc : typeDescs.split(";", 0)) {
             out.append(sep);
 
             if (typeDesc.charAt(0) == 'L') {
@@ -261,7 +261,7 @@ public final class MethodFormatter {
      *            the type descs
      */
     private void addParameterTypes(@NonNull String typeDescs) {
-        for (String typeDesc : typeDescs.split(";")) {
+        for (String typeDesc : typeDescs.split(";", 0)) {
             if (typeDesc.charAt(0) == 'L') {
                 parameterTypes.add(friendlyReferenceType(typeDesc));
             } else {

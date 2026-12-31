@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import mockit.ClassWithObjectOverrides;
 import mockit.Delegate;
@@ -116,7 +117,7 @@ public final class JUnit4Test {
          * @return the modified value
          */
         String getModifiedValue(String s) {
-            return s.toLowerCase();
+            return s.toLowerCase(Locale.ROOT);
         }
     }
 
@@ -168,13 +169,13 @@ public final class JUnit4Test {
                      *
                      * @param inv
                      *            the inv
-                     * @param s
-                     *            the s
+                     * @param unusedS
+                     *            the unused s
                      *
                      * @return the string
                      */
                     @Mock
-                    String delegate(Invocation inv, String s) {
+                    String delegate(Invocation inv, String unusedS) {
                         assertNotNull(inv.getInvokedMember());
                         assertTrue(inv.getInvocationIndex() >= 0);
                         assertTrue(inv.getInvocationCount() >= 1);

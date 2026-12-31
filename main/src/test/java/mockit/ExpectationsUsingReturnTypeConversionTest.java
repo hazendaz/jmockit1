@@ -20,6 +20,7 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -505,9 +506,9 @@ class ExpectationsUsingReturnTypeConversionTest {
                 mock.getInteger();
                 result = 12345678901L;
                 mock.getFloat();
-                result = 1234543212345.678901234567890;
+                result = 1234543212345.679;
                 mock.getFloatWrapper();
-                result = -1234567890.9876543210;
+                result = -1234567890.9876542;
                 mock.getChar();
                 result = 66000000;
                 mock.getCharacter();
@@ -521,8 +522,8 @@ class ExpectationsUsingReturnTypeConversionTest {
         assertEquals((short) -5000000000L, mock.getShortWrapper().shortValue());
         assertEquals((int) -12300000000L, mock.getInt());
         assertEquals((int) 12345678901L, mock.getInteger().intValue());
-        assertEquals(1234543212345.67890123F, mock.getFloat(), 0);
-        assertEquals(-1234567890.9876543210F, mock.getFloatWrapper(), 0);
+        assertEquals(1.2345432E+12F, mock.getFloat(), 0);
+        assertEquals(-1.234568E+9F, mock.getFloatWrapper(), 0);
         assertEquals((char) 66000000, mock.getChar());
         assertEquals(0, mock.getCharacter().charValue());
     }
@@ -537,7 +538,7 @@ class ExpectationsUsingReturnTypeConversionTest {
     void convertRecordedTextualResultForMethodsWithEligibleReturnTypes() throws Exception {
         assertNull(mock.getStringBuilder());
 
-        final String text = "Some textual value";
+        final String text = "Some textual value \u20AC";
 
         new Expectations() {
             {
@@ -558,15 +559,16 @@ class ExpectationsUsingReturnTypeConversionTest {
 
         assertEquals(text, mock.getStringBuilder().toString());
 
-        byte[] buf = new byte[text.getBytes().length];
+        byte[] expectedBytes = text.getBytes(StandardCharsets.UTF_8);
+        byte[] buf = new byte[expectedBytes.length];
         mock.getInputStream().read(buf);
-        assertArrayEquals(text.getBytes(), buf);
+        assertArrayEquals(expectedBytes, buf);
 
         mock.getByteArrayInputStream().read(buf);
-        assertArrayEquals(text.getBytes(), buf);
+        assertArrayEquals(expectedBytes, buf);
 
         byte[] bytes = mock.getByteArray();
-        assertArrayEquals(text.getBytes(), bytes);
+        assertArrayEquals(expectedBytes, bytes);
 
         char[] cbuf = new char[text.length()];
         mock.getReader().read(cbuf);

@@ -5,6 +5,8 @@
  */
 package mockit.internal.expectations.argumentMatching;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -39,7 +41,7 @@ public final class ReflectiveMatcher implements ArgumentMatcher<ReflectiveMatche
 
     @Override
     public boolean same(@NonNull ReflectiveMatcher other) {
-        return delegate == other.delegate;
+        return sameInstance(delegate, other.delegate);
     }
 
     @Override

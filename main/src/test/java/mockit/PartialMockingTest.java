@@ -291,11 +291,7 @@ class PartialMockingTest {
         assertEquals(45, new Collaborator(45).value);
         assertEquals(-1, new Collaborator().value);
 
-        try {
-            Collaborator.doSomething(false, null);
-            fail();
-        } catch (IllegalStateException ignore) {
-        }
+        Assertions.assertThrows(IllegalStateException.class, () -> Collaborator.doSomething(false, null));
 
         new Verifications() {
             {
@@ -395,11 +391,8 @@ class PartialMockingTest {
         assertTrue(collaborator.simpleOperation(0, null, null)); // not recorded
         assertEquals("1", new SubCollaborator().format()); // was recorded but on a different instance
 
-        try {
-            Collaborator.doSomething(true, null); // not recorded
-            fail();
-        } catch (IllegalStateException ignore) {
-        }
+        Assertions.assertThrows(IllegalStateException.class, () -> Collaborator.doSomething(true, null)); // not
+                                                                                                          // recorded
     }
 
     /**

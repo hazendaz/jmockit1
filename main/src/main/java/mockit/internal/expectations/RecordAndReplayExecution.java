@@ -175,8 +175,8 @@ public final class RecordAndReplayExecution {
      *            the mock desc
      * @param genericSignature
      *            the generic signature
-     * @param executionModeOrdinal
-     *            the execution mode ordinal
+     * @param executionModeCode
+     *            the execution mode code
      * @param args
      *            the args
      *
@@ -187,11 +187,11 @@ public final class RecordAndReplayExecution {
      */
     @Nullable
     public static Object recordOrReplay(@Nullable Object mock, int mockAccess, @NonNull String classDesc,
-            @NonNull String mockDesc, @Nullable String genericSignature, int executionModeOrdinal,
-            @Nullable Object[] args) throws Throwable {
+            @NonNull String mockDesc, @Nullable String genericSignature, int executionModeCode, @Nullable Object[] args)
+            throws Throwable {
         @NonNull
         Object[] mockArgs = args == null ? NO_ARGS : args;
-        ExecutionMode executionMode = ExecutionMode.values()[executionModeOrdinal];
+        ExecutionMode executionMode = ExecutionMode.fromCode(executionModeCode);
 
         if (notToBeMocked(mock, classDesc)) {
             // This occurs if called from a custom argument matching method, in a call to an overridden Object method
@@ -242,7 +242,7 @@ public final class RecordAndReplayExecution {
      */
     private static boolean notToBeMocked(@Nullable Object mock, @NonNull String classDesc) {
         return RECORD_OR_REPLAY_LOCK.isHeldByCurrentThread()
-                || TEST_ONLY_PHASE_LOCK.isLocked() && !TEST_ONLY_PHASE_LOCK.isHeldByCurrentThread()
+                || (TEST_ONLY_PHASE_LOCK.isLocked() && !TEST_ONLY_PHASE_LOCK.isHeldByCurrentThread())
                 || !TestRun.mockFixture().isStillMocked(mock, classDesc);
     }
 
@@ -407,7 +407,7 @@ public final class RecordAndReplayExecution {
      */
     @Nullable
     private Object getResultForConstructor(@NonNull Object mock, @NonNull ExecutionMode executionMode) {
-        return executionMode == ExecutionMode.Regular || executionMode == ExecutionMode.Partial && replayPhase == null
+        return executionMode == ExecutionMode.Regular || (executionMode == ExecutionMode.Partial && replayPhase == null)
                 || TestRun.getExecutingTest().isInjectableMock(mock) ? null : Void.class;
     }
 

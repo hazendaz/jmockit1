@@ -9,14 +9,13 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.util.IdentityHashMap;
-import java.util.Map;
 
 /**
  * The Class ClassMatcher.
  */
 public final class ClassMatcher implements ArgumentMatcher<ClassMatcher> {
     /** The primitive matchers. */
-    private static final Map<Class<?>, ClassMatcher> PRIMITIVE_MATCHERS;
+    private static final IdentityHashMap<Class<?>, ClassMatcher> PRIMITIVE_MATCHERS;
     static {
         PRIMITIVE_MATCHERS = new IdentityHashMap<>(16);
 

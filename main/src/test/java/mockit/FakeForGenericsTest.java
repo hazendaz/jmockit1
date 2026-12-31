@@ -211,34 +211,34 @@ final class FakeForGenericsTest {
             /**
              * Another method.
              *
-             * @param t
-             *            the t
-             * @param i
-             *            the i
-             * @param p
-             *            the p
+             * @param unusedT
+             *            the unused t
+             * @param unusedI
+             *            the unused i
+             * @param unusedP
+             *            the unused p
              *
              * @return the int
              */
             @Mock
-            int anotherMethod(Integer t, int i, String p) {
+            int anotherMethod(Integer unusedT, int unusedI, String unusedP) {
                 return 2;
             }
 
             /**
              * Another method.
              *
-             * @param t
-             *            the t
-             * @param i
-             *            the i
-             * @param p
-             *            the p
+             * @param unusedT
+             *            the unused t
+             * @param unusedI
+             *            the unused i
+             * @param unusedP
+             *            the unused p
              *
              * @return the int
              */
             @Mock
-            int anotherMethod(String t, int i, Boolean p) {
+            int anotherMethod(String unusedT, int unusedI, Boolean unusedP) {
                 return 1;
             }
         };
@@ -309,13 +309,13 @@ final class FakeForGenericsTest {
             /**
              * Find.
              *
-             * @param id
-             *            the id
+             * @param unusedId
+             *            the unused id
              *
              * @return the integer
              */
             @Mock
-            Integer find(String id) {
+            Integer find(String unusedId) {
                 return 1;
             }
         };
@@ -493,15 +493,15 @@ final class FakeForGenericsTest {
              *
              * @param <T>
              *            the t
-             * @param cls
-             *            the cls
-             * @param s
-             *            the s
+             * @param unusedCls
+             *            the unused cls
+             * @param unusedS
+             *            the unused s
              *
              * @return the t
              */
             @Mock
-            <T> T staticMethod(Class<T> cls, String s) {
+            <T> T staticMethod(Class<T> unusedCls, String unusedS) {
                 return null;
             }
 
@@ -510,23 +510,23 @@ final class FakeForGenericsTest {
              *
              * @param <C>
              *            the c
-             * @param cls
-             *            the cls
-             * @param s
-             *            the s
+             * @param unusedCls
+             *            the unused cls
+             * @param unusedS
+             *            the unused s
              */
             @Mock
-            <C> void instanceMethod(Class<C> cls, String s) {
+            <C> void instanceMethod(Class<C> unusedCls, String unusedS) {
             }
 
             /**
              * Instance method.
              *
-             * @param cls
-             *            the cls
+             * @param unusedCls
+             *            the unused cls
              */
             @Mock
-            void instanceMethod(Class<?> cls) {
+            void instanceMethod(Class<?> unusedCls) {
             }
         };
 

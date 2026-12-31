@@ -65,8 +65,8 @@ public abstract class ClassLoadingBridge implements InvocationHandler {
      * @return true, if successful
      */
     protected static boolean notToBeMocked(@Nullable Object instance, @NonNull String classDesc) {
-        return (instance == null && "java/lang/System".equals(classDesc)
-                || instance != null && instanceOfClassThatParticipatesInClassLoading(instance.getClass()))
+        return ((instance == null && "java/lang/System".equals(classDesc))
+                || (instance != null && instanceOfClassThatParticipatesInClassLoading(instance.getClass())))
                 && wasCalledDuringClassLoading();
     }
 

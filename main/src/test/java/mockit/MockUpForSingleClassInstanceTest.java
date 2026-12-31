@@ -548,17 +548,17 @@ public final class MockUpForSingleClassInstanceTest {
             /**
              * Read.
              *
-             * @param cbuf
-             *            the cbuf
-             * @param off
-             *            the off
-             * @param len
-             *            the len
+             * @param unusedCbuf
+             *            the unused cbuf
+             * @param unusedOff
+             *            the unused off
+             * @param unusedLen
+             *            the unused len
              *
              * @return the int
              */
             @Mock
-            int read(char[] cbuf, int off, int len) {
+            int read(char[] unusedCbuf, int unusedOff, int unusedLen) {
                 Reader mockInstance = getMockInstance();
                 assertNotNull(mockInstance);
                 return 123;

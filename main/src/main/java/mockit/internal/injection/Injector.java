@@ -19,6 +19,7 @@ import static mockit.internal.injection.InjectionPoint.isJavaxServlet;
 import static mockit.internal.injection.InjectionPoint.kindOfInjectionPoint;
 import static mockit.internal.injection.InjectionPoint.wrapInProviderIfNeeded;
 import static mockit.internal.injection.InjectionProvider.NULL;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -174,7 +175,7 @@ public class Injector {
             if (targetFieldWasNotAssignedByConstructor(testedObject, field)) {
                 Object injectableValue = getValueForFieldIfAvailable(targetFields, testedClass, field);
 
-                if (injectableValue != null && injectableValue != NULL) {
+                if (injectableValue != null && !sameInstance(injectableValue, NULL)) {
                     injectableValue = wrapInProviderIfNeeded(field.getGenericType(), injectableValue);
                     FieldReflection.setFieldValue(field, testedObject, injectableValue);
                 }

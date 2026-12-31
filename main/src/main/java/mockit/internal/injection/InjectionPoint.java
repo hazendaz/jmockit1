@@ -357,6 +357,8 @@ public final class InjectionPoint {
      * @param <T>
      *            the t
      */
+    // These public methods implement both CDI Instance interfaces through the subclasses below.
+    @SuppressWarnings({ "EffectivelyPrivate", "UnusedMethod" })
     private abstract static class Listed<T> implements Iterable<T> {
         /** The instances. */
         final List<T> instances;
@@ -399,10 +401,10 @@ public final class InjectionPoint {
         /**
          * Destroy.
          *
-         * @param instance
+         * @param unusedInstance
          *            the instance
          */
-        public final void destroy(T instance) {
+        public final void destroy(T unusedInstance) {
             // The test owns the supplied instances.
         }
 
@@ -713,11 +715,11 @@ public final class InjectionPoint {
      * @return true, if successful
      */
     private static boolean isRequiredJakarta(@NonNull Annotation[] annotations) {
-        return JAKARTA_RESOURCE_CLASS != null && isAnnotated(annotations, jakarta.annotation.Resource.class)
-                || JAKARTA_EJB_CLASS != null && isAnnotated(annotations, jakarta.ejb.EJB.class)
-                || JAKARTA_PERSISTENCE_UNIT_CLASS != null
+        return (JAKARTA_RESOURCE_CLASS != null && isAnnotated(annotations, jakarta.annotation.Resource.class))
+                || (JAKARTA_EJB_CLASS != null && isAnnotated(annotations, jakarta.ejb.EJB.class))
+                || (JAKARTA_PERSISTENCE_UNIT_CLASS != null
                         && (isAnnotated(annotations, jakarta.persistence.PersistenceContext.class)
-                                || isAnnotated(annotations, jakarta.persistence.PersistenceUnit.class));
+                                || isAnnotated(annotations, jakarta.persistence.PersistenceUnit.class)));
     }
 
     /**
@@ -729,11 +731,11 @@ public final class InjectionPoint {
      * @return true, if successful
      */
     private static boolean isRequiredJavax(@NonNull Annotation[] annotations) {
-        return JAVAX_RESOURCE_CLASS != null && isAnnotated(annotations, javax.annotation.Resource.class)
-                || JAVAX_EJB_CLASS != null && isAnnotated(annotations, javax.ejb.EJB.class)
-                || JAVAX_PERSISTENCE_UNIT_CLASS != null
+        return (JAVAX_RESOURCE_CLASS != null && isAnnotated(annotations, javax.annotation.Resource.class))
+                || (JAVAX_EJB_CLASS != null && isAnnotated(annotations, javax.ejb.EJB.class))
+                || (JAVAX_PERSISTENCE_UNIT_CLASS != null
                         && (isAnnotated(annotations, javax.persistence.PersistenceContext.class)
-                                || isAnnotated(annotations, javax.persistence.PersistenceUnit.class));
+                                || isAnnotated(annotations, javax.persistence.PersistenceUnit.class)));
     }
 
     /**

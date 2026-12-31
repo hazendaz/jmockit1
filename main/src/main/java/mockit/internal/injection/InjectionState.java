@@ -6,6 +6,7 @@
 package mockit.internal.injection;
 
 import static mockit.internal.injection.InjectionPoint.getQualifiedName;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
@@ -323,7 +324,7 @@ public final class InjectionState {
             Object found = null;
             for (Entry<InjectionPoint, Object> entry : objects.entrySet()) {
                 if (name.hasSameName(entry.getKey())) {
-                    if (found != null && found != entry.getValue()) {
+                    if (found != null && !sameInstance(found, entry.getValue())) {
                         return null;
                     }
                     found = entry.getValue();
@@ -382,7 +383,7 @@ public final class InjectionState {
                 best = rank;
                 found = entry.getValue();
                 ambiguous = false;
-            } else if (rank == best && found != entry.getValue()) {
+            } else if (rank == best && !sameInstance(found, entry.getValue())) {
                 ambiguous = true;
             }
         }
@@ -490,7 +491,7 @@ public final class InjectionState {
      */
     public void retainForGlobalTarget(Object dependency) {
         if (globalTarget != null && PersistenceResources.owns(dependency)) {
-            persistenceManagers.removeIf(manager -> manager == dependency);
+            persistenceManagers.removeIf(manager -> sameInstance(manager, dependency));
             globalPersistenceUsers.add(globalTarget);
         }
     }

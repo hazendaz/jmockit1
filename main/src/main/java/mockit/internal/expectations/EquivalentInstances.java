@@ -5,11 +5,12 @@
  */
 package mockit.internal.expectations;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
 import java.util.IdentityHashMap;
-import java.util.Map;
 import java.util.Map.Entry;
 
 import mockit.internal.expectations.invocation.ExpectedInvocation;
@@ -20,10 +21,10 @@ import mockit.internal.expectations.invocation.ExpectedInvocation;
 final class EquivalentInstances {
     /** The instance map. */
     @NonNull
-    final Map<Object, Object> instanceMap;
+    final IdentityHashMap<Object, Object> instanceMap;
     /** The replacement map. */
     @NonNull
-    final Map<Object, Object> replacementMap;
+    final IdentityHashMap<Object, Object> replacementMap;
 
     /**
      * Instantiates a new equivalent instances.
@@ -44,7 +45,7 @@ final class EquivalentInstances {
     void registerReplacementInstanceIfApplicable(@Nullable Object mock, @NonNull ExpectedInvocation invocation) {
         Object replacementInstance = invocation.replacementInstance;
 
-        if (replacementInstance != null && replacementInstance != invocation.instance) {
+        if (replacementInstance != null && !sameInstance(replacementInstance, invocation.instance)) {
             replacementMap.put(mock, replacementInstance);
         }
     }
@@ -60,9 +61,10 @@ final class EquivalentInstances {
      * @return true, if successful
      */
     boolean isEquivalentInstance(@NonNull Object invocationInstance, @NonNull Object invokedInstance) {
-        return invocationInstance == invokedInstance || invocationInstance == replacementMap.get(invokedInstance)
-                || invocationInstance == instanceMap.get(invokedInstance)
-                || invokedInstance == instanceMap.get(invocationInstance);
+        return sameInstance(invocationInstance, invokedInstance)
+                || sameInstance(invocationInstance, replacementMap.get(invokedInstance))
+                || sameInstance(invocationInstance, instanceMap.get(invokedInstance))
+                || sameInstance(invokedInstance, instanceMap.get(invocationInstance));
     }
 
     /**
@@ -125,14 +127,14 @@ final class EquivalentInstances {
      * @return true, if successful
      */
     private boolean areInDifferentEquivalenceSets(@NonNull Object mock1, @NonNull Object mock2) {
-        if (mock1 == mock2 || instanceMap.isEmpty()) {
+        if (sameInstance(mock1, mock2) || instanceMap.isEmpty()) {
             return false;
         }
 
         Object mock1Equivalent = instanceMap.get(mock1);
         Object mock2Equivalent = instanceMap.get(mock2);
 
-        if (mock1Equivalent == mock2 || mock2Equivalent == mock1) {
+        if (sameInstance(mock1Equivalent, mock2) || sameInstance(mock2Equivalent, mock1)) {
             return false;
         }
 
@@ -186,7 +188,7 @@ final class EquivalentInstances {
      * @return true, if successful
      */
     private static boolean isInMapEntry(@NonNull Entry<Object, Object> mapEntry, @NonNull Object mock) {
-        return mapEntry.getKey() == mock || mapEntry.getValue() == mock;
+        return sameInstance(mapEntry.getKey(), mock) || sameInstance(mapEntry.getValue(), mock);
     }
 
     /**

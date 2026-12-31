@@ -39,7 +39,7 @@ public final class ClassModification {
     }
 
     /** The loaders. */
-    private final Map<ClassLoader, LoaderState> loaders = new IdentityHashMap<>();
+    private final IdentityHashMap<ClassLoader, LoaderState> loaders = new IdentityHashMap<>();
 
     /**
      * State for.

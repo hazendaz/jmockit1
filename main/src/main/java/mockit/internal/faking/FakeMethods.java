@@ -117,9 +117,8 @@ final class FakeMethods {
          *
          * @return true, if successful
          */
-        @SuppressWarnings("StringEquality")
         boolean hasInvocationParameter() {
-            return desc != fakeDescWithoutInvocationParameter;
+            return !desc.equals(fakeDescWithoutInvocationParameter);
         }
 
         /**

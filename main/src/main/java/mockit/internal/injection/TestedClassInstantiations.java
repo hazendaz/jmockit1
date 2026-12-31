@@ -15,7 +15,6 @@ import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 
 import mockit.Injectable;
@@ -47,7 +46,7 @@ public final class TestedClassInstantiations {
      * Instantiates a new tested class instantiations.
      */
     public TestedClassInstantiations() {
-        testedFields = new LinkedList<>();
+        testedFields = new ArrayList<>();
         injectableFields = new ArrayList<>();
         injectionState = new InjectionState();
     }

@@ -22,6 +22,8 @@ import mockit.internal.util.Utilities;
 /**
  * The Class FieldReflection.
  */
+// The caller supplies the expected type of the reflective result through assignment.
+@SuppressWarnings("TypeParameterUnusedInFormals")
 public final class FieldReflection {
     /**
      * Instantiates a new field reflection.

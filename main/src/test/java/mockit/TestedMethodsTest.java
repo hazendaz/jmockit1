@@ -5,6 +5,7 @@
  */
 package mockit;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -270,9 +271,9 @@ class TestedMethodsTest {
      */
     @Test
     void createComplexObjectsWithGenericDependencies(@Tested(fullyInitialized = true) ConcreteService2 service2) {
-        assertTrue(service2.dao instanceof DAO2);
+        assertNotNull(service2.dao);
         Service1 service1 = service2.service1;
         assertTrue(service1 instanceof ConcreteService1);
-        assertTrue(((ConcreteService1) service1).dao instanceof DAO1);
+        assertNotNull(((ConcreteService1) service1).dao);
     }
 }

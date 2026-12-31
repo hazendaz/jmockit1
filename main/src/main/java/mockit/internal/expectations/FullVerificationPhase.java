@@ -5,6 +5,8 @@
  */
 package mockit.internal.expectations;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
 import edu.umd.cs.findbugs.annotations.Nullable;
 
@@ -165,7 +167,7 @@ final class FullVerificationPhase extends UnorderedVerificationPhase {
                     return true;
                 }
             } else if (unverifiedInvocation.matchInstance) {
-                if (mockedTypeOrInstance == invokedInstance) {
+                if (sameInstance(mockedTypeOrInstance, invokedInstance)) {
                     return true;
                 }
             } else if (invokedInstance.getClass().isInstance(mockedTypeOrInstance)) {

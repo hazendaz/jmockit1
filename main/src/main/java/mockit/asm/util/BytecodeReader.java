@@ -311,7 +311,7 @@ public class BytecodeReader {
     protected final int readInt(@NonNegative int s4CodeIndex) {
         byte[] b = code;
         return (b[s4CodeIndex] & 0xFF) << 24 | (b[s4CodeIndex + 1] & 0xFF) << 16 | (b[s4CodeIndex + 2] & 0xFF) << 8
-                | b[s4CodeIndex + 3] & 0xFF;
+                | (b[s4CodeIndex + 3] & 0xFF);
     }
 
     /**
@@ -423,11 +423,11 @@ public class BytecodeReader {
                     st = 2;
                 }
             } else if (st == 1) { // byte 2 of 2-byte char or byte 3 of 3-byte char
-                buf[strLen] = (char) (cc << 6 | c & 0x3F);
+                buf[strLen] = (char) (cc << 6 | (c & 0x3F));
                 strLen++;
                 st = 0;
             } else { // byte 2 of 3-byte char
-                cc = (char) (cc << 6 | c & 0x3F);
+                cc = (char) (cc << 6 | (c & 0x3F));
                 st = 1;
             }
         }
