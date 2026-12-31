@@ -10,7 +10,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 
 import jakarta.inject.Inject;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import petclinic.owners.Owner;
 import petclinic.owners.OwnerData;
@@ -43,7 +43,7 @@ public final class PetData extends TestDatabase {
      * @return the pet
      */
     @NonNull
-    public Pet findOrCreate(@NonNull String name, @Nullable Date birthDate, @NonNull String petType) {
+    public Pet findOrCreate(@NonNull String name, @Nullable LocalDate birthDate, @NonNull String petType) {
         Pet pet = findOne("select p from Pet p where p.name = ?1", name);
 
         if (pet == null) {
@@ -66,7 +66,7 @@ public final class PetData extends TestDatabase {
      * @return the pet
      */
     @NonNull
-    public Pet create(@NonNull String name, @Nullable Date birthDate, @NonNull String petType) {
+    public Pet create(@NonNull String name, @Nullable LocalDate birthDate, @NonNull String petType) {
         Owner owner = ownerData.create("Pet Owner");
         return create(owner, name, birthDate, petType);
     }
@@ -86,7 +86,8 @@ public final class PetData extends TestDatabase {
      * @return the pet
      */
     @NonNull
-    public Pet create(@NonNull Owner owner, @NonNull String name, @Nullable Date birthDate, @NonNull String petType) {
+    public Pet create(@NonNull Owner owner, @NonNull String name, @Nullable LocalDate birthDate,
+            @NonNull String petType) {
         PetType type = findOrCreatePetType(petType);
 
         Pet pet = new Pet();

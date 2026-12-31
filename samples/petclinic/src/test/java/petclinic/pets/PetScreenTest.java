@@ -17,9 +17,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import jakarta.validation.ValidationException;
 
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -84,7 +82,7 @@ final class PetScreenTest {
         Pet pet = petScreen.getPet();
         pet.setName(petName);
         pet.setType(type);
-        pet.setBirthDate(new Date());
+        pet.setBirthDate(LocalDate.of(2020, 2, 29));
         petScreen.createOrUpdatePet();
 
         assertNotNull(pet.getId());
@@ -100,7 +98,7 @@ final class PetScreenTest {
     void attemptToCreatePetWithDuplicateNameForSameOwner() {
         Owner owner = ownerData.create("The Owner");
         petScreen.selectOwner(owner.getId());
-        Date birthDate = new GregorianCalendar(2005, Calendar.AUGUST, 6).getTime();
+        LocalDate birthDate = LocalDate.of(2005, 8, 6);
         Pet ownedPet = petData.create(owner, "Buck", birthDate, "dog");
 
         petScreen.requestNewPet();
@@ -127,7 +125,7 @@ final class PetScreenTest {
      */
     @Test
     void updatePetName() {
-        Date birthDate = new GregorianCalendar(2005, Calendar.AUGUST, 6).getTime();
+        LocalDate birthDate = LocalDate.of(2005, 8, 6);
         Pet pet = petData.create("Pet", birthDate, "cat");
         petScreen.selectPet(pet.getId());
 
@@ -139,7 +137,7 @@ final class PetScreenTest {
         Pet petUpdated = petScreen.getPet();
         petData.refresh(petUpdated);
         assertEquals(newName, petUpdated.getName());
-        assertEquals(pet.getBirthDate(), petUpdated.getBirthDate());
+        assertEquals(birthDate, petUpdated.getBirthDate());
         assertEquals(pet.getType(), petUpdated.getType());
     }
 }

@@ -8,11 +8,10 @@ package petclinic.visits;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 import jakarta.validation.constraints.NotNull;
 
-import java.util.Date;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import petclinic.pets.Pet;
 import petclinic.util.BaseEntity;
@@ -27,8 +26,7 @@ public class Visit extends BaseEntity {
 
     /** The date. */
     @NotNull
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date date;
+    private LocalDateTime date;
 
     /** The description. */
     @NotNull
@@ -41,10 +39,10 @@ public class Visit extends BaseEntity {
     private Pet pet;
 
     /**
-     * Creates a new instance of Visit for the current date.
+     * Creates a new instance of Visit for the current local date and time.
      */
     public Visit() {
-        date = new Date();
+        date = LocalDateTime.now(ZoneId.systemDefault());
     }
 
     /**
@@ -52,7 +50,7 @@ public class Visit extends BaseEntity {
      *
      * @return the date
      */
-    public Date getDate() {
+    public LocalDateTime getDate() {
         return date;
     }
 
@@ -62,7 +60,7 @@ public class Visit extends BaseEntity {
      * @param date
      *            the date
      */
-    public void setDate(Date date) {
+    public void setDate(LocalDateTime date) {
         this.date = date;
     }
 

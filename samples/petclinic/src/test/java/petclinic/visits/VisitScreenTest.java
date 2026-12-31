@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -115,12 +116,15 @@ final class VisitScreenTest {
         Visit editedVisited = visitScreen.getVisit();
         String modifiedDescription = editedVisited.getDescription() + " - modified";
         editedVisited.setDescription(modifiedDescription);
+        LocalDateTime visitTime = LocalDateTime.of(2024, 2, 29, 14, 35, 12);
+        editedVisited.setDate(visitTime);
 
         visitScreen.createOrUpdateVisit();
 
         Visit modifiedVisit = visitScreen.getVisit();
         visitData.refresh(modifiedVisit);
         assertEquals(modifiedDescription, modifiedVisit.getDescription());
+        assertEquals(visitTime, modifiedVisit.getDate());
     }
 
     /**

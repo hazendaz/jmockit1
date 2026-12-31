@@ -9,8 +9,6 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 
 import jakarta.inject.Inject;
 
-import java.util.Date;
-
 import petclinic.pets.Pet;
 import petclinic.pets.PetData;
 import petclinic.util.TestDatabase;
@@ -43,7 +41,6 @@ public final class VisitData extends TestDatabase {
 
         Visit visit = new Visit();
         visit.setPet(pet);
-        visit.setDate(new Date());
         visit.setDescription(description);
         db.save(visit);
         return visit;

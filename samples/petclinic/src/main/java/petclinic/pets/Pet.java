@@ -5,19 +5,16 @@
  */
 package petclinic.pets;
 
-import static jakarta.persistence.TemporalType.DATE;
-
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
-import jakarta.persistence.Temporal;
 import jakarta.validation.constraints.NotNull;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import petclinic.owners.Owner;
@@ -43,8 +40,7 @@ public class Pet extends BaseEntity {
     private String name;
 
     /** The birth date. */
-    @Temporal(DATE)
-    private Date birthDate;
+    private LocalDate birthDate;
 
     /** The type. */
     @ManyToOne
@@ -106,7 +102,7 @@ public class Pet extends BaseEntity {
      *
      * @return the birth date
      */
-    public Date getBirthDate() {
+    public LocalDate getBirthDate() {
         return birthDate;
     }
 
@@ -116,7 +112,7 @@ public class Pet extends BaseEntity {
      * @param birthDate
      *            the birth date
      */
-    public void setBirthDate(Date birthDate) {
+    public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
     }
 
