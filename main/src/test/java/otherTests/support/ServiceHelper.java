@@ -50,6 +50,11 @@ final class ServiceFake {
     /** Use a different target from the class fake. */
     static void checkMethodFake() {
         new MockUp<ServiceFake>() {
+            /**
+             * Number.
+             *
+             * @return the int
+             */
             @Mock
             public int number() {
                 return 3;

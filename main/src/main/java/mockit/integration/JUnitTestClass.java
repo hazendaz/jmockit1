@@ -111,7 +111,9 @@ public final class JUnitTestClass {
     /**
      * Avoids walking through framework internals when looking for helpers.
      *
-     * @param name internal class name from the constant pool
+     * @param name
+     *            internal class name from the constant pool
+     *
      * @return whether to inspect this class for delegated mocking outside the JDK and test frameworks
      */
     private static boolean isPotentialHelper(String name) {
