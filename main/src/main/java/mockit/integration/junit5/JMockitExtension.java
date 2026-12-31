@@ -7,6 +7,7 @@ package mockit.integration.junit5;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,6 +39,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
@@ -45,8 +47,10 @@ import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.InvocationInterceptor;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolver;
+import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
 import org.junit.jupiter.api.extension.TestExecutionExceptionHandler;
 import org.junit.jupiter.api.extension.TestInstancePostProcessor;
 import org.junit.platform.commons.support.AnnotationSupport;
@@ -59,7 +63,7 @@ import org.opentest4j.TestAbortedException;
  */
 public final class JMockitExtension extends TestRunnerDecorator implements BeforeAllCallback, AfterAllCallback,
         TestInstancePostProcessor, BeforeEachCallback, AfterEachCallback, BeforeTestExecutionCallback,
-        AfterTestExecutionCallback, ParameterResolver, TestExecutionExceptionHandler {
+        AfterTestExecutionCallback, ParameterResolver, TestExecutionExceptionHandler, InvocationInterceptor {
     /** The exceptions. */
     private static final ExtensionContext.Namespace EXCEPTIONS = ExtensionContext.Namespace
             .create(JMockitExtension.class);
@@ -125,8 +129,36 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     }
 
     @Override
+    public <T> T interceptTestClassConstructor(Invocation<T> invocation,
+            ReflectiveInvocationContext<Constructor<T>> constructor, ExtensionContext context) throws Throwable {
+        if (context.getTestInstanceLifecycle().orElse(null) == TestInstance.Lifecycle.PER_CLASS
+                && !participates(context)) {
+            deferClass(context);
+        }
+        return invocation.proceed();
+    }
+
+    /**
+     * Bind cleanup to the class store so a failed constructor still releases its session.
+     *
+     * @param context
+     *            Jupiter class context
+     */
+    @SuppressWarnings("deprecation")
+    private static void deferClass(ExtensionContext context) {
+        ExtensionContext.Store store = context.getStore(EXCEPTIONS);
+        String key = "deferred:" + context.getUniqueId();
+        if (store.get(key) == null) {
+            TestSession.deferJUnitClass(context.getRequiredTestClass());
+            store.put(key,
+                    (ExtensionContext.Store.CloseableResource & AutoCloseable) TestRunnerDecorator::finishDeferredJUnitTest);
+        }
+    }
+
+    @Override
     public void beforeAll(@NonNull ExtensionContext context) {
         if (!participates(context)) {
+            deferClass(context);
             return;
         }
         if (!isRegularTestClass(context)) {

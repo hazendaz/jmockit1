@@ -34,12 +34,37 @@ public final class ServiceHelper {
     public static void expectMissingCall() {
         ServiceFake.expectMissingCall();
     }
+
+    /** Exercise a method-level mock while the class fake is installed. */
+    public static void checkMethodFake() {
+        ServiceFake.checkMethodFake();
+    }
 }
 
 /** Keeps the anonymous fake two calls away from the test. */
 final class ServiceFake {
     /** Provides static operations only. */
     private ServiceFake() {
+    }
+
+    /** Use a different target from the class fake. */
+    static void checkMethodFake() {
+        new MockUp<ServiceFake>() {
+            @Mock
+            public int number() {
+                return 3;
+            }
+        };
+        org.junit.Assert.assertEquals(3, number());
+    }
+
+    /**
+     * Returns the unmodified method result.
+     *
+     * @return the initial value
+     */
+    static int number() {
+        return 1;
     }
 
     /** Records an invocation without replaying it. */

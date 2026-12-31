@@ -41,7 +41,9 @@ public class PlainJUnitFixture {
      * @throws Exception
      *             if the method cannot be invoked
      */
-    private static void reflect() throws Exception {
+    @org.junit.BeforeClass
+    @org.junit.jupiter.api.BeforeAll
+    public static void reflect() throws Exception {
         org.junit.Assert.assertEquals(3, Class.forName("java.lang.String").getMethod("length").invoke("abc"));
     }
 }

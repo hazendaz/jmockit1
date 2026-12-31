@@ -37,6 +37,7 @@ import org.testng.TestListenerAdapter;
 import org.testng.TestNG;
 
 import otherTests.HelperOnlyFixture;
+import otherTests.ReflectiveClassFixture;
 import otherTests.ReflectiveFixture;
 import otherTests.junit4.JUnit4ViolatedExpectationsTest;
 import otherTests.support.ServiceHelper;
@@ -77,6 +78,9 @@ class NegativeRunnerTest {
         checkHelperCleanup(HelperOnlyFixture.class);
         assertFalse(JUnitTestClass.usesJMockit(ReflectiveFixture.class));
         System.setProperty("fixture.helper", ServiceHelper.class.getName());
+        checkClassCleanup(ReflectiveClassFixture.class, ReflectiveClassFixture.class);
+        checkClassCleanup(ReflectiveClassFixture.Vintage.class, ReflectiveClassFixture.Jupiter.class);
+        checkFailedClassSetup();
         System.setProperty("fixture.operation", "checkFake");
         checkHelperCleanup(ReflectiveFixture.class);
         System.setProperty("fixture.operation", "expectMissingCall");
@@ -86,6 +90,51 @@ class NegativeRunnerTest {
         checkJUnit4();
         checkTestNG();
         checkSealedBuffer();
+    }
+
+    /**
+     * Check restoration outside each class boundary.
+     *
+     * @param vintage
+     *            JUnit 4 fixture
+     * @param jupiter
+     *            Jupiter fixture
+     */
+    private static void checkClassCleanup(Class<?> vintage, Class<?> jupiter) {
+        assertFalse(JUnitTestClass.usesJMockit(vintage));
+        assertFalse(JUnitTestClass.usesJMockit(jupiter));
+        var result = JUnitCore.runClasses(vintage);
+        assertEquals(1, result.getRunCount());
+        assertTrue(result.wasSuccessful(), () -> result.getFailures().toString());
+        assertEquals(1, ServiceHelper.value(), "JUnit 4 leaked the class fake");
+        assertFalse(TestSession.isActive());
+        var request = LauncherDiscoveryRequestBuilder.request().filters(includeEngines("junit-jupiter"))
+                .selectors(selectMethod(jupiter, "check")).build();
+        var listener = new SummaryGeneratingListener();
+        LauncherFactory.create().execute(request, listener);
+        var summary = listener.getSummary();
+        assertTrue(summary.getFailures().isEmpty(), () -> summary.getFailures().get(0).getException().toString());
+        assertEquals(1, summary.getTestsSucceededCount());
+        assertEquals(1, ServiceHelper.value(), "Jupiter leaked the class fake");
+        assertFalse(TestSession.isActive());
+    }
+
+    /** Setup failure must release the class session even without a test callback. */
+    private static void checkFailedClassSetup() {
+        var fixture = ReflectiveClassFixture.FailedSetup.class;
+        var result = JUnitCore.runClasses(fixture);
+        assertEquals(1, result.getFailureCount());
+        assertEquals("class setup failed", result.getFailures().get(0).getMessage());
+        assertEquals(1, ServiceHelper.value());
+        assertFalse(TestSession.isActive());
+        var listener = new SummaryGeneratingListener();
+        LauncherFactory.create().execute(LauncherDiscoveryRequestBuilder.request()
+                .filters(includeEngines("junit-jupiter")).selectors(selectMethod(fixture, "check")).build(), listener);
+        var failures = listener.getSummary().getFailures();
+        assertEquals(1, failures.size());
+        assertEquals("class setup failed", failures.get(0).getException().getMessage());
+        assertEquals(1, ServiceHelper.value());
+        assertFalse(TestSession.isActive());
     }
 
     /** Both engines must attribute a missed expectation to the reflective test. */

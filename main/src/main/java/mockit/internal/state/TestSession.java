@@ -66,6 +66,9 @@ public final class TestSession implements AutoCloseable {
         private Object previous = JUNIT_TEST.get();
         /** Ownership acquired at first use. */
         private TestSession session;
+        /** Only a class scope may lend its ownership to a nested method. */
+        private String className;
+
         /**
          * Instantiates a new deferred.
          */
@@ -78,13 +81,46 @@ public final class TestSession implements AutoCloseable {
         JUNIT_TEST.set(new Deferred());
     }
 
+    /**
+     * Track class initialization without acquiring the global mocking session.
+     *
+     * @param type
+     *            class being run
+     */
+    public static void deferJUnitClass(Class<?> type) {
+        Deferred deferred = new Deferred();
+        deferred.className = type.getName();
+        JUNIT_TEST.set(deferred);
+    }
+
+    /**
+     * JUnit 4 can construct the first instance after firing the method-start event.
+     *
+     * @param method
+     *            current deferred method
+     *
+     * @return the enclosing class if its static initializer is still running
+     */
+    private static Deferred initializationScope(Deferred method) {
+        if (method.session == null && method.className == null && method.previous instanceof Deferred) {
+            Deferred parent = (Deferred) method.previous;
+            if (parent.className != null && StackWalker.getInstance()
+                    .walk(frames -> frames.anyMatch(frame -> "<clinit>".equals(frame.getMethodName())
+                            && parent.className.equals(frame.getClassName())))) {
+                return parent;
+            }
+        }
+        return method;
+    }
+
     /** Acquire ownership only on actual JMockit API use, before changing any mock state. */
+    @SuppressWarnings("ReferenceEquality")
     public static synchronized void activateDeferredTest() {
         Object key = JUNIT_TEST.get();
         if (!(key instanceof Deferred)) {
             return;
         }
-        Deferred deferred = (Deferred) key;
+        Deferred deferred = initializationScope((Deferred) key);
         if (deferred.runner == null) {
             throw new IllegalStateException("JUnit test has already finished");
         }
@@ -92,14 +128,18 @@ public final class TestSession implements AutoCloseable {
             checkAccess();
             return;
         }
-        checkAccess();
-        if (current != null) {
-            throw new IllegalStateException("Cannot start reflective mocking inside another JMockit test");
-        }
         TestSession session = new TestSession(deferred.runner);
-        session.junitKey = key;
+        session.junitKey = deferred;
         if (!session.isOwner() && !session.isTimeoutWorker()) {
             throw new IllegalStateException("Only the JUnit test thread or its timeout worker can start mocking");
+        }
+        if (current != null) {
+            Deferred parent = deferred.previous instanceof Deferred ? (Deferred) deferred.previous : null;
+            if (parent == null || parent.className == null || parent.session != current
+                    || parent.runner != deferred.runner) {
+                checkAccess();
+                throw new IllegalStateException("Cannot start reflective mocking inside another JMockit test");
+            }
         }
         session.deferredPoint = new SavePoint();
         deferred.session = session;

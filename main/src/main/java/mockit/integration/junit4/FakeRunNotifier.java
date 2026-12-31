@@ -51,6 +51,58 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
     }
 
     /**
+     * Start tracking before class rules and class setup run.
+     *
+     * @param invocation
+     *            intercepted suite notification
+     * @param description
+     *            suite about to run
+     */
+    @Mock
+    public static void fireTestSuiteStarted(Invocation invocation, Description description) {
+        if (!JUnitTestClass.usesJMockit(description.getTestClass())) {
+            TestSession.deferJUnitClass(description.getTestClass());
+        }
+        prepareToProceed(invocation);
+        RunNotifier notifier = invocation.getInvokedInstance();
+        notifier.fireTestSuiteStarted(description);
+    }
+
+    /**
+     * Restore class fakes after user teardown, even if setup failed.
+     *
+     * @param invocation
+     *            intercepted suite notification
+     * @param description
+     *            completed suite
+     */
+    @Mock
+    public static void fireTestSuiteFinished(Invocation invocation, Description description) {
+        RunNotifier notifier = invocation.getInvokedInstance();
+        if (!JUnitTestClass.usesJMockit(description.getTestClass())) {
+            finishDeferred(notifier, description);
+        }
+        prepareToProceed(invocation);
+        notifier.fireTestSuiteFinished(description);
+    }
+
+    /**
+     * Attribute verification failures to the correct test or suite.
+     *
+     * @param notifier
+     *            active runner
+     * @param description
+     *            completed test or suite
+     */
+    private static void finishDeferred(RunNotifier notifier, Description description) {
+        try {
+            TestRunnerDecorator.finishDeferredJUnitTest();
+        } catch (RuntimeException | Error failure) {
+            notifier.fireTestFailure(new Failure(description, failure));
+        }
+    }
+
+    /**
      * Fire test run started.
      *
      * @param invocation
@@ -204,11 +256,7 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
             RunNotifier it = invocation.getInvokedInstance();
             assert it != null;
             if (!participates) {
-                try {
-                    TestRunnerDecorator.finishDeferredJUnitTest();
-                } catch (RuntimeException | Error failure) {
-                    it.fireTestFailure(new Failure(description, failure));
-                }
+                finishDeferred(it, description);
             }
             prepareToProceed(invocation);
             it.fireTestFinished(description);
