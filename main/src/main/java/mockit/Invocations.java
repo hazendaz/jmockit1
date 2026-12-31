@@ -393,15 +393,15 @@ class Invocations {
      * @param <T>
      *            the generic type
      * @param argumentMatcher
-     *            any <em>org.hamcrest.Matcher</em> object
+     *            a non-null <em>org.hamcrest.Matcher</em> object
      *
      * @return the value recorded inside the given Hamcrest matcher, or <em>null</em> if there is no such value to be
      *         found
      *
      * @see #with(Delegate) Use {@linkplain #withCapture(List) argument capturing} or {@link #with(Delegate)} instead.
      */
-    @Nullable
-    protected final <T> T withArgThat(@NonNull Matcher<? super T> argumentMatcher) {
+    // Type annotations on this signature make javac resolve Matcher even for consumers without optional Hamcrest.
+    protected final <T> T withArgThat(Matcher<? super T> argumentMatcher) {
         HamcrestAdapter matcher = new HamcrestAdapter(argumentMatcher);
         addMatcher(matcher);
 

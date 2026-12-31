@@ -412,6 +412,13 @@
                                     </restrict>
                                 </path>
                                 <mkdir dir="${consumer.classes}" />
+                                <!-- Compile an Expectations subclass without the optional Hamcrest dependency. -->
+                                <javac destdir="${consumer.classes}" includeantruntime="false" release="${java.release.version}" srcdir="src/it/no-hamcrest">
+                                    <classpath>
+                                        <pathelement location="${agent.jar}" />
+                                        <pathelement location="${org.jspecify:jspecify:jar}" />
+                                    </classpath>
+                                </javac>
                                 <javac classpathref="consumer.path" destdir="${consumer.classes}" includeantruntime="false" release="${java.release.version}" srcdir="src/it/java" />
                                 <pathconvert property="jacoco.agent">
                                     <restrict>
