@@ -39,6 +39,11 @@ final class ServiceFake {
     /** Leaves restoration to the runner. */
     static void install() {
         new MockUp<ServiceHelper>() {
+            /**
+             * Value.
+             *
+             * @return the int
+             */
             @Mock
             public int value() {
                 return 2;
