@@ -5,11 +5,11 @@
  */
 package otherTests.testng;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNotSame;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.concurrent.Callable;
 
@@ -134,8 +134,8 @@ public final class TestedAndInjectablesTest {
      */
     void assertUtilObjectIsAvailable() {
         assertNotNull(util);
-        assertEquals(util.name, "util");
-        assertSame(collaborator1, util.collaborator1);
+        assertEquals("util", util.name);
+        assertSame(util.collaborator1, collaborator1);
     }
 
     /**
@@ -155,8 +155,8 @@ public final class TestedAndInjectablesTest {
      */
     @Test
     public void firstTest() {
-        assertSame(collaborator1, util.collaborator1);
-        assertSame(collaborator2, util.collaborator2);
+        assertSame(util.collaborator1, collaborator1);
+        assertSame(util.collaborator2, collaborator2);
 
         assertNotNull(tested1);
         firstTestedObject = tested1;
@@ -187,13 +187,13 @@ public final class TestedAndInjectablesTest {
      *            the col2
      */
     void assertStatesOfTestedObjects(Collaborator col2) {
-        assertSame(tested1.collaborator1, collaborator1);
-        assertSame(tested1.collaborator2, col2);
+        assertSame(collaborator1, tested1.collaborator1);
+        assertSame(col2, tested1.collaborator2);
 
-        assertNotSame(tested2.collaborator1, collaborator1);
-        assertSame(tested2.collaborator2, col2);
+        assertNotSame(collaborator1, tested2.collaborator1);
+        assertSame(col2, tested2.collaborator2);
 
-        assertNotSame(tested3.collaborator1, collaborator1);
+        assertNotSame(collaborator1, tested3.collaborator1);
         assertNotNull(tested3.collaborator2);
 
         assertNull(tested4);
@@ -204,14 +204,14 @@ public final class TestedAndInjectablesTest {
      */
     @Test(dependsOnMethods = "firstTest")
     public void secondTest() {
-        assertSame(collaborator1, util.collaborator1);
+        assertSame(util.collaborator1, collaborator1);
 
-        assertSame(collaborator1, firstMockedObject);
-        assertNotSame(tested1, firstTestedObject);
+        assertSame(firstMockedObject, collaborator1);
+        assertNotSame(firstTestedObject, tested1);
 
         assertStatesOfTestedObjects(collaborator2);
 
-        assertNotSame(util, previousUtilityClassInstance);
+        assertNotSame(previousUtilityClassInstance, util);
     }
 
     /** The mock. */
@@ -242,7 +242,7 @@ public final class TestedAndInjectablesTest {
 
         String value = mock.call();
 
-        assertEquals(value, "test");
+        assertEquals("test", value);
         new Verifications() {
             {
                 mock.call();

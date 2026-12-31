@@ -6,6 +6,7 @@
 package mockit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -67,7 +68,7 @@ class TestNGExecutionBoundaryTest {
          */
         @org.testng.annotations.Test
         public void usesFullMock() {
-            org.testng.Assert.assertFalse(new Account().active());
+            assertFalse(new Account().active());
         }
     }
 
@@ -86,7 +87,7 @@ class TestNGExecutionBoundaryTest {
          */
         @org.testng.annotations.BeforeMethod
         public void checkRestoration() {
-            org.testng.Assert.assertTrue(new Account().active());
+            assertTrue(new Account().active());
         }
 
         /**
@@ -94,7 +95,7 @@ class TestNGExecutionBoundaryTest {
          */
         @org.testng.annotations.Test
         public void usesRealAccount() {
-            org.testng.Assert.assertTrue(new Account().active());
+            assertTrue(new Account().active());
         }
     }
 

@@ -5,10 +5,10 @@
  */
 package otherTests.testng;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterMethod;
@@ -53,8 +53,8 @@ public final class TestNGParametersTest {
     @BeforeClass
     @Parameters("p1")
     void setUpClass(@Optional("Abc") String param) {
-        assertEquals(param, "Abc");
-        assertEquals(param, p1);
+        assertEquals("Abc", param);
+        assertEquals(p1, param);
     }
 
     /**
@@ -78,7 +78,7 @@ public final class TestNGParametersTest {
     @BeforeMethod
     @Parameters("param2")
     void setUp(@Optional("XYZ5") String param) {
-        assertEquals(param, "XYZ5");
+        assertEquals("XYZ5", param);
     }
 
     /**
@@ -92,10 +92,10 @@ public final class TestNGParametersTest {
     @Test
     @Parameters({ "first", "second" })
     public void testSomething(@Optional("abc") String a, @Optional("123") String b) {
-        assertEquals(a, "abc");
-        assertEquals(b, "123");
-        assertEquals(p1, "Abc");
-        assertEquals(p2, "XPTO");
+        assertEquals("abc", a);
+        assertEquals("123", b);
+        assertEquals("Abc", p1);
+        assertEquals("XPTO", p2);
     }
 
     /**
@@ -103,8 +103,8 @@ public final class TestNGParametersTest {
      */
     @Test
     public void testWithoutParameters() {
-        assertEquals(p1, "Abc");
-        assertEquals(p2, "XPTO");
+        assertEquals("Abc", p1);
+        assertEquals("XPTO", p2);
     }
 
     /**
@@ -128,7 +128,7 @@ public final class TestNGParametersTest {
     @AfterTest
     @Parameters("param1")
     void tearDownTest(@Optional("value") String param) {
-        assertEquals(param, "value");
+        assertEquals("value", param);
     }
 
     /**
@@ -140,8 +140,8 @@ public final class TestNGParametersTest {
     @AfterClass
     @Parameters("p2")
     void tearDownClass(@Optional("XPTO") String param) {
-        assertEquals(param, "XPTO");
-        assertEquals(param, p2);
+        assertEquals("XPTO", param);
+        assertEquals(p2, param);
     }
 
     /**

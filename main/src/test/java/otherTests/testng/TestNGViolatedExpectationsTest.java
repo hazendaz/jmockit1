@@ -5,7 +5,7 @@
  */
 package otherTests.testng;
 
-import static org.testng.Assert.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.util.IllegalFormatCodePointException;
 
@@ -88,7 +88,7 @@ public final class TestNGViolatedExpectationsTest {
         };
 
         // fails with a "missing invocation" error after the exception thrown by tested code
-        assertThrows(IllegalFormatCodePointException.class, () -> {
+        assertThatExceptionOfType(IllegalFormatCodePointException.class).isThrownBy(() -> {
             mock.doSomething();
         });
     }
@@ -106,7 +106,7 @@ public final class TestNGViolatedExpectationsTest {
         };
 
         // fails with a different exception than expected
-        assertThrows(AssertionError.class, () -> {
+        assertThatExceptionOfType(AssertionError.class).isThrownBy(() -> {
             mock.doSomething();
         });
     }
@@ -119,7 +119,7 @@ public final class TestNGViolatedExpectationsTest {
         new Expectations() {
             {
                 // fails without the expected exception being thrown
-                assertThrows(AssertionError.class, () -> {
+                assertThatExceptionOfType(AssertionError.class).isThrownBy(() -> {
                     mock.doSomething();
                 });
                 result = new IllegalFormatCodePointException('x');

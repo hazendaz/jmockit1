@@ -5,8 +5,8 @@
  */
 package otherTests.testng;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import mockit.Mock;
 import mockit.MockUp;
@@ -82,7 +82,7 @@ public class BaseTestNGDecoratorTest implements IHookable {
     public final void beforeBase() {
         assertNull(new SimpleComponent().getInfo());
         new FakeClass1();
-        assertEquals(new SimpleComponent().getInfo(), "TEST1");
+        assertEquals("TEST1", new SimpleComponent().getInfo());
     }
 
     /**
@@ -90,6 +90,6 @@ public class BaseTestNGDecoratorTest implements IHookable {
      */
     @AfterMethod
     public final void afterBase() {
-        assertEquals(new SimpleComponent().getInfo(), "TEST1");
+        assertEquals("TEST1", new SimpleComponent().getInfo());
     }
 }

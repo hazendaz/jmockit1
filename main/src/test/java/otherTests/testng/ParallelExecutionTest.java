@@ -5,7 +5,7 @@
  */
 package otherTests.testng;
 
-import static org.testng.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -36,7 +36,7 @@ public final class ParallelExecutionTest {
      */
     @BeforeMethod
     public void recordTask() {
-        assertEquals(active.incrementAndGet(), 1);
+        assertEquals(1, active.incrementAndGet());
         new Expectations() {
             {
                 task.run();
@@ -50,7 +50,7 @@ public final class ParallelExecutionTest {
      */
     @AfterMethod(alwaysRun = true)
     public void releaseTask() {
-        assertEquals(active.decrementAndGet(), 0);
+        assertEquals(0, active.decrementAndGet());
     }
 
     /**
@@ -73,6 +73,6 @@ public final class ParallelExecutionTest {
      */
     @AfterClass
     public void checkCounter() {
-        assertEquals(counter.get(), 10);
+        assertEquals(10, counter.get());
     }
 }
