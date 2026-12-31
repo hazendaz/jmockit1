@@ -5,12 +5,20 @@
  */
 package mockit.internal;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.util.Random;
 
 import mockit.asm.classes.ClassReader;
 
@@ -25,6 +33,127 @@ final class ClassFileTest {
      * Instantiates a new class file test.
      */
     ClassFileTest() {
+    }
+
+    /**
+     * Supplies a fresh loader so each read exercises the resource path instead of cached bytecode.
+     *
+     * @param stream
+     *            the class resource
+     *
+     * @return a loader for the test resource
+     */
+    private static ClassLoader loaderFor(InputStream stream) {
+        return new ClassLoader(null) {
+            @Override
+            public InputStream getResourceAsStream(String name) {
+                assertEquals("fixture/Example.class", name);
+                return stream;
+            }
+        };
+    }
+
+    /**
+     * A resource can supply short reads even when no bytes are reported as immediately available.
+     */
+    @Test
+    void readsLargeResourceInShortChunksAndClosesOnce() {
+        byte[] expected = new byte[1024 * 1024 + 17];
+        new Random(42).nextBytes(expected);
+        var stream = new InputStream() {
+            private final ByteArrayInputStream data = new ByteArrayInputStream(expected);
+            private int closes;
+
+            @Override
+            public int read() {
+                return data.read();
+            }
+
+            @Override
+            public int read(byte[] buffer, int offset, int length) {
+                return data.read(buffer, offset, Math.min(length, 137));
+            }
+
+            @Override
+            public void close() {
+                closes++;
+            }
+        };
+
+        // InputStream.available() defaults to zero even with the entire resource still unread.
+        assertArrayEquals(expected, ClassFile.getClassFile(loaderFor(stream), "fixture/Example"));
+        assertEquals(1, stream.closes);
+    }
+
+    /**
+     * An empty resource differs from a missing resource, even with a misleading size estimate.
+     */
+    @Test
+    void readsEmptyResourceWithOverestimatedSize() {
+        InputStream stream = new InputStream() {
+            @Override
+            public int available() {
+                return 4096;
+            }
+
+            @Override
+            public int read() {
+                return -1;
+            }
+        };
+
+        assertArrayEquals(new byte[0], ClassFile.getClassFile(loaderFor(stream), "fixture/Example"));
+    }
+
+    /**
+     * Closing a failed read must preserve both exceptions in the order they occurred.
+     */
+    @Test
+    void preservesReadFailureWhenCloseAlsoFails() {
+        IOException readFailure = new IOException("read");
+        IOException closeFailure = new IOException("close");
+        InputStream stream = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                throw readFailure;
+            }
+
+            @Override
+            public void close() throws IOException {
+                throw closeFailure;
+            }
+        };
+
+        RuntimeException failure = assertThrows(RuntimeException.class,
+                () -> ClassFile.getClassFile(loaderFor(stream), "fixture/Example"));
+        assertSame(readFailure, failure.getCause());
+        assertArrayEquals(new Throwable[] { closeFailure }, readFailure.getSuppressed());
+    }
+
+    /**
+     * Required reads report a close failure while optional coverage lookups return no reader.
+     */
+    @Test
+    void handlesCloseFailureAccordingToLookupContract() {
+        IOException closeFailure = new IOException("close");
+        class FailingCloseStream extends ByteArrayInputStream {
+            /**
+             * Supplies valid class bytes so only closing the resource fails.
+             */
+            FailingCloseStream() {
+                super(ClassFile.readBytesFromClassFile(ClassFileTest.class));
+            }
+
+            @Override
+            public void close() throws IOException {
+                throw closeFailure;
+            }
+        }
+
+        RuntimeException failure = assertThrows(RuntimeException.class,
+                () -> ClassFile.getClassFile(loaderFor(new FailingCloseStream()), "fixture/Example"));
+        assertSame(closeFailure, failure.getCause());
+        assertNull(ClassFile.createClassReader(loaderFor(new FailingCloseStream()), "fixture/Example"));
     }
 
     /**

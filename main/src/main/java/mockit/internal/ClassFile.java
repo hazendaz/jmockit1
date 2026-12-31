@@ -92,54 +92,20 @@ public final class ClassFile {
     }
 
     /**
-     * Read class.
+     * Reads the complete class resource and closes it, including when the read fails.
      *
-     * @param is
-     *            the is
+     * @param stream
+     *            the open class resource
      *
-     * @return the byte[]
+     * @return the class file bytes
      *
      * @throws IOException
-     *             the io exception
+     *             if reading or closing the resource fails
      */
     @NonNull
-    private static byte[] readClass(@NonNull InputStream is) throws IOException {
-        try {
-            byte[] bytecode = new byte[is.available()];
-            int len = 0;
-
-            while (true) {
-                int n = is.read(bytecode, len, bytecode.length - len);
-
-                if (n == -1) {
-                    if (len < bytecode.length) {
-                        byte[] truncatedCopy = new byte[len];
-                        System.arraycopy(bytecode, 0, truncatedCopy, 0, len);
-                        bytecode = truncatedCopy;
-                    }
-
-                    return bytecode;
-                }
-
-                len += n;
-
-                if (len == bytecode.length) {
-                    int last = is.read();
-
-                    if (last < 0) {
-                        return bytecode;
-                    }
-
-                    byte[] lengthenedCopy = new byte[bytecode.length + 1000];
-                    System.arraycopy(bytecode, 0, lengthenedCopy, 0, len);
-                    // noinspection NumericCastThatLosesPrecision
-                    lengthenedCopy[len] = (byte) last;
-                    len++;
-                    bytecode = lengthenedCopy;
-                }
-            }
-        } finally {
-            is.close();
+    private static byte[] readClass(@NonNull InputStream stream) throws IOException {
+        try (stream) {
+            return stream.readAllBytes();
         }
     }
 
