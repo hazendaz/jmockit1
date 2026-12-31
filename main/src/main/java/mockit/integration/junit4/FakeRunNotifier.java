@@ -94,7 +94,7 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
      */
     @Mock
     public static void fireTestStarted(Invocation invocation, Description description) {
-        TestSession session = TestSession.enter();
+        TestSession session = TestSession.enterJUnitTest();
         try {
             startTest(invocation, description);
             TESTS.get().push(session);

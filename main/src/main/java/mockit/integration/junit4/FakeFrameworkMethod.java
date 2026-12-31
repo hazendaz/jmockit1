@@ -58,7 +58,7 @@ public final class FakeFrameworkMethod extends MockUp<FrameworkMethod> {
     @Nullable
     @Mock
     public Object invokeExplosively(@NonNull Invocation invocation, Object target, Object... params) throws Throwable {
-        try (TestSession ignored = TestSession.enter()) {
+        try (TestSession ignored = TestSession.enterJUnit4Method()) {
             return decorator.invokeExplosively((FakeInvocation) invocation, target, params);
         }
     }

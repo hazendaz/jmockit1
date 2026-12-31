@@ -5,10 +5,14 @@
  */
 package mockit.internal.state;
 
+import edu.umd.cs.findbugs.annotations.Nullable;
+
 import java.util.concurrent.TimeUnit;
 
 /** Class definitions are shared by all runners. Only runner callbacks acquire ownership, never replay workers. */
 public final class TestSession implements AutoCloseable {
+    // Propagate only an opaque key, so long-lived application threads cannot retain a runner or its session.
+    private static final InheritableThreadLocal<Object> JUNIT_TEST = new InheritableThreadLocal<>();
     /** The current. */
     private static TestSession current;
 
@@ -16,6 +20,8 @@ public final class TestSession implements AutoCloseable {
     private final Thread owner = Thread.currentThread();
     /** The parent. */
     private final TestSession parent;
+    private Object junitKey;
+    private Object previousKey;
 
     /**
      * Instantiates a new test session.
@@ -33,6 +39,42 @@ public final class TestSession implements AutoCloseable {
         checkAccess();
         current = new TestSession();
         return current;
+    }
+
+    /** Start the scope shared by a JUnit test and its timeout worker. */
+    public static synchronized TestSession enterJUnitTest() {
+        TestSession session = enter();
+        session.previousKey = JUNIT_TEST.get();
+        session.junitKey = new Object();
+        JUNIT_TEST.set(session.junitKey);
+        return session;
+    }
+
+    /**
+     * A timeout worker borrows the notifier's session without pushing a new one. The notifier must be able to close its
+     * session even when a timed-out worker is still unwinding.
+     *
+     * @return the new session to close, or null when borrowing the notifier's session
+     */
+    @Nullable
+    public static synchronized TestSession enterJUnit4Method() {
+        if (current != null && current.isTimeoutWorker()) {
+            return null;
+        }
+        return enter();
+    }
+
+    @SuppressWarnings("ReferenceEquality")
+    private boolean isTimeoutWorker() {
+        if (junitKey == null || JUNIT_TEST.get() != junitKey || isOwner()) {
+            return false;
+        }
+        // Ordinary child threads inherit the key too. Only JUnit's statement runs on behalf of the runner.
+        return StackWalker.getInstance().walk(frames -> frames.anyMatch(frame -> isTimeoutFrame(frame.getClassName())));
+    }
+
+    private static boolean isTimeoutFrame(String name) {
+        return name.startsWith("org.junit.internal.runners.statements.FailOnTimeout$");
     }
 
     /**
@@ -59,7 +101,7 @@ public final class TestSession implements AutoCloseable {
      * Check access.
      */
     public static synchronized void checkAccess() {
-        if (current != null && !current.isOwner()) {
+        if (current != null && !current.isOwner() && !current.isTimeoutWorker()) {
             throw new IllegalStateException("JMockit test already active on " + current.owner.getName()
                     + ". Run tests sequentially or use separate JVMs.");
         }
@@ -80,6 +122,13 @@ public final class TestSession implements AutoCloseable {
         synchronized (TestSession.class) {
             if (current != this) {
                 throw new IllegalStateException("JMockit test sessions closed out of order");
+            }
+            if (junitKey != null) {
+                if (previousKey == null) {
+                    JUNIT_TEST.remove();
+                } else {
+                    JUNIT_TEST.set(previousKey);
+                }
             }
             current = parent;
             TestSession.class.notifyAll();
