@@ -7,14 +7,20 @@ package mockit.coverage.modification;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
+import java.util.Arrays;
 import java.util.function.Consumer;
 
 import javax.tools.ToolProvider;
@@ -77,6 +83,70 @@ class BytecodeFixtureTest {
     }
 
     /**
+     * Verifies both versions with the JDK before replacing the file for the second loader.
+     *
+     * @param original
+     *            the loader containing the independently compiled verifier
+     * @param file
+     *            the original fixture class
+     *
+     * @throws Exception
+     *             if reading, transforming or verifying the class fails
+     */
+    private static void instrumentAndVerify(ClassLoader original, Path file) throws Exception {
+        var inspect = original.loadClass("ClassFileOracle").getMethod("inspect", byte[].class);
+        byte[] before = Files.readAllBytes(file);
+        Object expected = inspect.invoke(null, before);
+        byte[] after = ClassMetadataTest.instrument(before);
+        assertFalse(Arrays.equals(before, after), file.toString());
+        assertEquals(expected, inspect.invoke(null, after), file.toString());
+        Files.write(file, after);
+    }
+
+    /**
+     * Checks sealed types, generic records, switch expressions, lambdas and exception paths.
+     *
+     * @param dir
+     *            the isolated fixture directory
+     *
+     * @throws Exception
+     *             if compilation, verification or execution fails
+     */
+    @Test
+    @EnabledForJreRange(min = JRE.JAVA_24)
+    void preservesModernClassFilesUnderCoverage(@TempDir Path dir) throws Exception {
+        compile(dir, "ClassFileOracle", "-g");
+        compile(dir, "Pricing", "-g");
+        try (var original = loader(dir)) {
+            checkPricing(original);
+            instrumentAndVerify(original, dir.resolve("fixture/Pricing.class"));
+            instrumentAndVerify(original, dir.resolve("fixture/Rate.class"));
+        }
+        try (var modified = loader(dir)) {
+            checkPricing(modified);
+        }
+    }
+
+    /**
+     * Runs every switch arm, including the caught and propagated exceptions.
+     *
+     * @param loader
+     *            the loader for the version under test
+     *
+     * @throws Exception
+     *             if the fixture cannot be invoked
+     */
+    private static void checkPricing(ClassLoader loader) throws Exception {
+        var quote = loader.loadClass("fixture.Pricing").getMethod("quote", int.class);
+        assertEquals(10, quote.invoke(null, 0));
+        assertEquals(20, quote.invoke(null, 1));
+        assertEquals(30, quote.invoke(null, 2));
+        assertEquals(-1, quote.invoke(null, -1));
+        var thrown = assertThrows(InvocationTargetException.class, () -> quote.invoke(null, 3));
+        assertEquals("unavailable", assertInstanceOf(IOException.class, thrown.getCause()).getMessage());
+    }
+
+    /**
      * Repeats capture across loaders.
      *
      * @param dir
@@ -117,6 +187,7 @@ class BytecodeFixtureTest {
     @Test
     @EnabledForJreRange(min = JRE.JAVA_24)
     void resolvesDynamicConstantBeforeAndAfterCoverage(@TempDir Path dir) throws Exception {
+        compile(dir, "ClassFileOracle", "-g");
         compile(dir, "CondyFactory", "-g");
         try (var original = loader(dir);
                 var modified = loader(dir)) {
@@ -124,7 +195,7 @@ class BytecodeFixtureTest {
             Path file = Files.createDirectory(dir.resolve("fixture")).resolve("Schedule.class");
             Files.write(file, code);
             assertSame(DayOfWeek.MONDAY, original.loadClass("fixture.Schedule").getMethod("day").invoke(null));
-            Files.write(file, ClassMetadataTest.instrument(code));
+            instrumentAndVerify(original, file);
             assertSame(DayOfWeek.MONDAY, modified.loadClass("fixture.Schedule").getMethod("day").invoke(null));
         }
     }
