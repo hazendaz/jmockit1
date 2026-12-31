@@ -2,11 +2,11 @@
   "dependencies" : [ {
     "groupId" : "com.github.hazendaz.jmockit",
     "artifactId" : "jmockit",
-    "version" : "2.3.1-20260827.220724-9",
+    "version" : "2.3.1-SNAPSHOT",
     "scope" : "test",
     "type" : "jar",
     "optional" : false,
-    "integrity" : "sha512:P+vm9uEQHxLKjmL5S0iMsXAOi6imr4/OMwEJR3kVHi2uJr8Y0wVeWlcyUptnI2tuxEZS15TSoh2qbdsamKvOCQ=="
+    "integrity" : "sha512:Lj6achK8lOUTA94I7G4y5xeBZq3AZXhO/H2i2z8U5KvjVUMVzJcsfHH5tUppqcVPTpWGJ04G2qZr2iTORnB9Lw=="
   }, {
     "groupId" : "com.github.spotbugs",
     "artifactId" : "spotbugs-annotations",
@@ -98,11 +98,11 @@
   }, {
     "groupId" : "org.checkerframework",
     "artifactId" : "checker-qual",
-    "version" : "4.3.1",
+    "version" : "4.5.0",
     "scope" : "compile",
     "type" : "jar",
     "optional" : false,
-    "integrity" : "sha512:kb4GknBsWItU+8PB8YpQeRflQFNhCJYJRFfUyMdoHfSwOOeGdv9iB+Rl1b7QhDVxMVNNmmRH63QsAKFHgQcg0Q=="
+    "integrity" : "sha512:TNb0O2XV2na5RNpodT0zeEEVv/Hgt/A2r1GvezVdXs7Cf5rGEgB8RjDmISlqjCOOgqwzDch5eRWS8hdXHkYPtA=="
   }, {
     "groupId" : "org.eclipse.angus",
     "artifactId" : "angus-activation",
@@ -138,11 +138,11 @@
   }, {
     "groupId" : "org.jspecify",
     "artifactId" : "jspecify",
-    "version" : "1.0.0",
-    "scope" : "test",
+    "version" : "1.0.1",
+    "scope" : "compile",
     "type" : "jar",
     "optional" : false,
-    "integrity" : "sha512:797THvWzQvCUIpNQduWZeJB2Qx6Tp0ZoXAYH595VknGbpqrN4L5nCz8GTR6FYw1Y1bzms0rtKiiP2zT3Re+3vA=="
+    "integrity" : "sha512:j1ym9cJe41O/vj5eXNmEezs+0elUoUpSyaoBbGc+Ar+8Lg+TCK1XbCpYcg+L8hOa2Yg8eogQUP6Wovh+LmI3EQ=="
   }, {
     "groupId" : "org.junit.jupiter",
     "artifactId" : "junit-jupiter-api",
