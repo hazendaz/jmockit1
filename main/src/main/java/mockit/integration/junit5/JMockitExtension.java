@@ -206,6 +206,7 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @SuppressWarnings("deprecation")
     public void beforeEach(@NonNull ExtensionContext context) {
         if (!participates(context)) {
+            TestSession.deferJUnitTest();
             return;
         }
         TestSession methodSession = TestSession.enterJUnitTest();
@@ -452,6 +453,7 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @Override
     public void afterEach(@NonNull ExtensionContext context) {
         if (!participates(context)) {
+            finishDeferredJUnitTest();
             return;
         }
         TestSession.checkAccess();

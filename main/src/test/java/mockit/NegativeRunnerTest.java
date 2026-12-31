@@ -6,6 +6,7 @@
 package mockit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectMethod;
 import static org.junit.platform.launcher.EngineFilter.includeEngines;
@@ -19,8 +20,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import mockit.integration.JUnitTestClass;
 import mockit.internal.expectations.invocation.MissingInvocation;
 import mockit.internal.expectations.invocation.UnexpectedInvocation;
+import mockit.internal.state.TestSession;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -34,6 +37,7 @@ import org.testng.TestListenerAdapter;
 import org.testng.TestNG;
 
 import otherTests.HelperOnlyFixture;
+import otherTests.ReflectiveFixture;
 import otherTests.junit4.JUnit4ViolatedExpectationsTest;
 import otherTests.support.ServiceHelper;
 import otherTests.testng.TestNGViolatedExpectationsTest;
@@ -70,25 +74,56 @@ class NegativeRunnerTest {
      *             the exception
      */
     public static void main(String[] args) throws Exception {
-        checkHelperCleanup();
+        checkHelperCleanup(HelperOnlyFixture.class);
+        assertFalse(JUnitTestClass.usesJMockit(ReflectiveFixture.class));
+        System.setProperty("fixture.helper", ServiceHelper.class.getName());
+        System.setProperty("fixture.operation", "checkFake");
+        checkHelperCleanup(ReflectiveFixture.class);
+        System.setProperty("fixture.operation", "expectMissingCall");
+        checkReflectiveVerification();
+        System.clearProperty("fixture.helper");
+        System.clearProperty("fixture.operation");
         checkJUnit4();
         checkTestNG();
         checkSealedBuffer();
     }
 
-    /** Checks for leaked fakes outside each runner's lifecycle. */
-    private static void checkHelperCleanup() {
-        var result = JUnitCore.runClasses(HelperOnlyFixture.class);
+    /** Both engines must attribute a missed expectation to the reflective test. */
+    private static void checkReflectiveVerification() {
+        var result = JUnitCore.runClasses(ReflectiveFixture.class);
+        assertEquals(1, result.getFailureCount());
+        var error = result.getFailures().get(0).getException();
+        assertEquals(MissingInvocation.class, error.getClass(), error::toString);
+        assertFalse(TestSession.isActive());
+        var request = LauncherDiscoveryRequestBuilder.request().filters(includeEngines("junit-jupiter"))
+                .selectors(selectMethod(ReflectiveFixture.class, "jupiter")).build();
+        var listener = new SummaryGeneratingListener();
+        LauncherFactory.create().execute(request, listener);
+        assertEquals(1, listener.getSummary().getTestsFailedCount());
+        assertEquals(MissingInvocation.class, listener.getSummary().getFailures().get(0).getException().getClass());
+        assertFalse(TestSession.isActive());
+    }
+
+    /**
+     * Checks for leaked fakes outside each runner's lifecycle.
+     *
+     * @param fixture
+     *            test class to launch
+     */
+    private static void checkHelperCleanup(Class<?> fixture) {
+        var result = JUnitCore.runClasses(fixture);
         assertEquals(1, result.getRunCount());
         assertTrue(result.wasSuccessful(), () -> result.getFailures().toString());
         assertEquals(1, ServiceHelper.value(), "JUnit 4 leaked the helper's fake");
+        assertFalse(TestSession.isActive());
 
         var request = LauncherDiscoveryRequestBuilder.request().filters(includeEngines("junit-jupiter"))
-                .selectors(selectMethod(HelperOnlyFixture.class, "jupiter")).build();
+                .selectors(selectMethod(fixture, "jupiter")).build();
         var listener = new SummaryGeneratingListener();
         LauncherFactory.create().execute(request, listener);
         assertEquals(1, listener.getSummary().getTestsSucceededCount());
         assertEquals(1, ServiceHelper.value(), "Jupiter leaked the helper's fake");
+        assertFalse(TestSession.isActive());
     }
 
     /**

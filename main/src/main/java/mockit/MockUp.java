@@ -26,6 +26,7 @@ import mockit.internal.reflection.ConstructorReflection;
 import mockit.internal.reflection.MockInvocationHandler;
 import mockit.internal.startup.Startup;
 import mockit.internal.state.TestRun;
+import mockit.internal.state.TestSession;
 
 /**
  * A base class used in the creation of a <em>fake</em> for an <em>external</em> type, which is usually a class from
@@ -147,6 +148,7 @@ public abstract class MockUp<T> {
      */
     @Nullable
     private MockUp<?> findPreviouslyFakedClassIfMockUpAlreadyApplied() {
+        TestSession.activateDeferredTest();
         FakeClasses mockClasses = TestRun.getFakeClasses();
         FakeClasses.MockUpInstances mockUpInstances = mockClasses.findPreviouslyAppliedMockUps(this);
 

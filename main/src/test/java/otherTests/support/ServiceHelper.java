@@ -5,6 +5,7 @@
  */
 package otherTests.support;
 
+import mockit.Expectations;
 import mockit.Mock;
 import mockit.MockUp;
 
@@ -28,12 +29,32 @@ public final class ServiceHelper {
         ServiceFake.install();
         org.junit.Assert.assertEquals(2, value());
     }
+
+    /** The runner must report this missing call even when no fake was constructed. */
+    public static void expectMissingCall() {
+        ServiceFake.expectMissingCall();
+    }
 }
 
 /** Keeps the anonymous fake two calls away from the test. */
 final class ServiceFake {
     /** Provides static operations only. */
     private ServiceFake() {
+    }
+
+    /** Records an invocation without replaying it. */
+    static void expectMissingCall() {
+        Runnable task = new Runnable() {
+            @Override
+            public void run() {
+            }
+        };
+        new Expectations(task) {
+            {
+                task.run();
+                times = 1;
+            }
+        };
     }
 
     /** Leaves restoration to the runner. */

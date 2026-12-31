@@ -27,6 +27,7 @@ import mockit.internal.state.TestSession;
 
 import org.junit.runner.Description;
 import org.junit.runner.Result;
+import org.junit.runner.notification.Failure;
 import org.junit.runner.notification.RunListener;
 import org.junit.runner.notification.RunNotifier;
 
@@ -146,6 +147,7 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
                     }
                 }
             }
+            TestSession.deferJUnitTest();
             prepareToProceed(invocation);
             notifier.fireTestStarted(description);
             return;
@@ -197,13 +199,21 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
      */
     @Mock
     public static void fireTestFinished(Invocation invocation, Description description) {
+        boolean participates = JUnitTestClass.usesJMockit(description.getTestClass());
         try {
-            prepareToProceed(invocation);
             RunNotifier it = invocation.getInvokedInstance();
             assert it != null;
+            if (!participates) {
+                try {
+                    TestRunnerDecorator.finishDeferredJUnitTest();
+                } catch (RuntimeException | Error failure) {
+                    it.fireTestFailure(new Failure(description, failure));
+                }
+            }
+            prepareToProceed(invocation);
             it.fireTestFinished(description);
         } finally {
-            if (JUnitTestClass.usesJMockit(description.getTestClass())) {
+            if (participates) {
                 Deque<TestSession> tests = TESTS.get();
                 if (!tests.isEmpty()) {
                     try (TestSession ignored = tests.pop()) {

@@ -105,6 +105,7 @@ public final class RecordAndReplayExecution {
      * Begin test only phase.
      */
     public static void beginTestOnlyPhase() {
+        TestSession.activateDeferredTest();
         TestSession.checkAccess();
         if (!TEST_ONLY_PHASE_LOCK.tryLock()) {
             throw new IllegalStateException("Another thread is recording or verifying expectations");

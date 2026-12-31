@@ -11,25 +11,30 @@ import java.util.concurrent.TimeUnit;
 
 /** Class definitions are shared by all runners. Only runner callbacks acquire ownership, never replay workers. */
 public final class TestSession implements AutoCloseable {
-    // Propagate only an opaque key, so long-lived application threads cannot retain a runner or its session.
-    /** The junit test. */
+    /** Timeout workers inherit the invocation key. Deferred keys are detached when the runner finishes. */
     private static final InheritableThreadLocal<Object> JUNIT_TEST = new InheritableThreadLocal<>();
     /** The current. */
     private static TestSession current;
 
     /** The owner. */
-    private final Thread owner = Thread.currentThread();
+    private final Thread owner;
     /** The parent. */
     private final TestSession parent;
     /** The junit key. */
     private Object junitKey;
     /** The previous key. */
     private Object previousKey;
+    /** State immediately before the first dynamic use of JMockit. */
+    private SavePoint deferredPoint;
 
     /**
      * Instantiates a new test session.
+     *
+     * @param owner
+     *            runner thread responsible for closing the session
      */
-    private TestSession() {
+    private TestSession(Thread owner) {
+        this.owner = owner;
         parent = current;
     }
 
@@ -40,7 +45,7 @@ public final class TestSession implements AutoCloseable {
      */
     public static synchronized TestSession enter() {
         checkAccess();
-        current = new TestSession();
+        current = new TestSession(Thread.currentThread());
         return current;
     }
 
@@ -51,6 +56,86 @@ public final class TestSession implements AutoCloseable {
      */
     public static synchronized boolean isActive() {
         return current != null;
+    }
+
+    /** A runner boundary without session ownership or changes to global mocking state. */
+    private static final class Deferred {
+        /** Thread responsible for the runner callbacks. */
+        private Thread runner = Thread.currentThread();
+        /** Enclosing invocation, if any. */
+        private Object previous = JUNIT_TEST.get();
+        /** Ownership acquired at first use. */
+        private TestSession session;
+    }
+
+    /** Remember where to roll back if a dynamically selected helper starts mocking. */
+    public static void deferJUnitTest() {
+        JUNIT_TEST.set(new Deferred());
+    }
+
+    /** Acquire ownership only on actual JMockit API use, before changing any mock state. */
+    public static synchronized void activateDeferredTest() {
+        Object key = JUNIT_TEST.get();
+        if (!(key instanceof Deferred)) {
+            return;
+        }
+        Deferred deferred = (Deferred) key;
+        if (deferred.runner == null) {
+            throw new IllegalStateException("JUnit test has already finished");
+        }
+        if (deferred.session != null) {
+            checkAccess();
+            return;
+        }
+        checkAccess();
+        if (current != null) {
+            throw new IllegalStateException("Cannot start reflective mocking inside another JMockit test");
+        }
+        TestSession session = new TestSession(deferred.runner);
+        session.junitKey = key;
+        if (!session.isOwner() && !session.isTimeoutWorker()) {
+            throw new IllegalStateException("Only the JUnit test thread or its timeout worker can start mocking");
+        }
+        session.deferredPoint = new SavePoint();
+        deferred.session = session;
+        current = session;
+        TestRun.prepareForNextTest();
+    }
+
+    /**
+     * Detach the inherited key before cleanup, including from workers that outlive their test.
+     *
+     * @return the session to verify and close if mocking began
+     */
+    @Nullable
+    public static synchronized TestSession finishDeferredTest() {
+        Object key = JUNIT_TEST.get();
+        if (!(key instanceof Deferred)) {
+            return null;
+        }
+        Deferred deferred = (Deferred) key;
+        TestSession session = deferred.session;
+        if (session != null) {
+            session.junitKey = null;
+        }
+        if (deferred.previous == null) {
+            JUNIT_TEST.remove();
+        } else {
+            JUNIT_TEST.set(deferred.previous);
+        }
+        deferred.previous = null;
+        deferred.runner = null;
+        deferred.session = null;
+        return session;
+    }
+
+    /**
+     * Gets the snapshot for a dynamically activated session.
+     *
+     * @return the state to restore after verification
+     */
+    public SavePoint deferredPoint() {
+        return deferredPoint;
     }
 
     /**

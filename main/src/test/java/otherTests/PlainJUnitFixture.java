@@ -15,15 +15,33 @@ public class PlainJUnitFixture {
 
     /**
      * Vintage.
+     *
+     * @throws Exception
+     *             if ordinary reflection fails
      */
     @org.junit.Test(timeout = 5000)
-    public void vintage() {
+    public void vintage() throws Exception {
+        reflect();
     }
 
     /**
      * Jupiter.
+     *
+     * @throws Exception
+     *             if ordinary reflection fails
      */
     @org.junit.jupiter.api.Test
-    void jupiter() {
+    void jupiter() throws Exception {
+        reflect();
+    }
+
+    /**
+     * Exercise reflection while another thread owns the JMockit session.
+     *
+     * @throws Exception
+     *             if the method cannot be invoked
+     */
+    private static void reflect() throws Exception {
+        org.junit.Assert.assertEquals(3, Class.forName("java.lang.String").getMethod("length").invoke("abc"));
     }
 }

@@ -27,6 +27,7 @@ import mockit.internal.injection.TestedClassInstantiations;
 import mockit.internal.injection.TestedParameters;
 import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
+import mockit.internal.state.TestSession;
 import mockit.internal.util.ParameterNameExtractor;
 import mockit.internal.util.StackTrace;
 import mockit.internal.util.TestMethod;
@@ -54,6 +55,24 @@ public class TestRunnerDecorator {
      */
     protected TestRunnerDecorator() {
         shouldPrepareForNextTest = true;
+    }
+
+    /** Verify and restore only tests that actually used a dynamically selected helper. */
+    public static void finishDeferredJUnitTest() {
+        try (TestSession session = TestSession.finishDeferredTest()) {
+            if (session == null) {
+                return;
+            }
+            try {
+                concludeTestMethodExecution(session.deferredPoint(), null, false);
+            } catch (RuntimeException | Error failure) {
+                throw failure;
+            } catch (Throwable failure) {
+                throw new AssertionError(failure);
+            } finally {
+                TestRun.finishCurrentTestExecution();
+            }
+        }
     }
 
     /**
