@@ -5,10 +5,8 @@
  */
 package jmockit.loginExample.domain.userLogin;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertThrows;
-import static org.testng.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -96,8 +94,8 @@ public final class LoginServiceIntegrationTest {
         service.login(userId, userPassword);
         service.login(userId, "wrong password");
 
-        assertTrue(account.isLoggedIn());
-        assertFalse(account.isRevoked());
+        assertThat(account.isLoggedIn()).isTrue();
+        assertThat(account.isRevoked()).isFalse();
     }
 
     /**
@@ -112,8 +110,8 @@ public final class LoginServiceIntegrationTest {
         service.login(userId, "wrong password");
         service.login(userId, "wrong password");
 
-        assertFalse(account.isLoggedIn());
-        assertTrue(account.isRevoked());
+        assertThat(account.isLoggedIn()).isFalse();
+        assertThat(account.isRevoked()).isTrue();
     }
 
     /**
@@ -131,14 +129,14 @@ public final class LoginServiceIntegrationTest {
         service.login(userId, "wrong password");
         service.login(secondAccount.getId(), "wrong password");
 
-        assertEquals(lookups, List.of(account, account, secondAccount));
-        assertFalse(account.isRevoked());
-        assertFalse(secondAccount.isRevoked());
+        assertThat(lookups).isEqualTo(List.of(account, account, secondAccount));
+        assertThat(account.isRevoked()).isFalse();
+        assertThat(secondAccount.isRevoked()).isFalse();
         service.login(secondAccount.getId(), "wrong password");
-        assertFalse(secondAccount.isRevoked());
+        assertThat(secondAccount.isRevoked()).isFalse();
         service.login(secondAccount.getId(), "wrong password");
-        assertTrue(secondAccount.isRevoked());
-        assertFalse(account.isRevoked());
+        assertThat(secondAccount.isRevoked()).isTrue();
+        assertThat(account.isRevoked()).isFalse();
     }
 
     /**
@@ -148,7 +146,7 @@ public final class LoginServiceIntegrationTest {
     public void disallowConcurrentLogins() {
         account.setLoggedIn(true);
 
-        assertThrows(AccountLoginLimitReachedException.class, () -> {
+        assertThatExceptionOfType(AccountLoginLimitReachedException.class).isThrownBy(() -> {
             service.login(userId, userPassword);
         });
     }
@@ -158,7 +156,7 @@ public final class LoginServiceIntegrationTest {
      */
     @Test
     public void throwExceptionIfAccountNotFound() {
-        assertThrows(UserAccountNotFoundException.class, () -> {
+        assertThatExceptionOfType(UserAccountNotFoundException.class).isThrownBy(() -> {
             service.login("roger", "password");
         });
     }
@@ -170,7 +168,7 @@ public final class LoginServiceIntegrationTest {
     public void disallowLoggingIntoRevokedAccount() {
         account.setRevoked(true);
 
-        assertThrows(UserAccountRevokedException.class, () -> {
+        assertThatExceptionOfType(UserAccountRevokedException.class).isThrownBy(() -> {
             service.login(userId, userPassword);
         });
     }
