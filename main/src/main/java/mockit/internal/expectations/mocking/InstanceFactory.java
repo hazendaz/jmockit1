@@ -5,11 +5,10 @@
  */
 package mockit.internal.expectations.mocking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.internal.util.StackTrace;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.objenesis.ObjenesisHelper;
 
 /**

@@ -5,9 +5,8 @@
  */
 package mockit.asm.types;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class ObjectType.
@@ -37,7 +36,7 @@ public final class ObjectType extends ReferenceType {
      * @return the object type
      */
     @NonNull
-    static ObjectType create(@NonNull char[] typeDesc, @NonNegative int off) {
+    static ObjectType create(char @NonNull [] typeDesc, @NonNegative int off) {
         int len = findTypeNameLength(typeDesc, off, 0);
         return new ObjectType(typeDesc, off + 1, len - 1);
     }
@@ -52,7 +51,7 @@ public final class ObjectType extends ReferenceType {
      * @param len
      *            the len
      */
-    private ObjectType(@NonNull char[] typeDesc, @NonNegative int off, @NonNegative int len) {
+    private ObjectType(char @NonNull [] typeDesc, @NonNegative int off, @NonNegative int len) {
         super(typeDesc, off, len);
     }
 
@@ -62,7 +61,7 @@ public final class ObjectType extends ReferenceType {
      * @param internalName
      *            the internal name
      */
-    ObjectType(@NonNull char[] internalName) {
+    ObjectType(char @NonNull [] internalName) {
         super(internalName);
     }
 

@@ -5,8 +5,8 @@
  */
 package mockit.asm.classes;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Holds additional information about a classfile: {@link #signature}, {@link #superName}, {@link #interfaces},
@@ -15,8 +15,7 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 public final class ClassInfo {
     // Raw class attributes refer to the original constant pool. Generated classes have no source.
     /** The source code. */
-    @Nullable
-    byte[] sourceCode;
+    byte @Nullable [] sourceCode;
     /** The source name. */
     @Nullable
     String sourceName;
@@ -31,8 +30,7 @@ public final class ClassInfo {
     /**
      * The internal names of the class's interfaces, if any.
      */
-    @NonNull
-    public String[] interfaces = NO_INTERFACES;
+    public String @NonNull [] interfaces = NO_INTERFACES;
 
     /**
      * The internal name of the super class. For interfaces, the super class is {@link Object}. Is <code>null</code>
@@ -63,15 +61,13 @@ public final class ClassInfo {
     /**
      * The names of the classes that are members of the nest defined by the nest host class, if any (Java 11+ only).
      */
-    @Nullable
-    String[] nestMembers;
+    String @Nullable [] nestMembers;
 
     /**
      * The internal names of the permitted direct subclasses of this sealed class, if any (Java 17+ only). Carried
      * verbatim so a redefined class keeps the same PermittedSubclasses attribute the JVM requires to stay unchanged.
      */
-    @Nullable
-    String[] permittedSubclasses;
+    String @Nullable [] permittedSubclasses;
 
     /**
      * Instantiates a new class info.

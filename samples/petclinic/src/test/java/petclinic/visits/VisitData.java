@@ -5,9 +5,9 @@
  */
 package petclinic.visits;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import jakarta.inject.Inject;
+
+import org.jspecify.annotations.NonNull;
 
 import petclinic.pets.Pet;
 import petclinic.pets.PetData;

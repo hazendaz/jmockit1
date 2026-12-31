@@ -7,11 +7,11 @@ package mockit.internal.classGeneration;
 
 import static mockit.asm.jvmConstants.Access.PUBLIC;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.classes.ClassReader;
 import mockit.asm.classes.ClassVisitor;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Generates a concrete subclass for an {@code abstract} base class.
@@ -36,7 +36,7 @@ public final class ConcreteSubclass<T> extends ImplementationClass<T> {
         return new BaseSubclassGenerator(sourceClass, typeReader, null, generatedClassName, false) {
             @Override
             protected void generateMethodImplementation(String className, int access, @NonNull String name,
-                    @NonNull String desc, @Nullable String signature, @Nullable String[] exceptions) {
+                    @NonNull String desc, @Nullable String signature, String @Nullable [] exceptions) {
                 mw = cw.visitMethod(PUBLIC, name, desc, signature, exceptions);
                 generateEmptyImplementation(desc);
             }

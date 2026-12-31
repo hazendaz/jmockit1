@@ -5,9 +5,6 @@
  */
 package mockit.internal.injection.full;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 
 import javax.persistence.EntityManager;
@@ -19,6 +16,9 @@ import javax.persistence.PersistenceUnit;
 import mockit.internal.injection.InjectionPoint;
 import mockit.internal.injection.InjectionProvider;
 import mockit.internal.injection.InjectionState;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Detects and resolves dependencies belonging to the <code>javax.persistence</code> API, namely

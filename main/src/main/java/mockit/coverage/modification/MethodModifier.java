@@ -28,9 +28,6 @@ import static mockit.asm.jvmConstants.Opcodes.PUTSTATIC;
 import static mockit.asm.jvmConstants.Opcodes.RETURN;
 import static mockit.asm.jvmConstants.Opcodes.SIPUSH;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.annotations.AnnotationVisitor;
 import mockit.asm.controlFlow.Label;
 import mockit.asm.methods.MethodWriter;
@@ -39,6 +36,8 @@ import mockit.coverage.data.FileCoverageData;
 import mockit.coverage.lines.PerFileLineCoverage;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class MethodModifier.
@@ -363,7 +362,7 @@ final class MethodModifier extends WrappingMethodVisitor {
     }
 
     @Override
-    public void visitLookupSwitchInsn(@NonNull Label dflt, @NonNull int[] keys, @NonNull Label[] labels) {
+    public void visitLookupSwitchInsn(@NonNull Label dflt, int @NonNull [] keys, Label @NonNull [] labels) {
         cfgTracking.beforeLookupSwitchInstruction();
         generateCallToRegisterBranchTargetExecutionIfPending();
         mw.visitLookupSwitchInsn(dflt, keys, labels);
@@ -371,7 +370,7 @@ final class MethodModifier extends WrappingMethodVisitor {
 
     @Override
     public void visitTableSwitchInsn(@NonNegative int min, @NonNegative int max, @NonNull Label dflt,
-            @NonNull Label... labels) {
+            Label @NonNull... labels) {
         generateCallToRegisterBranchTargetExecutionIfPending();
         mw.visitTableSwitchInsn(min, max, dflt, labels);
     }

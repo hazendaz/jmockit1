@@ -5,9 +5,6 @@
  */
 package mockit.internal.util;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
@@ -15,6 +12,8 @@ import java.lang.reflect.Type;
 import mockit.asm.types.JavaType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class TestMethod.
@@ -30,17 +29,13 @@ public final class TestMethod {
     @NonNull
     public final String testMethodDesc;
     /** The parameter types. */
-    @NonNull
-    private final Type[] parameterTypes;
+    private final Type @NonNull [] parameterTypes;
     /** The parameter classes. */
-    @NonNull
-    private final Class<?>[] parameterClasses;
+    private final Class<?> @NonNull [] parameterClasses;
     /** The parameter annotations. */
-    @NonNull
-    private final Annotation[][] parameterAnnotations;
+    private final Annotation @NonNull [][] parameterAnnotations;
     /** The parameter values. */
-    @NonNull
-    private final Object[] parameterValues;
+    private final Object @NonNull [] parameterValues;
 
     /**
      * Instantiates a new test method.
@@ -50,7 +45,7 @@ public final class TestMethod {
      * @param parameterValues
      *            the parameter values
      */
-    public TestMethod(@NonNull Method testMethod, @NonNull Object[] parameterValues) {
+    public TestMethod(@NonNull Method testMethod, Object @NonNull [] parameterValues) {
         testClass = testMethod.getDeclaringClass();
         testClassDesc = JavaType.getInternalName(testClass);
         testMethodDesc = testMethod.getName() + JavaType.getMethodDescriptor(testMethod);
@@ -104,8 +99,7 @@ public final class TestMethod {
      *
      * @return the annotation[]
      */
-    @NonNull
-    public Annotation[] getParameterAnnotations(@NonNegative int index) {
+    public Annotation @NonNull [] getParameterAnnotations(@NonNegative int index) {
         return parameterAnnotations[index];
     }
 

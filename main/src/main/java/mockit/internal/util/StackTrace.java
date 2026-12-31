@@ -5,9 +5,9 @@
  */
 package mockit.internal.util;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.io.IOException;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * Provides utility methods to extract and filter stack trace information.
@@ -17,8 +17,7 @@ public final class StackTrace {
     @NonNull
     private final Throwable throwable;
     /** The elements. */
-    @NonNull
-    private StackTraceElement[] elements;
+    private StackTraceElement @NonNull [] elements;
 
     /**
      * Instantiates a new stack trace.

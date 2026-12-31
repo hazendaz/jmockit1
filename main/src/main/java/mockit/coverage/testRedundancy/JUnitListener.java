@@ -5,10 +5,9 @@
  */
 package mockit.coverage.testRedundancy;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.lang.reflect.Method;
 
+import org.jspecify.annotations.NonNull;
 import org.junit.runner.Description;
 import org.junit.runner.notification.RunListener;
 

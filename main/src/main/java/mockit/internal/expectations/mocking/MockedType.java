@@ -7,9 +7,6 @@ package mockit.internal.expectations.mocking;
 
 import static java.lang.reflect.Modifier.isFinal;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.ParameterizedType;
@@ -32,6 +29,8 @@ import mockit.internal.util.TypeConversion;
 import mockit.internal.util.Utilities;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class MockedType.
@@ -134,7 +133,7 @@ public final class MockedType extends InjectionProvider {
      *            the parameter implementation class
      */
     MockedType(@NonNull TestMethod testMethod, @NonNegative int paramIndex, @NonNull Type parameterType,
-            @NonNull Annotation[] annotationsOnParameter, @Nullable Class<?> parameterImplementationClass) {
+            Annotation @NonNull [] annotationsOnParameter, @Nullable Class<?> parameterImplementationClass) {
         super(parameterType, ParameterNames.getName(testMethod, paramIndex));
         field = null;
         fieldFromTestClass = false;
@@ -170,7 +169,7 @@ public final class MockedType extends InjectionProvider {
      * @return the a
      */
     @Nullable
-    private static <A extends Annotation> A getAnnotation(@NonNull Annotation[] annotations,
+    private static <A extends Annotation> A getAnnotation(Annotation @NonNull [] annotations,
             @NonNull Class<A> annotation) {
         for (Annotation paramAnnotation : annotations) {
             if (paramAnnotation.annotationType() == annotation) {

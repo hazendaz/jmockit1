@@ -7,9 +7,6 @@ package mockit.internal.faking;
 
 import static java.lang.reflect.Modifier.isPublic;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Proxy;
 import java.lang.reflect.Type;
 
@@ -19,6 +16,9 @@ import mockit.asm.classes.ClassVisitor;
 import mockit.internal.classGeneration.ImplementationClass;
 import mockit.internal.expectations.mocking.InterfaceImplementationGenerator;
 import mockit.internal.util.Utilities;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class FakedImplementationClass.
@@ -117,7 +117,7 @@ public final class FakedImplementationClass<T> {
      * @return the class
      */
     @NonNull
-    public Class<T> createImplementation(@NonNull Type[] interfacesToBeFaked) {
+    public Class<T> createImplementation(Type @NonNull [] interfacesToBeFaked) {
         Class<?>[] interfacesToFake = new Class<?>[interfacesToBeFaked.length];
 
         for (int i = 0; i < interfacesToFake.length; i++) {

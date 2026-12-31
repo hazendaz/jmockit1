@@ -10,14 +10,14 @@ import static java.lang.reflect.Modifier.isStatic;
 
 import static mockit.internal.util.Utilities.ensureThatMemberIsAccessible;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 
 import mockit.internal.util.AutoBoxing;
 import mockit.internal.util.Utilities;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class FieldReflection.

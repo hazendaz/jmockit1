@@ -7,9 +7,6 @@ package mockit.internal.expectations.argumentMatching;
 
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.internal.reflection.FieldReflection;
 
 import org.hamcrest.Description;
@@ -19,6 +16,8 @@ import org.hamcrest.core.Is;
 import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsNot;
 import org.hamcrest.core.IsSame;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Adapts the <code>org.hamcrest.Matcher</code> interface to {@link ArgumentMatcher}.

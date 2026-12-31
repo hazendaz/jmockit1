@@ -8,12 +8,11 @@ package mockit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.io.Writer;
 
 import mockit.integration.junit5.JMockitExtension;
 
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -34,7 +33,7 @@ class MockedClassWithSuperClassTest {
         }
 
         @Override
-        public void write(@NonNull char[] cbuf, int off, int len) {
+        public void write(char @NonNull [] cbuf, int off, int len) {
         }
 
         @Override
@@ -122,7 +121,7 @@ class MockedClassWithSuperClassTest {
         // Not mocked:
         Writer w = new Writer() {
             @Override
-            public void write(@NonNull char[] cbuf, int off, int len) {
+            public void write(char @NonNull [] cbuf, int off, int len) {
             }
 
             @Override

@@ -5,9 +5,6 @@
  */
 package mockit.internal.expectations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +12,9 @@ import java.util.Map;
 import mockit.internal.expectations.invocation.ExpectedInvocation;
 import mockit.internal.expectations.invocation.InvocationConstraints;
 import mockit.internal.expectations.invocation.UnexpectedInvocation;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ReplayPhase.
@@ -53,7 +53,7 @@ final class ReplayPhase extends Phase {
     @Nullable
     Object handleInvocation(@Nullable Object mock, int mockAccess, @NonNull String mockClassDesc,
             @NonNull String mockNameAndDesc, @Nullable String genericSignature, boolean withRealImpl,
-            @NonNull Object[] args) throws Throwable {
+            Object @NonNull [] args) throws Throwable {
         Expectation expectation = executionState.findExpectation(mock, mockClassDesc, mockNameAndDesc, args);
         Object replacementInstance = mock == null ? null
                 : executionState.equivalentInstances.getReplacementInstanceForMethodInvocation(mock, mockNameAndDesc);
@@ -93,7 +93,7 @@ final class ReplayPhase extends Phase {
      */
     @NonNull
     private Expectation createExpectation(@Nullable Object mock, int mockAccess, @NonNull String mockClassDesc,
-            @NonNull String mockNameAndDesc, @Nullable String genericSignature, @NonNull Object[] args) {
+            @NonNull String mockNameAndDesc, @Nullable String genericSignature, Object @NonNull [] args) {
         ExpectedInvocation invocation = new ExpectedInvocation(mock, mockAccess, mockClassDesc, mockNameAndDesc, false,
                 genericSignature, args);
         Expectation expectation = new Expectation(invocation);
@@ -136,7 +136,7 @@ final class ReplayPhase extends Phase {
      */
     @Nullable
     private Object produceResult(@NonNull Expectation expectation, @Nullable Object mock, boolean withRealImpl,
-            @NonNull Object[] args) throws Throwable {
+            Object @NonNull [] args) throws Throwable {
         boolean executeRealImpl = withRealImpl && expectation.recordPhase == null;
 
         if (executeRealImpl) {

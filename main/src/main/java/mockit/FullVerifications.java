@@ -5,7 +5,7 @@
  */
 package mockit;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Same as {@link Verifications}, but checking that <em>all</em> invocations from code under test are explicitly
@@ -49,7 +49,7 @@ public class FullVerifications extends Verifications {
      *            scope for the test; for a given mocked <em>instance</em>, all classes up to (but not including)
      *            <code>java.lang.Object</code> are considered
      */
-    protected FullVerifications(@NonNull Object... mockedTypesAndInstancesToVerify) {
+    protected FullVerifications(Object @NonNull... mockedTypesAndInstancesToVerify) {
         super(false, mockedTypesAndInstancesToVerify);
     }
 }

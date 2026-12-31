@@ -5,14 +5,14 @@
  */
 package mockit.internal.expectations.mocking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.TypeVariable;
 import java.util.ArrayList;
 import java.util.List;
 
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class TypeRedefinitions.

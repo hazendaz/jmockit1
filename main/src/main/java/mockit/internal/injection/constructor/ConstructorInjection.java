@@ -16,9 +16,6 @@ import static mockit.internal.util.Utilities.ensureThatMemberIsAccessible;
 import static mockit.internal.util.Utilities.getClassType;
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Type;
@@ -37,6 +34,9 @@ import mockit.internal.state.ParameterNames;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.MethodFormatter;
 import mockit.internal.util.StackTrace;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ConstructorInjection.
@@ -306,7 +306,7 @@ public final class ConstructorInjection extends Injector {
      * @return the object
      */
     @NonNull
-    private Object invokeConstructor(@NonNull Object[] arguments) {
+    private Object invokeConstructor(Object @NonNull [] arguments) {
         TestRun.exitNoMockingZone();
 
         try {

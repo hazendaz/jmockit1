@@ -13,9 +13,6 @@ import static mockit.internal.injection.InjectionPoint.getQualifiedName;
 import static mockit.internal.injection.InjectionPoint.getTypeOfInjectionPointFromVarargsParameter;
 import static mockit.internal.injection.InjectionPoint.kindOfInjectionPoint;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Type;
@@ -33,6 +30,9 @@ import mockit.internal.injection.InjectionState;
 import mockit.internal.injection.TestedClass;
 import mockit.internal.state.ParameterNames;
 import mockit.internal.util.ParameterNameExtractor;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ConstructorSearch.
@@ -105,7 +105,7 @@ public final class ConstructorSearch {
      *
      * @return true, if successful
      */
-    private boolean findSingleAnnotatedConstructor(@NonNull Constructor<?>[] constructors) {
+    private boolean findSingleAnnotatedConstructor(Constructor<?> @NonNull [] constructors) {
         for (Constructor<?> c : constructors) {
             if (kindOfInjectionPoint(c) != KindOfInjectionPoint.NotAnnotated) {
                 List<InjectionProvider> providersFound = findParameterProvidersForConstructor(c);
@@ -128,7 +128,7 @@ public final class ConstructorSearch {
      * @param constructors
      *            the constructors
      */
-    private void findSatisfiedConstructorWithMostParameters(@NonNull Constructor<?>[] constructors) {
+    private void findSatisfiedConstructorWithMostParameters(Constructor<?> @NonNull [] constructors) {
         sortConstructorsWithMostAccessibleFirst(constructors);
 
         Constructor<?> unresolvedConstructor = null;
@@ -161,7 +161,7 @@ public final class ConstructorSearch {
      * @param constructors
      *            the constructors
      */
-    private static void sortConstructorsWithMostAccessibleFirst(@NonNull Constructor<?>[] constructors) {
+    private static void sortConstructorsWithMostAccessibleFirst(Constructor<?> @NonNull [] constructors) {
         if (constructors.length > 1) {
             Arrays.sort(constructors, CONSTRUCTOR_COMPARATOR);
         }
@@ -325,7 +325,7 @@ public final class ConstructorSearch {
      */
     @Nullable
     private InjectionProvider findOrCreateInjectionProvider(@NonNull Type parameterType, @Nullable String parameterName,
-            @NonNull Annotation[] parameterAnnotations) {
+            Annotation @NonNull [] parameterAnnotations) {
         String qualifiedName = getQualifiedName(parameterAnnotations);
 
         if (parameterName == null && qualifiedName == null) {

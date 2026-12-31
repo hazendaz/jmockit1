@@ -5,11 +5,11 @@
  */
 package mockit.internal.expectations.mocking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.lang.reflect.TypeVariable;
 
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class FieldTypeRedefinition.

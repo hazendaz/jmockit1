@@ -30,9 +30,6 @@ import static mockit.asm.jvmConstants.Opcodes.POP;
 import static mockit.asm.jvmConstants.Opcodes.RETURN;
 import static mockit.asm.jvmConstants.Opcodes.SIPUSH;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.MockUp;
 import mockit.asm.classes.ClassReader;
 import mockit.asm.controlFlow.Label;
@@ -46,6 +43,8 @@ import mockit.internal.state.TestRun;
 import mockit.internal.util.ClassLoad;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Responsible for generating all necessary bytecode in the redefined (real) class. Such code will redirect calls made
@@ -121,7 +120,7 @@ final class FakedClassModifier extends BaseClassModifier {
 
     @Override
     public MethodVisitor visitMethod(int access, @NonNull String name, @NonNull String desc, @Nullable String signature,
-            @Nullable String[] exceptions) {
+            String @Nullable [] exceptions) {
         if ((access & ABSTRACT_OR_SYNTHETIC) != 0) {
             if (isAbstract(access)) {
                 // Marks a matching fake method (if any) as having the corresponding faked method.
@@ -548,7 +547,7 @@ final class FakedClassModifier extends BaseClassModifier {
      * @param initialParameterIndex
      *            the initial parameter index
      */
-    private void generateCallToCreateNewFakeInvocation(@NonNull JavaType[] argTypes,
+    private void generateCallToCreateNewFakeInvocation(JavaType @NonNull [] argTypes,
             @NonNegative int initialParameterIndex) {
         generateCodeToPassThisOrNullIfStaticMethod();
 
@@ -581,7 +580,7 @@ final class FakedClassModifier extends BaseClassModifier {
      * @param varIndex
      *            the var index
      */
-    private void passArgumentsForFakeMethodCall(@NonNull JavaType[] argTypes, @NonNegative int varIndex) {
+    private void passArgumentsForFakeMethodCall(JavaType @NonNull [] argTypes, @NonNegative int varIndex) {
         boolean forGenericMethod = fakeMethod.isForGenericMethod();
 
         for (JavaType argType : argTypes) {

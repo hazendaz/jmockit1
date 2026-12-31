@@ -7,10 +7,10 @@ package mockit.internal.expectations.argumentMatching;
 
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Array;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class EqualityMatcher.

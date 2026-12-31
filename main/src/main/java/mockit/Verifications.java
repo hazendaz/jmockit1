@@ -5,15 +5,15 @@
  */
 package mockit;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.List;
 
 import mockit.internal.expectations.BaseVerificationPhase;
 import mockit.internal.expectations.RecordAndReplayExecution;
 import mockit.internal.expectations.argumentMatching.AlwaysTrueMatcher;
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Used to <em>verify</em> a set of expectations on available {@linkplain Mocked mocked} types and/or instances, against
@@ -68,7 +68,7 @@ public class Verifications extends Invocations {
      * @param mockedTypesAndInstancesToVerify
      *            the mocked types and instances to verify
      */
-    Verifications(boolean inOrder, @Nullable Object... mockedTypesAndInstancesToVerify) {
+    Verifications(boolean inOrder, Object @Nullable... mockedTypesAndInstancesToVerify) {
         RecordAndReplayExecution.beginTestOnlyPhase();
         try {
             RecordAndReplayExecution instance = TestRun.getRecordAndReplayForVerifications();

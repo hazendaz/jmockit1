@@ -5,10 +5,10 @@
  */
 package mockit.internal.expectations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.Map;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class Phase.
@@ -74,5 +74,5 @@ abstract class Phase {
     @Nullable
     abstract Object handleInvocation(@Nullable Object mock, int mockAccess, @NonNull String mockClassDesc,
             @NonNull String mockNameAndDesc, @Nullable String genericSignature, boolean withRealImpl,
-            @NonNull Object[] args) throws Throwable;
+            Object @NonNull [] args) throws Throwable;
 }

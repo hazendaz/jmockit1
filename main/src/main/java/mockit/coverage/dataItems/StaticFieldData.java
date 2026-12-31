@@ -5,12 +5,12 @@
  */
 package mockit.coverage.dataItems;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.util.HashMap;
 import java.util.Map;
 
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class StaticFieldData.

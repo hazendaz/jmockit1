@@ -7,9 +7,6 @@ package mockit.internal.expectations.invocation;
 
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.List;
 import java.util.Map;
 
@@ -21,6 +18,8 @@ import mockit.internal.expectations.argumentMatching.HamcrestAdapter;
 import mockit.internal.expectations.argumentMatching.ReflectiveMatcher;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ArgumentValuesAndMatchers.
@@ -30,8 +29,7 @@ abstract class ArgumentValuesAndMatchers {
     @NonNull
     final InvocationArguments signature;
     /** The values. */
-    @NonNull
-    Object[] values;
+    Object @NonNull [] values;
     /** The matchers. */
     @Nullable
     List<ArgumentMatcher<?>> matchers;
@@ -44,7 +42,7 @@ abstract class ArgumentValuesAndMatchers {
      * @param values
      *            the values
      */
-    ArgumentValuesAndMatchers(@NonNull InvocationArguments signature, @NonNull Object[] values) {
+    ArgumentValuesAndMatchers(@NonNull InvocationArguments signature, Object @NonNull [] values) {
         this.signature = signature;
         this.values = values;
     }
@@ -55,7 +53,7 @@ abstract class ArgumentValuesAndMatchers {
      * @param argsToVerify
      *            the args to verify
      */
-    final void setValuesWithNoMatchers(@NonNull Object[] argsToVerify) {
+    final void setValuesWithNoMatchers(Object @NonNull [] argsToVerify) {
         setValuesAndMatchers(argsToVerify, null);
     }
 
@@ -69,8 +67,7 @@ abstract class ArgumentValuesAndMatchers {
      *
      * @return the object[]
      */
-    @NonNull
-    final Object[] prepareForVerification(@NonNull Object[] argsToVerify,
+    final Object @NonNull [] prepareForVerification(Object @NonNull [] argsToVerify,
             @Nullable List<ArgumentMatcher<?>> matchersToUse) {
         Object[] replayArgs = values;
         setValuesAndMatchers(argsToVerify, matchersToUse);
@@ -85,7 +82,7 @@ abstract class ArgumentValuesAndMatchers {
      * @param matchersToUse
      *            the matchers to use
      */
-    final void setValuesAndMatchers(@NonNull Object[] argsToVerify, @Nullable List<ArgumentMatcher<?>> matchersToUse) {
+    final void setValuesAndMatchers(Object @NonNull [] argsToVerify, @Nullable List<ArgumentMatcher<?>> matchersToUse) {
         values = argsToVerify;
         matchers = matchersToUse;
     }
@@ -123,7 +120,7 @@ abstract class ArgumentValuesAndMatchers {
      *
      * @return true, if successful
      */
-    abstract boolean isMatch(@NonNull Object[] replayArgs, @NonNull Map<Object, Object> instanceMap);
+    abstract boolean isMatch(Object @NonNull [] replayArgs, @NonNull Map<Object, Object> instanceMap);
 
     /**
      * Are equal.
@@ -139,7 +136,7 @@ abstract class ArgumentValuesAndMatchers {
      *
      * @return true, if successful
      */
-    static boolean areEqual(@NonNull Object[] expectedValues, @NonNull Object[] actualValues, @NonNegative int count,
+    static boolean areEqual(Object @NonNull [] expectedValues, Object @NonNull [] actualValues, @NonNegative int count,
             @NonNull Map<Object, Object> instanceMap) {
         for (int i = 0; i < count; i++) {
             if (isNotEqual(expectedValues[i], actualValues[i], instanceMap)) {

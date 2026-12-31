@@ -8,9 +8,8 @@ package mockit.asm.types;
 import static mockit.asm.jvmConstants.Opcodes.ACONST_NULL;
 import static mockit.asm.jvmConstants.Opcodes.ALOAD;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class ReferenceType.
@@ -19,8 +18,7 @@ public abstract class ReferenceType extends JavaType {
     /**
      * The internal name of this Java reference type.
      */
-    @NonNull
-    final char[] typeDescChars;
+    final char @NonNull [] typeDescChars;
 
     /**
      * The offset of the internal name of this Java type in {@link #typeDescChars}.
@@ -34,7 +32,7 @@ public abstract class ReferenceType extends JavaType {
      * @param typeDesc
      *            the type desc
      */
-    ReferenceType(@NonNull char[] typeDesc) {
+    ReferenceType(char @NonNull [] typeDesc) {
         super(typeDesc.length);
         typeDescChars = typeDesc;
         off = 0;
@@ -50,7 +48,7 @@ public abstract class ReferenceType extends JavaType {
      * @param len
      *            the len
      */
-    ReferenceType(@NonNull char[] typeDesc, @NonNegative int off, @NonNegative int len) {
+    ReferenceType(char @NonNull [] typeDesc, @NonNegative int off, @NonNegative int len) {
         super(len);
         typeDescChars = typeDesc;
         this.off = off;
@@ -81,7 +79,7 @@ public abstract class ReferenceType extends JavaType {
      * @return the reference type
      */
     @NonNull
-    static ReferenceType getReferenceType(@NonNull char[] buf, @NonNegative int off) {
+    static ReferenceType getReferenceType(char @NonNull [] buf, @NonNegative int off) {
         switch (buf[off]) {
             case '[':
                 return ArrayType.create(buf, off);
@@ -120,7 +118,7 @@ public abstract class ReferenceType extends JavaType {
      *
      * @return the int
      */
-    static int findTypeNameLength(@NonNull char[] buf, @NonNegative int off, @NonNegative int len) {
+    static int findTypeNameLength(char @NonNull [] buf, @NonNegative int off, @NonNegative int len) {
         len++;
 
         while (buf[off + len] != ';') {

@@ -5,7 +5,7 @@
  */
 package petclinic.owners;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
+import org.jspecify.annotations.NonNull;
 
 import petclinic.util.TestDatabase;
 

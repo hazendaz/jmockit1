@@ -8,12 +8,11 @@ package mockit.internal.capturing;
 import static mockit.internal.util.GeneratedClasses.isExternallyGeneratedSubclass;
 import static mockit.internal.util.GeneratedClasses.isGeneratedClass;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.security.ProtectionDomain;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class CapturedType.

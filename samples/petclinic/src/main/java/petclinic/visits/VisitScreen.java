@@ -5,14 +5,14 @@
  */
 package petclinic.visits;
 
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.transaction.Transactional;
 
 import java.util.List;
+
+import org.jspecify.annotations.Nullable;
 
 import petclinic.pets.Pet;
 import petclinic.pets.PetMaintenance;

@@ -5,9 +5,6 @@
  */
 package mockit.coverage.lines;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +13,8 @@ import mockit.coverage.CallPoint;
 import mockit.coverage.Configuration;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class LineSegmentData.

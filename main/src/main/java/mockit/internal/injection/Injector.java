@@ -21,9 +21,6 @@ import static mockit.internal.injection.InjectionPoint.wrapInProviderIfNeeded;
 import static mockit.internal.injection.InjectionProvider.NULL;
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
@@ -36,6 +33,9 @@ import mockit.internal.injection.field.FieldToInject;
 import mockit.internal.injection.full.FullInjection;
 import mockit.internal.reflection.FieldReflection;
 import mockit.internal.util.DefaultValues;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class Injector.

@@ -5,9 +5,6 @@
  */
 package mockit.asm.classes;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +21,8 @@ import mockit.asm.util.MethodHandle;
 import mockit.internal.util.ClassLoad;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A {@link ClassVisitor} that generates classes in bytecode form, that is, a byte array conforming to the
@@ -37,8 +36,7 @@ public final class ClassWriter extends ClassVisitor {
     /**
      * The class bytecode from which this class writer will generate a new/modified class.
      */
-    @NonNull
-    public final byte[] code;
+    public final byte @NonNull [] code;
 
     /** The original major version. */
     private final int originalMajorVersion;
@@ -198,7 +196,7 @@ public final class ClassWriter extends ClassVisitor {
      * @param interfaces
      *            the interfaces
      */
-    private void createInterfaceWriterIfApplicable(@NonNull String[] interfaces) {
+    private void createInterfaceWriterIfApplicable(String @NonNull [] interfaces) {
         if (interfaces.length > 0) {
             interfaceWriter = new InterfaceWriter(cp, interfaces);
         }
@@ -236,7 +234,7 @@ public final class ClassWriter extends ClassVisitor {
      * @param memberClassNames
      *            the member class names
      */
-    private void createNestWritersIfApplicable(@Nullable String hostClassName, @Nullable String[] memberClassNames) {
+    private void createNestWritersIfApplicable(@Nullable String hostClassName, String @Nullable [] memberClassNames) {
         if (hostClassName != null) {
             attributeWriters.add(new NestHostWriter(cp, hostClassName));
         } else if (memberClassNames != null) {
@@ -250,7 +248,7 @@ public final class ClassWriter extends ClassVisitor {
      * @param permittedSubclasses
      *            the permitted subclasses
      */
-    private void createPermittedSubclassesWriterIfApplicable(@Nullable String[] permittedSubclasses) {
+    private void createPermittedSubclassesWriterIfApplicable(String @Nullable [] permittedSubclasses) {
         if (permittedSubclasses != null) {
             attributeWriters.add(new PermittedSubclassesWriter(cp, permittedSubclasses));
         }
@@ -279,7 +277,7 @@ public final class ClassWriter extends ClassVisitor {
     @NonNull
     @Override
     public MethodWriter visitMethod(int access, @NonNull String name, @NonNull String desc, @Nullable String signature,
-            @Nullable String[] exceptions) {
+            String @Nullable [] exceptions) {
         boolean computeFrames = classVersion >= ClassVersion.V7;
         MethodWriter method = new MethodWriter(this, access, name, desc, signature, exceptions, computeFrames);
         methods.add(method);
@@ -289,9 +287,8 @@ public final class ClassWriter extends ClassVisitor {
     /**
      * Returns the bytecode of the class that was built with this class writer.
      */
-    @NonNull
     @Override
-    public byte[] toByteArray() {
+    public byte @NonNull [] toByteArray() {
         cp.checkConstantPoolMaxSize();
 
         int size = getBytecodeSize(); // the real size of the bytecode of this class
@@ -423,7 +420,7 @@ public final class ClassWriter extends ClassVisitor {
      */
     @NonNull
     public DynamicItem addInvokeDynamicReference(@NonNull String name, @NonNull String desc, @NonNull MethodHandle bsm,
-            @NonNull Object... bsmArgs) {
+            Object @NonNull... bsmArgs) {
         assert bootstrapMethodsWriter != null;
         return bootstrapMethodsWriter.addInvokeDynamicReference(name, desc, bsm, bsmArgs);
     }

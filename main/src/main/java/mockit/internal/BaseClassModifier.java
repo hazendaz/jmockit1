@@ -25,9 +25,6 @@ import static mockit.asm.jvmConstants.Opcodes.NEWARRAY;
 import static mockit.asm.jvmConstants.Opcodes.RETURN;
 import static mockit.asm.jvmConstants.Opcodes.SIPUSH;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,6 +50,8 @@ import mockit.internal.util.ClassLoad;
 import mockit.internal.util.TypeConversionBytecode;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class BaseClassModifier.
@@ -141,7 +140,7 @@ public class BaseClassModifier extends WrappingClassVisitor {
      *            the exceptions
      */
     protected final void startModifiedMethodVersion(int access, @NonNull String name, @NonNull String desc,
-            @Nullable String signature, @Nullable String[] exceptions) {
+            @Nullable String signature, String @Nullable [] exceptions) {
         mw = cw.visitMethod(access & METHOD_ACCESS_MASK, name, desc, signature, exceptions);
         methodAccess = access;
         methodName = name;
@@ -308,7 +307,7 @@ public class BaseClassModifier extends WrappingClassVisitor {
      * @param initialParameterIndex
      *            the initial parameter index
      */
-    protected final void generateCodeToFillArrayWithParameterValues(@NonNull JavaType[] parameterTypes,
+    protected final void generateCodeToFillArrayWithParameterValues(JavaType @NonNull [] parameterTypes,
             @NonNegative int initialArrayIndex, @NonNegative int initialParameterIndex) {
         int i = initialArrayIndex;
         int j = initialParameterIndex;

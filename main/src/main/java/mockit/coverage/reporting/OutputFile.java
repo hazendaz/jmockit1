@@ -5,8 +5,6 @@
  */
 package mockit.coverage.reporting;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -15,6 +13,8 @@ import java.nio.file.Path;
 import java.util.regex.Pattern;
 
 import mockit.coverage.CoveragePaths;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class OutputFile.

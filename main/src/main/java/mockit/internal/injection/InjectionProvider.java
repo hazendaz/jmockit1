@@ -5,11 +5,11 @@
  */
 package mockit.internal.injection;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Provides type, name, and value(s) for an injection point, which is either a field to be injected or a parameter in
@@ -75,8 +75,7 @@ public abstract class InjectionProvider {
      *
      * @return the annotations
      */
-    @NonNull
-    public Annotation[] getAnnotations() {
+    public Annotation @NonNull [] getAnnotations() {
         throw new UnsupportedOperationException("No annotations");
     }
 

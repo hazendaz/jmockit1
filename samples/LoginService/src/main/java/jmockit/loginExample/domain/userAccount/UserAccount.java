@@ -5,7 +5,7 @@
  */
 package jmockit.loginExample.domain.userAccount;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class UserAccount.

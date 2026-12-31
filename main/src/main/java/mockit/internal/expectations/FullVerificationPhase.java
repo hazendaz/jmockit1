@@ -7,9 +7,6 @@ package mockit.internal.expectations;
 
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,14 +15,15 @@ import mockit.internal.expectations.invocation.InvocationArguments;
 import mockit.internal.util.ClassLoad;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class FullVerificationPhase.
  */
 final class FullVerificationPhase extends UnorderedVerificationPhase {
     /** The mocked types and instances to verify. */
-    @NonNull
-    private final Object[] mockedTypesAndInstancesToVerify;
+    private final Object @NonNull [] mockedTypesAndInstancesToVerify;
 
     /**
      * Instantiates a new full verification phase.
@@ -35,7 +33,7 @@ final class FullVerificationPhase extends UnorderedVerificationPhase {
      * @param mockedTypesAndInstancesToVerify
      *            the mocked types and instances to verify
      */
-    FullVerificationPhase(@NonNull ReplayPhase replayPhase, @NonNull Object[] mockedTypesAndInstancesToVerify) {
+    FullVerificationPhase(@NonNull ReplayPhase replayPhase, Object @NonNull [] mockedTypesAndInstancesToVerify) {
         super(replayPhase);
         this.mockedTypesAndInstancesToVerify = mockedTypesAndInstancesToVerify;
     }
@@ -98,7 +96,7 @@ final class FullVerificationPhase extends UnorderedVerificationPhase {
      *
      * @return true, if successful
      */
-    private boolean wasVerified(@NonNull Expectation replayExpectation, @NonNull Object[] replayArgs,
+    private boolean wasVerified(@NonNull Expectation replayExpectation, Object @NonNull [] replayArgs,
             @NonNegative int expectationIndex) {
         InvocationArguments invokedArgs = replayExpectation.invocation.arguments;
         List<VerifiedExpectation> verifiedExpectations = executionState.verifiedExpectations;

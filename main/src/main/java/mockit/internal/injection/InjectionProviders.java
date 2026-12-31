@@ -9,9 +9,6 @@ import static mockit.internal.injection.InjectionPoint.JAKARTA_INJECT_CLASS;
 import static mockit.internal.injection.InjectionPoint.JAVAX_INJECT_CLASS;
 import static mockit.internal.util.Utilities.getClassType;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -19,6 +16,9 @@ import java.util.List;
 
 import mockit.internal.injection.InjectionPoint.KindOfInjectionPoint;
 import mockit.internal.reflection.GenericTypeReflection;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class InjectionProviders.

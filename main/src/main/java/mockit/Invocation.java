@@ -5,14 +5,13 @@
  */
 package mockit;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Member;
 
 import mockit.internal.BaseInvocation;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A context object representing the current invocation to a mocked or faked method/constructor, to be passed as the
@@ -38,8 +37,7 @@ public class Invocation {
     private final Object invokedInstance;
 
     /** The invoked arguments. */
-    @NonNull
-    private final Object[] invokedArguments;
+    private final Object @NonNull [] invokedArguments;
 
     /** The invocation count. */
     @NonNegative
@@ -55,7 +53,7 @@ public class Invocation {
      * @param invocationCount
      *            the invocation count
      */
-    protected Invocation(@Nullable Object invokedInstance, @NonNull Object[] invokedArguments,
+    protected Invocation(@Nullable Object invokedInstance, Object @NonNull [] invokedArguments,
             @NonNegative int invocationCount) {
         this.invokedInstance = invokedInstance;
         this.invokedArguments = invokedArguments;
@@ -97,8 +95,7 @@ public class Invocation {
      *
      * @return the invoked arguments
      */
-    @NonNull
-    public final Object[] getInvokedArguments() {
+    public final Object @NonNull [] getInvokedArguments() {
         return invokedArguments;
     }
 
@@ -152,7 +149,7 @@ public class Invocation {
      * @see <a href="http://jmockit.github.io/tutorial/Faking.html#proceed" target="tutorial">Tutorial</a>
      */
     @Nullable
-    public final <T> T proceed(@Nullable Object... replacementArguments) {
+    public final <T> T proceed(Object @Nullable... replacementArguments) {
         // noinspection ClassReferencesSubclass
         return ((BaseInvocation) this).doProceed(replacementArguments);
     }

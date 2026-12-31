@@ -5,9 +5,6 @@
  */
 package mockit.internal.faking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.instrument.ClassDefinition;
 import java.lang.reflect.Proxy;
 import java.lang.reflect.Type;
@@ -19,6 +16,9 @@ import mockit.internal.ClassFile;
 import mockit.internal.startup.Startup;
 import mockit.internal.state.CachedClassfiles;
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class FakeClassSetup.
@@ -69,7 +69,7 @@ public final class FakeClassSetup {
      *            the real class code
      */
     FakeClassSetup(@NonNull Class<?> realClass, @Nullable Type fakedType, @NonNull MockUp<?> fake,
-            @Nullable byte[] realClassCode) {
+            byte @Nullable [] realClassCode) {
         this(realClass, realClass, fakedType, fake, realClassCode);
     }
 
@@ -88,7 +88,7 @@ public final class FakeClassSetup {
      *            the real class code
      */
     FakeClassSetup(@NonNull Class<?> realClass, @NonNull Class<?> classToFake, @Nullable Type fakedType,
-            @NonNull MockUp<?> fake, @Nullable byte[] realClassCode) {
+            @NonNull MockUp<?> fake, byte @Nullable [] realClassCode) {
         this.realClass = classToFake;
         this.fake = fake;
         forStartupFake = Startup.initializing;
@@ -173,8 +173,7 @@ public final class FakeClassSetup {
      *
      * @return the byte[]
      */
-    @Nullable
-    private byte[] modifyRealClass(@NonNull Class<?> classToModify) {
+    private byte @Nullable [] modifyRealClass(@NonNull Class<?> classToModify) {
         if (rcReader == null) {
             rcReader = ClassFile.createReaderFromLastRedefinitionIfAny(classToModify);
         }
@@ -206,7 +205,7 @@ public final class FakeClassSetup {
      * @param modifiedClassFile
      *            the modified class file
      */
-    void applyClassModifications(@NonNull Class<?> classToModify, @NonNull byte[] modifiedClassFile) {
+    void applyClassModifications(@NonNull Class<?> classToModify, byte @NonNull [] modifiedClassFile) {
         ClassDefinition classDef = new ClassDefinition(classToModify, modifiedClassFile);
         Startup.redefineMethods(classDef);
 

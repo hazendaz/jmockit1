@@ -5,9 +5,6 @@
  */
 package mockit.asm.metadata;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -16,6 +13,8 @@ import java.util.List;
 import mockit.asm.jvmConstants.Access;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ClassMetadataReader.
@@ -108,11 +107,9 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
     }
 
     /** The code. */
-    @NonNull
-    private final byte[] code;
+    private final byte @NonNull [] code;
     /** The cp item code indexes. */
-    @NonNull
-    private final int[] cpItemCodeIndexes;
+    private final int @NonNull [] cpItemCodeIndexes;
     /** The attributes to read. */
     @Nullable
     private final EnumSet<Attribute> attributesToRead;
@@ -140,7 +137,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
      * @return the int
      */
     @NonNegative
-    public static int readVersion(@NonNull byte[] code) {
+    public static int readVersion(byte @NonNull [] code) {
         int byte0 = (code[4] & 0xFF) << 24;
         int byte1 = (code[5] & 0xFF) << 16;
         int byte2 = (code[6] & 0xFF) << 8;
@@ -154,7 +151,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
      * @param code
      *            the code
      */
-    public ClassMetadataReader(@NonNull byte[] code) {
+    public ClassMetadataReader(byte @NonNull [] code) {
         this(code, null);
     }
 
@@ -166,7 +163,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
      * @param attributesToRead
      *            the attributes to read
      */
-    public ClassMetadataReader(@NonNull byte[] code, @Nullable EnumSet<Attribute> attributesToRead) {
+    public ClassMetadataReader(byte @NonNull [] code, @Nullable EnumSet<Attribute> attributesToRead) {
         this.code = code;
         int cpItemCount = readUnsignedShort(8);
         int[] cpTable = new int[cpItemCount];
@@ -223,7 +220,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
      * @return the int
      */
     @NonNegative
-    private int findEndIndexOfConstantPoolTable(@NonNull int[] cpTable) {
+    private int findEndIndexOfConstantPoolTable(int @NonNull [] cpTable) {
         byte[] b = code;
         int codeIndex = 10;
 
@@ -367,8 +364,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
      *
      * @return the interfaces
      */
-    @Nullable
-    public String[] getInterfaces() {
+    public String @Nullable [] getInterfaces() {
         int codeIndex = cpEndIndex + 6;
         int interfaceCount = readUnsignedShort(codeIndex);
 
@@ -678,8 +674,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
      */
     public final class MethodInfo extends MemberInfo {
         /** The parameters. */
-        @Nullable
-        public String[] parameters;
+        public String @Nullable [] parameters;
 
         /**
          * Instantiates a new method info.
@@ -788,8 +783,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
          *
          * @return the string[]
          */
-        @Nullable
-        private String[] readParametersFromLocalVariableTable(@NonNegative int codeIndex) {
+        private String @Nullable [] readParametersFromLocalVariableTable(@NonNegative int codeIndex) {
             int localVariableTableLength = readUnsignedShort(codeIndex);
             codeIndex += 2;
 
@@ -897,8 +891,7 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
          *
          * @return the string[]
          */
-        @Nullable
-        private String[] compactArray(@NonNull String[] arrayPossiblyWithNulls) {
+        private String @Nullable [] compactArray(String @NonNull [] arrayPossiblyWithNulls) {
             int n = arrayPossiblyWithNulls.length;
             int j = n - 1;
             int i = 0;

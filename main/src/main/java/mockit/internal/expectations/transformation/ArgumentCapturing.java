@@ -10,9 +10,6 @@ import static mockit.asm.jvmConstants.Opcodes.ASTORE;
 import static mockit.asm.jvmConstants.Opcodes.CHECKCAST;
 import static mockit.asm.jvmConstants.Opcodes.ISTORE;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +17,8 @@ import mockit.asm.controlFlow.Label;
 import mockit.asm.types.ReferenceType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ArgumentCapturing.

@@ -5,9 +5,6 @@
  */
 package mockit.internal.expectations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +14,8 @@ import mockit.internal.expectations.invocation.ExpectedInvocation;
 import mockit.internal.expectations.invocation.InvocationArguments;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class BaseVerificationPhase.
@@ -56,7 +55,7 @@ public abstract class BaseVerificationPhase extends TestOnlyPhase {
     @Override
     final Object handleInvocation(@Nullable Object mock, int mockAccess, @NonNull String mockClassDesc,
             @NonNull String mockNameAndDesc, @Nullable String genericSignature, boolean withRealImpl,
-            @NonNull Object[] args) {
+            Object @NonNull [] args) {
         if (pendingError != null) {
             replayPhase.failureState.setErrorThrown(pendingError);
             pendingError = null;
@@ -106,7 +105,7 @@ public abstract class BaseVerificationPhase extends TestOnlyPhase {
      */
     @NonNull
     abstract List<ExpectedInvocation> findExpectation(@Nullable Object mock, @NonNull String mockClassDesc,
-            @NonNull String mockNameAndDesc, @NonNull Object[] args);
+            @NonNull String mockNameAndDesc, Object @NonNull [] args);
 
     /**
      * Matches.
@@ -129,8 +128,8 @@ public abstract class BaseVerificationPhase extends TestOnlyPhase {
      * @return true, if successful
      */
     final boolean matches(@Nullable Object mock, @NonNull String mockClassDesc, @NonNull String mockNameAndDesc,
-            @NonNull Object[] args, @NonNull Expectation replayExpectation, @Nullable Object replayInstance,
-            @NonNull Object[] replayArgs) {
+            Object @NonNull [] args, @NonNull Expectation replayExpectation, @Nullable Object replayInstance,
+            Object @NonNull [] replayArgs) {
         ExpectedInvocation invocation = replayExpectation.invocation;
         boolean constructor = invocation.isConstructor();
         Map<Object, Object> replacementMap = getReplacementMap();
@@ -173,7 +172,7 @@ public abstract class BaseVerificationPhase extends TestOnlyPhase {
      * @param args
      *            the args
      */
-    abstract void addVerifiedExpectation(@NonNull Expectation expectation, @NonNull Object[] args);
+    abstract void addVerifiedExpectation(@NonNull Expectation expectation, Object @NonNull [] args);
 
     /**
      * Add verified expectation.

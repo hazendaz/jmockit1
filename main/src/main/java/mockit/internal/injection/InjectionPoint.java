@@ -13,9 +13,6 @@ import static mockit.internal.reflection.MethodReflection.invokePublicIfAvailabl
 import static mockit.internal.reflection.ParameterReflection.NO_PARAMETERS;
 import static mockit.internal.util.ClassLoad.searchTypeInClasspath;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.Constructor;
@@ -27,6 +24,9 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class InjectionPoint.
@@ -655,7 +655,7 @@ public final class InjectionPoint {
      *
      * @return true, if successful
      */
-    private static boolean isAnnotated(@NonNull Annotation[] declaredAnnotations,
+    private static boolean isAnnotated(Annotation @NonNull [] declaredAnnotations,
             @NonNull Class<?> annotationOfInterest) {
         Annotation annotation = getAnnotation(declaredAnnotations, annotationOfInterest);
         return annotation != null;
@@ -672,7 +672,7 @@ public final class InjectionPoint {
      * @return the annotation
      */
     @Nullable
-    private static Annotation getAnnotation(@NonNull Annotation[] declaredAnnotations,
+    private static Annotation getAnnotation(Annotation @NonNull [] declaredAnnotations,
             @NonNull Class<?> annotationOfInterest) {
         for (Annotation declaredAnnotation : declaredAnnotations) {
             if (declaredAnnotation.annotationType() == annotationOfInterest) {
@@ -692,7 +692,7 @@ public final class InjectionPoint {
      * @return the kind of injection point
      */
     @NonNull
-    private static KindOfInjectionPoint isAutowired(@NonNull Annotation[] declaredAnnotations) {
+    private static KindOfInjectionPoint isAutowired(Annotation @NonNull [] declaredAnnotations) {
         for (Annotation declaredAnnotation : declaredAnnotations) {
             Class<?> annotationType = declaredAnnotation.annotationType();
 
@@ -714,7 +714,7 @@ public final class InjectionPoint {
      *
      * @return true, if successful
      */
-    private static boolean isRequiredJakarta(@NonNull Annotation[] annotations) {
+    private static boolean isRequiredJakarta(Annotation @NonNull [] annotations) {
         return (JAKARTA_RESOURCE_CLASS != null && isAnnotated(annotations, jakarta.annotation.Resource.class))
                 || (JAKARTA_EJB_CLASS != null && isAnnotated(annotations, jakarta.ejb.EJB.class))
                 || (JAKARTA_PERSISTENCE_UNIT_CLASS != null
@@ -730,7 +730,7 @@ public final class InjectionPoint {
      *
      * @return true, if successful
      */
-    private static boolean isRequiredJavax(@NonNull Annotation[] annotations) {
+    private static boolean isRequiredJavax(Annotation @NonNull [] annotations) {
         return (JAVAX_RESOURCE_CLASS != null && isAnnotated(annotations, javax.annotation.Resource.class))
                 || (JAVAX_EJB_CLASS != null && isAnnotated(annotations, javax.ejb.EJB.class))
                 || (JAVAX_PERSISTENCE_UNIT_CLASS != null
@@ -764,7 +764,7 @@ public final class InjectionPoint {
      * @return the string
      */
     @Nullable
-    public static String getQualifiedName(@NonNull Annotation[] annotationsOnInjectionPoint) {
+    public static String getQualifiedName(Annotation @NonNull [] annotationsOnInjectionPoint) {
         for (Annotation annotation : annotationsOnInjectionPoint) {
             Class<?> annotationType = annotation.annotationType();
             String annotationName = annotationType.getName();

@@ -5,9 +5,6 @@
  */
 package mockit.asm.classes;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.AnnotatedReader;
 import mockit.asm.fields.FieldReader;
 import mockit.asm.jvmConstants.Access;
@@ -15,6 +12,8 @@ import mockit.asm.jvmConstants.ClassVersion;
 import mockit.asm.methods.MethodReader;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A Java class parser to make a {@link ClassVisitor} visit an existing class.
@@ -51,8 +50,7 @@ public final class ClassReader extends AnnotatedReader {
     /**
      * The start index of each bootstrap method.
      */
-    @Nullable
-    private int[] bootstrapMethods;
+    private int @Nullable [] bootstrapMethods;
 
     /**
      * Initializes a new class reader with the given bytecode array for a classfile.
@@ -60,7 +58,7 @@ public final class ClassReader extends AnnotatedReader {
      * @param code
      *            the code
      */
-    public ClassReader(@NonNull byte[] code) {
+    public ClassReader(byte @NonNull [] code) {
         super(code);
         header = codeIndex; // the class header information starts just after the constant pool
         minorVersion = readUnsignedShort(4);
@@ -105,8 +103,7 @@ public final class ClassReader extends AnnotatedReader {
      *
      * @return the bytecode
      */
-    @NonNull
-    public byte[] getBytecode() {
+    public byte @NonNull [] getBytecode() {
         return code;
     }
 

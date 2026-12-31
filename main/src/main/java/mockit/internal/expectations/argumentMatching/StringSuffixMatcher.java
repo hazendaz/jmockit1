@@ -5,8 +5,8 @@
  */
 package mockit.internal.expectations.argumentMatching;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class StringSuffixMatcher.

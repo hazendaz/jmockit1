@@ -5,7 +5,7 @@
  */
 package mockit.asm.controlFlow;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * An edge in the control flow graph of a method body. See {@link Label}.

@@ -9,9 +9,6 @@ import static java.lang.reflect.Modifier.PUBLIC;
 import static java.lang.reflect.Modifier.STATIC;
 import static java.lang.reflect.Modifier.isPublic;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.Instrumentation;
 import java.lang.reflect.Field;
@@ -27,6 +24,9 @@ import mockit.internal.ClassLoadingBridge;
 import mockit.internal.expectations.mocking.MockedBridge;
 import mockit.internal.faking.FakeBridge;
 import mockit.internal.faking.FakeMethodBridge;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ClassLoadingBridgeFields.
@@ -122,7 +122,7 @@ final class ClassLoadingBridgeFields {
         @Override
         public byte[] transform(@Nullable ClassLoader loader, @NonNull String className,
                 @Nullable Class<?> classBeingRedefined, @Nullable ProtectionDomain protectionDomain,
-                @NonNull byte[] classfileBuffer) {
+                byte @NonNull [] classfileBuffer) {
             if (loader == null && classBeingRedefined == null && className != null && className.equals(expected)) {
                 ClassReader cr = new ClassReader(classfileBuffer);
 
@@ -142,8 +142,7 @@ final class ClassLoadingBridgeFields {
          *
          * @return the byte[]
          */
-        @NonNull
-        private static byte[] getModifiedJREClassWithAddedFields(@NonNull ClassReader classReader) {
+        private static byte @NonNull [] getModifiedJREClassWithAddedFields(@NonNull ClassReader classReader) {
             ClassWriter cw = new ClassWriter(classReader);
 
             ClassVisitor cv = new WrappingClassVisitor(cw) {

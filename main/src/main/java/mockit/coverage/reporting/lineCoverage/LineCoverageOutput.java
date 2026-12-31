@@ -5,14 +5,13 @@
  */
 package mockit.coverage.reporting.lineCoverage;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.io.PrintWriter;
 
 import mockit.coverage.lines.PerFileLineCoverage;
 import mockit.coverage.reporting.parsing.LineParser;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class LineCoverageOutput.

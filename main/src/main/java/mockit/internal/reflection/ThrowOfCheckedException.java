@@ -5,7 +5,7 @@
  */
 package mockit.internal.reflection;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
+import org.jspecify.annotations.NonNull;
 
 /** Rethrows the original checked exception from a reflective invocation without wrapping it. */
 final class ThrowOfCheckedException {

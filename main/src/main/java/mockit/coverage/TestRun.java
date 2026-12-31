@@ -5,8 +5,6 @@
  */
 package mockit.coverage;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.util.concurrent.locks.ReentrantLock;
 
 import mockit.coverage.data.CoverageData;
@@ -15,6 +13,7 @@ import mockit.coverage.lines.PerFileLineCoverage;
 import mockit.coverage.testRedundancy.TestCoverage;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class TestRun.

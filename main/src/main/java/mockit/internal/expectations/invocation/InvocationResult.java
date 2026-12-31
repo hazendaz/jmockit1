@@ -5,10 +5,10 @@
  */
 package mockit.internal.expectations.invocation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.Iterator;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class InvocationResult.
@@ -35,7 +35,7 @@ class InvocationResult {
      *             the throwable
      */
     @Nullable
-    Object produceResult(@NonNull Object[] args) throws Throwable {
+    Object produceResult(Object @NonNull [] args) throws Throwable {
         return null;
     }
 
@@ -58,7 +58,7 @@ class InvocationResult {
      */
     @Nullable
     Object produceResult(@Nullable Object invokedObject, @NonNull ExpectedInvocation invocation,
-            @NonNull InvocationConstraints constraints, @NonNull Object[] args) throws Throwable {
+            @NonNull InvocationConstraints constraints, Object @NonNull [] args) throws Throwable {
         return produceResult(args);
     }
 
@@ -82,7 +82,7 @@ class InvocationResult {
 
         @Nullable
         @Override
-        Object produceResult(@NonNull Object[] args) {
+        Object produceResult(Object @NonNull [] args) {
             return returnValue;
         }
     }
@@ -107,7 +107,7 @@ class InvocationResult {
 
         @NonNull
         @Override
-        Object produceResult(@NonNull Object[] args) throws Throwable {
+        Object produceResult(Object @NonNull [] args) throws Throwable {
             throwable.fillInStackTrace();
             throw throwable;
         }
@@ -133,7 +133,7 @@ class InvocationResult {
 
         @Nullable
         @Override
-        Object produceResult(@NonNull Object[] args) throws Throwable {
+        Object produceResult(Object @NonNull [] args) throws Throwable {
             Object nextValue = values.hasNext() ? values.next() : null;
 
             if (nextValue instanceof Throwable) {

@@ -13,9 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +28,8 @@ import mockit.coverage.lines.LineCoverageData;
 import mockit.coverage.lines.PerFileLineCoverage;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 
 /**
@@ -335,7 +334,7 @@ public class CoverageTest {
      *            the uncovered instances
      */
     protected static void assertInstanceFieldUncovered(@NonNull String fieldName,
-            @NonNull Object... uncoveredInstances) {
+            Object @NonNull... uncoveredInstances) {
         String msg = "Instance field " + fieldName + " should not be covered";
         InstanceFieldData fieldData = getInstanceFieldData(fieldName);
         List<Integer> ownerInstances = fieldData.getOwnerInstancesWithUnreadAssignments();

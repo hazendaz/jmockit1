@@ -10,12 +10,11 @@ import static mockit.internal.reflection.ParameterReflection.indexOfFirstRealPar
 import static mockit.internal.reflection.ParameterReflection.matchesParameterTypes;
 import static mockit.internal.util.Utilities.ensureThatMemberIsAccessible;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.objenesis.ObjenesisHelper;
 
 /**
@@ -41,7 +40,7 @@ public final class ConstructorReflection {
      * @return the constructor
      */
     @NonNull
-    static <T> Constructor<T> findSpecifiedConstructor(@NonNull Class<?> theClass, @NonNull Class<?>[] paramTypes) {
+    static <T> Constructor<T> findSpecifiedConstructor(@NonNull Class<?> theClass, Class<?> @NonNull [] paramTypes) {
         for (Constructor<?> declaredConstructor : theClass.getDeclaredConstructors()) {
             Class<?>[] declaredParameterTypes = declaredConstructor.getParameterTypes();
             int firstRealParameter = indexOfFirstRealParameter(declaredParameterTypes, paramTypes);
@@ -72,7 +71,7 @@ public final class ConstructorReflection {
      * @return the t
      */
     @NonNull
-    public static <T> T invokeAccessible(@NonNull Constructor<T> constructor, @NonNull Object... initArgs) {
+    public static <T> T invokeAccessible(@NonNull Constructor<T> constructor, Object @NonNull... initArgs) {
         ensureThatMemberIsAccessible(constructor);
         try {
             return constructor.newInstance(initArgs);
@@ -168,7 +167,7 @@ public final class ConstructorReflection {
      */
     @Nullable
     public static <T> T newInstanceUsingPublicConstructorIfAvailable(@NonNull Class<T> aClass,
-            @NonNull Class<?>[] parameterTypes, @NonNull Object... initArgs) {
+            Class<?> @NonNull [] parameterTypes, Object @NonNull... initArgs) {
         Constructor<T> publicConstructor;
         try {
             publicConstructor = aClass.getConstructor(parameterTypes);

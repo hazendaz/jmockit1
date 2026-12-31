@@ -7,9 +7,6 @@ package mockit.internal.expectations;
 
 import static mockit.internal.util.Utilities.NO_ARGS;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
@@ -26,6 +23,9 @@ import mockit.internal.state.TestSession;
 import mockit.internal.util.ClassNaming;
 import mockit.internal.util.DefaultValues;
 import mockit.internal.util.ObjectMethods;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class RecordAndReplayExecution.
@@ -75,7 +75,7 @@ public final class RecordAndReplayExecution {
      *            the instances to be partially mocked
      */
     public RecordAndReplayExecution(@NonNull Expectations targetObject,
-            @Nullable Object... instancesToBePartiallyMocked) {
+            Object @Nullable... instancesToBePartiallyMocked) {
         beginTestOnlyPhase();
         TestRun.enterNoMockingZone();
         ExecutingTest executingTest = TestRun.getExecutingTest();
@@ -143,7 +143,7 @@ public final class RecordAndReplayExecution {
      * @return the partial mocking
      */
     @Nullable
-    private static PartialMocking applyPartialMocking(@Nullable Object... instances) {
+    private static PartialMocking applyPartialMocking(Object @Nullable... instances) {
         if (instances == null || instances.length == 0) {
             return null;
         }
@@ -188,10 +188,9 @@ public final class RecordAndReplayExecution {
      */
     @Nullable
     public static Object recordOrReplay(@Nullable Object mock, int mockAccess, @NonNull String classDesc,
-            @NonNull String mockDesc, @Nullable String genericSignature, int executionModeCode, @Nullable Object[] args)
-            throws Throwable {
-        @NonNull
-        Object[] mockArgs = args == null ? NO_ARGS : args;
+            @NonNull String mockDesc, @Nullable String genericSignature, int executionModeCode,
+            Object @Nullable [] args) throws Throwable {
+        Object @NonNull [] mockArgs = args == null ? NO_ARGS : args;
         ExecutionMode executionMode = ExecutionMode.fromCode(executionModeCode);
 
         if (notToBeMocked(mock, classDesc)) {
@@ -268,7 +267,7 @@ public final class RecordAndReplayExecution {
     @NonNull
     private static Object defaultReturnValue(@Nullable Object mock, @NonNull String classDesc,
             @NonNull String nameAndDesc, @Nullable String genericSignature, @NonNull ExecutionMode executionMode,
-            @NonNull Object[] args) {
+            Object @NonNull [] args) {
         if (executionMode.isToExecuteRealImplementation(mock)) {
             return Void.class;
         }
@@ -322,7 +321,7 @@ public final class RecordAndReplayExecution {
     @Nullable
     private static Object defaultReturnValue(@NonNull ExecutingTest executingTest, @Nullable Object mock,
             @NonNull String classDesc, @NonNull String nameAndDesc, @Nullable String genericSignature,
-            @NonNull ExecutionMode executionMode, @NonNull Object[] args) throws Throwable {
+            @NonNull ExecutionMode executionMode, Object @NonNull [] args) throws Throwable {
         RecordAndReplayExecution execution = executingTest.getCurrentRecordAndReplay();
 
         if (execution != null) {
@@ -437,7 +436,7 @@ public final class RecordAndReplayExecution {
      */
     @Nullable
     private Object getResult(@Nullable Object mock, int mockAccess, @NonNull String classDesc, @NonNull String mockDesc,
-            @Nullable String genericSignature, @NonNull ExecutionMode executionMode, @NonNull Object[] args)
+            @Nullable String genericSignature, @NonNull ExecutionMode executionMode, Object @NonNull [] args)
             throws Throwable {
         Phase currentPhase = getCurrentPhase();
         failureState.clearErrorThrown();
@@ -486,7 +485,7 @@ public final class RecordAndReplayExecution {
      */
     @NonNull
     public BaseVerificationPhase startVerifications(boolean inOrder,
-            @Nullable Object[] mockedTypesAndInstancesToVerify) {
+            Object @Nullable [] mockedTypesAndInstancesToVerify) {
         assert replayPhase != null;
 
         if (inOrder) {

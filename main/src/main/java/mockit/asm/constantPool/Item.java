@@ -5,12 +5,11 @@
  */
 package mockit.asm.constantPool;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.jvmConstants.ConstantPoolTypes;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A constant pool item of a given {@linkplain ConstantPoolTypes type}.
@@ -117,7 +116,7 @@ public abstract class Item {
      * @param items
      *            the items
      */
-    public final void setNext(@NonNull Item[] items) {
+    public final void setNext(Item @NonNull [] items) {
         int indexOfNextItem = hashCode % items.length;
         next = items[indexOfNextItem];
         items[indexOfNextItem] = this;

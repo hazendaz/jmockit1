@@ -5,7 +5,7 @@
  */
 package mockit.internal.expectations.argumentMatching;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class SubstringMatcher.

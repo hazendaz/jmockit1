@@ -7,9 +7,6 @@ package mockit.internal.startup;
 
 import static mockit.internal.startup.ClassLoadingBridgeFields.createSyntheticFieldsInJREClassToHoldClassLoadingBridges;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.instrument.ClassDefinition;
 import java.lang.instrument.Instrumentation;
 import java.lang.instrument.UnmodifiableClassException;
@@ -17,6 +14,9 @@ import java.lang.instrument.UnmodifiableClassException;
 import mockit.internal.ClassIdentification;
 import mockit.internal.expectations.transformation.ExpectationsTransformer;
 import mockit.internal.state.CachedClassfiles;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This is the "agent class" that initializes the JMockit "Java agent", provided the JVM is initialized with
@@ -119,7 +119,7 @@ public final class Startup {
      *            the modified classfile
      */
     public static void redefineMethods(@NonNull ClassIdentification classToRedefine,
-            @NonNull byte[] modifiedClassfile) {
+            byte @NonNull [] modifiedClassfile) {
         Class<?> loadedClass = classToRedefine.getLoadedClass();
         redefineMethods(loadedClass, modifiedClassfile);
     }
@@ -132,7 +132,7 @@ public final class Startup {
      * @param modifiedClassfile
      *            the modified classfile
      */
-    public static void redefineMethods(@NonNull Class<?> classToRedefine, @NonNull byte[] modifiedClassfile) {
+    public static void redefineMethods(@NonNull Class<?> classToRedefine, byte @NonNull [] modifiedClassfile) {
         redefineMethods(new ClassDefinition(classToRedefine, modifiedClassfile));
     }
 
@@ -142,7 +142,7 @@ public final class Startup {
      * @param classDefs
      *            the class defs
      */
-    public static void redefineMethods(@NonNull ClassDefinition... classDefs) {
+    public static void redefineMethods(ClassDefinition @NonNull... classDefs) {
         for (ClassDefinition classDef : classDefs) {
             checkClassIsModifiable(classDef.getDefinitionClass());
         }
@@ -191,7 +191,7 @@ public final class Startup {
      * @return the string
      */
     @NonNull
-    private static String buildUnmockableErrorMessage(@NonNull ClassDefinition[] classDefs) {
+    private static String buildUnmockableErrorMessage(ClassDefinition @NonNull [] classDefs) {
         StringBuilder sb = new StringBuilder("The JVM prevented modification of class(es):");
         for (ClassDefinition classDef : classDefs) {
             sb.append(' ').append(classDef.getDefinitionClass().getName());

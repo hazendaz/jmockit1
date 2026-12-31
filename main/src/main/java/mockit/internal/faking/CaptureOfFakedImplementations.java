@@ -7,15 +7,15 @@ package mockit.internal.faking;
 
 import static mockit.internal.util.Utilities.getClassType;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Type;
 
 import mockit.MockUp;
 import mockit.asm.classes.ClassReader;
 import mockit.internal.BaseClassModifier;
 import mockit.internal.capturing.CaptureOfImplementations;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class CaptureOfFakedImplementations.
@@ -47,7 +47,7 @@ public final class CaptureOfFakedImplementations extends CaptureOfImplementation
     }
 
     @Override
-    protected void redefineClass(@NonNull Class<?> realClass, @NonNull byte[] modifiedClass) {
+    protected void redefineClass(@NonNull Class<?> realClass, byte @NonNull [] modifiedClass) {
         fakeClassSetup.applyClassModifications(realClass, modifiedClass);
     }
 

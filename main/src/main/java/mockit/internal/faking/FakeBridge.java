@@ -5,13 +5,13 @@
  */
 package mockit.internal.faking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Method;
 
 import mockit.internal.ClassLoadingBridge;
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class FakeBridge.
@@ -30,7 +30,7 @@ public final class FakeBridge extends ClassLoadingBridge {
 
     @NonNull
     @Override
-    public Object invoke(@Nullable Object faked, Method method, @NonNull Object[] args) {
+    public Object invoke(@Nullable Object faked, Method method, Object @NonNull [] args) {
         if (TestRun.isInsideNoMockingZone()) {
             return false;
         }

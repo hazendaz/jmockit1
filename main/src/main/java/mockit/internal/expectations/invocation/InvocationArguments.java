@@ -5,9 +5,6 @@
  */
 package mockit.internal.expectations.invocation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Member;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +15,9 @@ import mockit.internal.expectations.state.ExecutingTest;
 import mockit.internal.reflection.RealMethodOrConstructor;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.MethodFormatter;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class InvocationArguments.
@@ -54,7 +54,7 @@ public final class InvocationArguments {
      *            the args
      */
     InvocationArguments(int access, @NonNull String classDesc, @NonNull String methodNameAndDesc,
-            @Nullable String genericSignature, @NonNull Object[] args) {
+            @Nullable String genericSignature, Object @NonNull [] args) {
         this.classDesc = classDesc;
         this.methodNameAndDesc = methodNameAndDesc;
         this.genericSignature = genericSignature;
@@ -86,8 +86,7 @@ public final class InvocationArguments {
      *
      * @return the values
      */
-    @NonNull
-    public Object[] getValues() {
+    public Object @NonNull [] getValues() {
         return valuesAndMatchers.values;
     }
 
@@ -97,7 +96,7 @@ public final class InvocationArguments {
      * @param values
      *            the values
      */
-    void setValues(@NonNull Object[] values) {
+    void setValues(Object @NonNull [] values) {
         valuesAndMatchers.values = values;
     }
 
@@ -107,7 +106,7 @@ public final class InvocationArguments {
      * @param argsToVerify
      *            the args to verify
      */
-    public void setValuesWithNoMatchers(@NonNull Object[] argsToVerify) {
+    public void setValuesWithNoMatchers(Object @NonNull [] argsToVerify) {
         valuesAndMatchers.setValuesWithNoMatchers(argsToVerify);
     }
 
@@ -119,7 +118,7 @@ public final class InvocationArguments {
      * @param matchers
      *            the matchers
      */
-    public void setValuesAndMatchers(@NonNull Object[] argsToVerify, @Nullable List<ArgumentMatcher<?>> matchers) {
+    public void setValuesAndMatchers(Object @NonNull [] argsToVerify, @Nullable List<ArgumentMatcher<?>> matchers) {
         valuesAndMatchers.setValuesAndMatchers(argsToVerify, matchers);
     }
 
@@ -153,8 +152,7 @@ public final class InvocationArguments {
      *
      * @return the object[]
      */
-    @NonNull
-    public Object[] prepareForVerification(@NonNull Object[] argsToVerify,
+    public Object @NonNull [] prepareForVerification(Object @NonNull [] argsToVerify,
             @Nullable List<ArgumentMatcher<?>> matchers) {
         return valuesAndMatchers.prepareForVerification(argsToVerify, matchers);
     }
@@ -169,7 +167,7 @@ public final class InvocationArguments {
      *
      * @return true, if successful
      */
-    public boolean isMatch(@NonNull Object[] replayArgs, @NonNull Map<Object, Object> instanceMap) {
+    public boolean isMatch(Object @NonNull [] replayArgs, @NonNull Map<Object, Object> instanceMap) {
         TestRun.enterNoMockingZone();
         ExecutingTest executingTest = TestRun.getExecutingTest();
         boolean previousFlag = executingTest.setShouldIgnoreMockingCallbacks(true);

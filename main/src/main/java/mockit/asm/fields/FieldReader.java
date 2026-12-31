@@ -5,14 +5,13 @@
  */
 package mockit.asm.fields;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.AnnotatedReader;
 import mockit.asm.classes.ClassReader;
 import mockit.asm.classes.ClassVisitor;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class FieldReader.

@@ -7,9 +7,6 @@ package mockit.internal.reflection;
 
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
@@ -17,6 +14,9 @@ import java.lang.reflect.Method;
 
 import mockit.internal.util.DefaultValues;
 import mockit.internal.util.ObjectMethods;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Handles invocations to all kinds of mock implementations created for interfaces and annotation types through any of
@@ -64,7 +64,7 @@ public final class MockInvocationHandler implements InvocationHandler {
 
     @Nullable
     @Override
-    public Object invoke(@NonNull Object proxy, @NonNull Method method, @Nullable Object[] args) {
+    public Object invoke(@NonNull Object proxy, @NonNull Method method, Object @Nullable [] args) {
         Class<?> declaringClass = method.getDeclaringClass();
         String methodName = method.getName();
 

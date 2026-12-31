@@ -8,12 +8,12 @@ package mockit.internal.expectations;
 import static mockit.internal.expectations.state.ExecutingTest.isInstanceMethodWithStandardBehavior;
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.Map;
 
 import mockit.internal.expectations.invocation.ExpectedInvocation;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class RecordPhase.
@@ -47,7 +47,7 @@ public final class RecordPhase extends TestOnlyPhase {
      * @param values
      *            the values
      */
-    public void addSequenceOfReturnValues(@NonNull Object[] values) {
+    public void addSequenceOfReturnValues(Object @NonNull [] values) {
         if (currentExpectation != null) {
             currentExpectation.addSequenceOfReturnValues(values);
         }
@@ -57,7 +57,7 @@ public final class RecordPhase extends TestOnlyPhase {
     @Override
     Object handleInvocation(@Nullable Object mock, int mockAccess, @NonNull String mockClassDesc,
             @NonNull String mockNameAndDesc, @Nullable String genericSignature, boolean withRealImpl,
-            @NonNull Object[] args) {
+            Object @NonNull [] args) {
         mock = configureMatchingOnMockInstanceIfSpecified(mock);
 
         ExpectedInvocation invocation = new ExpectedInvocation(mock, mockAccess, mockClassDesc, mockNameAndDesc,

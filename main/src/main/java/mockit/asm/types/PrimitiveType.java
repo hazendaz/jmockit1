@@ -16,12 +16,11 @@ import static mockit.asm.jvmConstants.Opcodes.ILOAD;
 import static mockit.asm.jvmConstants.Opcodes.LCONST_0;
 import static mockit.asm.jvmConstants.Opcodes.LLOAD;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.jvmConstants.ArrayElementType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class PrimitiveType.

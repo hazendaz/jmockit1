@@ -5,14 +5,14 @@
  */
 package mockit.internal.expectations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.internal.expectations.invocation.ExpectedInvocation;
 import mockit.internal.expectations.invocation.InvocationConstraints;
 import mockit.internal.expectations.invocation.InvocationResults;
 import mockit.internal.expectations.invocation.ReturnTypeConversion;
 import mockit.internal.util.TypeDescriptor;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class Expectation.
@@ -89,7 +89,7 @@ final class Expectation {
      *             the throwable
      */
     @Nullable
-    Object produceResult(@Nullable Object invokedObject, @NonNull Object[] invocationArgs) throws Throwable {
+    Object produceResult(@Nullable Object invokedObject, Object @NonNull [] invocationArgs) throws Throwable {
         if (results == null) {
             return invocation.getDefaultValueForReturnType();
         }
@@ -114,7 +114,7 @@ final class Expectation {
      * @param values
      *            the values
      */
-    void addSequenceOfReturnValues(@NonNull Object[] values) {
+    void addSequenceOfReturnValues(Object @NonNull [] values) {
         int n = values.length - 1;
         Object firstValue = values[0];
         Object[] remainingValues = new Object[n];
@@ -172,7 +172,7 @@ final class Expectation {
      * @return the error
      */
     @Nullable
-    Error verifyConstraints(@NonNull ExpectedInvocation replayInvocation, @NonNull Object[] replayArgs,
+    Error verifyConstraints(@NonNull ExpectedInvocation replayInvocation, Object @NonNull [] replayArgs,
             int minInvocations, int maxInvocations) {
         Error error = verifyConstraints(minInvocations);
 

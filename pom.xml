@@ -75,6 +75,8 @@
         <surefire.plugin>3.7.0</surefire.plugin>
         <testng-engine.version>1.1.0</testng-engine.version>
 
+        <jspecify.version>1.0.1</jspecify.version>
+
         <!-- Surefire Argline -->
         <argLine>-javaagent:${settings.localRepository}/com/github/hazendaz/jmockit/jmockit/${agent.version}/jmockit-${agent.version}.jar</argLine>
 
@@ -88,6 +90,13 @@
             <artifactId>checker-qual</artifactId>
             <version>4.5.0</version>
         </dependency>
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+            <version>${jspecify.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <!-- Keep JSR305 out of the SpotBugs annotations inherited from base-parent. -->
         <dependency>
             <groupId>com.github.spotbugs</groupId>
             <artifactId>spotbugs-annotations</artifactId>

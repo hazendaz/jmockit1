@@ -5,13 +5,13 @@
  */
 package mockit.internal.expectations.invocation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.util.Map;
 
 import mockit.internal.expectations.argumentMatching.ArgumentMatcher;
 import mockit.internal.expectations.argumentMatching.EqualityMatcher;
 import mockit.internal.expectations.argumentMatching.LenientEqualityMatcher;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class ArgumentValuesAndMatchersWithoutVarargs.
@@ -25,12 +25,12 @@ final class ArgumentValuesAndMatchersWithoutVarargs extends ArgumentValuesAndMat
      * @param values
      *            the values
      */
-    ArgumentValuesAndMatchersWithoutVarargs(@NonNull InvocationArguments signature, @NonNull Object[] values) {
+    ArgumentValuesAndMatchersWithoutVarargs(@NonNull InvocationArguments signature, Object @NonNull [] values) {
         super(signature, values);
     }
 
     @Override
-    boolean isMatch(@NonNull Object[] replayArgs, @NonNull Map<Object, Object> instanceMap) {
+    boolean isMatch(Object @NonNull [] replayArgs, @NonNull Map<Object, Object> instanceMap) {
         if (matchers == null) {
             return areEqual(values, replayArgs, replayArgs.length, instanceMap);
         }

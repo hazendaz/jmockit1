@@ -5,8 +5,6 @@
  */
 package mockit.integration.junit5;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -34,6 +32,7 @@ import mockit.internal.util.ParameterNameExtractor;
 import mockit.internal.util.StackTrace;
 import mockit.internal.util.TestMethod;
 
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;

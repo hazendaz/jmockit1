@@ -5,11 +5,11 @@
  */
 package mockit.internal.util;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.types.ArrayType;
 import mockit.asm.types.JavaType;
 import mockit.asm.types.PrimitiveType;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class TypeDescriptor.
@@ -32,8 +32,7 @@ public final class TypeDescriptor {
      *
      * @return the class
      */
-    @NonNull
-    public static Class<?>[] getParameterTypes(@NonNull String methodDesc) {
+    public static Class<?> @NonNull [] getParameterTypes(@NonNull String methodDesc) {
         JavaType[] paramTypes = JavaType.getArgumentTypes(methodDesc);
 
         if (paramTypes.length == 0) {

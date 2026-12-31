@@ -23,9 +23,6 @@ import static mockit.internal.expectations.MockingFilters.validateAsMockable;
 import static mockit.internal.util.ObjectMethods.isMethodFromObject;
 import static mockit.internal.util.Utilities.HOTSPOT_VM;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -38,6 +35,9 @@ import mockit.asm.methods.MethodVisitor;
 import mockit.asm.types.JavaType;
 import mockit.internal.BaseClassModifier;
 import mockit.internal.expectations.ExecutionMode;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class MockedClassModifier.
@@ -190,7 +190,7 @@ final class MockedClassModifier extends BaseClassModifier {
     @Nullable
     @Override
     public MethodVisitor visitMethod(final int access, @NonNull final String name, @NonNull final String desc,
-            @Nullable final String signature, @Nullable String[] exceptions) {
+            @Nullable final String signature, String @Nullable [] exceptions) {
         if ((access & METHOD_ACCESS_MASK) != 0) {
             return unmodifiedBytecode(access, name, desc, signature, exceptions);
         }
@@ -243,7 +243,7 @@ final class MockedClassModifier extends BaseClassModifier {
      */
     @NonNull
     private MethodVisitor unmodifiedBytecode(int access, @NonNull String name, @NonNull String desc,
-            @Nullable String signature, @Nullable String[] exceptions) {
+            @Nullable String signature, String @Nullable [] exceptions) {
         return cw.visitMethod(access, name, desc, signature, exceptions);
     }
 

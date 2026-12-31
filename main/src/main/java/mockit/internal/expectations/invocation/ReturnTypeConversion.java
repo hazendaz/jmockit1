@@ -10,9 +10,6 @@ import static mockit.internal.reflection.MethodReflection.JAVA_LANG;
 import static mockit.internal.reflection.MethodReflection.invokePublicIfAvailable;
 import static mockit.internal.util.Utilities.JAVA8;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.io.ByteArrayInputStream;
 import java.io.StringReader;
 import java.lang.reflect.Array;
@@ -31,6 +28,9 @@ import java.util.stream.Stream;
 
 import mockit.internal.util.AutoBoxing;
 import mockit.internal.util.MethodFormatter;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ReturnTypeConversion.

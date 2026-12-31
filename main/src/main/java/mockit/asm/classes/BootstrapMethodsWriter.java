@@ -7,8 +7,6 @@ package mockit.asm.classes;
 
 import static mockit.asm.jvmConstants.ConstantPoolTypes.INVOKE_DYNAMIC;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.constantPool.AttributeWriter;
 import mockit.asm.constantPool.BootstrapMethodItem;
 import mockit.asm.constantPool.ConstantPoolGeneration;
@@ -19,6 +17,7 @@ import mockit.asm.util.ByteVector;
 import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Generates the "BootstrapMethods" attribute in a class file being written by a {@link ClassWriter}.
@@ -61,7 +60,7 @@ final class BootstrapMethodsWriter extends AttributeWriter {
      * @param items
      *            the items
      */
-    void copyBootstrapMethods(@NonNull ClassReader cr, @NonNull Item[] items) {
+    void copyBootstrapMethods(@NonNull ClassReader cr, Item @NonNull [] items) {
         int previousCodeIndex = cr.codeIndex;
         cr.codeIndex = bsmStartCodeIndex;
 
@@ -82,7 +81,7 @@ final class BootstrapMethodsWriter extends AttributeWriter {
      * @param bsmIndex
      *            the bsm index
      */
-    private void copyBootstrapMethod(@NonNull ClassReader cr, @NonNull Item[] items, @NonNegative int bsmIndex) {
+    private void copyBootstrapMethod(@NonNull ClassReader cr, Item @NonNull [] items, @NonNegative int bsmIndex) {
         int position = cr.codeIndex - bsmStartCodeIndex;
         MethodHandle bsm = cr.readMethodHandle();
         int hashCode = bsm.hashCode();
@@ -113,7 +112,7 @@ final class BootstrapMethodsWriter extends AttributeWriter {
      */
     @NonNull
     DynamicItem addInvokeDynamicReference(@NonNull String name, @NonNull String desc, @NonNull MethodHandle bsm,
-            @NonNull Object... bsmArgs) {
+            Object @NonNull... bsmArgs) {
         ByteVector methods = bootstrapMethods;
         int position = methods.getLength(); // record current position
 
@@ -143,7 +142,7 @@ final class BootstrapMethodsWriter extends AttributeWriter {
      *
      * @return the int
      */
-    private int putBSMArgs(int hashCode, @NonNull Object[] bsmArgs) {
+    private int putBSMArgs(int hashCode, Object @NonNull [] bsmArgs) {
         for (Object bsmArg : bsmArgs) {
             hashCode ^= bsmArg.hashCode();
 

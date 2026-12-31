@@ -5,9 +5,6 @@
  */
 package mockit.coverage;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.instrument.ClassFileTransformer;
 import java.security.ProtectionDomain;
 import java.util.concurrent.Phaser;
@@ -17,6 +14,9 @@ import mockit.coverage.data.CoverageData;
 import mockit.coverage.modification.ClassModification;
 import mockit.coverage.modification.ClassesNotLoaded;
 import mockit.internal.startup.Startup;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class CodeCoverage.
@@ -49,7 +49,7 @@ public final class CodeCoverage implements ClassFileTransformer {
      * @param args
      *            the args
      */
-    public static void main(@NonNull String[] args) {
+    public static void main(String @NonNull [] args) {
         OutputFileGenerator generator = createOutputFileGenerator();
         generator.generateAggregateReportFromInputFiles(args);
     }
@@ -136,11 +136,10 @@ public final class CodeCoverage implements ClassFileTransformer {
         }
     }
 
-    @Nullable
     @Override
-    public byte[] transform(@Nullable ClassLoader loader, @Nullable String internalClassName,
+    public byte @Nullable [] transform(@Nullable ClassLoader loader, @Nullable String internalClassName,
             @Nullable Class<?> classBeingRedefined, @Nullable ProtectionDomain protectionDomain,
-            @NonNull byte[] originalClassfile) {
+            byte @NonNull [] originalClassfile) {
         if (loader == null || classBeingRedefined != null || protectionDomain == null || !beginTransformation()) {
             return null;
         }

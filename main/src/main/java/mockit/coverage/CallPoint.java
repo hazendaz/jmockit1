@@ -7,9 +7,6 @@ package mockit.coverage;
 
 import static java.lang.reflect.Modifier.isPublic;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.io.Serializable;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
@@ -19,6 +16,8 @@ import java.util.Map;
 import mockit.internal.util.StackTrace;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class CallPoint.
@@ -313,7 +312,7 @@ public final class CallPoint implements Serializable {
      *
      * @return true, if successful
      */
-    private static boolean containsATestFrameworkAnnotation(@NonNull Annotation[] methodAnnotations) {
+    private static boolean containsATestFrameworkAnnotation(Annotation @NonNull [] methodAnnotations) {
         for (Annotation annotation : methodAnnotations) {
             String annotationName = annotation.annotationType().getName();
 

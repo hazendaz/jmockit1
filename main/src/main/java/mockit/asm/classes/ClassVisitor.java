@@ -5,15 +5,15 @@
  */
 package mockit.asm.classes;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.BaseWriter;
 import mockit.asm.fields.FieldVisitor;
 import mockit.asm.jvmConstants.Access;
 import mockit.asm.jvmConstants.Opcodes;
 import mockit.asm.methods.MethodVisitor;
 import mockit.asm.types.JavaType;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A visitor to visit a Java class, in the following order:<br>
@@ -108,7 +108,7 @@ public class ClassVisitor extends BaseWriter {
      */
     @Nullable
     public MethodVisitor visitMethod(int access, @NonNull String name, @NonNull String desc, @Nullable String signature,
-            @Nullable String[] exceptions) {
+            String @Nullable [] exceptions) {
         return null;
     }
 

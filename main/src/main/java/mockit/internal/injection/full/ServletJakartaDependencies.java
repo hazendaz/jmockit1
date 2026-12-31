@@ -7,8 +7,6 @@ package mockit.internal.injection.full;
 
 import static java.util.Collections.enumeration;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterRegistration;
 import jakarta.servlet.RequestDispatcher;
@@ -33,6 +31,8 @@ import java.util.Set;
 
 import mockit.internal.injection.InjectionPoint;
 import mockit.internal.injection.InjectionState;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * Detects and resolves dependencies belonging to the <code>jakarta.servlet</code> API, namely

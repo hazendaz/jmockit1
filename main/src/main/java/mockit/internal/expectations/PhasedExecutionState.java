@@ -7,9 +7,6 @@ package mockit.internal.expectations;
 
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +14,9 @@ import mockit.internal.expectations.invocation.ExpectedInvocation;
 import mockit.internal.expectations.invocation.InvocationArguments;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.GeneratedClasses;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class PhasedExecutionState.
@@ -235,7 +235,7 @@ final class PhasedExecutionState {
      */
     @Nullable
     Expectation findExpectation(@Nullable Object mock, @NonNull String mockClassDesc, @NonNull String mockNameAndDesc,
-            @NonNull Object[] args) {
+            Object @NonNull [] args) {
         boolean isConstructor = mockNameAndDesc.charAt(0) == '<';
         Expectation replayExpectationFound = null;
 

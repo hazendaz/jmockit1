@@ -9,15 +9,15 @@ import static java.util.regex.Pattern.compile;
 
 import static mockit.internal.util.GeneratedClasses.isExternallyGeneratedSubclass;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.net.URL;
 import java.security.CodeSource;
 import java.security.ProtectionDomain;
 import java.util.regex.Pattern;
 
 import mockit.coverage.Configuration;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ClassSelection.

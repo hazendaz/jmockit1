@@ -5,9 +5,6 @@
  */
 package mockit.asm.annotations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Array;
 
 import mockit.asm.constantPool.ConstantPoolGeneration;
@@ -16,6 +13,8 @@ import mockit.asm.types.JavaType;
 import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A visitor to visit a Java annotation, in the following order: (<code>visit</code> | <code>visitEnum</code> |
@@ -505,7 +504,7 @@ public final class AnnotationVisitor {
      * @param anns
      *            the anns
      */
-    public static void put(@NonNull ByteVector out, @NonNull AnnotationVisitor[] anns) {
+    public static void put(@NonNull ByteVector out, AnnotationVisitor @NonNull [] anns) {
         putNumberAndSizeOfAnnotations(out, anns);
 
         for (AnnotationVisitor ann : anns) {
@@ -522,7 +521,7 @@ public final class AnnotationVisitor {
      * @param anns
      *            the anns
      */
-    private static void putNumberAndSizeOfAnnotations(@NonNull ByteVector out, @NonNull AnnotationVisitor[] anns) {
+    private static void putNumberAndSizeOfAnnotations(@NonNull ByteVector out, AnnotationVisitor @NonNull [] anns) {
         int numAnns = anns.length;
         int size = 1 + 2 * numAnns;
 

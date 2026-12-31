@@ -5,13 +5,13 @@
  */
 package mockit.internal.classGeneration;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 
 import mockit.internal.reflection.GenericTypeReflection;
 import mockit.internal.util.Utilities;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class MockedTypeInfo.

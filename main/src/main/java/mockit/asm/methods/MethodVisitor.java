@@ -5,9 +5,6 @@
  */
 package mockit.asm.methods;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.BaseWriter;
 import mockit.asm.annotations.AnnotationVisitor;
 import mockit.asm.constantPool.ConstantPoolGeneration;
@@ -21,6 +18,8 @@ import mockit.asm.types.ObjectType;
 import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A visitor to visit a Java method, in the following order:<br>
@@ -189,7 +188,7 @@ public class MethodVisitor extends BaseWriter {
      *            value
      */
     public void visitInvokeDynamicInsn(@NonNull String name, @NonNull String desc, @NonNull MethodHandle bsm,
-            @NonNull Object... bsmArgs) {
+            Object @NonNull... bsmArgs) {
     }
 
     /**
@@ -250,7 +249,7 @@ public class MethodVisitor extends BaseWriter {
      *            beginnings of the handler blocks; <code>labels[i]</code> is the beginning of the handler block for the
      *            <code>min + i</code> key
      */
-    public void visitTableSwitchInsn(int min, int max, @NonNull Label dflt, @NonNull Label... labels) {
+    public void visitTableSwitchInsn(int min, int max, @NonNull Label dflt, Label @NonNull... labels) {
     }
 
     /**
@@ -264,7 +263,7 @@ public class MethodVisitor extends BaseWriter {
      *            beginnings of the handler blocks; <code>labels[i]</code> is the beginning of the handler block for the
      *            <code>keys[i]</code>
      */
-    public void visitLookupSwitchInsn(@NonNull Label dflt, @NonNull int[] keys, @NonNull Label[] labels) {
+    public void visitLookupSwitchInsn(@NonNull Label dflt, int @NonNull [] keys, Label @NonNull [] labels) {
     }
 
     /**

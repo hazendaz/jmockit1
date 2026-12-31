@@ -5,9 +5,6 @@
  */
 package mockit.integration.junit4;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.util.List;
 
@@ -21,6 +18,8 @@ import mockit.internal.faking.FakeInvocation;
 import mockit.internal.state.TestSession;
 import mockit.internal.util.StackTrace;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.runners.model.FrameworkMethod;
 
 /**
@@ -118,7 +117,7 @@ public final class FakeFrameworkMethod extends MockUp<FrameworkMethod> {
      * @return true, if successful
      */
     private static boolean eachParameterContainsAKnownAnnotation(
-            @NonNull Annotation[][] parametersAndTheirAnnotations) {
+            Annotation @NonNull [][] parametersAndTheirAnnotations) {
         if (parametersAndTheirAnnotations.length == 0) {
             return false;
         }
@@ -140,7 +139,7 @@ public final class FakeFrameworkMethod extends MockUp<FrameworkMethod> {
      *
      * @return true, if successful
      */
-    private static boolean containsAKnownAnnotation(@NonNull Annotation[] parameterAnnotations) {
+    private static boolean containsAKnownAnnotation(Annotation @NonNull [] parameterAnnotations) {
         if (parameterAnnotations.length == 0) {
             return false;
         }

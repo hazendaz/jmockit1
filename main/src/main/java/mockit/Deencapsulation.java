@@ -5,12 +5,12 @@
  */
 package mockit;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.internal.reflection.FieldReflection;
 import mockit.internal.reflection.MethodReflection;
 import mockit.internal.util.ClassLoad;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Provides utility methods that enable access to ("de-encapsulate") otherwise non-accessible fields. Private members in

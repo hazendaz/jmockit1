@@ -7,13 +7,13 @@ package mockit.internal.injection.constructor;
 
 import static mockit.internal.util.Utilities.getClassType;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 
 import mockit.internal.injection.InjectionProvider;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ConstructorParameter.
@@ -23,8 +23,7 @@ final class ConstructorParameter extends InjectionProvider {
     @NonNull
     private final Class<?> classOfDeclaredType;
     /** The annotations. */
-    @NonNull
-    private final Annotation[] annotations;
+    private final Annotation @NonNull [] annotations;
     /** The value. */
     @Nullable
     private final Object value;
@@ -41,7 +40,7 @@ final class ConstructorParameter extends InjectionProvider {
      * @param value
      *            the value
      */
-    ConstructorParameter(@NonNull Type declaredType, @NonNull Annotation[] annotations, @NonNull String name,
+    ConstructorParameter(@NonNull Type declaredType, Annotation @NonNull [] annotations, @NonNull String name,
             @Nullable Object value) {
         super(declaredType, name);
         classOfDeclaredType = getClassType(declaredType);
@@ -55,9 +54,8 @@ final class ConstructorParameter extends InjectionProvider {
         return classOfDeclaredType;
     }
 
-    @NonNull
     @Override
-    public Annotation[] getAnnotations() {
+    public Annotation @NonNull [] getAnnotations() {
         return annotations;
     }
 

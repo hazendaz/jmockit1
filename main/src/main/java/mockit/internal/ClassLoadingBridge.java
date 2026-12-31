@@ -5,9 +5,6 @@
  */
 package mockit.internal;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.lang.reflect.InvocationHandler;
@@ -26,6 +23,8 @@ import mockit.internal.util.ClassLoad;
 import mockit.internal.util.StackTrace;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ClassLoadingBridge.
@@ -126,8 +125,7 @@ public abstract class ClassLoadingBridge implements InvocationHandler {
      *
      * @return the object[]
      */
-    @NonNull
-    protected static Object[] extractArguments(@NonNegative int startingIndex, @NonNull Object[] args) {
+    protected static Object @NonNull [] extractArguments(@NonNegative int startingIndex, Object @NonNull [] args) {
         if (args.length > startingIndex) {
             Object[] targetMemberArgs = new Object[args.length - startingIndex];
             System.arraycopy(args, startingIndex, targetMemberArgs, 0, targetMemberArgs.length);

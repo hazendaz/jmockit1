@@ -5,8 +5,6 @@
  */
 package mockit.integration.junit4;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.Deque;
@@ -25,6 +23,7 @@ import mockit.internal.injection.PersistenceResources;
 import mockit.internal.state.TestRun;
 import mockit.internal.state.TestSession;
 
+import org.jspecify.annotations.NonNull;
 import org.junit.runner.Description;
 import org.junit.runner.Result;
 import org.junit.runner.notification.Failure;

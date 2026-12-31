@@ -5,15 +5,15 @@
  */
 package mockit.internal.expectations.mocking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Type;
 
 import mockit.asm.classes.ClassReader;
 import mockit.asm.jvmConstants.Access;
 import mockit.internal.classGeneration.BaseSubclassGenerator;
 import mockit.internal.util.ObjectMethods;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class SubclassGenerationModifier.
@@ -40,7 +40,7 @@ public final class SubclassGenerationModifier extends BaseSubclassGenerator {
 
     @Override
     protected void generateMethodImplementation(@NonNull String className, int access, @NonNull String name,
-            @NonNull String desc, @Nullable String signature, @Nullable String[] exceptions) {
+            @NonNull String desc, @Nullable String signature, String @Nullable [] exceptions) {
         if (signature != null && mockedTypeInfo != null) {
             signature = mockedTypeInfo.genericTypeMap.resolveSignature(className, signature);
         }

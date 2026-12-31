@@ -5,9 +5,8 @@
  */
 package mockit.asm.util;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * A reference to a method.

@@ -10,8 +10,6 @@ import static java.util.Arrays.asList;
 import static mockit.internal.util.ClassLoad.loadClassAtStartup;
 import static mockit.internal.util.ClassLoad.searchTypeInClasspath;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.lang.instrument.Instrumentation;
 import java.util.Collection;
 import java.util.HashSet;
@@ -24,6 +22,8 @@ import mockit.integration.junit4.FakeFrameworkMethod;
 import mockit.integration.junit4.FakeRunNotifier;
 import mockit.internal.reflection.ConstructorReflection;
 import mockit.internal.util.StackTrace;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class JMockitInitialization.

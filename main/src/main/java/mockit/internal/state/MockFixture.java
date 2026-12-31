@@ -13,9 +13,6 @@ import static mockit.internal.util.GeneratedClasses.isGeneratedImplementationCla
 import static mockit.internal.util.Utilities.ensureThatMemberIsAccessible;
 import static mockit.internal.util.Utilities.getClassType;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.instrument.ClassDefinition;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -38,6 +35,9 @@ import mockit.internal.expectations.mocking.CaptureOfNewInstances;
 import mockit.internal.expectations.mocking.InstanceFactory;
 import mockit.internal.startup.Startup;
 import mockit.internal.util.ClassLoad;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Holds data about redefined/transformed classes, with methods to add/remove and query such data.
@@ -152,7 +152,7 @@ public final class MockFixture {
      * @param pretransformClassfile
      *            the pretransform classfile
      */
-    public void addTransformedClass(@NonNull ClassIdentification classId, @NonNull byte[] pretransformClassfile) {
+    public void addTransformedClass(@NonNull ClassIdentification classId, byte @NonNull [] pretransformClassfile) {
         transformedClasses.put(classId, pretransformClassfile);
     }
 
@@ -189,7 +189,7 @@ public final class MockFixture {
      * @param definitions
      *            the definitions
      */
-    public void redefineClasses(@NonNull ClassDefinition... definitions) {
+    public void redefineClasses(ClassDefinition @NonNull... definitions) {
         Startup.redefineMethods(definitions);
 
         for (ClassDefinition def : definitions) {
@@ -510,8 +510,7 @@ public final class MockFixture {
      *
      * @return the byte[]
      */
-    @Nullable
-    public byte[] getRedefinedClassfile(@NonNull Class<?> redefinedClass) {
+    public byte @Nullable [] getRedefinedClassfile(@NonNull Class<?> redefinedClass) {
         return redefinedClasses.get(redefinedClass);
     }
 

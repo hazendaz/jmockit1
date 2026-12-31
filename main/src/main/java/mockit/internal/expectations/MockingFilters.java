@@ -5,9 +5,9 @@
  */
 package mockit.internal.expectations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.types.JavaType;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class MockingFilters.

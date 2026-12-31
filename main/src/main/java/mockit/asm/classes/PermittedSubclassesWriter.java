@@ -5,13 +5,12 @@
  */
 package mockit.asm.classes;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.constantPool.AttributeWriter;
 import mockit.asm.constantPool.ConstantPoolGeneration;
 import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Generates the "PermittedSubclasses" attribute of a sealed class (Java 17+). The attribute is a u2 count followed by
@@ -31,7 +30,7 @@ final class PermittedSubclassesWriter extends AttributeWriter {
      * @param permittedSubclassNames
      *            the permitted subclass names
      */
-    PermittedSubclassesWriter(@NonNull ConstantPoolGeneration cp, @NonNull String[] permittedSubclassNames) {
+    PermittedSubclassesWriter(@NonNull ConstantPoolGeneration cp, String @NonNull [] permittedSubclassNames) {
         super(cp, "PermittedSubclasses");
 
         permittedSubclassIndices = new int[permittedSubclassNames.length];

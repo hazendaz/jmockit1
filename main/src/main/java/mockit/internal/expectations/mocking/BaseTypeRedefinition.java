@@ -12,9 +12,6 @@ import static mockit.internal.util.GeneratedClasses.getNameForGeneratedClass;
 import static mockit.internal.util.Utilities.JAVA8;
 import static mockit.internal.util.Utilities.getClassType;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.instrument.ClassDefinition;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Proxy;
@@ -38,6 +35,9 @@ import mockit.internal.state.TestRun;
 import mockit.internal.util.ClassLoad;
 import mockit.internal.util.VisitInterruptedException;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 /**
  * The Class BaseTypeRedefinition.
  */
@@ -53,8 +53,7 @@ class BaseTypeRedefinition {
         @Nullable
         final InstanceFactory instanceFactory;
         /** The mocked class definitions. */
-        @NonNull
-        final ClassDefinition[] mockedClassDefinitions;
+        final ClassDefinition @NonNull [] mockedClassDefinitions;
 
         /**
          * Instantiates a new mocked class.
@@ -64,7 +63,7 @@ class BaseTypeRedefinition {
          * @param classDefinitions
          *            the class definitions
          */
-        MockedClass(@Nullable InstanceFactory instanceFactory, @NonNull ClassDefinition[] classDefinitions) {
+        MockedClass(@Nullable InstanceFactory instanceFactory, ClassDefinition @NonNull [] classDefinitions) {
             this.instanceFactory = instanceFactory;
             mockedClassDefinitions = classDefinitions;
         }
@@ -379,7 +378,7 @@ class BaseTypeRedefinition {
      * @param modifiedClass
      *            the modified class
      */
-    void applyClassRedefinition(@NonNull Class<?> realClass, @NonNull byte[] modifiedClass) {
+    void applyClassRedefinition(@NonNull Class<?> realClass, byte @NonNull [] modifiedClass) {
         ClassDefinition classDefinition = new ClassDefinition(realClass, modifiedClass);
         TestRun.mockFixture().redefineClasses(classDefinition);
 
@@ -409,7 +408,7 @@ class BaseTypeRedefinition {
      * @param implementedInterfaces
      *            the implemented interfaces
      */
-    private void redefineImplementedInterfaces(@NonNull Class<?>[] implementedInterfaces) {
+    private void redefineImplementedInterfaces(Class<?> @NonNull [] implementedInterfaces) {
         for (Class<?> implementedInterface : implementedInterfaces) {
             redefineClass(implementedInterface);
             redefineImplementedInterfaces(implementedInterface.getInterfaces());

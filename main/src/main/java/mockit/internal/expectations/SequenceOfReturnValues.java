@@ -5,9 +5,6 @@
  */
 package mockit.internal.expectations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -18,6 +15,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class SequenceOfReturnValues.
@@ -33,8 +33,7 @@ final class SequenceOfReturnValues {
     @Nullable
     private final Object firstValue;
     /** The remaining values. */
-    @NonNull
-    private final Object[] remainingValues;
+    private final Object @NonNull [] remainingValues;
 
     /**
      * Instantiates a new sequence of return values.
@@ -47,7 +46,7 @@ final class SequenceOfReturnValues {
      *            the remaining values
      */
     SequenceOfReturnValues(@NonNull Expectation expectation, @Nullable Object firstValue,
-            @NonNull Object[] remainingValues) {
+            Object @NonNull [] remainingValues) {
         this.expectation = expectation;
         returnType = expectation.getReturnType();
         this.firstValue = firstValue;

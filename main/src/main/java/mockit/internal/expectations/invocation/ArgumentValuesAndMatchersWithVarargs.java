@@ -5,9 +5,6 @@
  */
 package mockit.internal.expectations.invocation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Array;
 import java.util.Map;
 
@@ -17,6 +14,8 @@ import mockit.internal.expectations.argumentMatching.EqualityMatcher;
 import mockit.internal.expectations.argumentMatching.LenientEqualityMatcher;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ArgumentValuesAndMatchersWithVarargs.
@@ -30,12 +29,12 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
      * @param values
      *            the values
      */
-    ArgumentValuesAndMatchersWithVarargs(@NonNull InvocationArguments signature, @NonNull Object[] values) {
+    ArgumentValuesAndMatchersWithVarargs(@NonNull InvocationArguments signature, Object @NonNull [] values) {
         super(signature, values);
     }
 
     @Override
-    boolean isMatch(@NonNull Object[] replayArgs, @NonNull Map<Object, Object> instanceMap) {
+    boolean isMatch(Object @NonNull [] replayArgs, @NonNull Map<Object, Object> instanceMap) {
         if (matchers == null) {
             return areEqual(replayArgs, instanceMap);
         }
@@ -81,7 +80,7 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
      *
      * @return true, if successful
      */
-    private boolean areEqual(@NonNull Object[] replayArgs, @NonNull Map<Object, Object> instanceMap) {
+    private boolean areEqual(Object @NonNull [] replayArgs, @NonNull Map<Object, Object> instanceMap) {
         int argCount = replayArgs.length;
 
         if (!areEqual(values, replayArgs, argCount - 1, instanceMap)) {
@@ -134,14 +133,11 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
      */
     private final class VarargsComparison {
         /** The other values. */
-        @NonNull
-        private final Object[] otherValues;
+        private final Object @NonNull [] otherValues;
         /** The this var args. */
-        @Nullable
-        private final Object[] thisVarArgs;
+        private final Object @Nullable [] thisVarArgs;
         /** The other var args. */
-        @Nullable
-        private final Object[] otherVarArgs;
+        private final Object @Nullable [] otherVarArgs;
         /** The regular arg count. */
         final int regularArgCount;
 
@@ -151,7 +147,7 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
          * @param otherValues
          *            the other values
          */
-        VarargsComparison(@NonNull Object[] otherValues) {
+        VarargsComparison(Object @NonNull [] otherValues) {
             this.otherValues = otherValues;
             thisVarArgs = getVarArgs(values);
             otherVarArgs = getVarArgs(otherValues);
@@ -163,8 +159,7 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
          *
          * @return the this var args
          */
-        @NonNull
-        Object[] getThisVarArgs() {
+        Object @NonNull [] getThisVarArgs() {
             return thisVarArgs == null ? NULL_VARARGS : thisVarArgs;
         }
 
@@ -173,8 +168,7 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
          *
          * @return the other var args
          */
-        @NonNull
-        Object[] getOtherVarArgs() {
+        Object @NonNull [] getOtherVarArgs() {
             return otherVarArgs == null ? NULL_VARARGS : otherVarArgs;
         }
 
@@ -186,8 +180,7 @@ final class ArgumentValuesAndMatchersWithVarargs extends ArgumentValuesAndMatche
          *
          * @return the object[]
          */
-        @Nullable
-        private Object[] getVarArgs(@NonNull Object[] args) {
+        private Object @Nullable [] getVarArgs(Object @NonNull [] args) {
             Object lastArg = args[args.length - 1];
 
             if (lastArg == null) {

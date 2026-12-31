@@ -8,8 +8,6 @@ package mockit.internal.reflection;
 import static mockit.internal.reflection.MethodReflection.JAVA_LANG;
 import static mockit.internal.util.Utilities.JAVA8;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.lang.reflect.Method;
 
 import mockit.Invocation;
@@ -17,14 +15,14 @@ import mockit.internal.util.AutoBoxing;
 import mockit.internal.util.GeneratedClasses;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class ParameterReflection.
  */
 public final class ParameterReflection {
     /** The no parameters. */
-    @NonNull
-    public static final Class<?>[] NO_PARAMETERS = {};
+    public static final Class<?> @NonNull [] NO_PARAMETERS = {};
 
     /**
      * Instantiates a new parameter reflection.
@@ -41,7 +39,7 @@ public final class ParameterReflection {
      * @return the string
      */
     @NonNull
-    static String getParameterTypesDescription(@NonNull Class<?>[] paramTypes) {
+    static String getParameterTypesDescription(Class<?> @NonNull [] paramTypes) {
         StringBuilder paramTypesDesc = new StringBuilder(200);
         paramTypesDesc.append('(');
 
@@ -65,8 +63,7 @@ public final class ParameterReflection {
      *
      * @return the class
      */
-    @NonNull
-    public static Class<?>[] getArgumentTypesFromArgumentValues(@NonNull Object... args) {
+    public static Class<?> @NonNull [] getArgumentTypesFromArgumentValues(Object @NonNull... args) {
         if (args.length == 0) {
             return NO_PARAMETERS;
         }
@@ -91,7 +88,7 @@ public final class ParameterReflection {
      * @return the class
      */
     @NonNull
-    private static Class<?> getArgumentTypeFromArgumentValue(int i, @NonNull Object[] args) {
+    private static Class<?> getArgumentTypeFromArgumentValue(int i, Object @NonNull [] args) {
         Object arg = args[i];
 
         if (arg == null) {
@@ -120,8 +117,7 @@ public final class ParameterReflection {
      *
      * @return the object[]
      */
-    @NonNull
-    public static Object[] argumentsWithExtraFirstValue(@NonNull Object[] args, @NonNull Object firstValue) {
+    public static Object @NonNull [] argumentsWithExtraFirstValue(Object @NonNull [] args, @NonNull Object firstValue) {
         Object[] args2 = new Object[1 + args.length];
         args2[0] = firstValue;
         System.arraycopy(args, 0, args2, 1, args.length);
@@ -138,7 +134,7 @@ public final class ParameterReflection {
      *
      * @return true, if successful
      */
-    static boolean hasMoreSpecificTypes(@NonNull Class<?>[] currentTypes, @NonNull Class<?>[] previousTypes) {
+    static boolean hasMoreSpecificTypes(Class<?> @NonNull [] currentTypes, Class<?> @NonNull [] previousTypes) {
         for (int i = 0; i < currentTypes.length; i++) {
             Class<?> current = wrappedIfPrimitive(currentTypes[i]);
             Class<?> previous = wrappedIfPrimitive(previousTypes[i]);
@@ -182,7 +178,7 @@ public final class ParameterReflection {
      *
      * @return true, if successful
      */
-    static boolean acceptsArgumentTypes(@NonNull Class<?>[] paramTypes, @NonNull Class<?>[] argTypes,
+    static boolean acceptsArgumentTypes(Class<?> @NonNull [] paramTypes, Class<?> @NonNull [] argTypes,
             int firstParameter) {
         for (int i = firstParameter; i < paramTypes.length; i++) {
             Class<?> parType = paramTypes[i];
@@ -235,8 +231,8 @@ public final class ParameterReflection {
      *
      * @return the int
      */
-    static int indexOfFirstRealParameter(@NonNull Class<?>[] mockParameterTypes,
-            @NonNull Class<?>[] realParameterTypes) {
+    static int indexOfFirstRealParameter(Class<?> @NonNull [] mockParameterTypes,
+            Class<?> @NonNull [] realParameterTypes) {
         int extraParameters = mockParameterTypes.length - realParameterTypes.length;
 
         if (extraParameters == 1) {
@@ -262,7 +258,7 @@ public final class ParameterReflection {
      *
      * @return true, if successful
      */
-    static boolean matchesParameterTypes(@NonNull Class<?>[] declaredTypes, @NonNull Class<?>[] specifiedTypes,
+    static boolean matchesParameterTypes(Class<?> @NonNull [] declaredTypes, Class<?> @NonNull [] specifiedTypes,
             int firstParameter) {
         for (int i = firstParameter; i < declaredTypes.length; i++) {
             Class<?> declaredType = declaredTypes[i];

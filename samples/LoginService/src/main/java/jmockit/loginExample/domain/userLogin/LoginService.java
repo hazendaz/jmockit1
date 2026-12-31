@@ -5,10 +5,9 @@
  */
 package jmockit.loginExample.domain.userLogin;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import jmockit.loginExample.domain.userAccount.UserAccount;
 

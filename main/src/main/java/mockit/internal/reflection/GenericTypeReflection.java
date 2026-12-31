@@ -5,9 +5,6 @@
  */
 package mockit.internal.reflection;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -21,6 +18,9 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import mockit.asm.types.JavaType;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class GenericTypeReflection.
@@ -830,7 +830,7 @@ public final class GenericTypeReflection {
      *
      * @return true, if successful
      */
-    private boolean typeSatisfiesUpperBounds(@NonNull Type type, @NonNull Type[] upperBounds) {
+    private boolean typeSatisfiesUpperBounds(@NonNull Type type, Type @NonNull [] upperBounds) {
         Class<?> classType = getClassType(type);
 
         for (Type upperBound : upperBounds) {

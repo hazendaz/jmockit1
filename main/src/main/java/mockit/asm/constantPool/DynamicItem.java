@@ -5,11 +5,10 @@
  */
 package mockit.asm.constantPool;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.jvmConstants.ConstantPoolTypes;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class DynamicItem.

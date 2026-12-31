@@ -9,8 +9,6 @@ import static mockit.internal.util.AutoBoxing.isWrapperOfPrimitiveType;
 import static mockit.internal.util.GeneratedClasses.getMockedClass;
 import static mockit.internal.util.GeneratedClasses.isGeneratedImplementationClass;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +16,8 @@ import java.util.Map;
 
 import mockit.internal.expectations.MockingFilters;
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class PartialMocking.
@@ -44,7 +44,7 @@ public final class PartialMocking extends BaseTypeRedefinition {
      * @param instancesToBePartiallyMocked
      *            the instances to be partially mocked
      */
-    public void redefineTypes(@NonNull Object[] instancesToBePartiallyMocked) {
+    public void redefineTypes(Object @NonNull [] instancesToBePartiallyMocked) {
         for (Object instance : instancesToBePartiallyMocked) {
             redefineClassHierarchy(instance);
         }
@@ -117,7 +117,7 @@ public final class PartialMocking extends BaseTypeRedefinition {
     }
 
     @Override
-    void applyClassRedefinition(@NonNull Class<?> realClass, @NonNull byte[] modifiedClass) {
+    void applyClassRedefinition(@NonNull Class<?> realClass, byte @NonNull [] modifiedClass) {
         modifiedClassfiles.put(realClass, modifiedClass);
     }
 }

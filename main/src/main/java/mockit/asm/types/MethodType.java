@@ -5,9 +5,8 @@
  */
 package mockit.asm.types;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class MethodType.
@@ -36,7 +35,7 @@ public final class MethodType extends ReferenceType {
      * @param len
      *            the length of this descriptor
      */
-    MethodType(@NonNull char[] typeDesc, @NonNegative int off, @NonNegative int len) {
+    MethodType(char @NonNull [] typeDesc, @NonNegative int off, @NonNegative int len) {
         super(typeDesc, off, len);
     }
 

@@ -5,12 +5,12 @@
  */
 package mockit.asm.metadata;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.List;
 
 import mockit.asm.metadata.ClassMetadataReader.AnnotationInfo;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ObjectWithAttributes.

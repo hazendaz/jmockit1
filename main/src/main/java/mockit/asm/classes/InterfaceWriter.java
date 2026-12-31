@@ -5,19 +5,18 @@
  */
 package mockit.asm.classes;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.constantPool.AttributeWriter;
 import mockit.asm.constantPool.ConstantPoolGeneration;
 import mockit.asm.util.ByteVector;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * Writes out the interfaces implemented or extended by the class or interface being written.
  */
 final class InterfaceWriter extends AttributeWriter {
     /** The interface item indices. */
-    @NonNull
-    private final int[] interfaceItemIndices;
+    private final int @NonNull [] interfaceItemIndices;
 
     /**
      * Instantiates a new interface writer.
@@ -27,7 +26,7 @@ final class InterfaceWriter extends AttributeWriter {
      * @param interfaceNames
      *            the interface names
      */
-    InterfaceWriter(@NonNull ConstantPoolGeneration cp, @NonNull String[] interfaceNames) {
+    InterfaceWriter(@NonNull ConstantPoolGeneration cp, String @NonNull [] interfaceNames) {
         super(cp);
 
         int n = interfaceNames.length;

@@ -5,9 +5,6 @@
  */
 package mockit.coverage.lines;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.util.Arrays;
@@ -20,6 +17,8 @@ import mockit.coverage.CoveragePercentage;
 import mockit.coverage.data.PerFileCoverage;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class PerFileLineCoverage.
@@ -35,8 +34,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
     private final Map<Integer, LineCoverageData> lineToLineData = new HashMap<>(128);
 
     /** The execution counts. */
-    @NonNull
-    private int[] executionCounts = NO_EXECUTIONS_YET;
+    private int @NonNull [] executionCounts = NO_EXECUTIONS_YET;
 
     /** The shared line data. */
     @NonNull

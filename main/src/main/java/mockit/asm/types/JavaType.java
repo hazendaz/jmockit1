@@ -5,12 +5,11 @@
  */
 package mockit.asm.types;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * A Java field or method type. This class can be used to make it easier to manipulate type and method descriptors.
@@ -57,8 +56,7 @@ public abstract class JavaType {
      *
      * @return the java type[]
      */
-    @NonNull
-    public static JavaType[] getArgumentTypes(@NonNull String methodDescriptor) {
+    public static JavaType @NonNull [] getArgumentTypes(@NonNull String methodDescriptor) {
         int argCount = 0;
         int offset = 1;
         while (methodDescriptor.charAt(offset) != ')') {
@@ -185,7 +183,7 @@ public abstract class JavaType {
      * @return the java type
      */
     @NonNull
-    static JavaType getType(@NonNull char[] buf, @NonNegative int off) {
+    static JavaType getType(char @NonNull [] buf, @NonNegative int off) {
         PrimitiveType primitiveType = PrimitiveType.getPrimitiveType(buf[off]);
 
         if (primitiveType != null) {
@@ -269,7 +267,7 @@ public abstract class JavaType {
      * @return the string builder
      */
     @NonNull
-    private static StringBuilder getMemberDescriptor(@NonNull Class<?>[] parameterTypes) {
+    private static StringBuilder getMemberDescriptor(Class<?> @NonNull [] parameterTypes) {
         StringBuilder buf = new StringBuilder();
         buf.append('(');
 

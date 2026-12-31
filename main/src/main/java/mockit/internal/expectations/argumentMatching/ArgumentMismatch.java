@@ -5,13 +5,13 @@
  */
 package mockit.internal.expectations.argumentMatching;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Array;
 import java.lang.reflect.Method;
 
 import mockit.internal.util.ObjectMethods;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ArgumentMismatch.
@@ -256,7 +256,7 @@ public final class ArgumentMismatch {
      * @param values
      *            the values
      */
-    public void appendFormatted(@NonNull Object[] values) {
+    public void appendFormatted(Object @NonNull [] values) {
         String separator = "";
 
         for (Object value : values) {

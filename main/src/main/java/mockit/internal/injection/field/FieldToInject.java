@@ -5,14 +5,14 @@
  */
 package mockit.internal.injection.field;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 
 import mockit.internal.injection.InjectionPoint;
 import mockit.internal.injection.InjectionPoint.KindOfInjectionPoint;
 import mockit.internal.injection.InjectionProvider;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class FieldToInject.
@@ -43,9 +43,8 @@ public final class FieldToInject extends InjectionProvider {
         return targetField.getType();
     }
 
-    @NonNull
     @Override
-    public Annotation[] getAnnotations() {
+    public Annotation @NonNull [] getAnnotations() {
         return targetField.getDeclaredAnnotations();
     }
 

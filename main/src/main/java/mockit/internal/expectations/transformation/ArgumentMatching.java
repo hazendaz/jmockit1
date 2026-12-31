@@ -8,13 +8,12 @@ package mockit.internal.expectations.transformation;
 import static mockit.asm.jvmConstants.Opcodes.GETFIELD;
 import static mockit.asm.jvmConstants.Opcodes.SIPUSH;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.methods.MethodWriter;
 import mockit.asm.types.ArrayType;
 import mockit.asm.types.JavaType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class ArgumentMatching.
@@ -48,14 +47,12 @@ final class ArgumentMatching {
     // Helper fields that allow argument matchers to be moved to the correct positions of their corresponding
     // parameters:
     /** The matcher stacks. */
-    @NonNull
-    private final int[] matcherStacks;
+    private final int @NonNull [] matcherStacks;
     /** The matcher count. */
     @NonNegative
     private int matcherCount;
     /** The parameter types. */
-    @NonNull
-    private JavaType[] parameterTypes;
+    private JavaType @NonNull [] parameterTypes;
 
     /**
      * Is any field.

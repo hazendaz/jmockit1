@@ -5,14 +5,14 @@
  */
 package mockit.internal.capturing;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.classes.ClassReader;
 import mockit.internal.BaseClassModifier;
 import mockit.internal.ClassFile;
 import mockit.internal.startup.Startup;
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class CaptureOfImplementations.
@@ -125,7 +125,7 @@ public abstract class CaptureOfImplementations<M> {
      * @param modifiedClass
      *            the modified class
      */
-    protected abstract void redefineClass(@NonNull Class<?> realClass, @NonNull byte[] modifiedClass);
+    protected abstract void redefineClass(@NonNull Class<?> realClass, byte @NonNull [] modifiedClass);
 
     /**
      * Create capture transformer.

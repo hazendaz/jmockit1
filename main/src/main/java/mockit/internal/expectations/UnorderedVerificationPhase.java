@@ -5,13 +5,13 @@
  */
 package mockit.internal.expectations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
 import mockit.internal.expectations.invocation.ExpectedInvocation;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class UnorderedVerificationPhase.
@@ -35,7 +35,7 @@ class UnorderedVerificationPhase extends BaseVerificationPhase {
     @NonNull
     @Override
     final List<ExpectedInvocation> findExpectation(@Nullable Object mock, @NonNull String mockClassDesc,
-            @NonNull String mockNameAndDesc, @NonNull Object[] args) {
+            @NonNull String mockNameAndDesc, Object @NonNull [] args) {
         if (!matchInstance && executionState.isToBeMatchedOnInstance(mock, mockNameAndDesc)) {
             matchInstance = true;
         }
@@ -86,7 +86,7 @@ class UnorderedVerificationPhase extends BaseVerificationPhase {
     }
 
     @Override
-    final void addVerifiedExpectation(@NonNull Expectation expectation, @NonNull Object[] args) {
+    final void addVerifiedExpectation(@NonNull Expectation expectation, Object @NonNull [] args) {
         VerifiedExpectation verifiedExpectation = new VerifiedExpectation(expectation, args, argMatchers, -1);
         addVerifiedExpectation(verifiedExpectation);
         verifiedExpectations.add(verifiedExpectation);

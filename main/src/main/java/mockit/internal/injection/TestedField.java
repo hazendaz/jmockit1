@@ -11,13 +11,13 @@ import static mockit.internal.reflection.FieldReflection.getFieldValue;
 import static mockit.internal.reflection.FieldReflection.setFieldValue;
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Field;
 
 import mockit.Tested;
 import mockit.internal.util.TypeConversion;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class TestedField.

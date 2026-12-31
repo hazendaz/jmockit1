@@ -14,9 +14,6 @@ import static mockit.asm.jvmConstants.Opcodes.ALOAD;
 import static mockit.asm.jvmConstants.Opcodes.INVOKESPECIAL;
 import static mockit.internal.util.Utilities.getClassType;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -35,6 +32,9 @@ import mockit.internal.ClassFile;
 import mockit.internal.classGeneration.MockedTypeInfo;
 import mockit.internal.reflection.GenericTypeReflection;
 import mockit.internal.reflection.GenericTypeReflection.GenericSignature;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class InterfaceImplementationGenerator.
@@ -61,8 +61,7 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
     /** The method owner. */
     private String methodOwner;
     /** The initial super interfaces. */
-    @Nullable
-    private String[] initialSuperInterfaces;
+    private String @Nullable [] initialSuperInterfaces;
 
     /**
      * Instantiates a new interface implementation generator.
@@ -130,7 +129,7 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
     @Nullable
     @Override
     public MethodVisitor visitMethod(int access, @NonNull String name, @NonNull String desc, @Nullable String signature,
-            @Nullable String[] exceptions) {
+            String @Nullable [] exceptions) {
         if (!isSynthetic(access)) {
             generateMethodImplementation(access, name, desc, signature, exceptions);
         }
@@ -153,7 +152,7 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
      *            the exceptions
      */
     private void generateMethodImplementation(int access, @NonNull String name, @NonNull String desc,
-            @Nullable String signature, @Nullable String[] exceptions) {
+            @Nullable String signature, String @Nullable [] exceptions) {
         if (!isStatic(access)) {
             String methodNameAndDesc = name + desc;
 
@@ -179,7 +178,7 @@ public final class InterfaceImplementationGenerator extends BaseClassModifier {
      *            the exceptions
      */
     private void generateMethodBody(int access, @NonNull String name, @NonNull String desc, @Nullable String signature,
-            @Nullable String[] exceptions) {
+            String @Nullable [] exceptions) {
         mw = cw.visitMethod(PUBLIC, name, desc, signature, exceptions);
 
         String className = null;

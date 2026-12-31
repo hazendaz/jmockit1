@@ -5,13 +5,12 @@
  */
 package mockit.asm.classes;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.constantPool.AttributeWriter;
 import mockit.asm.constantPool.ConstantPoolGeneration;
 import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class NestMembersWriter.
@@ -29,7 +28,7 @@ final class NestMembersWriter extends AttributeWriter {
      * @param memberClassNames
      *            the member class names
      */
-    NestMembersWriter(@NonNull ConstantPoolGeneration cp, @NonNull String[] memberClassNames) {
+    NestMembersWriter(@NonNull ConstantPoolGeneration cp, String @NonNull [] memberClassNames) {
         super(cp, "NestMembers");
 
         memberClassNameIndices = new int[memberClassNames.length];

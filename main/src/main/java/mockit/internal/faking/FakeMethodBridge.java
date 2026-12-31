@@ -5,9 +5,6 @@
  */
 package mockit.internal.faking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Method;
 
 import mockit.Invocation;
@@ -17,6 +14,9 @@ import mockit.internal.reflection.ParameterReflection;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.DefaultValues;
 import mockit.internal.util.TypeDescriptor;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class FakeMethodBridge.
@@ -35,7 +35,7 @@ public final class FakeMethodBridge extends ClassLoadingBridge {
 
     @Nullable
     @Override
-    public Object invoke(@Nullable Object fakedInstance, Method method, @NonNull Object[] args) throws Throwable {
+    public Object invoke(@Nullable Object fakedInstance, Method method, Object @NonNull [] args) throws Throwable {
         String fakeClassDesc = (String) args[0];
         String fakedClassDesc = (String) args[1];
         String fakeDesc = (String) args[4];
@@ -79,7 +79,7 @@ public final class FakeMethodBridge extends ClassLoadingBridge {
     @Nullable
     private static Object callFake(@Nullable Object fakedInstance, @NonNull Object fake, @NonNull String fakedClassDesc,
             @NonNull String fakeOrFakedName, @NonNull String fakeOrFakedDesc, int fakeStateIndex,
-            @NonNull Object[] fakeArgs) throws Throwable {
+            Object @NonNull [] fakeArgs) throws Throwable {
         Class<?> fakeClass = fake.getClass();
 
         if (fakeStateIndex < 0) {
@@ -121,7 +121,7 @@ public final class FakeMethodBridge extends ClassLoadingBridge {
      */
     @Nullable
     private static Object executeSimpleFakeMethod(@NonNull Class<?> fakeClass, @Nullable Object fake,
-            @NonNull String fakeOrFakedName, @NonNull String fakeOrFakedDesc, @NonNull Object[] fakeArgs)
+            @NonNull String fakeOrFakedName, @NonNull String fakeOrFakedDesc, Object @NonNull [] fakeArgs)
             throws Throwable {
         Class<?>[] paramClasses = TypeDescriptor.getParameterTypes(fakeOrFakedDesc);
         return MethodReflection.invokeWithCheckedThrows(fakeClass, fake, fakeOrFakedName, paramClasses, fakeArgs);
@@ -149,7 +149,7 @@ public final class FakeMethodBridge extends ClassLoadingBridge {
     @Nullable
     private static Object executeFakeMethodWithoutInvocationArgument(@NonNull FakeState fakeState,
             @NonNull Class<?> fakeClass, @Nullable Object fake, @NonNull String fakeOrFakedDesc,
-            @NonNull Object[] fakeArgs) throws Throwable {
+            Object @NonNull [] fakeArgs) throws Throwable {
         Class<?>[] paramClasses = TypeDescriptor.getParameterTypes(fakeOrFakedDesc);
         Method fakeMethod = fakeState.getFakeMethod(fakeClass, paramClasses);
         return MethodReflection.invokeWithCheckedThrows(fake, fakeMethod, fakeArgs);
@@ -184,7 +184,7 @@ public final class FakeMethodBridge extends ClassLoadingBridge {
     private static Object executeFakeMethodWithInvocationArgument(@NonNull FakeState fakeState,
             @NonNull Class<?> fakeClass, @Nullable Object fake, @Nullable Object fakedInstance,
             @NonNull String fakedClassDesc, @NonNull String fakedName, @NonNull String fakedDesc,
-            @NonNull Object[] fakeArgs) throws Throwable {
+            Object @NonNull [] fakeArgs) throws Throwable {
         Class<?>[] paramClasses;
         Method fakeMethod;
         FakeInvocation invocation;

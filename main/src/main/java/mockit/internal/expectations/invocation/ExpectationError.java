@@ -5,9 +5,9 @@
  */
 package mockit.internal.expectations.invocation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.internal.util.StackTrace;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class ExpectationError.

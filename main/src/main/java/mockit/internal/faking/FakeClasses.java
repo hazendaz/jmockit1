@@ -5,9 +5,6 @@
  */
 package mockit.internal.faking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -18,6 +15,9 @@ import java.util.Map.Entry;
 import mockit.MockUp;
 import mockit.internal.util.ClassLoad;
 import mockit.internal.util.Utilities;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class FakeClasses.

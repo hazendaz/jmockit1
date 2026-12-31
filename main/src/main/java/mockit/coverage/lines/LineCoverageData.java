@@ -5,9 +5,6 @@
  */
 package mockit.coverage.lines;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,6 +12,8 @@ import mockit.asm.controlFlow.Label;
 import mockit.coverage.CallPoint;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Coverage data gathered for a single executable line of code in a source file.

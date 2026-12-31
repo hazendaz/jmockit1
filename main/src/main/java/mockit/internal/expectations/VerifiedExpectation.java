@@ -5,14 +5,13 @@
  */
 package mockit.internal.expectations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.List;
 
 import mockit.internal.expectations.argumentMatching.ArgumentMatcher;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class VerifiedExpectation.
@@ -22,8 +21,7 @@ final class VerifiedExpectation {
     @NonNull
     final Expectation expectation;
     /** The arguments. */
-    @NonNull
-    final Object[] arguments;
+    final Object @NonNull [] arguments;
     /** The arg matchers. */
     @Nullable
     final List<ArgumentMatcher<?>> argMatchers;
@@ -42,7 +40,7 @@ final class VerifiedExpectation {
      * @param replayIndex
      *            the replay index
      */
-    VerifiedExpectation(@NonNull Expectation expectation, @NonNull Object[] arguments,
+    VerifiedExpectation(@NonNull Expectation expectation, Object @NonNull [] arguments,
             @Nullable List<ArgumentMatcher<?>> argMatchers, int replayIndex) {
         this.expectation = expectation;
         this.arguments = arguments;

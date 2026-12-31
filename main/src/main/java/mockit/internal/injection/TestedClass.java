@@ -5,9 +5,6 @@
  */
 package mockit.internal.injection;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -17,6 +14,9 @@ import java.security.ProtectionDomain;
 
 import mockit.internal.reflection.GenericTypeReflection;
 import mockit.internal.util.Utilities;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class TestedClass.

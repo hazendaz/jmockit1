@@ -9,9 +9,6 @@ import static mockit.internal.reflection.MethodReflection.JAVA_LANG;
 import static mockit.internal.reflection.MethodReflection.findNonPrivateHandlerMethod;
 import static mockit.internal.reflection.MethodReflection.invoke;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Method;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -23,6 +20,9 @@ import mockit.internal.reflection.ParameterReflection;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.MethodFormatter;
 import mockit.internal.util.TypeDescriptor;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class DelegatedResult.
@@ -74,7 +74,7 @@ final class DelegatedResult extends InvocationResult {
     @Nullable
     @Override
     Object produceResult(@Nullable Object invokedObject, @NonNull ExpectedInvocation invocation,
-            @NonNull InvocationConstraints constraints, @NonNull Object[] args) {
+            @NonNull InvocationConstraints constraints, Object @NonNull [] args) {
         Object[] delegateArgs = numberOfRegularParameters == 0 ? NO_ARGS : args;
         return hasInvocationParameter
                 ? invokeMethodWithContext(invokedObject, invocation, constraints, args, delegateArgs)
@@ -100,7 +100,7 @@ final class DelegatedResult extends InvocationResult {
     @Nullable
     private Object invokeMethodWithContext(@Nullable Object mockOrRealObject,
             @NonNull ExpectedInvocation expectedInvocation, @NonNull InvocationConstraints constraints,
-            @NonNull Object[] invokedArgs, @NonNull Object[] delegateArgs) {
+            Object @NonNull [] invokedArgs, Object @NonNull [] delegateArgs) {
         Invocation delegateInvocation = new DelegateInvocation(mockOrRealObject, invokedArgs, expectedInvocation,
                 constraints);
         Object[] delegateArgsWithInvocation = ParameterReflection.argumentsWithExtraFirstValue(delegateArgs,
@@ -121,7 +121,7 @@ final class DelegatedResult extends InvocationResult {
      * @return the object
      */
     @Nullable
-    private Object executeMethodToInvoke(@NonNull Object[] args) {
+    private Object executeMethodToInvoke(Object @NonNull [] args) {
         ReentrantLock reentrantLock = RecordAndReplayExecution.RECORD_OR_REPLAY_LOCK;
 
         if (!reentrantLock.isHeldByCurrentThread()) {
@@ -147,7 +147,7 @@ final class DelegatedResult extends InvocationResult {
      * @return the object
      */
     @Nullable
-    private Object executeTargetMethod(@NonNull Object[] args) {
+    private Object executeTargetMethod(Object @NonNull [] args) {
         Object returnValue = invoke(targetObject, methodToInvoke, args);
         Class<?> fromReturnType = methodToInvoke.getReturnType();
 

@@ -5,15 +5,15 @@
  */
 package mockit.internal.reflection;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Proxy;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This marker interface exists only to guarantee that JMockit can get the bytecode definition of each Proxy class it
@@ -47,7 +47,7 @@ public interface EmptyProxy {
          * @return the e
          */
         @NonNull
-        public static <E> E newEmptyProxy(@Nullable ClassLoader loader, @NonNull Type... interfacesToBeProxied) {
+        public static <E> E newEmptyProxy(@Nullable ClassLoader loader, Type @NonNull... interfacesToBeProxied) {
             List<Class<?>> interfaces = new ArrayList<>();
 
             for (Type type : interfacesToBeProxied) {
@@ -97,7 +97,7 @@ public interface EmptyProxy {
          * @param bounds
          *            the bounds
          */
-        private static void addBoundInterfaces(@NonNull List<Class<?>> interfaces, @NonNull Type[] bounds) {
+        private static void addBoundInterfaces(@NonNull List<Class<?>> interfaces, Type @NonNull [] bounds) {
             for (Type bound : bounds) {
                 addInterface(interfaces, bound);
             }

@@ -7,9 +7,6 @@ package mockit.internal.capturing;
 
 import static mockit.internal.capturing.CapturedType.isNotToBeCaptured;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.instrument.ClassFileTransformer;
 import java.security.ProtectionDomain;
 import java.util.HashMap;
@@ -23,6 +20,9 @@ import mockit.internal.ClassFile;
 import mockit.internal.ClassIdentification;
 import mockit.internal.startup.Startup;
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class CaptureTransformer.
@@ -97,11 +97,10 @@ public final class CaptureTransformer<M> implements ClassFileTransformer {
         }
     }
 
-    @Nullable
     @Override
-    public byte[] transform(@Nullable ClassLoader loader, @Nullable String classDesc,
+    public byte @Nullable [] transform(@Nullable ClassLoader loader, @Nullable String classDesc,
             @Nullable Class<?> classBeingRedefined, @Nullable ProtectionDomain protectionDomain,
-            @NonNull byte[] classfileBuffer) {
+            byte @NonNull [] classfileBuffer) {
         if (classBeingRedefined != null || inactive) {
             return null;
         }
@@ -163,7 +162,7 @@ public final class CaptureTransformer<M> implements ClassFileTransformer {
      *
      * @return true, if successful
      */
-    private boolean isClassWhichImplementsACapturingInterface(@NonNull String[] interfaces) {
+    private boolean isClassWhichImplementsACapturingInterface(String @NonNull [] interfaces) {
         for (String implementedInterface : interfaces) {
             if (capturedTypeDesc.equals(implementedInterface)) {
                 return true;
@@ -186,7 +185,7 @@ public final class CaptureTransformer<M> implements ClassFileTransformer {
      * @return true, if successful
      */
     private boolean searchSuperTypes(@Nullable ClassLoader loader, @NonNull String superName,
-            @Nullable String[] interfaces) {
+            String @Nullable [] interfaces) {
         if (!"java/lang/Object".equals(superName) && !superName.startsWith("mockit/")
                 && searchSuperType(loader, superName)) {
             return true;
@@ -233,8 +232,7 @@ public final class CaptureTransformer<M> implements ClassFileTransformer {
      *
      * @return the byte[]
      */
-    @NonNull
-    private byte[] modifyAndRegisterClass(@Nullable ClassLoader loader, @NonNull String className,
+    private byte @NonNull [] modifyAndRegisterClass(@Nullable ClassLoader loader, @NonNull String className,
             @NonNull ClassReader cr) {
         ClassVisitor modifier = captureOfImplementations.createModifier(loader, cr, capturedType.baseType,
                 typeMetadata);

@@ -5,9 +5,6 @@
  */
 package mockit.coverage.reporting;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -27,6 +24,8 @@ import mockit.coverage.reporting.packages.IndexPage;
 import mockit.coverage.reporting.sourceFiles.FileCoverageReport;
 import mockit.coverage.reporting.sourceFiles.InputFile;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,7 +71,7 @@ public final class CoverageReport {
      * @param withCallPoints
      *            the with call points
      */
-    public CoverageReport(@NonNull String outputDir, boolean outputDirCreated, @Nullable String[] srcDirs,
+    public CoverageReport(@NonNull String outputDir, boolean outputDirCreated, String @Nullable [] srcDirs,
             @NonNull CoverageData coverageData, boolean withCallPoints) {
         this.outputDir = Configuration.getOrChooseOutputDirectory(outputDir, "coverage-report");
         this.outputDirCreated = outputDirCreated;

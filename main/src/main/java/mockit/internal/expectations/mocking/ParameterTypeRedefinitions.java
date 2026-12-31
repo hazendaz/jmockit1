@@ -5,9 +5,6 @@
  */
 package mockit.internal.expectations.mocking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -16,6 +13,8 @@ import java.util.List;
 import mockit.internal.util.TestMethod;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ParameterTypeRedefinitions.
@@ -25,8 +24,7 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
     @NonNull
     private final TestMethod testMethod;
     /** The mock parameters. */
-    @NonNull
-    private final MockedType[] mockParameters;
+    private final MockedType @NonNull [] mockParameters;
     /** The injectable parameters. */
     @NonNull
     private final List<MockedType> injectableParameters;
@@ -39,7 +37,7 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
      * @param parameterValues
      *            the parameter values
      */
-    public ParameterTypeRedefinitions(@NonNull TestMethod testMethod, @NonNull Object[] parameterValues) {
+    public ParameterTypeRedefinitions(@NonNull TestMethod testMethod, Object @NonNull [] parameterValues) {
         this.testMethod = testMethod;
         int n = testMethod.getParameterCount();
         mockParameters = new MockedType[n];
@@ -84,8 +82,7 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
      *
      * @return the instance factory[]
      */
-    @NonNull
-    private InstanceFactory[] redefineMockedTypes() {
+    private InstanceFactory @NonNull [] redefineMockedTypes() {
         int n = mockParameters.length;
         InstanceFactory[] instanceFactories = new InstanceFactory[n];
 
@@ -143,7 +140,7 @@ public final class ParameterTypeRedefinitions extends TypeRedefinitions {
      * @param instanceFactories
      *            the instance factories
      */
-    private void instantiateMockedTypes(@NonNull InstanceFactory[] instanceFactories) {
+    private void instantiateMockedTypes(InstanceFactory @NonNull [] instanceFactories) {
         for (int paramIndex = 0; paramIndex < instanceFactories.length; paramIndex++) {
             InstanceFactory instanceFactory = instanceFactories[paramIndex];
 

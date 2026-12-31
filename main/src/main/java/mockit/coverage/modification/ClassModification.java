@@ -5,9 +5,6 @@
  */
 package mockit.coverage.modification;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.security.ProtectionDomain;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -17,6 +14,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import mockit.asm.classes.ClassReader;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ClassModification.
@@ -104,9 +104,8 @@ public final class ClassModification {
      *
      * @return the byte[]
      */
-    @Nullable
-    public byte[] modifyClass(@NonNull String className, @NonNull ProtectionDomain protectionDomain,
-            @NonNull byte[] originalClassfile) {
+    public byte @Nullable [] modifyClass(@NonNull String className, @NonNull ProtectionDomain protectionDomain,
+            byte @NonNull [] originalClassfile) {
         return modifyClass(className, protectionDomain.getClassLoader(), protectionDomain, originalClassfile);
     }
 
@@ -124,8 +123,7 @@ public final class ClassModification {
      *
      * @return the byte[]
      */
-    @Nullable
-    public byte[] modifyClass(String className, ClassLoader loader, ProtectionDomain pd, byte[] original) {
+    public byte @Nullable [] modifyClass(String className, ClassLoader loader, ProtectionDomain pd, byte[] original) {
         if (loader == null || !classSelection.isSelected(className, pd)) {
             return null;
         }

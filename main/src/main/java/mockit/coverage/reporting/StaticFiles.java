@@ -5,8 +5,6 @@
  */
 package mockit.coverage.reporting;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -19,6 +17,8 @@ import java.security.CodeSource;
 
 import mockit.coverage.CoveragePaths;
 import mockit.internal.util.Utilities;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class StaticFiles.

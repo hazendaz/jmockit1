@@ -10,9 +10,6 @@ import static java.lang.reflect.Modifier.isStatic;
 
 import static mockit.internal.reflection.ParameterReflection.*;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.regex.Pattern;
@@ -20,6 +17,9 @@ import java.util.regex.Pattern;
 import mockit.Delegate;
 import mockit.internal.util.StackTrace;
 import mockit.internal.util.Utilities;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class MethodReflection.
@@ -57,7 +57,7 @@ public final class MethodReflection {
      */
     @Nullable
     public static <T> T invoke(@NonNull Class<?> theClass, @Nullable Object targetInstance, @NonNull String methodName,
-            @NonNull Class<?>[] paramTypes, @NonNull Object... methodArgs) {
+            Class<?> @NonNull [] paramTypes, Object @NonNull... methodArgs) {
         Method method = findSpecifiedMethod(theClass, methodName, paramTypes);
         return invoke(targetInstance, method, methodArgs);
     }
@@ -76,7 +76,7 @@ public final class MethodReflection {
      */
     @NonNull
     private static Method findSpecifiedMethod(@NonNull Class<?> theClass, @NonNull String methodName,
-            @NonNull Class<?>[] paramTypes) {
+            Class<?> @NonNull [] paramTypes) {
         while (true) {
             Method declaredMethod = findSpecifiedMethodInGivenClass(theClass, methodName, paramTypes);
 
@@ -110,7 +110,7 @@ public final class MethodReflection {
      */
     @Nullable
     private static Method findSpecifiedMethodInGivenClass(@NonNull Class<?> theClass, @NonNull String methodName,
-            @NonNull Class<?>[] paramTypes) {
+            Class<?> @NonNull [] paramTypes) {
         for (Method declaredMethod : theClass.getDeclaredMethods()) {
             if (declaredMethod.getName().equals(methodName)) {
                 Class<?>[] declaredParameterTypes = declaredMethod.getParameterTypes();
@@ -146,7 +146,7 @@ public final class MethodReflection {
      */
     @Nullable
     public static <T> T invokePublicIfAvailable(@NonNull Class<?> aClass, @Nullable Object targetInstance,
-            @NonNull String methodName, @NonNull Class<?>[] parameterTypes, @NonNull Object... methodArgs) {
+            @NonNull String methodName, Class<?> @NonNull [] parameterTypes, Object @NonNull... methodArgs) {
         Method publicMethod;
         try {
             publicMethod = aClass.getMethod(methodName, parameterTypes);
@@ -180,7 +180,7 @@ public final class MethodReflection {
      */
     @Nullable
     public static <T> T invokeWithCheckedThrows(@NonNull Class<?> theClass, @Nullable Object targetInstance,
-            @NonNull String methodName, @NonNull Class<?>[] paramTypes, @NonNull Object... methodArgs)
+            @NonNull String methodName, Class<?> @NonNull [] paramTypes, Object @NonNull... methodArgs)
             throws Throwable {
         Method method = findSpecifiedMethod(theClass, methodName, paramTypes);
         return invokeWithCheckedThrows(targetInstance, method, methodArgs);
@@ -201,7 +201,7 @@ public final class MethodReflection {
      * @return the t
      */
     @Nullable
-    public static <T> T invoke(@Nullable Object targetInstance, @NonNull Method method, @NonNull Object... methodArgs) {
+    public static <T> T invoke(@Nullable Object targetInstance, @NonNull Method method, Object @NonNull... methodArgs) {
         Utilities.ensureThatMemberIsAccessible(method);
 
         try {
@@ -245,7 +245,7 @@ public final class MethodReflection {
      */
     @Nullable
     public static <T> T invokeWithCheckedThrows(@Nullable Object targetInstance, @NonNull Method method,
-            @NonNull Object... methodArgs) throws Throwable {
+            Object @NonNull... methodArgs) throws Throwable {
         Utilities.ensureThatMemberIsAccessible(method);
 
         try {
@@ -277,7 +277,7 @@ public final class MethodReflection {
      */
     @Nullable
     public static <T> T invoke(@NonNull Class<?> theClass, @Nullable Object targetInstance, @NonNull String methodName,
-            @NonNull Object... methodArgs) {
+            Object @NonNull... methodArgs) {
         boolean staticMethod = targetInstance == null;
         Class<?>[] argTypes = getArgumentTypesFromArgumentValues(methodArgs);
         Method method = staticMethod ? findCompatibleStaticMethod(theClass, methodName, argTypes)
@@ -306,7 +306,7 @@ public final class MethodReflection {
      */
     @NonNull
     private static Method findCompatibleStaticMethod(@NonNull Class<?> theClass, @NonNull String methodName,
-            @NonNull Class<?>[] argTypes) {
+            Class<?> @NonNull [] argTypes) {
         Method methodFound = findCompatibleMethodInClass(theClass, methodName, argTypes);
 
         if (methodFound != null) {
@@ -331,7 +331,7 @@ public final class MethodReflection {
      */
     @NonNull
     public static Method findCompatibleMethod(@NonNull Class<?> theClass, @NonNull String methodName,
-            @NonNull Class<?>[] argTypes) {
+            Class<?> @NonNull [] argTypes) {
         Method methodFound = findCompatibleMethodIfAvailable(theClass, methodName, argTypes);
 
         if (methodFound != null) {
@@ -356,7 +356,7 @@ public final class MethodReflection {
      */
     @Nullable
     private static Method findCompatibleMethodIfAvailable(@NonNull Class<?> theClass, @NonNull String methodName,
-            @NonNull Class<?>[] argTypes) {
+            Class<?> @NonNull [] argTypes) {
         Method methodFound = null;
 
         while (true) {
@@ -394,7 +394,7 @@ public final class MethodReflection {
      */
     @Nullable
     private static Method findCompatibleMethodInClass(@NonNull Class<?> theClass, @NonNull String methodName,
-            @NonNull Class<?>[] argTypes) {
+            Class<?> @NonNull [] argTypes) {
         Method found = null;
         Class<?>[] foundParamTypes = null;
 

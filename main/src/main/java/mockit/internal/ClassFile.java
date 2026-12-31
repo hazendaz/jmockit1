@@ -5,15 +5,15 @@
  */
 package mockit.internal;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.io.IOException;
 import java.io.InputStream;
 
 import mockit.asm.classes.ClassReader;
 import mockit.internal.state.CachedClassfiles;
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ClassFile.
@@ -102,8 +102,7 @@ public final class ClassFile {
      * @throws IOException
      *             if reading or closing the resource fails
      */
-    @NonNull
-    private static byte[] readClass(@NonNull InputStream stream) throws IOException {
+    private static byte @NonNull [] readClass(@NonNull InputStream stream) throws IOException {
         try (stream) {
             return stream.readAllBytes();
         }
@@ -159,8 +158,7 @@ public final class ClassFile {
      *
      * @return the byte[]
      */
-    @NonNull
-    public static byte[] getClassFile(@NonNull String internalClassName) {
+    public static byte @NonNull [] getClassFile(@NonNull String internalClassName) {
         byte[] classfileBytes = CachedClassfiles.getClassfile(internalClassName);
 
         if (classfileBytes == null) {
@@ -180,8 +178,7 @@ public final class ClassFile {
      *
      * @return the byte[]
      */
-    @NonNull
-    public static byte[] getClassFile(@Nullable ClassLoader loader, @NonNull String internalClassName) {
+    public static byte @NonNull [] getClassFile(@Nullable ClassLoader loader, @NonNull String internalClassName) {
         byte[] classfileBytes = CachedClassfiles.getClassfile(loader, internalClassName);
 
         if (classfileBytes == null) {
@@ -206,8 +203,7 @@ public final class ClassFile {
      *
      * @return the byte[]
      */
-    @NonNull
-    public static byte[] getClassFile(@NonNull Class<?> aClass) {
+    public static byte @NonNull [] getClassFile(@NonNull Class<?> aClass) {
         byte[] classfileBytes = CachedClassfiles.getClassfile(aClass);
 
         if (classfileBytes == null) {
@@ -225,8 +221,7 @@ public final class ClassFile {
      *
      * @return the byte[]
      */
-    @NonNull
-    public static byte[] readBytesFromClassFile(@NonNull String classDesc) {
+    public static byte @NonNull [] readBytesFromClassFile(@NonNull String classDesc) {
         if (classDesc.startsWith("java/") || classDesc.startsWith("javax/") || classDesc.startsWith("jakarta/")) {
             byte[] classfile = CachedClassfiles.getClassfile(classDesc);
 
@@ -252,8 +247,7 @@ public final class ClassFile {
      *
      * @return the byte[]
      */
-    @NonNull
-    public static byte[] readBytesFromClassFile(@NonNull Class<?> aClass) {
+    public static byte @NonNull [] readBytesFromClassFile(@NonNull Class<?> aClass) {
         String classDesc = aClass.getName().replace('.', '/');
         return readResource(aClass.getResourceAsStream("/" + classDesc + ".class"), classDesc);
     }

@@ -31,9 +31,6 @@ import static mockit.asm.jvmConstants.Opcodes.INVOKEVIRTUAL;
 import static mockit.asm.jvmConstants.Opcodes.ISTORE;
 import static mockit.asm.jvmConstants.Opcodes.ISTORE_0;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.AnnotatedReader;
 import mockit.asm.annotations.AnnotationVisitor;
 import mockit.asm.classes.ClassReader;
@@ -44,6 +41,8 @@ import mockit.asm.jvmConstants.JVMInstruction;
 import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class MethodReader.
@@ -58,8 +57,7 @@ public final class MethodReader extends AnnotatedReader {
     private final ClassVisitor cv;
 
     /** The throws clause types. */
-    @Nullable
-    private String[] throwsClauseTypes;
+    private String @Nullable [] throwsClauseTypes;
 
     /**
      * The name of the method currently being parsed.
@@ -505,8 +503,7 @@ public final class MethodReader extends AnnotatedReader {
      *
      * @return the int[]
      */
-    @NonNull
-    private int[] readLocalVariableTypeTable() {
+    private int @NonNull [] readLocalVariableTypeTable() {
         int typeTableSize = 3 * readUnsignedShort();
         int[] typeTable = new int[typeTableSize];
 
@@ -806,8 +803,8 @@ public final class MethodReader extends AnnotatedReader {
      *
      * @return the label[]
      */
-    @NonNull
-    private Label[] readSwitchCaseLabels(@NonNegative int offset, @NonNegative int caseCount, @Nullable int[] keys) {
+    private Label @NonNull [] readSwitchCaseLabels(@NonNegative int offset, @NonNegative int caseCount,
+            int @Nullable [] keys) {
         Label[] caseLabels = new Label[caseCount];
 
         for (int i = 0; i < caseCount; i++) {
@@ -920,7 +917,7 @@ public final class MethodReader extends AnnotatedReader {
      * @param typeTable
      *            the type table
      */
-    private void readLocalVariableTables(@NonNegative int varTableCodeIndex, @Nullable int[] typeTable) {
+    private void readLocalVariableTables(@NonNegative int varTableCodeIndex, int @Nullable [] typeTable) {
         if (varTableCodeIndex > 0) {
             codeIndex = varTableCodeIndex;
 
@@ -950,7 +947,8 @@ public final class MethodReader extends AnnotatedReader {
      * @return the string
      */
     @Nullable
-    private String getLocalVariableSignature(@NonNull int[] typeTable, @NonNegative int start, @NonNegative int index) {
+    private String getLocalVariableSignature(int @NonNull [] typeTable, @NonNegative int start,
+            @NonNegative int index) {
         for (int i = 0, n = typeTable.length; i < n; i += 3) {
             if (typeTable[i] == start && typeTable[i + 1] == index) {
                 return readNonnullUTF8(typeTable[i + 2]);

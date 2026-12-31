@@ -11,8 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import jakarta.annotation.Resource;
 
 import java.lang.annotation.Annotation;
@@ -20,6 +18,7 @@ import java.lang.annotation.Annotation;
 import mockit.integration.junit5.JMockitExtension;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 

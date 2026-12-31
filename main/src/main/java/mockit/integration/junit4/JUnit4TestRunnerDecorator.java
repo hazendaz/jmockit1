@@ -7,9 +7,6 @@ package mockit.integration.junit4;
 
 import static mockit.internal.util.StackTrace.filterStackTrace;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Method;
 
 import mockit.integration.TestRunnerDecorator;
@@ -18,6 +15,8 @@ import mockit.internal.faking.FakeInvocation;
 import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Before;
@@ -122,7 +121,7 @@ final class JUnit4TestRunnerDecorator extends TestRunnerDecorator {
      *             the throwable
      */
     @Nullable
-    private static Object executeClassMethod(@NonNull FakeInvocation inv, @NonNull Object[] params) throws Throwable {
+    private static Object executeClassMethod(@NonNull FakeInvocation inv, Object @NonNull [] params) throws Throwable {
         FrameworkMethod method = inv.getInvokedInstance();
         assert method != null;
         handleMockingOutsideTests(method);
@@ -205,7 +204,7 @@ final class JUnit4TestRunnerDecorator extends TestRunnerDecorator {
      *             the throwable
      */
     private static void executeTestMethod(@NonNull FakeInvocation invocation, @NonNull Object testInstance,
-            @Nullable Object... parameters) throws Throwable {
+            Object @Nullable... parameters) throws Throwable {
         SavePoint savePoint = new SavePoint();
 
         TestRun.setRunningIndividualTest(testInstance);

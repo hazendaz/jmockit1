@@ -5,15 +5,15 @@
  */
 package mockit.internal.reflection;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 
 import mockit.internal.util.ClassLoad;
 import mockit.internal.util.TypeDescriptor;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class RealMethodOrConstructor.
@@ -162,7 +162,7 @@ public final class RealMethodOrConstructor {
      */
     @Nullable
     private static Method findInterfaceMethod(@NonNull Class<?> aType, @NonNull String methodName,
-            @NonNull Class<?>[] parameterTypes) {
+            Class<?> @NonNull [] parameterTypes) {
         for (Class<?> anInterface : aType.getInterfaces()) {
             try {
                 return anInterface.getMethod(methodName, parameterTypes);

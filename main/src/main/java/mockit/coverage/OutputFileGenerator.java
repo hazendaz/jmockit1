@@ -5,9 +5,6 @@
  */
 package mockit.coverage;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -16,6 +13,8 @@ import java.nio.file.Path;
 import mockit.coverage.data.CoverageData;
 import mockit.coverage.reporting.CoverageReport;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,14 +31,12 @@ final class OutputFileGenerator {
     private static final String[] ALL_SOURCE_DIRS = {};
 
     /** The output formats. */
-    @NonNull
-    private final String[] outputFormats;
+    private final String @NonNull [] outputFormats;
     /** The output dir. */
     @NonNull
     private final String outputDir;
     /** The source dirs. */
-    @Nullable
-    private final String[] sourceDirs;
+    private final String @Nullable [] sourceDirs;
 
     /**
      * Instantiates a new output file generator.
@@ -64,8 +61,7 @@ final class OutputFileGenerator {
      *
      * @return the output format
      */
-    @NonNull
-    private static String[] getOutputFormat() {
+    private static String @NonNull [] getOutputFormat() {
         String format = Configuration.getProperty("output", "");
         return format.isEmpty() ? new String[] { "html" } : format.trim().split("\\s*,\\s*|\\s+");
     }
@@ -156,7 +152,7 @@ final class OutputFileGenerator {
      * @param inputPaths
      *            the input paths
      */
-    void generateAggregateReportFromInputFiles(@NonNull String[] inputPaths) {
+    void generateAggregateReportFromInputFiles(String @NonNull [] inputPaths) {
         boolean outputDirCreated = createOutputDirIfSpecifiedButNotExists();
 
         try {

@@ -5,9 +5,6 @@
  */
 package mockit.internal.state;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.ref.WeakReference;
 import java.security.ProtectionDomain;
@@ -17,6 +14,9 @@ import java.util.List;
 import java.util.Map;
 
 import mockit.internal.startup.Startup;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Holds a map of internal class names to the corresponding class files (bytecode arrays), for the classes that have
@@ -64,10 +64,9 @@ public final class CachedClassfiles implements ClassFileTransformer {
     private CachedClassfiles() {
     }
 
-    @Nullable
     @Override
-    public byte[] transform(@Nullable ClassLoader loader, String classDesc, @Nullable Class<?> type,
-            @Nullable ProtectionDomain protectionDomain, @NonNull byte[] classfileBuffer) {
+    public byte @Nullable [] transform(@Nullable ClassLoader loader, String classDesc, @Nullable Class<?> type,
+            @Nullable ProtectionDomain protectionDomain, byte @NonNull [] classfileBuffer) {
         if (classDesc != null && type != null && type == classBeingCached.get()) {
             addClassfile(loader, classDesc, classfileBuffer);
             classBeingCached.remove();
@@ -133,8 +132,7 @@ public final class CachedClassfiles implements ClassFileTransformer {
      *
      * @return the byte[]
      */
-    @Nullable
-    public static byte[] getClassfile(@NonNull String classDesc) {
+    public static byte @Nullable [] getClassfile(@NonNull String classDesc) {
         byte[] cached = getClassfile(Thread.currentThread().getContextClassLoader(), classDesc);
         if (cached != null) {
             return cached;
@@ -151,8 +149,7 @@ public final class CachedClassfiles implements ClassFileTransformer {
      *
      * @return the byte[]
      */
-    @Nullable
-    public static byte[] getClassfile(@NonNull Class<?> type) {
+    public static byte @Nullable [] getClassfile(@NonNull Class<?> type) {
         ClassLoader loader = type.getClassLoader();
         String name = type.getName().replace('.', '/');
         byte[] cached = getClassfile(loader, name);
@@ -190,8 +187,7 @@ public final class CachedClassfiles implements ClassFileTransformer {
      *
      * @return the byte[]
      */
-    @Nullable
-    public static byte[] getClassfile(@Nullable ClassLoader loader, @NonNull String internalClassName) {
+    public static byte @Nullable [] getClassfile(@Nullable ClassLoader loader, @NonNull String internalClassName) {
         synchronized (INSTANCE) {
             return INSTANCE.definitions(loader, false).get(internalClassName);
         }
@@ -205,7 +201,7 @@ public final class CachedClassfiles implements ClassFileTransformer {
      * @param classfile
      *            the classfile
      */
-    public static void addClassfile(@NonNull Class<?> type, @NonNull byte[] classfile) {
+    public static void addClassfile(@NonNull Class<?> type, byte @NonNull [] classfile) {
         INSTANCE.addClassfile(type.getClassLoader(), type.getName().replace('.', '/'), classfile);
     }
 }

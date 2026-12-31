@@ -31,9 +31,6 @@ import static mockit.asm.controlFlow.FrameTypeMask.UNINITIALIZED_THIS;
 import static mockit.asm.controlFlow.FrameTypeMask.VALUE;
 import static mockit.asm.jvmConstants.Opcodes.*;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.constantPool.ConstantPoolGeneration;
 import mockit.asm.constantPool.DynamicItem;
 import mockit.asm.constantPool.Item;
@@ -47,6 +44,8 @@ import mockit.asm.types.JavaType;
 import mockit.asm.types.PrimitiveType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Information about the input and output stack map frames of a basic block.
@@ -113,8 +112,7 @@ public final class Frame {
     /**
      * The output stack map frame locals.
      */
-    @Nullable
-    private int[] outputLocals;
+    private int @Nullable [] outputLocals;
 
     /**
      * The output stack map frame stack.
@@ -176,7 +174,7 @@ public final class Frame {
      * @param maxLocals
      *            the maximum number of local variables of this method.
      */
-    void initInputFrame(@NonNull String classDesc, int access, @NonNull JavaType[] args, @NonNegative int maxLocals) {
+    void initInputFrame(@NonNull String classDesc, int access, JavaType @NonNull [] args, @NonNegative int maxLocals) {
         inputLocals = new int[maxLocals];
         inputStack = EMPTY_INPUT_STACK;
 
@@ -220,7 +218,7 @@ public final class Frame {
      * @return the int
      */
     @NonNegative
-    private int initializeFormalParameterTypes(@NonNegative int localIndex, @NonNull JavaType[] args) {
+    private int initializeFormalParameterTypes(@NonNegative int localIndex, JavaType @NonNull [] args) {
         for (JavaType arg : args) {
             int typeEncoding = getTypeEncoding(arg.getDescriptor());
             inputLocals[localIndex] = typeEncoding;
@@ -1431,7 +1429,7 @@ public final class Frame {
      *
      * @return <code>true</code> if the type array has been modified by this operation
      */
-    private boolean merge(@NonNegative int type1, @NonNull int[] types, @NonNegative int index) {
+    private boolean merge(@NonNegative int type1, int @NonNull [] types, @NonNegative int index) {
         int type2 = types[index];
 
         if (type2 == type1) {

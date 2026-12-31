@@ -5,9 +5,6 @@
  */
 package mockit.internal.injection.full;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.beans.BeanInfo;
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
@@ -20,6 +17,9 @@ import javax.sql.CommonDataSource;
 
 import mockit.internal.injection.InjectionPoint;
 import mockit.internal.injection.TestedClass;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class TestDataSource.
@@ -135,7 +135,7 @@ final class TestDataSource {
      * @param dsDefs
      *            the ds defs
      */
-    private void createDataSourceJakarta(@NonNull jakarta.annotation.sql.DataSourceDefinitions dsDefs) {
+    private void createDataSourceJakarta(jakarta.annotation.sql.@NonNull DataSourceDefinitions dsDefs) {
         for (jakarta.annotation.sql.DataSourceDefinition dsDef : dsDefs.value()) {
             createDataSourceJakarta(dsDef);
 
@@ -151,7 +151,7 @@ final class TestDataSource {
      * @param dsDef
      *            the ds def
      */
-    private void createDataSourceJakarta(@NonNull jakarta.annotation.sql.DataSourceDefinition dsDef) {
+    private void createDataSourceJakarta(jakarta.annotation.sql.@NonNull DataSourceDefinition dsDef) {
         String configuredDataSourceName = InjectionPoint.getNameFromJNDILookup(dsDef.name());
 
         if (configuredDataSourceName.equals(dsName)) {
@@ -167,7 +167,7 @@ final class TestDataSource {
      *            the ds def
      */
     private void instantiateConfiguredDataSourceClassJakarta(
-            @NonNull jakarta.annotation.sql.DataSourceDefinition dsDef) {
+            jakarta.annotation.sql.@NonNull DataSourceDefinition dsDef) {
         String className = dsDef.className();
 
         try {
@@ -188,7 +188,7 @@ final class TestDataSource {
      *            the ds def
      */
     private void setDataSourcePropertiesFromConfiguredValuesJakarta(
-            @NonNull jakarta.annotation.sql.DataSourceDefinition dsDef) {
+            jakarta.annotation.sql.@NonNull DataSourceDefinition dsDef) {
         try {
             BeanInfo beanInfo = Introspector.getBeanInfo(dsClass, Object.class);
             PropertyDescriptor[] properties = beanInfo.getPropertyDescriptors();
@@ -207,7 +207,7 @@ final class TestDataSource {
      * @param dsDefs
      *            the ds defs
      */
-    private void createDataSourceJavax(@NonNull javax.annotation.sql.DataSourceDefinitions dsDefs) {
+    private void createDataSourceJavax(javax.annotation.sql.@NonNull DataSourceDefinitions dsDefs) {
         for (javax.annotation.sql.DataSourceDefinition dsDef : dsDefs.value()) {
             createDataSourceJavax(dsDef);
 
@@ -223,7 +223,7 @@ final class TestDataSource {
      * @param dsDef
      *            the ds def
      */
-    private void createDataSourceJavax(@NonNull javax.annotation.sql.DataSourceDefinition dsDef) {
+    private void createDataSourceJavax(javax.annotation.sql.@NonNull DataSourceDefinition dsDef) {
         String configuredDataSourceName = InjectionPoint.getNameFromJNDILookup(dsDef.name());
 
         if (configuredDataSourceName.equals(dsName)) {
@@ -238,7 +238,7 @@ final class TestDataSource {
      * @param dsDef
      *            the ds def
      */
-    private void instantiateConfiguredDataSourceClassJavax(@NonNull javax.annotation.sql.DataSourceDefinition dsDef) {
+    private void instantiateConfiguredDataSourceClassJavax(javax.annotation.sql.@NonNull DataSourceDefinition dsDef) {
         String className = dsDef.className();
 
         try {
@@ -259,7 +259,7 @@ final class TestDataSource {
      *            the ds def
      */
     private void setDataSourcePropertiesFromConfiguredValuesJavax(
-            @NonNull javax.annotation.sql.DataSourceDefinition dsDef) {
+            javax.annotation.sql.@NonNull DataSourceDefinition dsDef) {
         try {
             BeanInfo beanInfo = Introspector.getBeanInfo(dsClass, Object.class);
             PropertyDescriptor[] properties = beanInfo.getPropertyDescriptors();
@@ -287,7 +287,7 @@ final class TestDataSource {
      * @throws IllegalAccessException
      *             the illegal access exception
      */
-    private void setProperty(@NonNull PropertyDescriptor[] properties, @NonNull String name, @NonNull String value)
+    private void setProperty(PropertyDescriptor @NonNull [] properties, @NonNull String name, @NonNull String value)
             throws InvocationTargetException, IllegalAccessException {
         for (PropertyDescriptor property : properties) {
             if (property.getName().equals(name)) {

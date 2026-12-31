@@ -5,9 +5,6 @@
  */
 package mockit.internal.faking;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 
@@ -17,6 +14,9 @@ import mockit.internal.faking.FakeMethods.FakeMethod;
 import mockit.internal.reflection.MethodReflection;
 import mockit.internal.reflection.RealMethodOrConstructor;
 import mockit.internal.util.ClassLoad;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class FakeState.
@@ -367,7 +367,7 @@ final class FakeState {
      * @return the method
      */
     @NonNull
-    Method getFakeMethod(@NonNull Class<?> fakeClass, @NonNull Class<?>[] parameterTypes) {
+    Method getFakeMethod(@NonNull Class<?> fakeClass, Class<?> @NonNull [] parameterTypes) {
         if (actualFakeMethod == null) {
             actualFakeMethod = MethodReflection.findCompatibleMethod(fakeClass, fakeMethod.name, parameterTypes);
         }

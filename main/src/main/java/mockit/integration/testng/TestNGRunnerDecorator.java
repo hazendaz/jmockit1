@@ -7,9 +7,6 @@ package mockit.integration.testng;
 
 import static mockit.internal.util.StackTrace.filterStackTrace;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Method;
 
 import mockit.Expectations;
@@ -20,6 +17,8 @@ import mockit.internal.state.SavePoint;
 import mockit.internal.state.TestRun;
 import mockit.internal.state.TestSession;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.testng.IClassListener;
 import org.testng.IExecutionListener;
 import org.testng.IInvokedMethod;

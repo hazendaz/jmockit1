@@ -13,9 +13,6 @@ import static mockit.asm.jvmConstants.Access.INTERFACE;
 import static mockit.asm.jvmConstants.Access.STATIC;
 import static mockit.asm.jvmConstants.Access.SYNTHETIC;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.classes.ClassInfo;
 import mockit.asm.classes.ClassReader;
 import mockit.asm.classes.ClassWriter;
@@ -26,6 +23,9 @@ import mockit.asm.methods.MethodWriter;
 import mockit.coverage.data.CoverageData;
 import mockit.coverage.data.FileCoverageData;
 import mockit.internal.ClassFile;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class CoverageModifier.
@@ -299,7 +299,7 @@ final class CoverageModifier extends WrappingClassVisitor {
 
     @Override
     public MethodVisitor visitMethod(int access, @NonNull String name, @NonNull String desc, @Nullable String signature,
-            @Nullable String[] exceptions) {
+            String @Nullable [] exceptions) {
         MethodWriter mw = cw.visitMethod(access, name, desc, signature, exceptions);
 
         if ((access & SYNTHETIC) != 0 || fileData == null || ("<clinit>".equals(name) && forEnumClass)) {

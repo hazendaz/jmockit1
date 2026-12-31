@@ -5,14 +5,13 @@
  */
 package mockit.asm.methods;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.annotations.AnnotationVisitor;
 import mockit.asm.controlFlow.Label;
 import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Same as {@link MethodVisitor}, except it always wraps a {@link MethodWriter}.
@@ -78,7 +77,7 @@ public class WrappingMethodVisitor extends MethodVisitor {
 
     @Override
     public final void visitInvokeDynamicInsn(@NonNull String name, @NonNull String desc, @NonNull MethodHandle bsm,
-            @NonNull Object... bsmArgs) {
+            Object @NonNull... bsmArgs) {
         mw.visitInvokeDynamicInsn(name, desc, bsm, bsmArgs);
     }
 
@@ -103,12 +102,12 @@ public class WrappingMethodVisitor extends MethodVisitor {
     }
 
     @Override
-    public void visitTableSwitchInsn(int min, int max, @NonNull Label dflt, @NonNull Label... labels) {
+    public void visitTableSwitchInsn(int min, int max, @NonNull Label dflt, Label @NonNull... labels) {
         mw.visitTableSwitchInsn(min, max, dflt, labels);
     }
 
     @Override
-    public void visitLookupSwitchInsn(@NonNull Label dflt, @NonNull int[] keys, @NonNull Label[] labels) {
+    public void visitLookupSwitchInsn(@NonNull Label dflt, int @NonNull [] keys, Label @NonNull [] labels) {
         mw.visitLookupSwitchInsn(dflt, keys, labels);
     }
 

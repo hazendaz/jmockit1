@@ -11,9 +11,6 @@ import static mockit.asm.jvmConstants.Opcodes.SIPUSH;
 import static mockit.internal.util.TypeConversionBytecode.generateCastOrUnboxing;
 import static mockit.internal.util.TypeConversionBytecode.isPrimitiveWrapper;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.methods.MethodWriter;
 import mockit.asm.types.ArrayType;
 import mockit.asm.types.JavaType;
@@ -21,6 +18,8 @@ import mockit.asm.types.ObjectType;
 import mockit.asm.types.ReferenceType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class Capture.

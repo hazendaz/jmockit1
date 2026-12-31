@@ -5,7 +5,7 @@
  */
 package petclinic.vets;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
+import org.jspecify.annotations.NonNull;
 
 import petclinic.util.TestDatabase;
 
@@ -30,7 +30,7 @@ public final class VetData extends TestDatabase {
      * @return the vet
      */
     @NonNull
-    public Vet create(@NonNull String fullName, @NonNull String... specialtyNames) {
+    public Vet create(@NonNull String fullName, String @NonNull... specialtyNames) {
         String[] names = fullName.split(" ", 0);
 
         Vet vet = new Vet();

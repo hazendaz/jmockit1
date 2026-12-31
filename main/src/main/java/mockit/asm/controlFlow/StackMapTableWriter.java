@@ -13,8 +13,6 @@ import static mockit.asm.controlFlow.StackMapTableWriter.LocalsAndStackItemsDiff
 import static mockit.asm.controlFlow.StackMapTableWriter.LocalsAndStackItemsDiff.SAME_LOCALS_1_STACK_ITEM_FRAME;
 import static mockit.asm.controlFlow.StackMapTableWriter.LocalsAndStackItemsDiff.SAME_LOCALS_1_STACK_ITEM_FRAME_EXTENDED;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.constantPool.AttributeWriter;
 import mockit.asm.constantPool.ConstantPoolGeneration;
 import mockit.asm.constantPool.UninitializedTypeTableItem;
@@ -23,6 +21,7 @@ import mockit.asm.types.JavaType;
 import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Writes the "StackMapTable" method attribute (or "StackMap" for classfiles older than Java 6).
@@ -716,7 +715,7 @@ public final class StackMapTableWriter extends AttributeWriter {
      * @return the int
      */
     @NonNegative
-    private static int computeNumberOfLocals(@NonNull int[] locals) {
+    private static int computeNumberOfLocals(int @NonNull [] locals) {
         int nLocal = 0;
         int nTop = 0;
 
@@ -747,7 +746,7 @@ public final class StackMapTableWriter extends AttributeWriter {
      * @return the int
      */
     @NonNegative
-    private static int computeStackSize(@NonNull int[] stacks) {
+    private static int computeStackSize(int @NonNull [] stacks) {
         int nStack = 0;
 
         for (int i = 0; i < stacks.length; i++) {
@@ -770,7 +769,7 @@ public final class StackMapTableWriter extends AttributeWriter {
      * @param nItems
      *            the n items
      */
-    private void putLocalsOrStackElements(@NonNull int[] itemIndices, @NonNegative int nItems) {
+    private void putLocalsOrStackElements(int @NonNull [] itemIndices, @NonNegative int nItems) {
         for (int i = 0; nItems > 0; i++, nItems--) {
             int itemType = itemIndices[i];
             writeFrameDefinition(itemType);

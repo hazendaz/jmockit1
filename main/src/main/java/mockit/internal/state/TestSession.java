@@ -5,9 +5,9 @@
  */
 package mockit.internal.state;
 
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.concurrent.TimeUnit;
+
+import org.jspecify.annotations.Nullable;
 
 /** Class definitions are shared by all runners. Only runner callbacks acquire ownership, never replay workers. */
 public final class TestSession implements AutoCloseable {

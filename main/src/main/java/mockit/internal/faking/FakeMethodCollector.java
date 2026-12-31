@@ -10,9 +10,6 @@ import static mockit.asm.jvmConstants.Access.BRIDGE;
 import static mockit.asm.jvmConstants.Access.NATIVE;
 import static mockit.asm.jvmConstants.Access.SYNTHETIC;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Method;
 import java.util.EnumSet;
 import java.util.List;
@@ -28,6 +25,9 @@ import mockit.internal.faking.FakeMethods.FakeMethod;
 import mockit.internal.util.ClassLoad;
 import mockit.internal.util.TypeDescriptor;
 import mockit.internal.util.Utilities;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Responsible for collecting the signatures of all methods defined in a given fake class which are explicitly annotated

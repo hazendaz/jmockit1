@@ -5,9 +5,8 @@
  */
 package mockit.asm.util;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * A dynamically extensible vector of bytes. This class is roughly equivalent to a DataOutputStream on top of a
@@ -18,8 +17,7 @@ public final class ByteVector {
     /**
      * The content of this vector.
      */
-    @NonNull
-    private byte[] data;
+    private byte @NonNull [] data;
 
     /**
      * Actual number of bytes in this vector.
@@ -49,8 +47,7 @@ public final class ByteVector {
      *
      * @return the data
      */
-    @NonNull
-    public byte[] getData() {
+    public byte @NonNull [] getData() {
         return data;
     }
 
@@ -366,7 +363,7 @@ public final class ByteVector {
      * @param numBytes
      *            number of bytes of code that must be copied
      */
-    public void putByteArray(@NonNull byte[] bytes, @NonNegative int offset, @NonNegative int numBytes) {
+    public void putByteArray(byte @NonNull [] bytes, @NonNegative int offset, @NonNegative int numBytes) {
         int len = getLengthEnlargingIfNeeded(numBytes);
         System.arraycopy(bytes, offset, data, len, numBytes);
         length += numBytes;

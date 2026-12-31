@@ -5,8 +5,8 @@
  */
 package mockit.internal;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Identifies a class by its loader and name rather than by the <code>Class</code> object, which isn't available during

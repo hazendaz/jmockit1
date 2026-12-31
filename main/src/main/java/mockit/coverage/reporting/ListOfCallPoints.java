@@ -5,13 +5,13 @@
  */
 package mockit.coverage.reporting;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.List;
 import java.util.regex.Pattern;
 
 import mockit.coverage.CallPoint;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ListOfCallPoints.

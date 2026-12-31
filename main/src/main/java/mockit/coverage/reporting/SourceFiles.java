@@ -5,13 +5,13 @@
  */
 package mockit.coverage.reporting;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class SourceFiles.
@@ -30,7 +30,7 @@ final class SourceFiles {
      * @return the list
      */
     @NonNull
-    List<File> buildListOfSourceDirectories(@NonNull String[] sourceDirs) {
+    List<File> buildListOfSourceDirectories(String @NonNull [] sourceDirs) {
         if (sourceDirs.length > 0) {
             buildListWithSpecifiedDirectories(sourceDirs);
         } else {
@@ -46,7 +46,7 @@ final class SourceFiles {
      * @param dirs
      *            the dirs
      */
-    private void buildListWithSpecifiedDirectories(@NonNull String[] dirs) {
+    private void buildListWithSpecifiedDirectories(String @NonNull [] dirs) {
         for (String dir : dirs) {
             File srcDir = Path.of(dir).toFile();
 

@@ -8,9 +8,6 @@ package mockit.integration;
 import static mockit.internal.reflection.ParameterReflection.getParameterCount;
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +28,9 @@ import mockit.internal.state.TestSession;
 import mockit.internal.util.ParameterNameExtractor;
 import mockit.internal.util.StackTrace;
 import mockit.internal.util.TestMethod;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Base class for "test runner decorators", which provide integration between JMockit and specific test runners from
@@ -349,9 +349,8 @@ public class TestRunnerDecorator {
      *
      * @return the object[]
      */
-    @Nullable
-    protected static Object[] createInstancesForAnnotatedParameters(@NonNull Object testClassInstance,
-            @NonNull Method testMethod, @Nullable Object[] parameterValues) {
+    protected static Object @Nullable [] createInstancesForAnnotatedParameters(@NonNull Object testClassInstance,
+            @NonNull Method testMethod, Object @Nullable [] parameterValues) {
         int numParameters = getParameterCount(testMethod);
 
         if (numParameters == 0) {

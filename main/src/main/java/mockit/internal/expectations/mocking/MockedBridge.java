@@ -8,15 +8,15 @@ package mockit.internal.expectations.mocking;
 import static mockit.internal.expectations.RecordAndReplayExecution.RECORD_OR_REPLAY_LOCK;
 import static mockit.internal.expectations.RecordAndReplayExecution.recordOrReplay;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Method;
 
 import mockit.internal.ClassLoadingBridge;
 import mockit.internal.expectations.ExecutionMode;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.ObjectMethods;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class MockedBridge.
@@ -35,7 +35,7 @@ public final class MockedBridge extends ClassLoadingBridge {
 
     @Nullable
     @Override
-    public Object invoke(@Nullable Object mocked, Method method, @NonNull Object[] args) throws Throwable {
+    public Object invoke(@Nullable Object mocked, Method method, Object @NonNull [] args) throws Throwable {
         String mockedClassDesc = (String) args[1];
 
         if (notToBeMocked(mocked, mockedClassDesc)) {

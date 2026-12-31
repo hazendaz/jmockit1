@@ -5,12 +5,12 @@
  */
 package petclinic.pets;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import jakarta.inject.Inject;
 
 import java.time.LocalDate;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import petclinic.owners.Owner;
 import petclinic.owners.OwnerData;

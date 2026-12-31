@@ -23,9 +23,6 @@ import static mockit.asm.jvmConstants.Opcodes.RETURN;
 import static mockit.internal.util.TypeConversionBytecode.isBoxing;
 import static mockit.internal.util.TypeConversionBytecode.isUnboxing;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.controlFlow.Label;
 import mockit.asm.jvmConstants.JVMInstruction;
 import mockit.asm.methods.MethodWriter;
@@ -33,6 +30,8 @@ import mockit.asm.methods.WrappingMethodVisitor;
 import mockit.asm.types.JavaType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class InvocationBlockModifier.
@@ -398,13 +397,13 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
     }
 
     @Override
-    public void visitTableSwitchInsn(int min, int max, @NonNull Label dflt, @NonNull Label... labels) {
+    public void visitTableSwitchInsn(int min, int max, @NonNull Label dflt, Label @NonNull... labels) {
         stackSize--;
         mw.visitTableSwitchInsn(min, max, dflt, labels);
     }
 
     @Override
-    public void visitLookupSwitchInsn(@NonNull Label dflt, @NonNull int[] keys, @NonNull Label[] labels) {
+    public void visitLookupSwitchInsn(@NonNull Label dflt, int @NonNull [] keys, Label @NonNull [] labels) {
         stackSize--;
         mw.visitLookupSwitchInsn(dflt, keys, labels);
     }

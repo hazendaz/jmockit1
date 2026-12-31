@@ -5,9 +5,6 @@
  */
 package petclinic.util;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
@@ -16,6 +13,8 @@ import jakarta.transaction.Transactional;
 import java.util.List;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Provides access to the application database, allowing transient instances of entity classes to be persisted, and
@@ -67,7 +66,7 @@ public class Database {
      * @see #find(int, String, Object...)
      */
     @NonNull
-    public <E extends BaseEntity> List<E> find(@NonNull String qlStatement, @NonNull Object... qlArgs) {
+    public <E extends BaseEntity> List<E> find(@NonNull String qlStatement, Object @NonNull... qlArgs) {
         return find(0, qlStatement, qlArgs);
     }
 
@@ -90,7 +89,7 @@ public class Database {
      */
     @NonNull
     public <E extends BaseEntity> List<E> find(@NonNegative int maxResults, @NonNull String qlStatement,
-            @NonNull Object... qlArgs) {
+            Object @NonNull... qlArgs) {
         Query query = em.createQuery(qlStatement);
 
         if (maxResults > 0) {

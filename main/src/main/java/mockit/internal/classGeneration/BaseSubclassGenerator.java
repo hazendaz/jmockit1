@@ -10,9 +10,6 @@ import static java.util.Arrays.asList;
 import static mockit.asm.jvmConstants.Opcodes.ALOAD;
 import static mockit.asm.jvmConstants.Opcodes.INVOKESPECIAL;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -31,6 +28,9 @@ import mockit.asm.types.JavaType;
 import mockit.internal.BaseClassModifier;
 import mockit.internal.ClassFile;
 import mockit.internal.util.TypeDescriptor;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class BaseSubclassGenerator.
@@ -123,7 +123,7 @@ public class BaseSubclassGenerator extends BaseClassModifier {
     @Override
     @Nullable
     public MethodVisitor visitMethod(int access, @NonNull String name, @NonNull String desc, @Nullable String signature,
-            @Nullable String[] exceptions) {
+            String @Nullable [] exceptions) {
         if (copyConstructors && "<init>".equals(name)) {
             if ((access & CONSTRUCTOR_ACCESS_MASK) != 0) {
                 generateConstructorDelegatingToSuper(desc, signature, exceptions);
@@ -147,7 +147,7 @@ public class BaseSubclassGenerator extends BaseClassModifier {
      *            the exceptions
      */
     private void generateConstructorDelegatingToSuper(@NonNull String desc, @Nullable String signature,
-            @Nullable String[] exceptions) {
+            String @Nullable [] exceptions) {
         mw = cw.visitMethod(Access.PUBLIC, "<init>", desc, signature, exceptions);
         mw.visitVarInsn(ALOAD, 0);
         int varIndex = 1;
@@ -179,7 +179,7 @@ public class BaseSubclassGenerator extends BaseClassModifier {
      *            the exceptions
      */
     private void generateImplementationIfAbstractMethod(String className, int access, @NonNull String name,
-            @NonNull String desc, @Nullable String signature, @Nullable String[] exceptions) {
+            @NonNull String desc, @Nullable String signature, String @Nullable [] exceptions) {
         if (!"<init>".equals(name)) {
             String methodNameAndDesc = name + desc;
 
@@ -210,7 +210,7 @@ public class BaseSubclassGenerator extends BaseClassModifier {
      *            the exceptions
      */
     protected void generateMethodImplementation(String className, int access, @NonNull String name,
-            @NonNull String desc, @Nullable String signature, @Nullable String[] exceptions) {
+            @NonNull String desc, @Nullable String signature, String @Nullable [] exceptions) {
     }
 
     @Override

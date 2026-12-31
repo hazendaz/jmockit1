@@ -25,9 +25,6 @@ import static mockit.asm.jvmConstants.Opcodes.SIPUSH;
 import static mockit.asm.jvmConstants.Opcodes.TABLESWITCH;
 import static mockit.asm.jvmConstants.Opcodes.WIDE;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.SignatureWriter;
 import mockit.asm.annotations.AnnotationVisitor;
 import mockit.asm.classes.ClassWriter;
@@ -48,6 +45,8 @@ import mockit.asm.util.ByteVector;
 import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A {@link MethodVisitor} that generates methods in bytecode form. Each visit method of this class appends the bytecode
@@ -102,8 +101,7 @@ public final class MethodWriter extends MethodVisitor {
     /**
      * The runtime visible parameter annotations of this method, if any.
      */
-    @Nullable
-    private AnnotationVisitor[] parameterAnnotations;
+    private AnnotationVisitor @Nullable [] parameterAnnotations;
 
     /**
      * The bytecode of this method.
@@ -149,7 +147,7 @@ public final class MethodWriter extends MethodVisitor {
      *            <code>true</code> if the stack map tables must be recomputed from scratch
      */
     public MethodWriter(@NonNull ClassWriter cw, int access, @NonNull String name, @NonNull String desc,
-            @Nullable String signature, @Nullable String[] exceptions, boolean computeFrames) {
+            @Nullable String signature, String @Nullable [] exceptions, boolean computeFrames) {
         super(cw.getConstantPoolGeneration(), "<init>".equals(name) ? access | Access.CONSTRUCTOR : access);
         this.cw = cw;
         nameItemIndex = cp.newUTF8(name);
@@ -281,7 +279,7 @@ public final class MethodWriter extends MethodVisitor {
 
     @Override
     public void visitInvokeDynamicInsn(@NonNull String name, @NonNull String desc, @NonNull MethodHandle bsm,
-            @NonNull Object... bsmArgs) {
+            Object @NonNull... bsmArgs) {
         DynamicItem invokeItem = cw.addInvokeDynamicReference(name, desc, bsm, bsmArgs);
         cfgAnalysis.updateCurrentBlockForInvokeInstruction(invokeItem, INVOKEDYNAMIC, desc);
 
@@ -364,7 +362,7 @@ public final class MethodWriter extends MethodVisitor {
     }
 
     @Override
-    public void visitTableSwitchInsn(int min, int max, @NonNull Label dflt, @NonNull Label... labels) {
+    public void visitTableSwitchInsn(int min, int max, @NonNull Label dflt, Label @NonNull... labels) {
         // Adds the instruction to the bytecode of the method.
         int source = code.getLength();
         code.putByte(TABLESWITCH);
@@ -380,7 +378,7 @@ public final class MethodWriter extends MethodVisitor {
     }
 
     @Override
-    public void visitLookupSwitchInsn(@NonNull Label dflt, @NonNull int[] keys, @NonNull Label[] labels) {
+    public void visitLookupSwitchInsn(@NonNull Label dflt, int @NonNull [] keys, Label @NonNull [] labels) {
         // Adds the instruction to the bytecode of the method.
         int source = code.getLength();
         code.putByte(LOOKUPSWITCH);

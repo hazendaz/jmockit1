@@ -5,12 +5,12 @@
  */
 package mockit.asm.classes;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.annotations.AnnotationVisitor;
 import mockit.asm.fields.FieldVisitor;
 import mockit.asm.methods.MethodVisitor;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Same as {@link ClassVisitor}, except it always wraps a {@link ClassWriter}.
@@ -58,7 +58,7 @@ public class WrappingClassVisitor extends ClassVisitor {
 
     @Override
     public MethodVisitor visitMethod(int access, @NonNull String name, @NonNull String desc, @Nullable String signature,
-            @Nullable String[] exceptions) {
+            String @Nullable [] exceptions) {
         return cw.visitMethod(access, name, desc, signature, exceptions);
     }
 

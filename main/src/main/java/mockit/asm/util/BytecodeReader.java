@@ -23,9 +23,6 @@ import static mockit.asm.jvmConstants.ConstantPoolTypes.PACKAGE;
 import static mockit.asm.jvmConstants.ConstantPoolTypes.STRING;
 import static mockit.asm.jvmConstants.ConstantPoolTypes.UTF8;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.constantPool.DynamicItem;
 import mockit.asm.jvmConstants.ConstantPoolTypes;
 import mockit.asm.types.JavaType;
@@ -33,6 +30,8 @@ import mockit.asm.types.MethodType;
 import mockit.asm.types.ReferenceType;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class BytecodeReader.
@@ -41,15 +40,13 @@ public class BytecodeReader {
     /**
      * The class to be parsed. <em>The content of this array must not be modified.</em>
      */
-    @NonNull
-    public final byte[] code;
+    public final byte @NonNull [] code;
 
     /**
      * The start index of each constant pool item in {@link #code}, plus one. The one byte offset skips the constant
      * pool item tag that indicates its type.
      */
-    @NonNull
-    public final int[] items;
+    public final int @NonNull [] items;
 
     /**
      * The String objects corresponding to the CONSTANT_Utf8 items. This cache avoids multiple parsing of a given
@@ -57,14 +54,12 @@ public class BytecodeReader {
      * could be extended to all constant pool items, but its benefit would not be so great for these items (because they
      * are much less expensive to parse than CONSTANT_Utf8 items).
      */
-    @NonNull
-    private final String[] strings;
+    private final String @NonNull [] strings;
 
     /**
      * The buffer used to read strings.
      */
-    @NonNull
-    private final char[] buf;
+    private final char @NonNull [] buf;
 
     /**
      * The next index at {@link #code} to be read.
@@ -78,7 +73,7 @@ public class BytecodeReader {
      * @param code
      *            the code
      */
-    protected BytecodeReader(@NonNull byte[] code) {
+    protected BytecodeReader(byte @NonNull [] code) {
         this.code = code;
         codeIndex = 8;
 

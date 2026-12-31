@@ -5,9 +5,6 @@
  */
 package mockit.internal.expectations.transformation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.ref.WeakReference;
 import java.security.ProtectionDomain;
@@ -22,6 +19,9 @@ import mockit.asm.methods.MethodVisitor;
 import mockit.asm.methods.MethodWriter;
 import mockit.internal.util.ClassNaming;
 import mockit.internal.util.VisitInterruptedException;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ExpectationsTransformer.
@@ -88,11 +88,10 @@ public final class ExpectationsTransformer implements ClassFileTransformer {
     public ExpectationsTransformer() {
     }
 
-    @Nullable
     @Override
-    public byte[] transform(@Nullable ClassLoader loader, @NonNull String className,
+    public byte @Nullable [] transform(@Nullable ClassLoader loader, @NonNull String className,
             @Nullable Class<?> classBeingRedefined, @Nullable ProtectionDomain protectionDomain,
-            @NonNull byte[] classfileBuffer) {
+            byte @NonNull [] classfileBuffer) {
         if (classBeingRedefined == null && protectionDomain != null && className != null) {
             boolean anonymousClass = ClassNaming.isAnonymousClass(className);
 
@@ -140,14 +139,14 @@ public final class ExpectationsTransformer implements ClassFileTransformer {
      *
      * @return the byte[]
      */
-    @Nullable
-    private static byte[] modifyInvocationsSubclass(@NonNull ClassReader cr, @NonNull final String classDesc) {
+    private static byte @Nullable [] modifyInvocationsSubclass(@NonNull ClassReader cr,
+            @NonNull final String classDesc) {
         ClassWriter cw = new ClassWriter(cr);
 
         ClassVisitor modifier = new WrappingClassVisitor(cw) {
             @Override
             public MethodVisitor visitMethod(int access, @NonNull String name, @NonNull String desc,
-                    @Nullable String signature, @Nullable String[] exceptions) {
+                    @Nullable String signature, String @Nullable [] exceptions) {
                 MethodWriter mw = cw.visitMethod(access, name, desc, signature, exceptions);
 
                 if (!"<init>".equals(name)) {

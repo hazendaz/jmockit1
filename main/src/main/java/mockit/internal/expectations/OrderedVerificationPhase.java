@@ -5,14 +5,13 @@
  */
 package mockit.internal.expectations;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.List;
 
 import mockit.internal.expectations.invocation.ExpectedInvocation;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class OrderedVerificationPhase.
@@ -57,7 +56,7 @@ final class OrderedVerificationPhase extends BaseVerificationPhase {
     @NonNull
     @Override
     List<ExpectedInvocation> findExpectation(@Nullable Object mock, @NonNull String mockClassDesc,
-            @NonNull String mockNameAndDesc, @NonNull Object[] args) {
+            @NonNull String mockNameAndDesc, Object @NonNull [] args) {
         Expectation expectation = currentVerification;
         int i = replayIndex;
 
@@ -94,7 +93,7 @@ final class OrderedVerificationPhase extends BaseVerificationPhase {
     }
 
     @Override
-    void addVerifiedExpectation(@NonNull Expectation expectation, @NonNull Object[] args) {
+    void addVerifiedExpectation(@NonNull Expectation expectation, Object @NonNull [] args) {
         VerifiedExpectation verifiedExpectation = new VerifiedExpectation(expectation, args, argMatchers, replayIndex);
         addVerifiedExpectation(verifiedExpectation);
     }

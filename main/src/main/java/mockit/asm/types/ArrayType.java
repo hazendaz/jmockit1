@@ -5,9 +5,8 @@
  */
 package mockit.asm.types;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class ArrayType.
@@ -37,7 +36,7 @@ public final class ArrayType extends ReferenceType {
      * @return the array type
      */
     @NonNull
-    static ArrayType create(@NonNull char[] typeDesc, @NonNegative int off) {
+    static ArrayType create(char @NonNull [] typeDesc, @NonNegative int off) {
         int len = findNumberOfDimensions(typeDesc, off);
 
         if (typeDesc[off + len] == 'L') {
@@ -58,7 +57,7 @@ public final class ArrayType extends ReferenceType {
      * @return the int
      */
     @NonNegative
-    private static int findNumberOfDimensions(@NonNull char[] typeDesc, @NonNegative int off) {
+    private static int findNumberOfDimensions(char @NonNull [] typeDesc, @NonNegative int off) {
         int dimensions = 1;
 
         while (typeDesc[off + dimensions] == '[') {
@@ -78,7 +77,7 @@ public final class ArrayType extends ReferenceType {
      * @param len
      *            the len
      */
-    private ArrayType(@NonNull char[] typeDesc, @NonNegative int off, @NonNegative int len) {
+    private ArrayType(char @NonNull [] typeDesc, @NonNegative int off, @NonNegative int len) {
         super(typeDesc, off, len);
     }
 
@@ -88,7 +87,7 @@ public final class ArrayType extends ReferenceType {
      * @param typeDesc
      *            the type desc
      */
-    ArrayType(@NonNull char[] typeDesc) {
+    ArrayType(char @NonNull [] typeDesc) {
         super(typeDesc);
     }
 

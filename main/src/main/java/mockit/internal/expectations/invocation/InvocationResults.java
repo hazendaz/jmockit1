@@ -5,9 +5,6 @@
  */
 package mockit.internal.expectations.invocation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Array;
 import java.util.Iterator;
 
@@ -17,6 +14,8 @@ import mockit.internal.expectations.invocation.InvocationResult.ReturnValueResul
 import mockit.internal.expectations.invocation.InvocationResult.ThrowableResult;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class InvocationResults.
@@ -103,7 +102,7 @@ public final class InvocationResults {
      * @param values
      *            the values
      */
-    public void addReturnValues(@NonNull Object... values) {
+    public void addReturnValues(Object @NonNull... values) {
         for (Object value : values) {
             addReturnValue(value);
         }
@@ -206,7 +205,7 @@ public final class InvocationResults {
      *             the throwable
      */
     @Nullable
-    public Object produceResult(@Nullable Object invokedObject, @NonNull Object[] invocationArgs) throws Throwable {
+    public Object produceResult(@Nullable Object invokedObject, Object @NonNull [] invocationArgs) throws Throwable {
         InvocationResult resultToBeProduced = currentResult;
 
         if (resultToBeProduced == null) {

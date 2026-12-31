@@ -7,13 +7,13 @@ package mockit.internal.expectations;
 
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.IdentityHashMap;
 import java.util.Map.Entry;
 
 import mockit.internal.expectations.invocation.ExpectedInvocation;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class EquivalentInstances.

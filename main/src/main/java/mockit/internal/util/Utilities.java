@@ -5,9 +5,6 @@
  */
 package mockit.internal.util;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AccessibleObject;
 import java.lang.reflect.GenericArrayType;
@@ -23,13 +20,15 @@ import java.nio.file.Path;
 import java.security.CodeSource;
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Miscellaneous utility constants and methods.
  */
 public final class Utilities {
     /** The no args. */
-    @NonNull
-    public static final Object[] NO_ARGS = {};
+    public static final Object @NonNull [] NO_ARGS = {};
     /** The java8. */
     public static final boolean JAVA8;
     /** The hotspot vm. */

@@ -5,9 +5,6 @@
  */
 package mockit;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -15,6 +12,9 @@ import java.util.Optional;
 
 import mockit.internal.expectations.RecordAndReplayExecution;
 import mockit.internal.expectations.RecordPhase;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Used to <em>record</em> expectations on {@linkplain Mocked mocked} types and their instances.
@@ -148,7 +148,7 @@ public class Expectations extends Invocations {
      *
      * @see <a href="http://jmockit.github.io/tutorial/Mocking.html#partial" target="tutorial">Tutorial</a>
      */
-    protected Expectations(@NonNull Object... objectsToBePartiallyMocked) {
+    protected Expectations(Object @NonNull... objectsToBePartiallyMocked) {
         RecordAndReplayExecution execution = new RecordAndReplayExecution(this, objectsToBePartiallyMocked);
         // noinspection ConstantConditions
         currentPhase = execution.getRecordPhase();
@@ -189,7 +189,7 @@ public class Expectations extends Invocations {
      * @see <a href="http://jmockit.github.io/tutorial/Mocking.html#results" target="tutorial">Tutorial</a>
      */
     protected final void returns(@Nullable Object firstValue, @Nullable Object secondValue,
-            @NonNull Object... remainingValues) {
+            Object @NonNull... remainingValues) {
         int n = remainingValues.length;
         Object[] values = new Object[2 + n];
         values[0] = firstValue;

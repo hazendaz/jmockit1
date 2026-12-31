@@ -8,9 +8,6 @@ package mockit.internal.expectations.invocation;
 import static mockit.internal.util.TypeDescriptor.getClassForType;
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +23,8 @@ import mockit.internal.util.ObjectMethods;
 import mockit.internal.util.StackTrace;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ExpectedInvocation.
@@ -69,7 +68,7 @@ public final class ExpectedInvocation {
      *            the args
      */
     public ExpectedInvocation(@Nullable Object mock, @NonNull String mockedClassDesc, @NonNull String mockNameAndDesc,
-            @Nullable String genericSignature, @NonNull Object[] args) {
+            @Nullable String genericSignature, Object @NonNull [] args) {
         instance = mock;
         arguments = new InvocationArguments(0, mockedClassDesc, mockNameAndDesc, genericSignature, args);
         invocationCause = null;
@@ -96,7 +95,7 @@ public final class ExpectedInvocation {
      */
     public ExpectedInvocation(@Nullable Object mock, int access, @NonNull String mockedClassDesc,
             @NonNull String mockNameAndDesc, boolean matchInstance, @Nullable String genericSignature,
-            @NonNull Object[] args) {
+            Object @NonNull [] args) {
         instance = mock;
         this.matchInstance = matchInstance;
         arguments = new InvocationArguments(access, mockedClassDesc, mockNameAndDesc, genericSignature, args);
@@ -170,8 +169,7 @@ public final class ExpectedInvocation {
      *
      * @return the argument values
      */
-    @NonNull
-    public Object[] getArgumentValues() {
+    public Object @NonNull [] getArgumentValues() {
         return arguments.getValues();
     }
 
@@ -573,7 +571,7 @@ public final class ExpectedInvocation {
      * @return the unexpected invocation
      */
     @NonNull
-    public UnexpectedInvocation errorForUnexpectedInvocation(@NonNull Object[] replayArgs) {
+    public UnexpectedInvocation errorForUnexpectedInvocation(Object @NonNull [] replayArgs) {
         String message = "Unexpected invocation to:\n" + toString(replayArgs);
         return newUnexpectedInvocationWithCause("Unexpected invocation", message);
     }
@@ -589,7 +587,7 @@ public final class ExpectedInvocation {
      * @return the unexpected invocation
      */
     @NonNull
-    public UnexpectedInvocation errorForUnexpectedInvocations(@NonNull Object[] replayArgs, int numUnexpected) {
+    public UnexpectedInvocation errorForUnexpectedInvocations(Object @NonNull [] replayArgs, int numUnexpected) {
         String message = numUnexpected + " unexpected" + invocationsTo(numUnexpected) + toString(replayArgs);
         String titleForCause = numUnexpected == 1 ? "Unexpected invocation" : "Unexpected invocations";
         return newUnexpectedInvocationWithCause(titleForCause, message);
@@ -629,7 +627,7 @@ public final class ExpectedInvocation {
      * @return the string
      */
     @NonNull
-    String toString(@NonNull Object[] actualInvocationArguments) {
+    String toString(Object @NonNull [] actualInvocationArguments) {
         Object[] invocationArgs = arguments.getValues();
         List<ArgumentMatcher<?>> matchers = arguments.getMatchers();
         arguments.setValues(actualInvocationArguments);

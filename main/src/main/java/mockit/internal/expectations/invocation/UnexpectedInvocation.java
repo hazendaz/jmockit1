@@ -5,7 +5,7 @@
  */
 package mockit.internal.expectations.invocation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Thrown to indicate that one or more unexpected invocations occurred during the test.

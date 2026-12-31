@@ -7,9 +7,6 @@ package mockit.internal;
 
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
@@ -18,6 +15,8 @@ import mockit.Invocation;
 import mockit.internal.reflection.MethodReflection;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Base class for encapsulating state and logic needed by both the Mocking and Faking APIs, but which should not go into
@@ -41,7 +40,7 @@ public abstract class BaseInvocation extends Invocation {
      * @param invocationCount
      *            the invocation count
      */
-    protected BaseInvocation(@Nullable Object invokedInstance, @NonNull Object[] invokedArguments,
+    protected BaseInvocation(@Nullable Object invokedInstance, Object @NonNull [] invokedArguments,
             @NonNegative int invocationCount) {
         super(invokedInstance, invokedArguments, invocationCount);
     }
@@ -79,7 +78,7 @@ public abstract class BaseInvocation extends Invocation {
      * @return the t
      */
     @Nullable
-    public final <T> T doProceed(@Nullable Object[] replacementArguments) {
+    public final <T> T doProceed(Object @Nullable [] replacementArguments) {
         Member memberToInvoke = getRealMember();
 
         if (memberToInvoke instanceof Constructor) {

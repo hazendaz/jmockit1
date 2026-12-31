@@ -7,8 +7,8 @@ package mockit.internal.util;
 
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class ObjectMethods.
@@ -47,7 +47,7 @@ public final class ObjectMethods {
      */
     @Nullable
     public static Object evaluateOverride(@NonNull Object obj, @NonNull String methodNameAndDesc,
-            @NonNull Object[] args) {
+            Object @NonNull [] args) {
         if ("equals(Ljava/lang/Object;)Z".equals(methodNameAndDesc)) {
             return sameInstance(obj, args[0]);
         }

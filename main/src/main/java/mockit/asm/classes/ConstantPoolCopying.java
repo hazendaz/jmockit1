@@ -23,9 +23,6 @@ import static mockit.asm.jvmConstants.ConstantPoolTypes.PACKAGE;
 import static mockit.asm.jvmConstants.ConstantPoolTypes.STRING;
 import static mockit.asm.jvmConstants.ConstantPoolTypes.UTF8;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.constantPool.ClassMemberItem;
 import mockit.asm.constantPool.DoubleItem;
 import mockit.asm.constantPool.DynamicItem;
@@ -41,6 +38,8 @@ import mockit.asm.constantPool.StringItem;
 import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Copies the constant pool data from a {@link ClassReader} into a {@link ClassWriter}.
@@ -53,8 +52,7 @@ final class ConstantPoolCopying {
     @NonNull
     private final ClassWriter destination;
     /** The new items. */
-    @NonNull
-    private final Item[] newItems;
+    private final Item @NonNull [] newItems;
     /** The item index. */
     @NonNegative
     private int itemIndex;

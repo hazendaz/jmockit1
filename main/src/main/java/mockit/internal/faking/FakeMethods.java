@@ -9,9 +9,6 @@ import static java.lang.reflect.Modifier.isNative;
 
 import static mockit.internal.util.ObjectMethods.isMethodFromObject;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -26,6 +23,9 @@ import mockit.internal.state.TestRun;
 import mockit.internal.util.MethodFormatter;
 import mockit.internal.util.TypeDescriptor;
 import mockit.internal.util.Utilities;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A container for the fake methods "collected" from a fake class.

@@ -5,12 +5,11 @@
  */
 package mockit.internal.expectations.invocation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.util.List;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class InvocationConstraints.
@@ -124,7 +123,7 @@ public final class InvocationConstraints {
      * @return the error
      */
     @Nullable
-    public Error verifyUpperLimit(@NonNull ExpectedInvocation invocation, @NonNull Object[] replayArgs,
+    public Error verifyUpperLimit(@NonNull ExpectedInvocation invocation, Object @NonNull [] replayArgs,
             int upperLimit) {
         if (upperLimit >= 0) {
             int unexpectedInvocations = invocationCount - upperLimit;

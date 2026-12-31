@@ -8,9 +8,6 @@ package mockit.internal.injection;
 import static mockit.internal.injection.InjectionPoint.getQualifiedName;
 import static mockit.internal.util.Utilities.sameInstance;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -25,6 +22,9 @@ import java.util.function.Supplier;
 
 import mockit.internal.reflection.FieldReflection;
 import mockit.internal.reflection.GenericTypeReflection;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Holds state used throughout the injection process while it's in progress for a given set of tested objects.

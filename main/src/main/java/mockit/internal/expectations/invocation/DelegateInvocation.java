@@ -5,15 +5,15 @@
  */
 package mockit.internal.expectations.invocation;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Member;
 
 import mockit.internal.BaseInvocation;
 import mockit.internal.expectations.state.ExecutingTest;
 import mockit.internal.state.TestRun;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class DelegateInvocation.
@@ -35,7 +35,7 @@ final class DelegateInvocation extends BaseInvocation {
      * @param constraints
      *            the constraints
      */
-    DelegateInvocation(@Nullable Object invokedInstance, @NonNull Object[] invokedArguments,
+    DelegateInvocation(@Nullable Object invokedInstance, Object @NonNull [] invokedArguments,
             @NonNull ExpectedInvocation expectedInvocation, @NonNull InvocationConstraints constraints) {
         super(invokedInstance, invokedArguments, constraints.invocationCount);
         invocationArguments = expectedInvocation.arguments;

@@ -5,13 +5,12 @@
  */
 package mockit.asm.methods;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.constantPool.AttributeWriter;
 import mockit.asm.constantPool.ConstantPoolGeneration;
 import mockit.asm.util.ByteVector;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Stores the exceptions that can be thrown by a method/constructor, and writes it to the "Exceptions" attribute. For
@@ -20,8 +19,7 @@ import org.checkerframework.checker.index.qual.NonNegative;
  */
 final class ExceptionsWriter extends AttributeWriter {
     /** The exception indices. */
-    @NonNull
-    private final int[] exceptionIndices;
+    private final int @NonNull [] exceptionIndices;
 
     /**
      * Instantiates a new exceptions writer.
@@ -31,7 +29,7 @@ final class ExceptionsWriter extends AttributeWriter {
      * @param exceptionTypeDescs
      *            the exception type descs
      */
-    ExceptionsWriter(@NonNull ConstantPoolGeneration cp, @NonNull String[] exceptionTypeDescs) {
+    ExceptionsWriter(@NonNull ConstantPoolGeneration cp, String @NonNull [] exceptionTypeDescs) {
         super(cp, "Exceptions");
         int n = exceptionTypeDescs.length;
         exceptionIndices = new int[n];

@@ -5,9 +5,6 @@
  */
 package mockit.coverage.reporting.sourceFiles;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileFilter;
@@ -20,6 +17,8 @@ import java.util.List;
 import mockit.coverage.CoveragePaths;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Class InputFile.

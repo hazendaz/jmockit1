@@ -7,14 +7,14 @@ package mockit.internal.state;
 
 import static mockit.internal.expectations.RecordAndReplayExecution.RECORD_OR_REPLAY_LOCK;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import mockit.internal.ClassIdentification;
 import mockit.internal.faking.FakeClasses;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class SavePoint.
@@ -32,8 +32,7 @@ public final class SavePoint {
     @NonNull
     private final List<Class<?>> previousMockedClasses;
     /** The previous fake classes. */
-    @NonNull
-    private final FakeClasses.SavePoint previousFakeClasses;
+    private final FakeClasses.@NonNull SavePoint previousFakeClasses;
 
     /**
      * Instantiates a new save point.

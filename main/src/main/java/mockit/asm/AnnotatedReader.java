@@ -5,15 +5,14 @@
  */
 package mockit.asm;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.annotations.AnnotationReader;
 import mockit.asm.annotations.AnnotationVisitor;
 import mockit.asm.jvmConstants.Access;
 import mockit.asm.util.BytecodeReader;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A bytecode reader for reading common elements (signature, annotations) of a class, field, or method.
@@ -44,7 +43,7 @@ public abstract class AnnotatedReader extends BytecodeReader {
      * @param code
      *            the code
      */
-    protected AnnotatedReader(@NonNull byte[] code) {
+    protected AnnotatedReader(byte @NonNull [] code) {
         super(code);
     }
 

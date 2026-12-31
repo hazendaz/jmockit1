@@ -20,9 +20,6 @@ import static mockit.asm.jvmConstants.ConstantPoolTypes.STRING;
 import static mockit.asm.jvmConstants.ConstantPoolTypes.UTF8;
 import static mockit.internal.util.ClassLoad.OBJECT;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-import edu.umd.cs.findbugs.annotations.Nullable;
-
 import mockit.asm.jvmConstants.ConstantPoolTypes;
 import mockit.asm.types.JavaType;
 import mockit.asm.types.MethodType;
@@ -33,6 +30,8 @@ import mockit.asm.util.MethodHandle;
 import mockit.internal.util.ClassLoad;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Allows the constant pool for a classfile to be created from scratch, when that classfile itself is being generated or
@@ -49,8 +48,7 @@ public final class ConstantPoolGeneration {
     /**
      * The constant pool's hash table data.
      */
-    @NonNull
-    private Item[] items;
+    private Item @NonNull [] items;
 
     /**
      * The threshold of the constant pool's hash table.
@@ -790,7 +788,7 @@ public final class ConstantPoolGeneration {
      * @param item
      *            the item
      */
-    private static void put(@NonNull Item[] newItems, @Nullable Item item) {
+    private static void put(Item @NonNull [] newItems, @Nullable Item item) {
         while (item != null) {
             Item next = item.getNext();
             item.setNext(newItems);
@@ -854,7 +852,7 @@ public final class ConstantPoolGeneration {
      * @param cpItems
      *            the cp items
      */
-    public void copy(@NonNull byte[] code, @NonNegative int off, @NonNegative int header, @NonNull Item[] cpItems) {
+    public void copy(byte @NonNull [] code, @NonNegative int off, @NonNegative int header, Item @NonNull [] cpItems) {
         pool.putByteArray(code, off, header - off);
         items = cpItems;
 

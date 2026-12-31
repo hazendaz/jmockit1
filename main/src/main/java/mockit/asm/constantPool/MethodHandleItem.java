@@ -7,11 +7,10 @@ package mockit.asm.constantPool;
 
 import static mockit.asm.jvmConstants.ConstantPoolTypes.HANDLE_BASE;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class MethodHandleItem.

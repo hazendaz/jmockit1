@@ -7,8 +7,6 @@ package mockit.internal.expectations.mocking;
 
 import static java.lang.reflect.Modifier.isFinal;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +18,8 @@ import mockit.asm.jvmConstants.Access;
 import mockit.internal.reflection.FieldReflection;
 import mockit.internal.state.TestRun;
 import mockit.internal.util.StackTrace;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class FieldTypeRedefinitions.

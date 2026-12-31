@@ -5,8 +5,6 @@
  */
 package mockit.coverage;
 
-import edu.umd.cs.findbugs.annotations.NonNull;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -14,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import mockit.coverage.data.CoverageData;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * The Class DataFileMerging.
@@ -29,7 +29,7 @@ final class DataFileMerging {
      * @param inputPaths
      *            the input paths
      */
-    DataFileMerging(@NonNull String[] inputPaths) {
+    DataFileMerging(String @NonNull [] inputPaths) {
         inputFiles = new ArrayList<>(inputPaths.length);
 
         for (String path : inputPaths) {
