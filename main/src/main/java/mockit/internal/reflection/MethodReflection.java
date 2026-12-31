@@ -8,7 +8,12 @@ package mockit.internal.reflection;
 import static java.lang.reflect.Modifier.isPrivate;
 import static java.lang.reflect.Modifier.isStatic;
 
-import static mockit.internal.reflection.ParameterReflection.*;
+import static mockit.internal.reflection.ParameterReflection.acceptsArgumentTypes;
+import static mockit.internal.reflection.ParameterReflection.getArgumentTypesFromArgumentValues;
+import static mockit.internal.reflection.ParameterReflection.getParameterTypesDescription;
+import static mockit.internal.reflection.ParameterReflection.hasMoreSpecificTypes;
+import static mockit.internal.reflection.ParameterReflection.indexOfFirstRealParameter;
+import static mockit.internal.reflection.ParameterReflection.matchesParameterTypes;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
