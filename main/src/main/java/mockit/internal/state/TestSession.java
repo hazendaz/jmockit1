@@ -74,7 +74,10 @@ public final class TestSession implements AutoCloseable {
     }
 
     private static boolean isTimeoutFrame(String name) {
-        return name.startsWith("org.junit.internal.runners.statements.FailOnTimeout$");
+        return name.startsWith("org.junit.internal.runners.statements.FailOnTimeout$")
+                || name.equals("org.junit.jupiter.api.timeout.PreemptiveTimeoutUtils")
+                || name.equals("org.junit.jupiter.api.AssertTimeoutPreemptively")
+                || name.equals("org.junit.jupiter.engine.extension.SeparateThreadTimeoutInvocation");
     }
 
     /**

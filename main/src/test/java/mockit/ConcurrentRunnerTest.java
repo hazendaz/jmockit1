@@ -26,6 +26,28 @@ import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
  * The Class ConcurrentRunnerTest.
  */
 class ConcurrentRunnerTest {
+    @Test
+    @org.junit.jupiter.api.Timeout(value = 5, threadMode = org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD)
+    void jupiterTimeoutCanRecord(@Injectable IntSupplier value) {
+        recordAndReplay(value);
+    }
+
+    @Test
+    void preemptiveAssertionCanRecord(@Injectable IntSupplier value) {
+        org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(5),
+                () -> recordAndReplay(value));
+    }
+
+    private static void recordAndReplay(IntSupplier value) {
+        new Expectations() {
+            {
+                int unused = value.getAsInt();
+                result = 42;
+            }
+        };
+        assertEquals(42, value.getAsInt());
+    }
+
     /**
      * The Class OtherClass.
      */

@@ -184,8 +184,11 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public void beforeEach(@NonNull ExtensionContext context) {
-        TestSession.checkAccess();
+        TestSession methodSession = TestSession.enterJUnitTest();
+        context.getStore(EXCEPTIONS).put(TestSession.class,
+                (ExtensionContext.Store.CloseableResource & AutoCloseable) methodSession::close);
         Scope scope = scope(context);
         TestRun.prepareForNextTest();
         scope.outer = new SavePoint();
