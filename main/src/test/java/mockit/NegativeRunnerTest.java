@@ -33,7 +33,9 @@ import org.junit.runners.BlockJUnit4ClassRunner;
 import org.testng.TestListenerAdapter;
 import org.testng.TestNG;
 
+import otherTests.HelperOnlyFixture;
 import otherTests.junit4.JUnit4ViolatedExpectationsTest;
+import otherTests.support.ServiceHelper;
 import otherTests.testng.TestNGViolatedExpectationsTest;
 
 /** Deliberate failures never participate in ordinary discovery. */
@@ -68,9 +70,25 @@ class NegativeRunnerTest {
      *             the exception
      */
     public static void main(String[] args) throws Exception {
+        checkHelperCleanup();
         checkJUnit4();
         checkTestNG();
         checkSealedBuffer();
+    }
+
+    /** Checks for leaked fakes outside each runner's lifecycle. */
+    private static void checkHelperCleanup() {
+        var result = JUnitCore.runClasses(HelperOnlyFixture.class);
+        assertEquals(1, result.getRunCount());
+        assertTrue(result.wasSuccessful(), () -> result.getFailures().toString());
+        assertEquals(1, ServiceHelper.value(), "JUnit 4 leaked the helper's fake");
+
+        var request = LauncherDiscoveryRequestBuilder.request().filters(includeEngines("junit-jupiter"))
+                .selectors(selectMethod(HelperOnlyFixture.class, "jupiter")).build();
+        var listener = new SummaryGeneratingListener();
+        LauncherFactory.create().execute(request, listener);
+        assertEquals(1, listener.getSummary().getTestsSucceededCount());
+        assertEquals(1, ServiceHelper.value(), "Jupiter leaked the helper's fake");
     }
 
     /**

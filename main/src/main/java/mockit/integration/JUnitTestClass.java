@@ -10,6 +10,8 @@ import java.io.InputStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.HashSet;
 
 import mockit.Tested;
 import mockit.asm.metadata.ClassMetadataReader;
@@ -77,25 +79,45 @@ public final class JUnitTestClass {
      *             the io exception
      */
     private static boolean referencesJMockit(Class<?> type, String name) throws IOException {
-        try (InputStream input = type.getResourceAsStream("/" + name + ".class")) {
-            if (input == null) {
-                return true;
-            }
-            byte[] code = input.readAllBytes();
-            String bytes = new String(code, StandardCharsets.ISO_8859_1);
-            if (bytes.contains("mockit/")) {
-                return true;
-            }
-            // Anonymous Expectations and MockUp subclasses may be the only reference in the method body.
-            if (bytes.contains(name + '$')) {
-                for (String nested : new ClassMetadataReader(code).getNestedClassNames()) {
-                    if (referencesJMockit(type, nested)) {
+        // A test can delegate all mocking to a helper whose anonymous subclass is the only
+        // direct reference to JMockit. Walk resources once per name, even for cyclic helpers.
+        var pending = new ArrayDeque<String>();
+        var seen = new HashSet<String>();
+        pending.add(name);
+        seen.add(name);
+        while (!pending.isEmpty()) {
+            String current = pending.remove();
+            try (InputStream input = type.getResourceAsStream("/" + current + ".class")) {
+                if (input == null) {
+                    if (current.equals(name) || current.startsWith(name + '$')) {
                         return true;
+                    }
+                    continue;
+                }
+                byte[] code = input.readAllBytes();
+                if (new String(code, StandardCharsets.ISO_8859_1).contains("mockit/")) {
+                    return true;
+                }
+                for (String owner : new ClassMetadataReader(code).getReferencedClassNames()) {
+                    if (seen.add(owner) && isPotentialHelper(owner)) {
+                        pending.add(owner);
                     }
                 }
             }
-            return false;
         }
+        return false;
+    }
+
+    /**
+     * Avoids walking through framework internals when looking for helpers.
+     *
+     * @param name internal class name from the constant pool
+     * @return whether to inspect this class for delegated mocking outside the JDK and test frameworks
+     */
+    private static boolean isPotentialHelper(String name) {
+        return !name.startsWith("[") && !name.startsWith("java/") && !name.startsWith("jdk/")
+                && !name.startsWith("sun/") && !name.startsWith("com/sun/") && !name.startsWith("org/junit/")
+                && !name.startsWith("junit/") && !name.startsWith("org/mockito/") && !name.startsWith("org/hamcrest/");
     }
 
     /**

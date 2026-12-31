@@ -280,14 +280,33 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return getTypeDescription(cpClassIndex);
     }
 
-    /** Return nested class names from the constant pool without loading the classes. */
+    /**
+     * Collect potential helper classes without loading them, including method reference targets.
+     *
+     * @return internal names of member owners, supertypes and nested classes
+     */
     @NonNull
-    public List<String> getNestedClassNames() {
+    public List<String> getReferencedClassNames() {
         String prefix = getThisClass() + '$';
         List<String> names = new ArrayList<>();
+        String parent = getSuperClass();
+        if (parent != null) {
+            names.add(parent);
+        }
+        String[] interfaces = getInterfaces();
+        if (interfaces != null) {
+            java.util.Collections.addAll(names, interfaces);
+        }
         for (int i = 1; i < cpItemCodeIndexes.length; i++) {
             int offset = cpItemCodeIndexes[i];
-            if (offset > 0 && CONSTANT_POOL_TAGS[code[offset - 1]] == ConstantPoolTag.Class) {
+            if (offset == 0) {
+                continue;
+            }
+            ConstantPoolTag tag = CONSTANT_POOL_TAGS[code[offset - 1]];
+            if (tag == ConstantPoolTag.MethodRef || tag == ConstantPoolTag.InterfaceMethodRef
+                    || tag == ConstantPoolTag.FieldRef) {
+                names.add(getTypeDescription(readUnsignedShort(offset)));
+            } else if (tag == ConstantPoolTag.Class) {
                 String name = getTypeDescription(i);
                 if (name.startsWith(prefix)) {
                     names.add(name);
