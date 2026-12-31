@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import mockit.asm.types.JavaType;
+
 /**
  * The Class GenericTypeReflection.
  */
@@ -305,37 +307,23 @@ public final class GenericTypeReflection {
          */
         private void addNextParameter() {
             int startPos = currentPos;
+            currentPos += JavaType.getArrayDimensions(parameterTypeDescs, startPos);
             int endPos;
-            char c = parameterTypeDescs.charAt(startPos);
-
-            switch (c) {
+            switch (parameterTypeDescs.charAt(currentPos)) {
                 case 'T':
-                    endPos = parameterTypeDescs.indexOf(';', startPos);
+                    endPos = parameterTypeDescs.indexOf(';', currentPos);
                     currentPos = endPos;
                     break;
                 case 'L':
                     endPos = advanceToEndOfTypeDesc();
                     break;
-                case '[': {
-                    char elemTypeStart = firstCharacterOfArrayElementType();
-                    if (elemTypeStart == 'T') {
-                        endPos = parameterTypeDescs.indexOf(';', startPos);
-                        currentPos = endPos;
-                    } else if (elemTypeStart == 'L') {
-                        endPos = advanceToEndOfTypeDesc();
-                    } else {
-                        endPos = currentPos + 1;
-                    }
-                    break;
-                }
                 default:
                     endPos = currentPos + 1;
                     break;
             }
 
             currentPos++;
-            String parameter = parameterTypeDescs.substring(startPos, endPos);
-            parameters.add(parameter);
+            parameters.add(parameterTypeDescs.substring(startPos, endPos));
         }
 
         /**
@@ -362,22 +350,6 @@ public final class GenericTypeReflection {
             }
 
             return endPos;
-        }
-
-        /**
-         * First character of array element type.
-         *
-         * @return the char
-         */
-        private char firstCharacterOfArrayElementType() {
-            char c;
-
-            do {
-                currentPos++;
-                c = parameterTypeDescs.charAt(currentPos);
-            } while (c == '[');
-
-            return c;
         }
 
         /**
@@ -447,19 +419,13 @@ public final class GenericTypeReflection {
          *
          * @return true, if successful
          */
-        @SuppressWarnings("MethodWithMultipleLoops")
         private boolean areParametersOfSameType(@NonNull String param1, @NonNull String param2) {
             if (param1.equals(param2)) {
                 return true;
             }
 
-            int i = -1;
-            char c;
-            do {
-                i++;
-                c = param1.charAt(i);
-            } while (c == '[');
-            if (c != 'T') {
+            int i = JavaType.getArrayDimensions(param1, 0);
+            if (param1.charAt(i) != 'T') {
                 return false;
             }
 

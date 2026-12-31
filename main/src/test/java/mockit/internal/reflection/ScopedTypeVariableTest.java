@@ -79,6 +79,20 @@ final class ScopedTypeVariableTest {
     }
 
     /**
+     * Array dimensions survive erasure of nested type arguments and resolution of method bounds.
+     */
+    @Test
+    void matchesArrayParametersWithoutConsumingTheNextParameter() {
+        GenericTypeReflection reflection = new GenericTypeReflection(Child.class, Child.class);
+        String signature = "<T:Ljava/lang/Number;>([[TT;[Ljava/util/List<Ljava/util/List<TT;>;>;[[DJ)V";
+        GenericTypeReflection.GenericSignature parsed = reflection.parseSignature(signature);
+        assertTrue(parsed.satisfiesSignature("([[Ljava/lang/Number;[Ljava/util/List;[[DJ)V"));
+        assertFalse(parsed.satisfiesSignature("([Ljava/lang/Number;[Ljava/util/List;[[DJ)V"));
+        assertFalse(parsed.satisfiesSignature("([[Ljava/lang/String;[Ljava/util/List;[[DJ)V"));
+        assertFalse(parsed.satisfiesSignature("([[Ljava/lang/Number;[Ljava/util/List;[[DI)V"));
+    }
+
+    /**
      * Inherited class parameter and shadowing members resolve independently.
      *
      * @throws Exception

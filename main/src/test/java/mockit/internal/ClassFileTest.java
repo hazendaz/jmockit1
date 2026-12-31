@@ -61,7 +61,9 @@ final class ClassFileTest {
         byte[] expected = new byte[1024 * 1024 + 17];
         new Random(42).nextBytes(expected);
         var stream = new InputStream() {
+            /** The data. */
             private final ByteArrayInputStream data = new ByteArrayInputStream(expected);
+            /** The closes. */
             private int closes;
 
             @Override
@@ -136,6 +138,9 @@ final class ClassFileTest {
     @Test
     void handlesCloseFailureAccordingToLookupContract() {
         IOException closeFailure = new IOException("close");
+        /**
+         * The Class FailingCloseStream.
+         */
         class FailingCloseStream extends ByteArrayInputStream {
             /**
              * Supplies valid class bytes so only closing the resource fails.

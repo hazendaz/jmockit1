@@ -300,30 +300,9 @@ public final class Frame {
      */
     @NonNegative
     private int getArrayTypeEncoding(@NonNull String typeDesc, @NonNegative int index) {
-        int dims = getNumberOfDimensions(typeDesc, index);
+        int dims = JavaType.getArrayDimensions(typeDesc, index);
         int data = getArrayElementTypeEncoding(typeDesc, index + dims);
         return dims << 28 | data;
-    }
-
-    /**
-     * Get number of dimensions.
-     *
-     * @param typeDesc
-     *            the type desc
-     * @param index
-     *            the index
-     *
-     * @return the int
-     */
-    @NonNegative
-    private static int getNumberOfDimensions(@NonNull String typeDesc, @NonNegative int index) {
-        int dims = 1;
-
-        while (typeDesc.charAt(index + dims) == '[') {
-            dims++;
-        }
-
-        return dims;
     }
 
     /**

@@ -59,68 +59,24 @@ public abstract class JavaType {
      */
     @NonNull
     public static JavaType[] getArgumentTypes(@NonNull String methodDescriptor) {
-        char[] buf = methodDescriptor.toCharArray();
-        int off = 1;
-        int size = 0;
-
-        while (true) {
-            char c = buf[off];
-            off++;
-
-            if (c == ')') {
-                break;
-            }
-            if (c == 'L') {
-                off = findNextTypeTerminatorCharacter(buf, off);
-                size++;
-            } else if (c != '[') {
-                size++;
-            }
+        int argCount = 0;
+        int offset = 1;
+        while (methodDescriptor.charAt(offset) != ')') {
+            argCount++;
+            offset = nextArgumentOffset(methodDescriptor, offset);
         }
-
-        return getArgumentTypes(buf, size);
-    }
-
-    /**
-     * Find next type terminator character.
-     *
-     * @param desc
-     *            the desc
-     * @param i
-     *            the i
-     *
-     * @return the int
-     */
-    @NonNegative
-    private static int findNextTypeTerminatorCharacter(@NonNull char[] desc, @NonNegative int i) {
-        while (desc[i++] != ';') {
-        }
-        return i;
-    }
-
-    /**
-     * Get argument types.
-     *
-     * @param buf
-     *            the buf
-     * @param argCount
-     *            the arg count
-     *
-     * @return the java type[]
-     */
-    @NonNull
-    private static JavaType[] getArgumentTypes(@NonNull char[] buf, @NonNegative int argCount) {
         if (argCount == 0) {
             return NO_ARGS;
         }
 
+        char[] buf = methodDescriptor.toCharArray();
         JavaType[] argTypes = new JavaType[argCount];
-        int off = 1;
+        offset = 1;
 
-        for (int i = 0; buf[off] != ')'; i++) {
-            JavaType argType = getType(buf, off);
+        for (int i = 0; i < argCount; i++) {
+            JavaType argType = getType(buf, offset);
             argTypes[i] = argType;
-            off += argType.len + (argType instanceof ObjectType ? 2 : 0);
+            offset += argType.len + (argType instanceof ObjectType ? 2 : 0);
         }
 
         return argTypes;
@@ -141,113 +97,80 @@ public abstract class JavaType {
     }
 
     /**
-     * Computes the size of the arguments and of the return value of a method.
+     * Computes the JVM slot counts without allocating argument types.
      *
      * @param desc
-     *            the descriptor of a method.
+     *            the method descriptor
      *
-     * @return the size of the arguments of the method (plus one for the implicit <code>this</code> argument),
-     *         <code>argSize</code>, and the size of its return value, <code>retSize</code>, packed into a single
-     *
-     *         <pre>{@code int i = (argSize << 2) | retSize }</pre>
-     *
-     *         (<code>argSize</code> is therefore equal to
-     *
-     *         <pre>{@code i >> 2 }</pre>
-     *
-     *         , and
-     *
-     *         <pre>{@code retSize }</pre>
-     *
-     *         to
-     *
-     *         <pre>
-     * &#64;{code i &amp; 0x03 }
-     *         </pre>
-     *
-     *         ).
+     * @return the argument slots including the receiver in the upper bits and the return slots in the low two bits
      */
     public static int getArgumentsAndReturnSizes(@NonNull String desc) {
-        int argSize = 1;
-        int i = 1;
-
-        while (true) {
-            char currentChar = desc.charAt(i);
-            i++;
-
-            switch (currentChar) {
-                case ')': {
-                    char nextChar = desc.charAt(i);
-                    return argSize << 2 | (nextChar == 'V' ? 0 : isDoubleSizePrimitiveType(nextChar) ? 2 : 1);
-                }
-                case 'L':
-                    i = findNextTypeTerminatorCharacter(desc, i);
-                    argSize++;
-                    break;
-                case '[': {
-                    i = findStartOfArrayElementType(desc, i);
-                    char arrayElementType = desc.charAt(i);
-                    if (isDoubleSizePrimitiveType(arrayElementType)) {
-                        argSize--;
-                    }
-                    break;
-                }
-                default:
-                    if (isDoubleSizePrimitiveType(currentChar)) {
-                        argSize += 2;
-                    } else {
-                        argSize++;
-                    }
-                    break;
-            }
+        int argumentSlots = 1;
+        int offset = 1;
+        while (desc.charAt(offset) != ')') {
+            // Arrays occupy one reference slot, even when their elements are long or double.
+            argumentSlots += isDoubleSizePrimitiveType(desc.charAt(offset)) ? 2 : 1;
+            offset = nextArgumentOffset(desc, offset);
         }
+
+        char result = desc.charAt(offset + 1);
+        int returnSlots = result == 'V' ? 0 : isDoubleSizePrimitiveType(result) ? 2 : 1;
+        return argumentSlots << 2 | returnSlots;
     }
 
     /**
-     * Is double size primitive type.
+     * Advances past one argument in an erased JVM descriptor. Generic signatures have their own type arguments.
+     *
+     * @param desc
+     *            the method descriptor
+     * @param offset
+     *            the start of the argument
+     *
+     * @return the start of the next argument or the closing parenthesis
+     */
+    @NonNegative
+    private static int nextArgumentOffset(@NonNull String desc, @NonNegative int offset) {
+        int element = offset + getArrayDimensions(desc, offset);
+        if (desc.charAt(element) != 'L') {
+            return element + 1;
+        }
+
+        int end = desc.indexOf(';', element);
+        if (end < 0) {
+            throw new IllegalArgumentException("Unterminated object type in " + desc);
+        }
+        return end + 1;
+    }
+
+    /**
+     * Counts the array prefix shared by JVM descriptors and generic signatures.
+     *
+     * @param descriptor
+     *            a descriptor or signature containing the type
+     * @param offset
+     *            the start of the type
+     *
+     * @return the number of dimensions, or zero for a scalar
+     */
+    @NonNegative
+    public static int getArrayDimensions(@NonNull String descriptor, @NonNegative int offset) {
+        int element = offset;
+        while (descriptor.charAt(element) == '[') {
+            element++;
+        }
+        return element - offset;
+    }
+
+    /**
+     * Checks whether a primitive value occupies two JVM slots.
      *
      * @param typeCode
-     *            the type code
+     *            the first character of the type descriptor
      *
-     * @return true, if successful
+     * @return true for long or double
      */
     private static boolean isDoubleSizePrimitiveType(char typeCode) {
         return typeCode == 'D' || typeCode == 'J';
-    }
-
-    /**
-     * Find next type terminator character.
-     *
-     * @param desc
-     *            the desc
-     * @param i
-     *            the i
-     *
-     * @return the int
-     */
-    @NonNegative
-    private static int findNextTypeTerminatorCharacter(@NonNull String desc, @NonNegative int i) {
-        while (desc.charAt(i++) != ';') {
-        }
-        return i;
-    }
-
-    /**
-     * Find start of array element type.
-     *
-     * @param desc
-     *            the desc
-     * @param i
-     *            the i
-     *
-     * @return the int
-     */
-    @NonNegative
-    private static int findStartOfArrayElementType(@NonNull String desc, @NonNegative int i) {
-        while (desc.charAt(i) == '[') {
-            i++;
-        }
-        return i;
     }
 
     /**
