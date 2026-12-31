@@ -117,9 +117,9 @@ class NegativeRunnerTest {
         failure(failures, 2, IllegalFormatCodePointException.class, "0x78");
         failure(failures, 3, UnexpectedInvocation.class, "Collaborator#Collaborator()");
         failure(failures, 4, MissingInvocation.class, "Collaborator#doSomething()");
-        Throwable wrong = failure(failures, 5, AssertionError.class, "IllegalFormatCodePointException");
-        assertEquals(IllegalFormatCodePointException.class, wrong.getCause().getClass());
-        failure(failures, 6, AssertionError.class, "nothing was thrown");
+        // TestNG 7.13 reports the actual exception in AssertJ's message without attaching it as the cause.
+        failure(failures, 5, AssertionError.class, new IllegalFormatCodePointException('x').toString());
+        failure(failures, 6, AssertionError.class, "Expecting code to raise a throwable");
     }
 
     /**
