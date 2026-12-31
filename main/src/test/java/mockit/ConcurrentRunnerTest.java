@@ -27,6 +27,29 @@ import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
  */
 class ConcurrentRunnerTest {
     @Test
+    void unrelatedJUnitClassesDoNotAcquireTheActiveSession(@Injectable IntSupplier value) throws Exception {
+        new Expectations() {
+            {
+                int unused = value.getAsInt();
+                result = 42;
+            }
+        };
+        onWorker(() -> {
+            var result = org.junit.runner.JUnitCore.runClasses(otherTests.PlainJUnitFixture.class);
+            assertEquals(1, result.getRunCount());
+            assertTrue(result.wasSuccessful(), result.getFailures().toString());
+            var listener = new SummaryGeneratingListener();
+            LauncherFactory.create()
+                    .execute(LauncherDiscoveryRequestBuilder.request()
+                            .filters(org.junit.platform.launcher.EngineFilter.includeEngines("junit-jupiter"))
+                            .selectors(selectClass(otherTests.PlainJUnitFixture.class)).build(), listener);
+            assertEquals(1, listener.getSummary().getTestsSucceededCount());
+            return null;
+        });
+        assertEquals(42, value.getAsInt());
+    }
+
+    @Test
     @org.junit.jupiter.api.Timeout(value = 5, threadMode = org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD)
     void jupiterTimeoutCanRecord(@Injectable IntSupplier value) {
         recordAndReplay(value);

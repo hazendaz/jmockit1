@@ -8,13 +8,17 @@ package mockit.integration.junit4;
 import edu.umd.cs.findbugs.annotations.NonNull;
 
 import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.Deque;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import mockit.Invocation;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.coverage.testRedundancy.JUnitListener;
 import mockit.coverage.testRedundancy.TestCoverage;
+import mockit.integration.JUnitTestClass;
 import mockit.integration.TestRunnerDecorator;
 import mockit.internal.faking.FakeInvocation;
 import mockit.internal.injection.PersistenceResources;
@@ -32,6 +36,8 @@ import org.junit.runner.notification.RunNotifier;
  * This class is not supposed to be accessed from user code. JMockit will automatically load it at startup.
  */
 public final class FakeRunNotifier extends MockUp<RunNotifier> {
+    private static final Set<RunNotifier> ACTIVE = Collections
+            .synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     /** The tests. */
     private static final ThreadLocal<Deque<TestSession>> TESTS = ThreadLocal.withInitial(ArrayDeque::new);
 
@@ -55,6 +61,33 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
         RunNotifier it = invocation.getInvokedInstance();
         assert it != null;
 
+        if (hasParticipatingTests(description)) {
+            ACTIVE.add(it);
+            openPersistenceRun(it);
+        }
+
+        TestCoverage testCoverage = TestCoverage.INSTANCE;
+        if (testCoverage != null) {
+            it.addListener(new JUnitListener(testCoverage));
+        }
+
+        prepareToProceed(invocation);
+        it.fireTestRunStarted(description);
+    }
+
+    private static boolean hasParticipatingTests(Description description) {
+        if (description.isTest()) {
+            return JUnitTestClass.usesJMockit(description.getTestClass());
+        }
+        for (Description child : description.getChildren()) {
+            if (hasParticipatingTests(child)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void openPersistenceRun(RunNotifier it) {
         PersistenceResources run = PersistenceResources.openRun();
         it.addListener(new RunListener() {
             @Override
@@ -64,14 +97,6 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
             }
         });
 
-        TestCoverage testCoverage = TestCoverage.INSTANCE;
-
-        if (testCoverage != null) {
-            it.addListener(new JUnitListener(testCoverage));
-        }
-
-        prepareToProceed(invocation);
-        it.fireTestRunStarted(description);
     }
 
     /**
@@ -94,7 +119,24 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
      */
     @Mock
     public static void fireTestStarted(Invocation invocation, Description description) {
+        RunNotifier notifier = invocation.getInvokedInstance();
+        if (!JUnitTestClass.usesJMockit(description.getTestClass())) {
+            if (ACTIVE.contains(notifier)) {
+                // A parallel plain test must never roll back another thread's mocks.
+                synchronized (TestSession.class) {
+                    if (!TestSession.isActive() && TestRun.getCurrentTestClass() != null) {
+                        TestRunnerDecorator.cleanUpMocksFromPreviousTestClass();
+                        TestRun.clearCurrentTestInstance();
+                        TestRun.setCurrentTestClass(null);
+                    }
+                }
+            }
+            prepareToProceed(invocation);
+            notifier.fireTestStarted(description);
+            return;
+        }
         TestSession session = TestSession.enterJUnitTest();
+        ACTIVE.add(notifier);
         try {
             startTest(invocation, description);
             TESTS.get().push(session);
@@ -146,14 +188,16 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
             assert it != null;
             it.fireTestFinished(description);
         } finally {
-            Deque<TestSession> tests = TESTS.get();
-            if (!tests.isEmpty()) {
-                try (TestSession ignored = tests.pop()) {
-                    TestRunnerDecorator.finishPersistenceScope();
+            if (JUnitTestClass.usesJMockit(description.getTestClass())) {
+                Deque<TestSession> tests = TESTS.get();
+                if (!tests.isEmpty()) {
+                    try (TestSession ignored = tests.pop()) {
+                        TestRunnerDecorator.finishPersistenceScope();
+                    }
                 }
-            }
-            if (tests.isEmpty()) {
-                TESTS.remove();
+                if (tests.isEmpty()) {
+                    TESTS.remove();
+                }
             }
         }
     }
@@ -168,6 +212,12 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
      */
     @Mock
     public static void fireTestRunFinished(Invocation invocation, Result result) {
+        RunNotifier notifier = invocation.getInvokedInstance();
+        if (!ACTIVE.remove(notifier)) {
+            prepareToProceed(invocation);
+            notifier.fireTestRunFinished(result);
+            return;
+        }
         try (TestSession ignored = TestSession.enter()) {
             finishRun(invocation, result);
         }

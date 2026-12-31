@@ -17,6 +17,7 @@ import mockit.Capturing;
 import mockit.Injectable;
 import mockit.Mocked;
 import mockit.Tested;
+import mockit.integration.JUnitTestClass;
 import mockit.integration.TestRunnerDecorator;
 import mockit.internal.expectations.RecordAndReplayExecution;
 import mockit.internal.expectations.invocation.MissingInvocation;
@@ -111,8 +112,15 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     public JMockitExtension() {
     }
 
+    private static boolean participates(ExtensionContext context) {
+        return JUnitTestClass.usesJMockit(context.getRequiredTestClass());
+    }
+
     @Override
     public void beforeAll(@NonNull ExtensionContext context) {
+        if (!participates(context)) {
+            return;
+        }
         if (!isRegularTestClass(context)) {
             TestSession.checkAccess();
             scope(context).outer = new SavePoint();
@@ -163,6 +171,9 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public void postProcessTestInstance(@NonNull Object testInstance, @NonNull ExtensionContext context) {
+        if (!participates(context)) {
+            return;
+        }
         if (!isRegularTestClass(context)) {
             return;
         }
@@ -186,6 +197,9 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @Override
     @SuppressWarnings("deprecation")
     public void beforeEach(@NonNull ExtensionContext context) {
+        if (!participates(context)) {
+            return;
+        }
         TestSession methodSession = TestSession.enterJUnitTest();
         context.getStore(EXCEPTIONS).put(TestSession.class,
                 (ExtensionContext.Store.CloseableResource & AutoCloseable) methodSession::close);
@@ -213,6 +227,9 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public void beforeTestExecution(@NonNull ExtensionContext context) {
+        if (!participates(context)) {
+            return;
+        }
         Scope scope = scope(context);
         Method method = context.getRequiredTestMethod();
         try {
@@ -233,7 +250,7 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public boolean supportsParameter(@NonNull ParameterContext parameter, @NonNull ExtensionContext context) {
-        if (!(parameter.getDeclaringExecutable() instanceof Method)) {
+        if (!participates(context) || !(parameter.getDeclaringExecutable() instanceof Method)) {
             return false;
         }
         Method method = (Method) parameter.getDeclaringExecutable();
@@ -316,6 +333,9 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     @Override
     public void handleTestExecutionException(@NonNull ExtensionContext context, @NonNull Throwable throwable)
             throws Throwable {
+        if (!participates(context)) {
+            throw throwable;
+        }
         if (!(throwable instanceof TestAbortedException) && isExpectedException(context, throwable)) {
             context.getStore(EXCEPTIONS).put(ExpectedException.class, true);
             return;
@@ -327,6 +347,9 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public void afterTestExecution(@NonNull ExtensionContext context) {
+        if (!participates(context)) {
+            return;
+        }
         Scope scope = scope(context);
         if (scope.method != null) {
             TestRun.enterNoMockingZone();
@@ -420,6 +443,9 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public void afterEach(@NonNull ExtensionContext context) {
+        if (!participates(context)) {
+            return;
+        }
         TestSession.checkAccess();
         Scope scope = scope(context);
         scope.arguments.clear();
@@ -454,6 +480,9 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
 
     @Override
     public void afterAll(@NonNull ExtensionContext context) {
+        if (!participates(context)) {
+            return;
+        }
         if (context.getStore(EXCEPTIONS).get(TestSession.class) == null) {
             return;
         }

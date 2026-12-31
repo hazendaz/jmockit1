@@ -41,6 +41,10 @@ public final class TestSession implements AutoCloseable {
         return current;
     }
 
+    public static synchronized boolean isActive() {
+        return current != null;
+    }
+
     /** Start the scope shared by a JUnit test and its timeout worker. */
     public static synchronized TestSession enterJUnitTest() {
         TestSession session = enter();

@@ -280,6 +280,23 @@ public final class ClassMetadataReader extends ObjectWithAttributes {
         return getTypeDescription(cpClassIndex);
     }
 
+    /** Return nested class names from the constant pool without loading the classes. */
+    @NonNull
+    public List<String> getNestedClassNames() {
+        String prefix = getThisClass() + '$';
+        List<String> names = new ArrayList<>();
+        for (int i = 1; i < cpItemCodeIndexes.length; i++) {
+            int offset = cpItemCodeIndexes[i];
+            if (offset > 0 && CONSTANT_POOL_TAGS[code[offset - 1]] == ConstantPoolTag.Class) {
+                String name = getTypeDescription(i);
+                if (name.startsWith(prefix)) {
+                    names.add(name);
+                }
+            }
+        }
+        return names;
+    }
+
     /**
      * Get type description.
      *

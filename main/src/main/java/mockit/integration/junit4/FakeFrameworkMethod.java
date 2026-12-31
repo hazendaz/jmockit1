@@ -16,6 +16,7 @@ import mockit.Invocation;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Tested;
+import mockit.integration.JUnitTestClass;
 import mockit.internal.faking.FakeInvocation;
 import mockit.internal.state.TestSession;
 import mockit.internal.util.StackTrace;
@@ -58,6 +59,13 @@ public final class FakeFrameworkMethod extends MockUp<FrameworkMethod> {
     @Nullable
     @Mock
     public Object invokeExplosively(@NonNull Invocation invocation, Object target, Object... params) throws Throwable {
+        FrameworkMethod method = invocation.getInvokedInstance();
+        assert method != null;
+        Class<?> type = target == null ? method.getMethod().getDeclaringClass() : target.getClass();
+        if (!JUnitTestClass.usesJMockit(type)) {
+            ((FakeInvocation) invocation).prepareToProceedFromNonRecursiveMock();
+            return method.invokeExplosively(target, params);
+        }
         try (TestSession ignored = TestSession.enterJUnit4Method()) {
             return decorator.invokeExplosively((FakeInvocation) invocation, target, params);
         }
@@ -79,6 +87,11 @@ public final class FakeFrameworkMethod extends MockUp<FrameworkMethod> {
         FrameworkMethod it = invocation.getInvokedInstance();
         assert it != null;
 
+        if (!JUnitTestClass.usesJMockit(it.getMethod().getDeclaringClass())) {
+            ((FakeInvocation) invocation).prepareToProceedFromNonRecursiveMock();
+            it.validatePublicVoidNoArg(isStatic, errors);
+            return;
+        }
         int previousErrorCount = errors.size();
 
         if (!isStatic && eachParameterContainsAKnownAnnotation(it.getMethod().getParameterAnnotations())) {
