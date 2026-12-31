@@ -26,6 +26,15 @@ import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
  * The Class ConcurrentRunnerTest.
  */
 class ConcurrentRunnerTest {
+    /**
+     * Unrelated j unit classes do not acquire the active session.
+     *
+     * @param value
+     *            the value
+     *
+     * @throws Exception
+     *             the exception
+     */
     @Test
     void unrelatedJUnitClassesDoNotAcquireTheActiveSession(@Injectable IntSupplier value) throws Exception {
         new Expectations() {
@@ -49,18 +58,36 @@ class ConcurrentRunnerTest {
         assertEquals(42, value.getAsInt());
     }
 
+    /**
+     * Jupiter timeout can record.
+     *
+     * @param value
+     *            the value
+     */
     @Test
     @org.junit.jupiter.api.Timeout(value = 5, threadMode = org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD)
     void jupiterTimeoutCanRecord(@Injectable IntSupplier value) {
         recordAndReplay(value);
     }
 
+    /**
+     * Preemptive assertion can record.
+     *
+     * @param value
+     *            the value
+     */
     @Test
     void preemptiveAssertionCanRecord(@Injectable IntSupplier value) {
         org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(5),
                 () -> recordAndReplay(value));
     }
 
+    /**
+     * Record and replay.
+     *
+     * @param value
+     *            the value
+     */
     private static void recordAndReplay(IntSupplier value) {
         new Expectations() {
             {

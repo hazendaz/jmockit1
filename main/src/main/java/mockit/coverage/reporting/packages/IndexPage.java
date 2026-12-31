@@ -33,6 +33,7 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * The Class IndexPage.
  */
 public final class IndexPage extends ListWithFilesAndPercentages {
+    /** The generated on. */
     private static final DateTimeFormatter GENERATED_ON = DateTimeFormatter.ofPattern("EEE MMM dd HH:mm:ss z uuuu",
             Locale.ENGLISH);
 

@@ -112,6 +112,14 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
     public JMockitExtension() {
     }
 
+    /**
+     * Participates.
+     *
+     * @param context
+     *            the context
+     *
+     * @return true, if successful
+     */
     private static boolean participates(ExtensionContext context) {
         return JUnitTestClass.usesJMockit(context.getRequiredTestClass());
     }

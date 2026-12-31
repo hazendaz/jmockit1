@@ -12,6 +12,7 @@ import java.util.concurrent.TimeUnit;
 /** Class definitions are shared by all runners. Only runner callbacks acquire ownership, never replay workers. */
 public final class TestSession implements AutoCloseable {
     // Propagate only an opaque key, so long-lived application threads cannot retain a runner or its session.
+    /** The junit test. */
     private static final InheritableThreadLocal<Object> JUNIT_TEST = new InheritableThreadLocal<>();
     /** The current. */
     private static TestSession current;
@@ -20,7 +21,9 @@ public final class TestSession implements AutoCloseable {
     private final Thread owner = Thread.currentThread();
     /** The parent. */
     private final TestSession parent;
+    /** The junit key. */
     private Object junitKey;
+    /** The previous key. */
     private Object previousKey;
 
     /**
@@ -41,11 +44,20 @@ public final class TestSession implements AutoCloseable {
         return current;
     }
 
+    /**
+     * Checks if is active.
+     *
+     * @return true, if successful
+     */
     public static synchronized boolean isActive() {
         return current != null;
     }
 
-    /** Start the scope shared by a JUnit test and its timeout worker. */
+    /**
+     * Start the scope shared by a JUnit test and its timeout worker.
+     *
+     * @return the test session
+     */
     public static synchronized TestSession enterJUnitTest() {
         TestSession session = enter();
         session.previousKey = JUNIT_TEST.get();
@@ -68,6 +80,11 @@ public final class TestSession implements AutoCloseable {
         return enter();
     }
 
+    /**
+     * Checks if is timeout worker.
+     *
+     * @return true, if successful
+     */
     @SuppressWarnings("ReferenceEquality")
     private boolean isTimeoutWorker() {
         if (junitKey == null || JUNIT_TEST.get() != junitKey || isOwner()) {
@@ -77,6 +94,14 @@ public final class TestSession implements AutoCloseable {
         return StackWalker.getInstance().walk(frames -> frames.anyMatch(frame -> isTimeoutFrame(frame.getClassName())));
     }
 
+    /**
+     * Is timeout frame.
+     *
+     * @param name
+     *            the name
+     *
+     * @return true, if successful
+     */
     private static boolean isTimeoutFrame(String name) {
         return name.startsWith("org.junit.internal.runners.statements.FailOnTimeout$")
                 || name.equals("org.junit.jupiter.api.timeout.PreemptiveTimeoutUtils")

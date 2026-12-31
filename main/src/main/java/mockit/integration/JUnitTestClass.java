@@ -16,6 +16,7 @@ import mockit.asm.metadata.ClassMetadataReader;
 
 /** Decide once per loaded class, without retransformation or initialization of the test class. */
 public final class JUnitTestClass {
+    /** The participates. */
     private static final ClassValue<Boolean> PARTICIPATES = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
@@ -44,13 +45,37 @@ public final class JUnitTestClass {
         }
     };
 
+    /**
+     * Instantiates a new j unit test class.
+     */
     private JUnitTestClass() {
     }
 
+    /**
+     * Uses j mockit.
+     *
+     * @param type
+     *            the type
+     *
+     * @return true, if successful
+     */
     public static boolean usesJMockit(Class<?> type) {
         return type == null || PARTICIPATES.get(type);
     }
 
+    /**
+     * References j mockit.
+     *
+     * @param type
+     *            the type
+     * @param name
+     *            the name
+     *
+     * @return true, if successful
+     *
+     * @throws IOException
+     *             the io exception
+     */
     private static boolean referencesJMockit(Class<?> type, String name) throws IOException {
         try (InputStream input = type.getResourceAsStream("/" + name + ".class")) {
             if (input == null) {
@@ -73,6 +98,14 @@ public final class JUnitTestClass {
         }
     }
 
+    /**
+     * Uses tested annotation.
+     *
+     * @param type
+     *            the type
+     *
+     * @return true, if successful
+     */
     private static boolean usesTestedAnnotation(Class<?> type) {
         for (Field field : type.getDeclaredFields()) {
             for (Annotation annotation : field.getDeclaredAnnotations()) {

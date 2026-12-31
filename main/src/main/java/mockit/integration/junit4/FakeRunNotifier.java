@@ -36,6 +36,7 @@ import org.junit.runner.notification.RunNotifier;
  * This class is not supposed to be accessed from user code. JMockit will automatically load it at startup.
  */
 public final class FakeRunNotifier extends MockUp<RunNotifier> {
+    /** The active. */
     private static final Set<RunNotifier> ACTIVE = Collections
             .synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     /** The tests. */
@@ -75,6 +76,14 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
         it.fireTestRunStarted(description);
     }
 
+    /**
+     * Has participating tests.
+     *
+     * @param description
+     *            the description
+     *
+     * @return true, if successful
+     */
     private static boolean hasParticipatingTests(Description description) {
         if (description.isTest()) {
             return JUnitTestClass.usesJMockit(description.getTestClass());
@@ -87,6 +96,12 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
         return false;
     }
 
+    /**
+     * Open persistence run.
+     *
+     * @param it
+     *            the it
+     */
     private static void openPersistenceRun(RunNotifier it) {
         PersistenceResources run = PersistenceResources.openRun();
         it.addListener(new RunListener() {
