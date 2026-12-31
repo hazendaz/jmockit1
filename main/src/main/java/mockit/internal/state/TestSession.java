@@ -66,6 +66,11 @@ public final class TestSession implements AutoCloseable {
         private Object previous = JUNIT_TEST.get();
         /** Ownership acquired at first use. */
         private TestSession session;
+        /**
+         * Instantiates a new deferred.
+         */
+        private Deferred() {
+        }
     }
 
     /** Remember where to roll back if a dynamically selected helper starts mocking. */
