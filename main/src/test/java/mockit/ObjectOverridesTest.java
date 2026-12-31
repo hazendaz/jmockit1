@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 import mockit.integration.junit5.JMockitExtension;
 import mockit.internal.util.ObjectMethods;
@@ -91,7 +91,8 @@ class ObjectOverridesTest {
      *            the d 2
      */
     @Test
-    public void verifyStandardBehaviorOfOverriddenObjectMethodsInMockedJREClass(@Mocked Date d1, @Mocked Date d2) {
+    public void verifyStandardBehaviorOfOverriddenObjectMethodsInMockedJREClass(@Mocked LocalDate d1,
+            @Mocked LocalDate d2) {
         assertDefaultEqualsBehavior(d1, d2);
         assertDefaultEqualsBehavior(d2, d1);
 
@@ -302,8 +303,8 @@ class ObjectOverridesTest {
      */
     @Test
     void partiallyMockInstancesOfJREClassWithEqualsOverrideWhoseInstanceGetsPassedInRecordedExpectation() {
-        final Object o1 = new Date(123);
-        Object o2 = new Date(123);
+        final Object o1 = LocalDate.of(2020, 2, 29);
+        Object o2 = LocalDate.of(2020, 2, 29);
 
         new Expectations(o1, o2) {
             {

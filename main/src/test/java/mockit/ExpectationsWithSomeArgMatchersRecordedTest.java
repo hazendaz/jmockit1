@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import mockit.integration.junit5.JMockitExtension;
@@ -242,7 +242,7 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
          * @param c
          *            the c
          */
-        final void simpleOperation(int a, String b, Date c) {
+        final void simpleOperation(int a, String b, Instant c) {
         }
 
         /**
@@ -373,8 +373,8 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
         new Expectations() {
             {
                 mock.simpleOperation(withEqual(1), "", null);
-                mock.simpleOperation(withNotEqual(1), null, (Date) withNull());
-                mock.simpleOperation(12, "arg", (Date) withNotNull());
+                mock.simpleOperation(withNotEqual(1), null, (Instant) withNull());
+                mock.simpleOperation(12, "arg", (Instant) withNotNull());
 
                 mock.anotherOperation((byte) 0, anyLong);
                 result = 123L;
@@ -396,7 +396,7 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
         mock.simpleOperation(1, "", null);
         mock.simpleOperation(2, "str", null);
         mock.simpleOperation(1, "", null);
-        mock.simpleOperation(12, "arg", new Date());
+        mock.simpleOperation(12, "arg", Instant.EPOCH);
 
         assertEquals(123L, mock.anotherOperation((byte) 0, 5L));
         assertEquals(-123L, mock.anotherOperation((byte) 3, 5L));
@@ -454,7 +454,7 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
 
             new Verifications() {
                 {
-                    mock.simpleOperation(12, "arg", (Date) withNotNull());
+                    mock.simpleOperation(12, "arg", (Instant) withNotNull());
                 }
             };
         });
@@ -516,15 +516,15 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
      */
     @Test
     void useSeveralAnyFields() {
-        final Date now = new Date();
+        final Instant timestamp = Instant.EPOCH;
 
         new Expectations() {
             {
                 mock.simpleOperation(anyInt, null, null);
                 mock.simpleOperation(anyInt, "test", null);
                 mock.simpleOperation(3, "test2", null);
-                mock.simpleOperation(-1, null, (Date) any);
-                mock.simpleOperation(1, anyString, now);
+                mock.simpleOperation(-1, null, (Instant) any);
+                mock.simpleOperation(1, anyString, timestamp);
 
                 Collaborator.staticSetValues(2L, anyByte, 0.0, anyShort);
 
@@ -535,11 +535,11 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
             }
         };
 
-        mock.simpleOperation(2, "abc", now);
+        mock.simpleOperation(2, "abc", timestamp);
         mock.simpleOperation(5, "test", null);
         mock.simpleOperation(3, "test2", null);
-        mock.simpleOperation(-1, "Xyz", now);
-        mock.simpleOperation(1, "", now);
+        mock.simpleOperation(-1, "Xyz", timestamp);
+        mock.simpleOperation(1, "", timestamp);
 
         Collaborator.staticSetValues(2, (byte) 1, 0, (short) 2);
 
@@ -552,19 +552,19 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
      */
     @Test
     void useWithMethodsMixedWithAnyFields() {
-        mock.simpleOperation(2, "abc", new Date());
+        mock.simpleOperation(2, "abc", Instant.EPOCH);
         mock.simpleOperation(5, "test", null);
         mock.simpleOperation(3, "test2", null);
-        mock.simpleOperation(-1, "Xyz", new Date());
-        mock.simpleOperation(1, "", new Date());
+        mock.simpleOperation(-1, "Xyz", Instant.EPOCH);
+        mock.simpleOperation(1, "", Instant.EPOCH);
 
         new FullVerifications() {
             {
-                mock.simpleOperation(anyInt, null, (Date) any);
+                mock.simpleOperation(anyInt, null, (Instant) any);
                 mock.simpleOperation(anyInt, withEqual("test"), null);
-                mock.simpleOperation(3, withPrefix("test"), (Date) any);
-                mock.simpleOperation(-1, anyString, (Date) any);
-                mock.simpleOperation(1, anyString, (Date) withNotNull());
+                mock.simpleOperation(3, withPrefix("test"), (Instant) any);
+                mock.simpleOperation(-1, anyString, (Instant) any);
+                mock.simpleOperation(1, anyString, (Instant) withNotNull());
             }
         };
     }
@@ -834,15 +834,15 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
      */
     @Test
     void expectationsWithPartialMatchersInEveryCombinationForMethodWithThreeParameters() {
-        final Date now = new Date();
+        final Instant timestamp = Instant.EPOCH;
 
         mock.simpleOperation(123, "test", null);
-        mock.simpleOperation(-2, "", now);
-        mock.simpleOperation(0, "test", now);
+        mock.simpleOperation(-2, "", timestamp);
+        mock.simpleOperation(0, "test", timestamp);
         mock.simpleOperation(1, "test", null);
         mock.simpleOperation(0, "test", null);
-        mock.simpleOperation(-3, "xyz", now);
-        mock.simpleOperation(123, null, now);
+        mock.simpleOperation(-3, "xyz", timestamp);
+        mock.simpleOperation(123, null, timestamp);
         mock.simpleOperation(123, "", null);
 
         new VerificationsInOrder() {
@@ -850,14 +850,14 @@ class ExpectationsWithSomeArgMatchersRecordedTest {
                 // Expectations with one matcher:
                 mock.simpleOperation(anyInt, "test", null);
                 mock.simpleOperation(-2, anyString, null);
-                mock.simpleOperation(0, "test", (Date) withNotNull());
-                mock.simpleOperation(1, null, (Date) withNull());
-                mock.simpleOperation(0, "test", (Date) any);
+                mock.simpleOperation(0, "test", (Instant) withNotNull());
+                mock.simpleOperation(1, null, (Instant) withNull());
+                mock.simpleOperation(0, "test", (Instant) any);
 
                 // Expectations with two matchers:
-                mock.simpleOperation(-3, anyString, (Date) any);
-                mock.simpleOperation(withNotEqual(0), anyString, now);
-                mock.simpleOperation(anyInt, "", (Date) any);
+                mock.simpleOperation(-3, anyString, (Instant) any);
+                mock.simpleOperation(withNotEqual(0), anyString, timestamp);
+                mock.simpleOperation(anyInt, "", (Instant) any);
             }
         };
     }

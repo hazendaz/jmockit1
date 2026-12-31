@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import jakarta.xml.bind.annotation.XmlElement;
 
 import java.lang.reflect.Constructor;
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 import mockit.integration.junit5.ExpectedException;
@@ -94,7 +94,7 @@ class PartialMockingTest {
          * @return true, if successful
          */
         @SuppressWarnings("unused")
-        final boolean simpleOperation(int a, @XmlElement(name = "test") String b, Date c) {
+        final boolean simpleOperation(int a, @XmlElement(name = "test") String b, Instant c) {
             return true;
         }
 
@@ -526,8 +526,8 @@ class PartialMockingTest {
         assertFalse(collaborator.simpleOperation(1, "s", null));
         assertTrue(collaborator.simpleOperation(2, "s", null));
         assertTrue(collaborator.simpleOperation(1, "S", null));
-        assertTrue(collaborator.simpleOperation(1, "s", new Date()));
-        assertTrue(collaborator.simpleOperation(1, null, new Date()));
+        assertTrue(collaborator.simpleOperation(1, "s", Instant.EPOCH));
+        assertTrue(collaborator.simpleOperation(1, null, Instant.EPOCH));
         assertFalse(collaborator.simpleOperation(1, "s", null));
 
         new FullVerifications() {
@@ -554,13 +554,13 @@ class PartialMockingTest {
         assertFalse(mock.simpleOperation(1, "sSs", null));
         assertTrue(mock.simpleOperation(2, " s", null));
         assertTrue(mock.simpleOperation(1, "S", null));
-        assertFalse(mock.simpleOperation(-1, "s", new Date()));
+        assertFalse(mock.simpleOperation(-1, "s", Instant.EPOCH));
         assertTrue(mock.simpleOperation(1, null, null));
         assertFalse(mock.simpleOperation(0, "string", null));
 
         Collaborator collaborator = new Collaborator();
         assertTrue(collaborator.simpleOperation(1, "sSs", null));
-        assertTrue(collaborator.simpleOperation(-1, null, new Date()));
+        assertTrue(collaborator.simpleOperation(-1, null, Instant.EPOCH));
     }
 
     /**

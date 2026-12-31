@@ -18,8 +18,8 @@ import java.nio.file.Path;
 import java.security.CodeSource;
 import java.security.ProtectionDomain;
 import java.security.cert.Certificate;
+import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -93,7 +93,7 @@ class CoverageIntegrityTest {
     @Test
     void restrictsDeserializationAndDerivedPaths() throws Exception {
         Path file = dir.resolve("coverage.ser");
-        for (Object value : List.of(new Date(), new int[2000001], "wrong root")) {
+        for (Object value : List.of(Instant.EPOCH, new int[2000001], "wrong root")) {
             try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(file))) {
                 out.writeObject(value);
             }

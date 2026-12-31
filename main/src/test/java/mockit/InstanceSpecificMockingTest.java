@@ -16,8 +16,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.LinkedList;
 import java.util.Queue;
 
@@ -83,7 +83,7 @@ class InstanceSpecificMockingTest {
          * @return true, if successful
          */
         @SuppressWarnings("unused")
-        final boolean simpleOperation(int a, String b, Date c) {
+        final boolean simpleOperation(int a, String b, Instant c) {
             return true;
         }
 

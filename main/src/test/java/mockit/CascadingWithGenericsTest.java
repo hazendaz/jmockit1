@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.Callable;
 
@@ -191,7 +191,7 @@ class CascadingWithGenericsTest {
          *
          * @return the date
          */
-        Date getDate();
+        LocalDate getDate();
     }
 
     /**
@@ -239,17 +239,17 @@ class CascadingWithGenericsTest {
      */
     @Test
     void cascadeTwoLevelsDuringRecord(@Mocked final Foo mockFoo) {
-        final Date now = new Date();
+        final LocalDate date = LocalDate.of(2020, 2, 29);
 
         new Expectations() {
             {
                 mockFoo.returnTypeWithBoundedTypeVariable().getDate();
-                result = now;
+                result = date;
             }
         };
 
         Foo foo = new Foo();
-        assertSame(now, foo.returnTypeWithBoundedTypeVariable().getDate());
+        assertSame(date, foo.returnTypeWithBoundedTypeVariable().getDate());
     }
 
     /**
@@ -533,7 +533,7 @@ class CascadingWithGenericsTest {
     @Test
     void cascadeFromGenericMethodWhoseReturnTypeComesFromParameterOnOwnerType(@Mocked Foo foo,
             @Mocked final Baz cascadedBaz) throws Exception {
-        final Date date = new Date();
+        final LocalDate date = LocalDate.of(2020, 2, 29);
         new Expectations() {
             {
                 cascadedBaz.getDate();

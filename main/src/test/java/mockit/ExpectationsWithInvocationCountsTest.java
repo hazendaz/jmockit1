@@ -7,7 +7,7 @@ package mockit;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
-import java.util.Date;
+import java.time.Instant;
 
 import mockit.integration.junit5.ExpectedException;
 import mockit.integration.junit5.JMockitExtension;
@@ -99,7 +99,7 @@ class ExpectationsWithInvocationCountsTest {
          *            the c
          */
         @SuppressWarnings("UnusedDeclaration")
-        final void simpleOperation(int a, String b, Date c) {
+        final void simpleOperation(int a, String b, Instant c) {
         }
     }
 

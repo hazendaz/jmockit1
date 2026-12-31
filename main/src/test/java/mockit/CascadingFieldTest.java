@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import mockit.integration.junit5.JMockitExtension;
@@ -103,7 +103,7 @@ class CascadingFieldTest {
          *
          * @return the date
          */
-        public final Date getDate() {
+        public final LocalDate getDate() {
             return null;
         }
 
@@ -358,14 +358,14 @@ class CascadingFieldTest {
             @Mocked final Foo foo2) {
         new Expectations() {
             {
-                Date c1 = foo1.getDate();
-                Date c2 = foo2.getDate();
+                LocalDate c1 = foo1.getDate();
+                LocalDate c2 = foo2.getDate();
                 assertNotSame(c1, c2);
             }
         };
 
-        Date d1 = foo1.getDate();
-        Date d2 = foo2.getDate();
+        LocalDate d1 = foo1.getDate();
+        LocalDate d2 = foo2.getDate();
         assertNotSame(d1, d2);
     }
 

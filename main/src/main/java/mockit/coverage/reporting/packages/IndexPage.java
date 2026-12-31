@@ -11,12 +11,15 @@ import edu.umd.cs.findbugs.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import mockit.coverage.CoveragePercentage;
@@ -30,6 +33,9 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * The Class IndexPage.
  */
 public final class IndexPage extends ListWithFilesAndPercentages {
+    private static final DateTimeFormatter GENERATED_ON = DateTimeFormatter.ofPattern("EEE MMM dd HH:mm:ss z uuuu",
+            Locale.ENGLISH);
+
     /** The source dirs. */
     @Nullable
     private final List<File> sourceDirs;
@@ -381,7 +387,7 @@ public final class IndexPage extends ListWithFilesAndPercentages {
         output.println("  <p>");
         output.println("    <a href='http://jmockit.github.io'><img src='logo.png'></a>");
         output.write("    Generated on ");
-        output.println(new Date());
+        output.println(GENERATED_ON.format(ZonedDateTime.now(ZoneId.systemDefault())));
         output.println("  </p>");
         ((OutputFile) output).writeCommonFooter();
     }

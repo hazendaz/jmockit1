@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 
-import java.util.Date;
+import java.time.Instant;
 
 import mockit.integration.junit5.JMockitExtension;
 
@@ -38,7 +38,7 @@ class NaturalOrderingTest {
      *            the b
      */
     @Test
-    void verifyStandardComparableBehaviorInMockedClass(@Mocked Date a, @Mocked Date b) {
+    void verifyStandardComparableBehaviorInMockedClass(@Mocked Instant a, @Mocked Instant b) {
         // noinspection EqualsWithItself
         assertEquals(0, a.compareTo(a));
         // noinspection EqualsWithItself
@@ -118,7 +118,7 @@ class NaturalOrderingTest {
      *            the b
      */
     @Test
-    void mockOverrideOfCompareToMethodInJREClass(@Mocked final Date a, @Mocked final Date b) {
+    void mockOverrideOfCompareToMethodInJREClass(@Mocked final Instant a, @Mocked final Instant b) {
         new Expectations() {
             {
                 a.compareTo(b);
@@ -131,7 +131,7 @@ class NaturalOrderingTest {
 
         new Verifications() {
             {
-                a.compareTo((Date) any);
+                a.compareTo((Instant) any);
                 b.compareTo(a);
             }
         };

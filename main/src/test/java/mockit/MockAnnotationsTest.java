@@ -13,9 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.concurrent.Callable;
 
@@ -181,7 +181,7 @@ public final class MockAnnotationsTest {
          * @param c
          *            the c
          */
-        final void simpleOperation(int a, String b, Date c) {
+        final void simpleOperation(int a, String b, Instant c) {
         }
 
         /**

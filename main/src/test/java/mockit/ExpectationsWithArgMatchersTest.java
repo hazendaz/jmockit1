@@ -18,9 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.cert.Certificate;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 
 import mockit.integration.junit5.ExpectedException;
@@ -156,7 +156,7 @@ class ExpectationsWithArgMatchersTest {
          * @param c
          *            the c
          */
-        final void simpleOperation(int a, String b, Date c) {
+        final void simpleOperation(int a, String b, Instant c) {
         }
 
         /**
