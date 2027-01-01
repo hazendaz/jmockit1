@@ -116,4 +116,26 @@ class ForStatementsTest extends CoverageTest {
         assertLine(145, 1, 1, 1);
         assertLine(149, 1, 1, 1);
     }
+
+    /**
+     * Break skips increment and continue performs it.
+     */
+    @Test
+    void breakSkipsIncrementAndContinuePerformsIt() {
+        assertEquals(-1, tested.forWithBreakAndContinue(-1));
+        assertEquals(4, tested.forWithBreakAndContinue(0));
+        assertEquals(2, tested.forWithBreakAndContinue(2));
+    }
+
+    /**
+     * Nested loop skips inner body for non positive bounds.
+     */
+    @Test
+    void nestedLoopSkipsInnerBodyForNonPositiveBounds() {
+        List<Integer> bounds = asList(0, -1);
+        tested.nestedFor(bounds);
+        assertEquals(asList(0, -1), bounds);
+        assertEquals(0, fileData.lineCoverageInfo.getExecutionCount(127));
+        assertEquals(2, fileData.lineCoverageInfo.getExecutionCount(126));
+    }
 }

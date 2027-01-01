@@ -6,6 +6,7 @@
 package integration.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
 
@@ -34,5 +35,9 @@ class ClassWithNestedClassesTest extends CoverageTest {
         assertEquals(54, fileData.lineCoverageInfo.getCoveragePercentage());
         assertEquals(24, fileData.lineCoverageInfo.getTotalItems());
         assertEquals(13, fileData.lineCoverageInfo.getCoveredItems());
+        assertFalse(ClassWithNestedClasses.methodContainingAnonymousClass(0));
+        ClassWithNestedClasses.NestedClass nested = new ClassWithNestedClasses.NestedClass();
+        assertEquals(new ClassWithNestedClasses().getClass(), nested.getClass().getEnclosingClass());
+        assertEquals(1, fileData.lineCoverageInfo.getExecutionCount(37));
     }
 }

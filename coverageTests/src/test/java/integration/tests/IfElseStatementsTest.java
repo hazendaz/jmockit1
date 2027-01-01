@@ -6,6 +6,10 @@
 package integration.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -75,14 +79,16 @@ class IfElseStatementsTest extends CoverageTest {
     }
 
     /**
-     * Single line if and else where only the else is executed.
+     * Check partial coverage after the else branch, then full coverage after the if branch.
      */
     @Test
-    void singleLineIfAndElseWhereOnlyTheElseIsExecuted() {
+    void singleLineIfAndElseBeforeAndAfterBothBranchesRun() {
         tested.anotherSingleLineIfAndElse(false);
 
         assertLines(253, 253, 1);
         assertLine(253, 3, 2, 1, 0, 1);
+        assertEquals(1, tested.anotherSingleLineIfAndElse(true));
+        assertLine(253, 3, 3, 2, 1, 1);
     }
 
     /**
@@ -110,6 +116,8 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(280, 5, 4, 2, 1);
         assertLine(281, 1, 0, 0);
         assertLine(283, 1, 1, 2);
+        tested.ifWithBooleanAndOperator(true, true);
+        assertLine(281, 1, 1, 1);
     }
 
     /**
@@ -141,6 +149,8 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(294, 5, 4, 2, 1);
         assertLine(295, 1, 1, 1);
         assertLine(297, 1, 1, 2);
+        tested.ifWithBooleanOrOperator(false, true);
+        assertLine(295, 1, 1, 2);
     }
 
     /**
@@ -170,7 +180,9 @@ class IfElseStatementsTest extends CoverageTest {
      */
     @Test
     void ifElseWithComplexBooleanCondition() {
-        tested.ifElseWithComplexBooleanCondition(true, false);
+        assertTrue(tested.ifElseWithComplexBooleanCondition(true, false));
+        assertTrue(tested.ifElseWithComplexBooleanCondition(false, true));
+        assertFalse(tested.ifElseWithComplexBooleanCondition(false, false));
 
         // TODO: assertions
     }
@@ -196,6 +208,7 @@ class IfElseStatementsTest extends CoverageTest {
     @Test
     void nestedIf() {
         assertEquals(1, tested.nestedIf(false, false));
+        assertEquals(1, tested.nestedIf(true, false));
         assertEquals(2, tested.nestedIf(true, true));
 
         // TODO: assertions
@@ -250,5 +263,14 @@ class IfElseStatementsTest extends CoverageTest {
         assertLine(323, 5, 5, 3);
         assertLine(327, 1, 1, 2);
         assertLine(330, 1, 1, 3);
+    }
+
+    /**
+     * Class loader depends on non empty input.
+     */
+    @Test
+    void classLoaderDependsOnNonEmptyInput() {
+        assertNull(tested.methodToBeCalledFromCustomRunnerTest(""));
+        assertSame(getClass().getClassLoader(), tested.methodToBeCalledFromCustomRunnerTest("value"));
     }
 }

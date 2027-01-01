@@ -8,6 +8,7 @@ package mockit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -79,8 +80,18 @@ public final class AgentProcess {
         try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(dir.resolve("agent.jar")), manifest)) {
             jar.finish();
         }
-        List<String> command = new ArrayList<>(List.of(
-                Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-javaagent:agent.jar" + options));
+        List<String> command = new ArrayList<>();
+        command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
+        // Include the isolated launches in Maven's report. Leave application fixtures untouched.
+        Path destination = Path.of("target", "jacoco.exec").toAbsolutePath();
+        for (String argument : ManagementFactory.getRuntimeMXBean().getInputArguments()) {
+            String[] agent = argument.split("=destfile=", 2);
+            if (argument.startsWith("-javaagent:") && argument.contains("org.jacoco.agent-") && agent.length == 2
+                    && !agent[1].contains(",") && destination.equals(Path.of(agent[1]))) {
+                command.add(argument + ",append=true,includes=mockit.*");
+            }
+        }
+        command.add("-javaagent:agent.jar" + options);
         command.addAll(properties);
         command.addAll(List.of("-cp", classPath, program));
         Path log = dir.resolve("child.log");

@@ -141,4 +141,46 @@ class StandaloneCoverageTest {
         assertTrue(Files.exists(dir.resolve("target/coverage.check.failed")), output);
         assertTrue(Files.exists(dir.resolve("reports/sub/coverage.xml")), output);
     }
+
+    /**
+     * Call points identify both callers and repeated coverage is redundant.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    void callPointsIdentifyBothCallersAndRepeatedCoverageIsRedundant() throws Exception {
+        String program = "otherTests.coverage.CallPointProgram";
+        String output = AgentProcess.run(dir, program, "=coverage",
+                List.of("-Dcoverage-classes=" + program + "\\$Counter", "-Dcoverage-redundancy=true",
+                        "-Dcoverage-output=html-cp", "-Dcoverage-outputDir=report",
+                        "-Dcoverage-srcDirs=" + Path.of("src/test/java").toAbsolutePath()));
+        assertTrue(output.contains("redundancy verified"), output);
+        String html = Files.readString(dir.resolve("report/otherTests/coverage/CallPointProgram.html"));
+        assertTrue(html.contains("firstCaller"), html);
+        assertTrue(html.contains("secondCaller"), html);
+    }
+
+    /**
+     * Discovers nested source roots without using build output.
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    void discoversNestedSourceRootsWithoutUsingBuildOutput() throws Exception {
+        Path source = Path.of("otherTests/coverage/StandaloneProgram.java");
+        for (String root : List.of("module/src/main/java", "build/src")) {
+            Path destination = dir.resolve(root).resolve(source);
+            Files.createDirectories(destination.getParent());
+            Files.copy(Path.of("src/test/java").resolve(source), destination);
+        }
+        Files.writeString(dir.resolve("module/src/main/notes.txt"), "metadata");
+        String output = run("html", "-Dcoverage-outputDir=report");
+        Path page = dir.resolve("report/otherTests/coverage/StandaloneProgram.html");
+        assertTrue(Files.exists(page), output);
+        String html = Files.readString(page);
+        assertTrue(html.contains("StandaloneProgram"), html);
+        assertTrue(html.contains("module"), html);
+    }
 }

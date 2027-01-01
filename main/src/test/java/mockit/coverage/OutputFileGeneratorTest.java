@@ -122,4 +122,22 @@ final class OutputFileGeneratorTest {
         assertThrows(IllegalStateException.class,
                 () -> new OutputFileGenerator().generateAggregateReportFromInputFiles(inputs));
     }
+
+    /**
+     * Either setting can activate coverage and either can disable it.
+     */
+    @Test
+    void eitherSettingCanActivateCoverageAndEitherCanDisableIt() {
+        configure("output", "xml");
+        assertTrue(CodeCoverage.active());
+        configure("classes", "none");
+        assertFalse(CodeCoverage.active());
+        configure("classes", "shop.*");
+        configure("output", "none");
+        assertFalse(CodeCoverage.active());
+        System.clearProperty("coverage-output");
+        assertTrue(CodeCoverage.active());
+        System.clearProperty("coverage-classes");
+        assertFalse(CodeCoverage.active());
+    }
 }

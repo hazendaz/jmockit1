@@ -33,5 +33,7 @@ class ClassWithReferenceToNestedClassTest extends CoverageTest {
         assertEquals(25, fileData.lineCoverageInfo.getCoveragePercentage());
         assertEquals(4, fileData.lineCoverageInfo.getTotalItems());
         assertEquals(1, fileData.lineCoverageInfo.getCoveredItems());
+        new ClassWithReferenceToNestedClass();
+        assertEquals(1, fileData.lineCoverageInfo.getExecutionCount(19));
     }
 }

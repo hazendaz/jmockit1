@@ -5,6 +5,9 @@
  */
 package integration.tests;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -23,5 +26,8 @@ class ClassWithNestedEnumTest {
     @Test
     void useNestedEnumFromNestedClass() {
         ClassWithNestedEnum.NestedClass.useEnumFromOuterClass();
+        ClassWithNestedEnum.NestedClass nested = new ClassWithNestedEnum.NestedClass();
+        assertNull(nested.getOuter());
+        assertEquals(new ClassWithNestedEnum().getClass(), nested.getClass().getEnclosingClass());
     }
 }

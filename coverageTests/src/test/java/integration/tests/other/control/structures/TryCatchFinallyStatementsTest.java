@@ -5,6 +5,9 @@
  */
 package integration.tests.other.control.structures;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
 import org.junit.jupiter.api.Test;
 
 import integration.tests.CoverageTest;
@@ -36,5 +39,17 @@ class TryCatchFinallyStatementsTest extends CoverageTest {
     @Test
     void tryCatchWhichThrowsAndCatchesException() {
         tested.tryCatchWhichThrowsAndCatchesException();
+    }
+
+    /**
+     * Finally can preserve or override return.
+     */
+    @Test
+    void finallyCanPreserveOrOverrideReturn() {
+        assertEquals(1, tested.regularTryFinally(true));
+        assertEquals(0, tested.regularTryFinally(false));
+        assertFalse(tested.finallyBlockWhichCannotCompleteNormally(true));
+        assertFalse(tested.finallyBlockWhichCannotCompleteNormally(false));
+        tested.finallyBlockContainingIfWithBodyInSameLine();
     }
 }

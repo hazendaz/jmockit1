@@ -9,6 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Path;
+import java.util.List;
+
+import mockit.AgentProcess;
 import mockit.asm.controlFlow.Label;
 import mockit.coverage.data.CoverageData;
 import mockit.coverage.data.FileCoverageData;
@@ -16,11 +20,11 @@ import mockit.coverage.dataItems.PerFileDataCoverage;
 import mockit.coverage.lines.PerFileLineCoverage;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 // Note: TestRun.lineExecuted/branchExecuted/fieldAssigned/fieldRead all delegate to the process-wide
 // CoverageData.instance() singleton, so each test below uses its own uniquely named "source file" to avoid
-// interfering with other tests. TestRun.terminate() is intentionally never invoked here, since it permanently
-// disables coverage recording for the rest of the JVM with no way to reverse it.
+// interfering with other tests. Only the isolated child may permanently disable recording.
 /**
  * The Class TestRunTest.
  */
@@ -109,5 +113,58 @@ final class TestRunTest {
     @Test
     void isTerminatedIsFalseUnderNormalTestExecution() {
         assertFalse(TestRun.isTerminated());
+    }
+
+    /**
+     * Ignores all late probes after termination.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    void ignoresAllLateProbesAfterTermination(@TempDir Path dir) throws Exception {
+        String output = AgentProcess.run(dir, TestRunTest.class.getName(), "", List.of());
+        assertTrue(output.contains("late probes ignored"), output);
+    }
+
+    // Termination is permanent, so this runs only in the child JVM.
+    /**
+     * Main.
+     *
+     * @param args
+     *            the args
+     */
+    public static void main(String[] args) {
+        String source = "example/Late.java";
+        FileCoverageData data = CoverageData.instance().getOrAddFile(source, "cls");
+        data.lineCoverageInfo.addLine(3);
+        Label start = new Label();
+        Label end = new Label();
+        start.line = end.line = 3;
+        int branch = data.lineCoverageInfo.getOrCreateLineData(3).addBranchingPoint(start, end);
+        data.dataCoverageInfo.addField("Late", "count", true);
+        data.dataCoverageInfo.addField("Late", "name", false);
+        TestRun.lineExecuted(data.index, 3);
+        TestRun.branchExecuted(data.index, 3, branch);
+        TestRun.terminate();
+        assertTrue(TestRun.isTerminated());
+        TestRun.lineExecuted(data.index, 3);
+        TestRun.branchExecuted(data.index, 3, branch);
+        TestRun.fieldAssigned(source, "Late.count");
+        TestRun.fieldRead(source, "Late.count");
+        TestRun.fieldAssigned(args, source, "Late.name");
+        TestRun.fieldRead(args, source, "Late.name");
+        assertEquals(1, data.lineCoverageInfo.getExecutionCount(3));
+        assertEquals(1, data.lineCoverageInfo.getBranchData(3, branch).getExecutionCount());
+        var count = data.dataCoverageInfo.getStaticFieldData("Late.count");
+        var name = data.dataCoverageInfo.getInstanceFieldData("Late.name");
+        assertEquals(0, count.getReadCount());
+        assertEquals(0, count.getWriteCount());
+        assertEquals(0, name.getReadCount());
+        assertEquals(0, name.getWriteCount());
+        System.out.println("late probes ignored");
     }
 }

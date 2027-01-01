@@ -141,4 +141,54 @@ final class ServletDependenciesTest {
         assertNull(legacy.getEffectiveSessionTrackingModes());
         assertNull(jakarta.getEffectiveSessionTrackingModes());
     }
+
+    /**
+     * Dynamic registration does not create a container.
+     */
+    @Test
+    void dynamicRegistrationDoesNotCreateAContainer() {
+        ServletContext legacy = application.context;
+        jakarta.servlet.ServletContext modern = application.jakartaContext;
+        assertNull(legacy.addServlet("orders", "example.Orders"));
+        assertNull(modern.addServlet("orders", "example.Orders"));
+        assertNull(legacy.addServlet("orders", javax.servlet.http.HttpServlet.class));
+        assertNull(modern.addServlet("orders", jakarta.servlet.http.HttpServlet.class));
+        assertNull(legacy.addFilter("auth", "example.Auth"));
+        assertNull(modern.addFilter("auth", "example.Auth"));
+        assertNull(legacy.addFilter("auth", javax.servlet.Filter.class));
+        assertNull(modern.addFilter("auth", jakarta.servlet.Filter.class));
+        assertNull(legacy.addJspFile("view", "/view.jsp"));
+        assertNull(modern.addJspFile("view", "/view.jsp"));
+        assertNull(legacy.getServletRegistrations());
+        assertNull(modern.getServletRegistrations());
+        assertNull(legacy.getFilterRegistrations());
+        assertNull(modern.getFilterRegistrations());
+        assertNull(legacy.getJspConfigDescriptor());
+        assertNull(modern.getJspConfigDescriptor());
+    }
+
+    /**
+     * Container defaults are unaffected by configuration requests.
+     */
+    @Test
+    void containerDefaultsAreUnaffectedByConfigurationRequests() {
+        ServletContext legacy = application.context;
+        jakarta.servlet.ServletContext modern = application.jakartaContext;
+        legacy.setSessionTimeout(30);
+        modern.setSessionTimeout(30);
+        assertEquals(0, legacy.getSessionTimeout());
+        assertEquals(0, modern.getSessionTimeout());
+        legacy.setRequestCharacterEncoding("UTF-8");
+        modern.setRequestCharacterEncoding("UTF-8");
+        legacy.setResponseCharacterEncoding("UTF-8");
+        modern.setResponseCharacterEncoding("UTF-8");
+        assertNull(legacy.getRequestCharacterEncoding());
+        assertNull(modern.getRequestCharacterEncoding());
+        assertNull(legacy.getResponseCharacterEncoding());
+        assertNull(modern.getResponseCharacterEncoding());
+        assertNull(legacy.getVirtualServerName());
+        assertNull(modern.getVirtualServerName());
+        assertNull(legacy.getServletContextName());
+        assertNull(modern.getServletContextName());
+    }
 }

@@ -7,6 +7,7 @@ package integration.tests.other.control.structures;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -100,6 +101,8 @@ class SwitchStatementsTest extends CoverageTest {
         assertLine(109, 1, 1, 1);
         assertLine(110, 0, 0, 0);
         assertLine(112, 1, 1, 2);
+        tested.switchStatementWithSparseCasesAndNoDefault('A');
+        assertLine(106, 1, 1, 1);
     }
 
     /**
@@ -117,6 +120,9 @@ class SwitchStatementsTest extends CoverageTest {
         assertLine(127, 1, 0, 0);
         assertLine(128, 1, 0, 0);
         assertLine(129, 1, 1, 1);
+        assertLine(133, 1, 1, 3);
+        assertTrue(tested.switchStatementWithCompactCasesAndNoDefault(1));
+        assertTrue(tested.switchStatementWithCompactCasesAndNoDefault(2));
         assertLine(133, 1, 1, 3);
     }
 

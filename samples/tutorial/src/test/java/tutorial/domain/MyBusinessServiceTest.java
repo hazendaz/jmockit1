@@ -5,6 +5,7 @@
  */
 package tutorial.domain;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -12,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static tutorial.persistence.Database.find;
 import static tutorial.persistence.Database.persist;
 import static tutorial.persistence.Database.remove;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 import mockit.Expectations;
 import mockit.Mocked;
@@ -21,6 +25,8 @@ import mockit.Verifications;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.SimpleEmail;
 import org.junit.jupiter.api.Test;
+
+import tutorial.persistence.Database;
 
 /**
  * The Class MyBusinessServiceTest.
@@ -65,6 +71,7 @@ public class MyBusinessServiceTest {
         }
         assertNull(find(EntityX.class, existingId));
         assertNotEquals(0, data.getId());
+        assertEquals(new BigDecimal("12.30"), data.getTotal());
         new Verifications() {
             {
                 anyEmail.send();
@@ -93,5 +100,36 @@ public class MyBusinessServiceTest {
         assertThrows(EmailException.class, () -> {
             businessService.doBusinessOperationXyz();
         });
+    }
+
+    /**
+     * Notification includes the matching item total.
+     *
+     * @param database
+     *            the database
+     *
+     * @throws EmailException
+     *             the email exception
+     */
+    @Test
+    void notificationIncludesTheMatchingItemTotal(@Mocked Database database) throws EmailException {
+        EntityX item = new EntityX();
+        item.setSomeProperty(data.getSomeProperty());
+        item.setTotal(new BigDecimal("42.50"));
+        new Expectations() {
+            {
+                find(anyString, data.getSomeProperty());
+                result = List.of(item);
+            }
+        };
+
+        businessService.doBusinessOperationXyz();
+
+        new Verifications() {
+            {
+                anyEmail.setMsg("abc Total: 42.50");
+                times = 1;
+            }
+        };
     }
 }

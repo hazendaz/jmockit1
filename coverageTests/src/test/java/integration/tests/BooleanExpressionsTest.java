@@ -34,6 +34,7 @@ class BooleanExpressionsTest extends CoverageTest {
         // Only this combination will fail if the third condition in eval1 is changed to "z < 0",
         // which demonstrates that a more sophisticated metric than branch coverage is needed.
         assertTrue(tested.eval1(true, false, 1));
+        assertFalse(tested.eval1(false, true, 1));
 
         // assertLine(12, 3, 3, 1, 1, 1);
     }
@@ -76,18 +77,18 @@ class BooleanExpressionsTest extends CoverageTest {
     }
 
     /**
-     * Eval only first and second branches.
+     * Evaluate all combinations of the negated middle operand and its alternatives.
      */
     @Test
-    void evalOnlyFirstAndSecondBranches() {
+    void evalWithNegatedMiddleOperand() {
         assertFalse(tested.eval4(false, true, false));
         assertFalse(tested.eval4(false, false, false));
         assertFalse(tested.eval4(false, true, true));
         assertFalse(tested.eval4(false, false, true));
         assertTrue(tested.eval4(true, false, false));
         assertTrue(tested.eval4(true, false, true));
-
-        // assertLine(33, 3, 2, 6, 2, 0);
+        assertTrue(tested.eval4(true, true, true));
+        assertFalse(tested.eval4(true, true, false));
     }
 
     /**

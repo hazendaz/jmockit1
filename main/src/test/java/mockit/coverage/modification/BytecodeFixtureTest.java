@@ -28,6 +28,10 @@ import javax.tools.ToolProvider;
 import mockit.Injectable;
 import mockit.Mock;
 import mockit.MockUp;
+import mockit.asm.classes.ClassReader;
+import mockit.asm.classes.ClassVisitor;
+import mockit.asm.controlFlow.Label;
+import mockit.asm.methods.MethodVisitor;
 import mockit.internal.state.SavePoint;
 
 import org.junit.jupiter.api.Test;
@@ -269,5 +273,182 @@ class BytecodeFixtureTest {
         assertEquals(-1, divide.invoke(invoice, -1));
         assertEquals(0, divide.invoke(invoice, 0));
         assertEquals(4, divide.invoke(type.getConstructor(int.class).newInstance(8), 2));
+    }
+
+    /**
+     * Preserves array frames and primitive annotation values.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    @EnabledForJreRange(min = JRE.JAVA_24)
+    void preservesArrayFramesAndPrimitiveAnnotationValues(@TempDir Path dir) throws Exception {
+        compile(dir, "ClassFileOracle", "-g");
+        compile(dir, "ArrayOperations", "-g");
+        String annotations;
+        try (var original = loader(dir)) {
+            annotations = checkArrays(original);
+            instrumentAndVerify(original, dir.resolve("fixture/ArrayOperations.class"));
+        }
+        try (var modified = loader(dir)) {
+            assertEquals(annotations, checkArrays(modified));
+        }
+    }
+
+    /**
+     * Check arrays.
+     *
+     * @param loader
+     *            the loader
+     *
+     * @return the string
+     *
+     * @throws Exception
+     *             the exception
+     */
+    private static String checkArrays(ClassLoader loader) throws Exception {
+        Class<?> type = loader.loadClass("fixture.ArrayOperations");
+        assertEquals(28, type.getMethod("primitiveArrays").invoke(null));
+        var calculate = type.getMethod("calculate", boolean.class);
+        assertEquals(6L, calculate.invoke(null, true));
+        assertEquals(6L, calculate.invoke(null, false));
+        assertEquals(1, type.getDeclaredAnnotations().length);
+        return type.getDeclaredAnnotations()[0].toString();
+    }
+
+    /**
+     * Wide local indexes and large increments survive instrumentation.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    @EnabledForJreRange(min = JRE.JAVA_24)
+    void wideLocalIndexesAndLargeIncrementsSurviveInstrumentation(@TempDir Path dir) throws Exception {
+        compile(dir, "ClassFileOracle", "-g");
+        StringBuilder source = new StringBuilder(
+                "package fixture; public class Wide { public static int sum(int n) {\n");
+        // Keep more than 255 local slots live across the branch to force wide load, store and increment.
+        for (int i = 0; i < 260; i++) {
+            source.append("int v").append(i).append(" = n;\n");
+        }
+        source.append("if (n > 0) v259 += 300; else v259--;\nreturn v259");
+        for (int i = 0; i < 259; i++) {
+            source.append(" + v").append(i);
+        }
+        Path file = Files.writeString(dir.resolve("Wide.java"), source.append("; } }"));
+        assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "-g", "-d", dir.toString(),
+                file.toString()));
+        try (var original = loader(dir)) {
+            instrumentAndVerify(original, dir.resolve("fixture/Wide.class"));
+        }
+        try (var modified = loader(dir)) {
+            var sum = modified.loadClass("fixture.Wide").getMethod("sum", int.class);
+            assertEquals(560, sum.invoke(null, 1));
+            assertEquals(-1, sum.invoke(null, 0));
+        }
+    }
+
+    /**
+     * Preserves stack sizes for classes predating mandatory stack maps.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    void preservesStackSizesForClassesPredatingMandatoryStackMaps(@TempDir Path dir) throws Exception {
+        compile(dir, "Inventory", "-g");
+        Path file = dir.resolve("fixture/Inventory.class");
+        byte[] original = Files.readAllBytes(file);
+        // This fixture uses only Java 5 instructions. Version 49 uses the verifier that infers frames.
+        original[7] = 49;
+        Files.write(file, original);
+        checkInventory(dir);
+        Files.write(file, ClassMetadataTest.instrument(original));
+        checkInventory(dir);
+    }
+
+    /**
+     * Check inventory.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
+    private static void checkInventory(Path dir) throws Exception {
+        try (var classes = loader(dir)) {
+            var update = classes.loadClass("fixture.Inventory").getMethod("update", int.class);
+            for (int value : new int[] { 0, 1, 2, 3 }) {
+                assertEquals((long) value, update.invoke(null, value));
+            }
+            assertEquals(-1L, update.invoke(null, -1000));
+            assertEquals(9876543210L, update.invoke(null, 1000));
+        }
+    }
+
+    /**
+     * Selective visitor can read switches without rewriting methods.
+     *
+     * @param dir
+     *            the dir
+     *
+     * @throws Exception
+     *             the exception
+     */
+    @Test
+    void selectiveVisitorCanReadSwitchesWithoutRewritingMethods(@TempDir Path dir) throws Exception {
+        compile(dir, "Inventory", "-g");
+        byte[] original = Files.readAllBytes(dir.resolve("fixture/Inventory.class"));
+        byte[] copy = original.clone();
+        /**
+         * The Class SwitchReader.
+         */
+        class SwitchReader extends MethodVisitor {
+            /** The dense. */
+            int dense;
+            /** The sparse. */
+            int[] sparse;
+
+            /**
+             * Instantiates a new switch reader.
+             */
+            SwitchReader() {
+            }
+
+            @Override
+            public void visitTableSwitchInsn(int min, int max, Label fallback, Label... labels) {
+                dense = max - min + 1;
+                assertEquals(dense, labels.length);
+            }
+
+            @Override
+            public void visitLookupSwitchInsn(Label fallback, int[] keys, Label[] labels) {
+                sparse = keys;
+                assertEquals(keys.length, labels.length);
+            }
+        }
+        SwitchReader switches = new SwitchReader();
+        new ClassReader(original).accept(new ClassVisitor() {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String signature,
+                    String[] exceptions) {
+                return "update".equals(name) ? switches : null;
+            }
+        });
+        assertEquals(3, switches.dense);
+        assertArrayEquals(new int[] { -1000, 1000 }, switches.sparse);
+        assertArrayEquals(copy, original);
     }
 }

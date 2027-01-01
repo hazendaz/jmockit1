@@ -112,6 +112,8 @@ class WhileStatementsTest extends CoverageTest {
         assertLine(100, 1, 0, 0);
         assertLine(103, 1, 1, 1);
         assertLine(105, 1, 1, 2);
+        tested.nestedWhile(0, 1);
+        assertLine(100, 1, 1, 1);
     }
 
     /**
