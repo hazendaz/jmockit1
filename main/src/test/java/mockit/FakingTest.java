@@ -16,6 +16,8 @@ import java.awt.Panel;
 import java.lang.reflect.Constructor;
 import java.rmi.RMISecurityException;
 import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntSupplier;
 
 import javax.accessibility.AccessibleContext;
 import javax.sound.midi.Patch;
@@ -198,6 +200,24 @@ final class FakingTest {
 
     // Fakes for other situations
     // //////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    @Test
+    <M extends IntSupplier & BooleanSupplier> void fakeBothInterfacesOfAnIntersectionType() {
+        M instance = new MockUp<M>() {
+            @Mock
+            int getAsInt() {
+                return 42;
+            }
+
+            @Mock
+            boolean getAsBoolean() {
+                return true;
+            }
+        }.getMockInstance();
+
+        assertEquals(42, instance.getAsInt());
+        assertTrue(instance.getAsBoolean());
+    }
 
     /**
      * Attempt to fake class and interface at once.

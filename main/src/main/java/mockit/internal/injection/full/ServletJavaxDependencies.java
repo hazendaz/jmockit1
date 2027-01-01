@@ -181,16 +181,19 @@ final class ServletJavaxDependencies {
             }
 
             // Deprecated/logging methods: do nothing.
+            @SuppressWarnings("deprecation")
             @Override
             public Servlet getServlet(String name) {
                 return null;
             }
 
+            @SuppressWarnings("deprecation")
             @Override
             public Enumeration<Servlet> getServlets() {
                 return null;
             }
 
+            @SuppressWarnings("deprecation")
             @Override
             public Enumeration<String> getServletNames() {
                 return null;
@@ -200,6 +203,7 @@ final class ServletJavaxDependencies {
             public void log(String msg) {
             }
 
+            @SuppressWarnings("deprecation")
             @Override
             public void log(Exception exception, String msg) {
             }
@@ -500,19 +504,23 @@ final class ServletJavaxDependencies {
             }
 
             // Deprecated methods: do nothing.
+            @SuppressWarnings("deprecation")
             @Override
             public Object getValue(String name) {
                 return null;
             }
 
+            @SuppressWarnings("deprecation")
             @Override
             public void putValue(String name, Object value) {
             }
 
+            @SuppressWarnings("deprecation")
             @Override
             public void removeValue(String name) {
             }
 
+            @SuppressWarnings("deprecation")
             @Override
             public String[] getValueNames() {
                 return null;

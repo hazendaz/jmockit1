@@ -15,6 +15,7 @@ import mockit.asm.classes.ClassReader;
 import mockit.asm.classes.ClassVisitor;
 import mockit.internal.classGeneration.ImplementationClass;
 import mockit.internal.expectations.mocking.InterfaceImplementationGenerator;
+import mockit.internal.reflection.MockInvocationHandler;
 import mockit.internal.util.Utilities;
 
 import org.jspecify.annotations.NonNull;
@@ -83,11 +84,16 @@ public final class FakedImplementationClass<T> {
         if (isPublic(interfaceToBeFaked.getModifiers())) {
             generateImplementationForPublicInterface(interfaceToBeFaked);
         } else {
-            // noinspection unchecked
-            generatedClass = (Class<T>) Proxy.getProxyClass(interfaceToBeFaked.getClassLoader(), interfaceToBeFaked);
+            generateProxyClass(interfaceToBeFaked.getClassLoader(), interfaceToBeFaked);
         }
 
         return generatedClass;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void generateProxyClass(@Nullable ClassLoader loader, Class<?>... interfaces) {
+        generatedClass = (Class<T>) Proxy.newProxyInstance(loader, interfaces, MockInvocationHandler.INSTANCE)
+                .getClass();
     }
 
     /**
@@ -124,8 +130,7 @@ public final class FakedImplementationClass<T> {
             interfacesToFake[i] = Utilities.getClassType(interfacesToBeFaked[i]);
         }
 
-        // noinspection unchecked
-        generatedClass = (Class<T>) Proxy.getProxyClass(THIS_CL, interfacesToFake);
+        generateProxyClass(THIS_CL, interfacesToFake);
         new FakeClassSetup(generatedClass, null, fakeInstance, null).redefineMethods();
 
         return generatedClass;

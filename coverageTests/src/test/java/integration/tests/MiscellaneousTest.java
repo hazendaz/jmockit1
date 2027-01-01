@@ -85,9 +85,11 @@ class MiscellaneousTest {
      *             the exception
      */
     @Test
+    @SuppressWarnings("deprecation")
     void verifyAnnotationsArePreserved() throws Exception {
         Constructor<ClassWithAnnotations> constructor = ClassWithAnnotations.class.getDeclaredConstructor();
 
+        assertTrue(constructor.getDeclaringClass().isAnnotationPresent(Deprecated.class));
         assertTrue(constructor.isAnnotationPresent(ConstructorProperties.class));
     }
 
