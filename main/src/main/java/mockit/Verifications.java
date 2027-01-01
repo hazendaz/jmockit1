@@ -115,6 +115,7 @@ public class Verifications extends Invocations {
      * @see #withCapture(Object)
      * @see <a href="http://jmockit.github.io/tutorial/Mocking.html#withCapture" target="tutorial">Tutorial</a>
      */
+    @SuppressWarnings("TypeParameterUnusedInFormals")
     @Nullable
     protected final <T> T withCapture() {
         currentPhase.addArgMatcher(AlwaysTrueMatcher.ANY_VALUE);

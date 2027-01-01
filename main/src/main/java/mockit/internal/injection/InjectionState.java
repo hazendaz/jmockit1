@@ -251,7 +251,7 @@ public final class InjectionState {
      * @return the d
      */
     @Nullable
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({ "unchecked", "TypeParameterUnusedInFormals" })
     public static <D> D getGlobalDependency(@NonNull InjectionPoint key) {
         return (D) globalObjects.get(key);
     }

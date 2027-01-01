@@ -497,7 +497,9 @@ class Invocations {
         }
 
         Type parameterType = ((ParameterizedType) typeFromDelegateImplementationClass).getActualTypeArguments()[0];
-        return DefaultValues.computeForWrapperType(parameterType);
+        @SuppressWarnings("unchecked")
+        T defaultValue = (T) DefaultValues.computeForWrapperType(parameterType);
+        return defaultValue;
     }
 
     /**
@@ -776,6 +778,7 @@ class Invocations {
      *
      * @see <a href="http://jmockit.github.io/tutorial/Mocking.html#withMethods" target="tutorial">Tutorial</a>
      */
+    @SuppressWarnings("TypeParameterUnusedInFormals")
     @Nullable
     protected final <T> T withNull() {
         addMatcher(NullityMatcher.INSTANCE);
@@ -800,6 +803,7 @@ class Invocations {
      *
      * @see <a href="http://jmockit.github.io/tutorial/Mocking.html#withMethods" target="tutorial">Tutorial</a>
      */
+    @SuppressWarnings("TypeParameterUnusedInFormals")
     @Nullable
     protected final <T> T withNotNull() {
         addMatcher(NonNullityMatcher.INSTANCE);

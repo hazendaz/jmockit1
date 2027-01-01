@@ -5,6 +5,8 @@
  */
 package mockit.coverage.data;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -307,14 +309,14 @@ public final class CoverageData implements Serializable {
         if (coveredClass == null) {
             ClassLoader systemCL = ClassLoader.getSystemClassLoader();
 
-            if (systemCL != currentCL) {
+            if (!sameInstance(systemCL, currentCL)) {
                 coveredClass = loadClass(className, systemCL);
             }
 
             if (coveredClass == null) {
                 ClassLoader contextCL = Thread.currentThread().getContextClassLoader();
 
-                if (contextCL != null && contextCL != systemCL) {
+                if (contextCL != null && !sameInstance(contextCL, systemCL)) {
                     coveredClass = loadClass(className, contextCL);
                 }
             }

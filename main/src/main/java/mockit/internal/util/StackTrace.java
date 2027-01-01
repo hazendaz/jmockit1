@@ -170,6 +170,7 @@ public final class StackTrace {
                 try {
                     output.append(sep).append("\tat ").append(ste.toString());
                 } catch (IOException ignore) {
+                    // Stack trace formatting is best effort.
                 }
                 sep = "\n";
                 previousFileName = ste.getFileName();

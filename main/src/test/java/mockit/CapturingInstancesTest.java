@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import java.util.Observable;
+import java.io.StringWriter;
 import java.util.concurrent.Callable;
 
 import mockit.integration.junit5.JMockitExtension;
@@ -67,8 +67,8 @@ class CapturingInstancesTest {
             }
         };
 
-        /** The observable. */
-        Observable observable;
+        /** The writer. */
+        StringWriter writer;
 
         /**
          * Instantiates a new tested unit.
@@ -92,7 +92,7 @@ class CapturingInstancesTest {
                 }
             }.call();
 
-            observable = new Observable() {
+            writer = new StringWriter() {
                 {
                     if (b) {
                         throw new IllegalArgumentException();
@@ -128,8 +128,8 @@ class CapturingInstancesTest {
     /**
      * Capture all internally created instances.
      *
-     * @param observable
-     *            the observable
+     * @param writer
+     *            the writer
      * @param callable
      *            the callable
      *
@@ -137,7 +137,7 @@ class CapturingInstancesTest {
      *             the exception
      */
     @Test
-    void captureAllInternallyCreatedInstances(@Capturing Observable observable, @Capturing final Callable<?> callable)
+    void captureAllInternallyCreatedInstances(@Capturing StringWriter writer, @Capturing final Callable<?> callable)
             throws Exception {
         new Expectations() {
             {
@@ -151,7 +151,7 @@ class CapturingInstancesTest {
         assertEquals(4, unit.service1.doSomething());
         assertEquals(4, unit.service2.doSomething());
 
-        assertNotNull(unit.observable);
+        assertNotNull(unit.writer);
         assertEquals(7, result);
 
         new Verifications() {

@@ -234,6 +234,7 @@ public final class ReturnTypeConversion {
      * @param textualValue
      *            the textual value
      */
+    @SuppressWarnings("UnnecessaryStringBuilder")
     private void addCharSequence(@NonNull CharSequence textualValue) {
         @NonNull
         Object convertedValue = textualValue;
@@ -278,6 +279,7 @@ public final class ReturnTypeConversion {
      *
      * @return true, if successful
      */
+    @SuppressWarnings("JdkObsolete")
     private boolean addCollectionWithSingleElement() {
         Collection<Object> container = null;
 

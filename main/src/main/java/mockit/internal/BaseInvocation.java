@@ -77,6 +77,7 @@ public abstract class BaseInvocation extends Invocation {
      *
      * @return the t
      */
+    @SuppressWarnings("TypeParameterUnusedInFormals")
     @Nullable
     public final <T> T doProceed(Object @Nullable [] replacementArguments) {
         Member memberToInvoke = getRealMember();

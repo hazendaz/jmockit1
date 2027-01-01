@@ -164,9 +164,9 @@ public final class MockUpForSingleClassInstanceTest {
     }
 
     /**
-     * The Class AClassMockUp.
+     * The Class StrokeMockUp.
      */
-    public static class AClassMockUp extends MockUp<BasicStroke> {
+    public static class StrokeMockUp extends MockUp<BasicStroke> {
         /** The value. */
         private final int value;
 
@@ -176,7 +176,7 @@ public final class MockUpForSingleClassInstanceTest {
          * @param value
          *            the value
          */
-        AClassMockUp(int value) {
+        StrokeMockUp(int value) {
             this.value = value;
         }
 
@@ -196,8 +196,8 @@ public final class MockUpForSingleClassInstanceTest {
      */
     @Test
     public void samePublicMockupAppliedMultipleTimes() {
-        BasicStroke mock1 = new AClassMockUp(1).getMockInstance();
-        BasicStroke mock2 = new AClassMockUp(2).getMockInstance();
+        BasicStroke mock1 = new StrokeMockUp(1).getMockInstance();
+        BasicStroke mock2 = new StrokeMockUp(2).getMockInstance();
 
         assertNotSame(mock1, mock2);
         assertEquals(1, mock1.getLineWidth(), 0);

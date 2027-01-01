@@ -113,7 +113,7 @@ final class MoreFakingTest {
          *
          * @return the string
          */
-        @SuppressWarnings("DeprecatedIsStillUsed")
+        @SuppressWarnings({ "DeprecatedIsStillUsed", "InlineMeSuggester" })
         @Deprecated
         protected static String doInternal() {
             return "123";
@@ -307,6 +307,7 @@ final class MoreFakingTest {
      * exist, {@code FileOutputStream} creation throws {@code FileNotFoundException}. The fake must intercept before
      * that argument-creation code so the exception never escapes.
      */
+    @SuppressWarnings("DefaultCharset")
     @Test
     void fakeConstructorWithThisDelegationDoesNotRunRealArgumentCreationCode() {
         boolean[] mockCalled = { false };
@@ -372,6 +373,7 @@ final class MoreFakingTest {
      * @throws IOException
      *             if the temporary file cannot be created or deleted
      */
+    @SuppressWarnings("DefaultCharset")
     @Test
     void fakeConstructorWithThisDelegationInterceptsEvenForValidPath() throws IOException {
         boolean[] mockCalled = { false };

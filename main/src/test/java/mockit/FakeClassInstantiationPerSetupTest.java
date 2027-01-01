@@ -41,6 +41,7 @@ final class FakeClassInstantiationPerSetupTest {
         /**
          * Do something.
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public static void doSomething() {
             throw new RuntimeException();
         }
@@ -74,6 +75,7 @@ final class FakeClassInstantiationPerSetupTest {
         /**
          * Do something.
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public static void doSomething() {
             throw new RuntimeException();
         }
@@ -107,6 +109,7 @@ final class FakeClassInstantiationPerSetupTest {
         /**
          * Do something.
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public static void doSomething() {
             throw new RuntimeException();
         }
@@ -140,6 +143,7 @@ final class FakeClassInstantiationPerSetupTest {
         /**
          * Do something.
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public static void doSomething() {
             throw new RuntimeException();
         }

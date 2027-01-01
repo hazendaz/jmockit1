@@ -5,6 +5,8 @@
  */
 package mockit.internal.state;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.ref.WeakReference;
 import java.security.ProtectionDomain;
@@ -56,7 +58,7 @@ public final class CachedClassfiles implements ClassFileTransformer {
     /** The bootstrap. */
     private final Map<String, byte[]> bootstrap = new HashMap<>();
     /** The class being cached. */
-    private final ThreadLocal<Class<?>> classBeingCached = new ThreadLocal<>();
+    private static final ThreadLocal<Class<?>> CLASS_BEING_CACHED = new ThreadLocal<>();
 
     /**
      * Instantiates a new cached classfiles.
@@ -67,9 +69,9 @@ public final class CachedClassfiles implements ClassFileTransformer {
     @Override
     public byte @Nullable [] transform(@Nullable ClassLoader loader, String classDesc, @Nullable Class<?> type,
             @Nullable ProtectionDomain protectionDomain, byte @NonNull [] classfileBuffer) {
-        if (classDesc != null && type != null && type == classBeingCached.get()) {
+        if (classDesc != null && type != null && type == CLASS_BEING_CACHED.get()) {
             addClassfile(loader, classDesc, classfileBuffer);
-            classBeingCached.remove();
+            CLASS_BEING_CACHED.remove();
         }
         return null;
     }
@@ -95,7 +97,7 @@ public final class CachedClassfiles implements ClassFileTransformer {
             ClassLoader owner = cache.get();
             if (owner == null) {
                 loaders.remove(i);
-            } else if (owner == loader) {
+            } else if (sameInstance(owner, loader)) {
                 found = cache.definitions;
             }
         }
@@ -158,20 +160,20 @@ public final class CachedClassfiles implements ClassFileTransformer {
         }
 
         // Retransformation calls back synchronously and can itself trigger a nested lookup.
-        Class<?> previous = INSTANCE.classBeingCached.get();
+        Class<?> previous = CLASS_BEING_CACHED.get();
         if (previous == type) {
             return null;
         }
-        INSTANCE.classBeingCached.set(type);
+        CLASS_BEING_CACHED.set(type);
         try {
             if (!Startup.retransformClass(type)) {
                 return null;
             }
         } finally {
             if (previous == null) {
-                INSTANCE.classBeingCached.remove();
+                CLASS_BEING_CACHED.remove();
             } else {
-                INSTANCE.classBeingCached.set(previous);
+                CLASS_BEING_CACHED.set(previous);
             }
         }
         return getClassfile(loader, name);

@@ -5,6 +5,8 @@
  */
 package mockit;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 /**
  * The Class ClassWithObjectOverrides.
  */
@@ -25,7 +27,7 @@ public final class ClassWithObjectOverrides implements Cloneable {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof ClassWithObjectOverrides && text.equals(((ClassWithObjectOverrides) o).text);
+        return o instanceof ClassWithObjectOverrides && sameInstance(text, ((ClassWithObjectOverrides) o).text);
     }
 
     @Override
@@ -38,7 +40,7 @@ public final class ClassWithObjectOverrides implements Cloneable {
         return text.toString();
     }
 
-    @SuppressWarnings("FinalizeDeclaration")
+    @SuppressWarnings({ "FinalizeDeclaration", "deprecation", "removal", "Finalize" })
     @Override
     protected void finalize() throws Throwable {
         super.finalize();
@@ -47,12 +49,11 @@ public final class ClassWithObjectOverrides implements Cloneable {
 
     @Override
     public ClassWithObjectOverrides clone() {
-        ClassWithObjectOverrides theClone = null;
         try {
-            theClone = (ClassWithObjectOverrides) super.clone();
-        } catch (CloneNotSupportedException ignore) {
+            return (ClassWithObjectOverrides) super.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
         }
-        return theClone;
     }
 
     /**
@@ -67,6 +68,7 @@ public final class ClassWithObjectOverrides implements Cloneable {
     /**
      * Do something.
      */
+    @SuppressWarnings("DoNotCallSuggester")
     void doSomething() {
         throw new RuntimeException();
     }

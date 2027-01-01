@@ -8,6 +8,7 @@ package integration.tests.other.control.structures;
 /**
  * The Class TryCatchFinallyStatements.
  */
+@SuppressWarnings({ "CatchAndPrintStackTrace", "Finally", "RedundantControlFlow", "ReturnValueIgnored" })
 public final class TryCatchFinallyStatements {
     /**
      * Instantiates a new try catch finally statements.

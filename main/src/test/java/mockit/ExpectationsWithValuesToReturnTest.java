@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
@@ -801,7 +800,7 @@ class ExpectationsWithValuesToReturnTest {
     @Test
     void recordMultipleIteratorsToBeReturnedFromMethodThatReturnsIterator(@Mocked final Collaborator mock) {
         final Iterator<?> firstResult = new ArrayList<>().listIterator();
-        final ListIterator<?> secondResult = new LinkedList<>().listIterator();
+        final ListIterator<?> secondResult = new ArrayList<>().listIterator();
         final Iterator<?> thirdResult = new ArrayList<>().iterator();
 
         new Expectations() {
@@ -832,7 +831,7 @@ class ExpectationsWithValuesToReturnTest {
     void recordMultipleListsToBeReturnedFromMethodThatReturnsList(@Mocked final Collaborator mock) {
         final List<?> firstResult = new ArrayList<>();
         final List<?> secondResult = new ArrayList<>();
-        final List<?> thirdResult = new LinkedList<>();
+        final List<?> thirdResult = new ArrayList<>();
 
         new Expectations() {
             {

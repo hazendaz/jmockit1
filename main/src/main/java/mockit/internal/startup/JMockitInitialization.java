@@ -129,6 +129,7 @@ final class JMockitInitialization {
                 }
             }
         } catch (UnsupportedOperationException ignored) {
+            // This JVM does not support the requested startup fake.
         } catch (Throwable unexpectedFailure) {
             StackTrace.filterStackTrace(unexpectedFailure);
             unexpectedFailure.printStackTrace();

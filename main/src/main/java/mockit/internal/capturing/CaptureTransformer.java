@@ -6,6 +6,7 @@
 package mockit.internal.capturing;
 
 import static mockit.internal.capturing.CapturedType.isNotToBeCaptured;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import java.lang.instrument.ClassFileTransformer;
 import java.security.ProtectionDomain;
@@ -241,7 +242,7 @@ public final class CaptureTransformer<M> implements ClassFileTransformer {
         ClassIdentification classId = new ClassIdentification(loader, className);
         byte[] originalBytecode = cr.getBytecode();
 
-        if (transformedClasses == EMPTY_TRANSFORMED_CLASSES) {
+        if (sameInstance(transformedClasses, EMPTY_TRANSFORMED_CLASSES)) {
             TestRun.mockFixture().addTransformedClass(classId, originalBytecode);
         } else {
             transformedClasses.put(classId, originalBytecode);
@@ -252,23 +253,15 @@ public final class CaptureTransformer<M> implements ClassFileTransformer {
     }
 
     /**
-     * Get capture of implementations if applicable.
+     * Whether this transformer captures implementations of the given class for a mocked type.
      *
-     * @param <C>
-     *            the c
-     * @param aType
-     *            the a type
+     * @param type
+     *            the type
      *
-     * @return the c
+     * @return true, if successful
      */
-    @Nullable
-    public <C extends CaptureOfImplementations<?>> C getCaptureOfImplementationsIfApplicable(@NonNull Class<?> aType) {
-        if (typeMetadata != null && capturedType.baseType.isAssignableFrom(aType)) {
-            // noinspection unchecked
-            return (C) captureOfImplementations;
-        }
-
-        return null;
+    public boolean captures(@NonNull Class<?> type) {
+        return typeMetadata != null && capturedType.baseType.isAssignableFrom(type);
     }
 
     /**

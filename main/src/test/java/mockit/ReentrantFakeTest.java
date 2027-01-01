@@ -486,6 +486,7 @@ final class ReentrantFakeTest {
     /**
      * Fake file and force JRE to call reentrant faked method.
      */
+    @SuppressWarnings("UnusedAnonymousClass")
     @Test
     void fakeFileAndForceJREToCallReentrantFakedMethod() {
         new MockUp<File>() {

@@ -29,6 +29,7 @@ import static mockit.asm.jvmConstants.Opcodes.IRETURN;
 import static mockit.asm.jvmConstants.Opcodes.POP;
 import static mockit.asm.jvmConstants.Opcodes.RETURN;
 import static mockit.asm.jvmConstants.Opcodes.SIPUSH;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import mockit.MockUp;
 import mockit.asm.classes.ClassReader;
@@ -213,7 +214,7 @@ final class FakedClassModifier extends BaseClassModifier {
         if (!isStatic(methodAccess) && !isConstructor && isFakedSuperclass()) {
             Class<?> targetClass = fakeMethods.getRealClass();
 
-            if (fakedClass.getClassLoader() == targetClass.getClassLoader()) {
+            if (sameInstance(fakedClass.getClassLoader(), targetClass.getClassLoader())) {
                 startOfRealImplementation = new Label();
                 mw.visitVarInsn(ALOAD, 0);
                 mw.visitTypeInsn(INSTANCEOF, JavaType.getInternalName(targetClass));
@@ -379,7 +380,7 @@ final class FakedClassModifier extends BaseClassModifier {
             if (isPrivate(modifiers)) {
                 return fakedClass.isNestmateOf(superClass);
             }
-            return fakedClass.getClassLoader() == superClass.getClassLoader()
+            return sameInstance(fakedClass.getClassLoader(), superClass.getClassLoader())
                     && fakedClass.getPackageName().equals(superClass.getPackageName());
         } catch (NoSuchMethodException e) {
             return false;

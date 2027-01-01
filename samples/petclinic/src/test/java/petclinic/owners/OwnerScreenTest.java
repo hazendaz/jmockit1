@@ -120,8 +120,8 @@ final class OwnerScreenTest {
         owner.setLastName(newLastName);
         ownerScreen.createOrUpdateOwner();
 
-        Owner modifiedOwner = ownerData.findOne("select o from Owner o where o = ?1 and o.lastName = ?2", owner,
-                newLastName);
+        Owner modifiedOwner = ownerData.findOne(Owner.class, "select o from Owner o where o = ?1 and o.lastName = ?2",
+                owner, newLastName);
         assertNotNull(modifiedOwner);
         assertEquals(owner.getFirstName(), modifiedOwner.getFirstName());
         assertEquals(owner.getAddress(), modifiedOwner.getAddress());

@@ -100,7 +100,12 @@ class ObjectOverridesAndInjectableMocksTest {
 
         @Override
         public boolean equals(Object obj) {
-            return value == ((BaseClass) obj).value;
+            return obj instanceof BaseClass && value == ((BaseClass) obj).value;
+        }
+
+        @Override
+        public int hashCode() {
+            return Integer.hashCode(value);
         }
     }
 

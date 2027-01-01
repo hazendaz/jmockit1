@@ -198,6 +198,7 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
      * @param description
      *            the description
      */
+    @SuppressWarnings("LockOnNonEnclosingClassLiteral")
     @Mock
     public static void fireTestStarted(Invocation invocation, Description description) {
         RunNotifier notifier = invocation.getInvokedInstance();

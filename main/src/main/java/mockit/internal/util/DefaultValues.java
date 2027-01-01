@@ -71,7 +71,7 @@ public final class DefaultValues {
     /** The elem type to one d array. */
     private static final Map<String, Object> ELEM_TYPE_TO_ONE_D_ARRAY = new HashMap<>();
     static {
-        TYPE_DESC_TO_VALUE_MAP.put("Z", Boolean.FALSE);
+        TYPE_DESC_TO_VALUE_MAP.put("Z", false);
         TYPE_DESC_TO_VALUE_MAP.put("C", ZERO_CHAR);
         TYPE_DESC_TO_VALUE_MAP.put("B", ZERO_BYTE);
         TYPE_DESC_TO_VALUE_MAP.put("S", ZERO_SHORT);
@@ -79,7 +79,7 @@ public final class DefaultValues {
         TYPE_DESC_TO_VALUE_MAP.put("F", ZERO_FLOAT);
         TYPE_DESC_TO_VALUE_MAP.put("J", ZERO_LONG);
         TYPE_DESC_TO_VALUE_MAP.put("D", ZERO_DOUBLE);
-        TYPE_DESC_TO_VALUE_MAP.put("Ljava/lang/Boolean;", Boolean.FALSE);
+        TYPE_DESC_TO_VALUE_MAP.put("Ljava/lang/Boolean;", false);
         TYPE_DESC_TO_VALUE_MAP.put("Ljava/lang/Character;", ZERO_CHAR);
         TYPE_DESC_TO_VALUE_MAP.put("Ljava/lang/Byte;", ZERO_BYTE);
         TYPE_DESC_TO_VALUE_MAP.put("Ljava/lang/Short;", ZERO_SHORT);
@@ -198,6 +198,7 @@ public final class DefaultValues {
             TYPE_DESC_TO_VALUE_MAP.put("Ljava/util/stream/DoubleStream;",
                     DoubleStream.class.getMethod("empty").invoke(null));
         } catch (Exception ignore) {
+            // Leave unavailable stream types without a default value.
         }
     }
 
@@ -315,7 +316,7 @@ public final class DefaultValues {
             return ZERO_INT;
         }
         if (type == boolean.class) {
-            return Boolean.FALSE;
+            return false;
         }
         if (type == long.class) {
             return ZERO_LONG;
@@ -338,46 +339,43 @@ public final class DefaultValues {
     /**
      * Compute for wrapper type.
      *
-     * @param <T>
-     *            the t
      * @param type
      *            the type
      *
-     * @return the t
+     * @return the boxed default value, or null for other types
      */
     @Nullable
-    @SuppressWarnings("unchecked")
-    public static <T> T computeForWrapperType(@NonNull Type type) {
+    public static Object computeForWrapperType(@NonNull Type type) {
         if (type == Integer.class) {
-            return (T) ZERO_INT;
+            return ZERO_INT;
         }
 
         if (type == Boolean.class) {
-            return (T) Boolean.FALSE;
+            return false;
         }
 
         if (type == Long.class) {
-            return (T) ZERO_LONG;
+            return ZERO_LONG;
         }
 
         if (type == Double.class) {
-            return (T) ZERO_DOUBLE;
+            return ZERO_DOUBLE;
         }
 
         if (type == Float.class) {
-            return (T) ZERO_FLOAT;
+            return ZERO_FLOAT;
         }
 
         if (type == Character.class) {
-            return (T) ZERO_CHAR;
+            return ZERO_CHAR;
         }
 
         if (type == Byte.class) {
-            return (T) ZERO_BYTE;
+            return ZERO_BYTE;
         }
 
         if (type == Short.class) {
-            return (T) ZERO_SHORT;
+            return ZERO_SHORT;
         }
 
         return null;

@@ -49,7 +49,7 @@ public final class Database {
         try {
             factory = Persistence.createEntityManagerFactory("AppPersistenceUnit");
         } catch (PersistenceException e) {
-            e.printStackTrace();
+            System.getLogger(Database.class.getName()).log(System.Logger.Level.ERROR, "Persistence setup failed", e);
         }
 
         entityManagerFactory = factory;

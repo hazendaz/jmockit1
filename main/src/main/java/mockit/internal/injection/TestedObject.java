@@ -7,6 +7,7 @@ package mockit.internal.injection;
 
 import static mockit.internal.util.AutoBoxing.isWrapperOfPrimitiveType;
 import static mockit.internal.util.DefaultValues.defaultValueForPrimitiveType;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
@@ -129,7 +130,7 @@ abstract class TestedObject {
             try {
                 injectionState.finishPersistenceScope();
             } catch (RuntimeException | Error cleanup) {
-                if (cleanup != failure) {
+                if (!sameInstance(cleanup, failure)) {
                     failure.addSuppressed(cleanup);
                 }
             }

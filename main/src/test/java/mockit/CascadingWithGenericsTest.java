@@ -794,6 +794,7 @@ class CascadingWithGenericsTest {
         /**
          * The Class Inner.
          */
+        @SuppressWarnings("ClassCanBeStatic")
         class Inner {
 
             /**

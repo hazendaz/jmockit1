@@ -89,7 +89,7 @@ public final class TestedClassWithConstructorDI4Test {
          * @param actions
          *            the actions
          */
-        @SuppressWarnings("unchecked")
+        @SuppressWarnings({ "unchecked", "BanJNDI" })
         public TestedClass(GenericClass<String> go, List<Integer> values, Callable<Number>... actions) {
             this.go = go;
             this.values = values;
@@ -142,6 +142,7 @@ public final class TestedClassWithConstructorDI4Test {
      * @throws Exception
      *             the exception
      */
+    @SuppressWarnings("BanJNDI")
     @Before
     public void recordCommonExpectations() throws Exception {
         new Expectations() {
@@ -194,11 +195,11 @@ public final class TestedClassWithConstructorDI4Test {
     /**
      * Use mocked JRE classes during tested object creation.
      *
-     * @param fileMock
+     * @param unusedFile
      *            the file mock
      */
     @Test
-    public void useMockedJREClassesDuringTestedObjectCreation(@Mocked File fileMock) {
+    public void useMockedJREClassesDuringTestedObjectCreation(@Mocked File unusedFile) {
         assertNotNull(tested.database);
         mockGO.doSomething();
     }

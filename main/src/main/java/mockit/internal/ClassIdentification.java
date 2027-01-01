@@ -5,6 +5,8 @@
  */
 package mockit.internal;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -57,7 +59,7 @@ public final class ClassIdentification {
         }
 
         ClassIdentification other = (ClassIdentification) o;
-        return loader == other.loader && name.equals(other.name);
+        return sameInstance(loader, other.loader) && name.equals(other.name);
     }
 
     @Override

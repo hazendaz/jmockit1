@@ -5,6 +5,8 @@
  */
 package mockit.internal.injection;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -123,7 +125,7 @@ public final class TestedClass {
             return false;
         }
 
-        if (anotherProtectionDomain == protectionDomainOfTestedClass) {
+        if (sameInstance(anotherProtectionDomain, protectionDomainOfTestedClass)) {
             return true;
         }
 

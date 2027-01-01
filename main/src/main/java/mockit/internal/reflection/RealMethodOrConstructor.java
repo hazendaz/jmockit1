@@ -167,6 +167,7 @@ public final class RealMethodOrConstructor {
             try {
                 return anInterface.getMethod(methodName, parameterTypes);
             } catch (NoSuchMethodException ignore) {
+                // Try the next interface.
             }
         }
 
@@ -176,14 +177,10 @@ public final class RealMethodOrConstructor {
     /**
      * Gets the member.
      *
-     * @param <M>
-     *            the m
-     *
      * @return the member
      */
     @NonNull
-    public <M extends Member> M getMember() {
-        // noinspection unchecked
-        return (M) member;
+    public Member getMember() {
+        return member;
     }
 }

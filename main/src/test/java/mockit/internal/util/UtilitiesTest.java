@@ -65,6 +65,7 @@ final class UtilitiesTest {
         /**
          * Private annotated method.
          */
+        @SuppressWarnings("UnusedMethod")
         @TestAnnotation
         private void privateAnnotatedMethod() {
         }

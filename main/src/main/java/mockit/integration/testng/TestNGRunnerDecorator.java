@@ -6,6 +6,7 @@
 package mockit.integration.testng;
 
 import static mockit.internal.util.StackTrace.filterStackTrace;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import java.lang.reflect.Method;
 
@@ -378,7 +379,7 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         try {
             concludeTestMethodExecution(testMethodSavePoint, thrownByTest, true);
         } catch (Throwable t) {
-            if (t != thrownByTest) {
+            if (!sameInstance(t, thrownByTest)) {
                 filterStackTrace(t);
                 testResult.setThrowable(t);
                 testResult.setStatus(ITestResult.FAILURE);
@@ -401,6 +402,7 @@ public final class TestNGRunnerDecorator extends TestRunnerDecorator
         try {
             concludeTestMethodExecution(testMethodSavePoint, thrownByTest, false);
         } catch (Throwable ignored) {
+            // Preserve the original test failure.
         }
     }
 

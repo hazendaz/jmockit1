@@ -78,6 +78,8 @@ public class TestDatabase {
      *
      * @param <E>
      *            specifies the desired entity type
+     * @param entityType
+     *            the expected result type
      * @param qlStatement
      *            a JPQL statement for finding a list of entities of which the first gets returned
      * @param qlArgs
@@ -85,10 +87,9 @@ public class TestDatabase {
      *
      * @return the first entity found, if any, or <code>null</code> if none
      */
-    @SuppressWarnings("unchecked")
-    public final <E extends BaseEntity> E findOne(String qlStatement, Object... qlArgs) {
+    public final <E extends BaseEntity> E findOne(Class<E> entityType, String qlStatement, Object... qlArgs) {
         List<BaseEntity> entities = db.find(1, qlStatement, qlArgs);
-        return entities.isEmpty() ? null : (E) entities.get(0);
+        return entities.isEmpty() ? null : entityType.cast(entities.get(0));
     }
 
     /**

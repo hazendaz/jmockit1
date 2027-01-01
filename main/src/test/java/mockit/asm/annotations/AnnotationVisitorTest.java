@@ -160,7 +160,7 @@ final class AnnotationVisitorTest {
     @Test
     void visitBooleanValue() {
         AnnotationVisitor visitor = createVisitor();
-        visitor.visit("flag", Boolean.TRUE);
+        visitor.visit("flag", true);
         visitor.visitEnd();
         assertTrue(visitor.getSize() > 0);
     }

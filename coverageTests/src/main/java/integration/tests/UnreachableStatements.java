@@ -8,6 +8,7 @@ package integration.tests;
 /**
  * The Class UnreachableStatements.
  */
+@SuppressWarnings("UnusedVariable")
 public final class UnreachableStatements {
 
     /**

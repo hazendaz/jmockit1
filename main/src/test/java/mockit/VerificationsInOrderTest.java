@@ -23,7 +23,7 @@ class VerificationsInOrderTest {
      * The Class Dependency.
      */
     @SuppressWarnings("unused")
-    private static class Dependency {
+    static class Dependency {
 
         /**
          * Instantiates a new dependency.

@@ -8,6 +8,7 @@ package mockit.coverage.modification;
 import static java.util.regex.Pattern.compile;
 
 import static mockit.internal.util.GeneratedClasses.isExternallyGeneratedSubclass;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import java.net.URL;
 import java.security.CodeSource;
@@ -178,7 +179,7 @@ final class ClassSelection {
         URL location = protectionDomain.getCodeSource().getLocation();
 
         if (location == null) {
-            if (protectionDomain.getClassLoader() == THIS_CLASS_LOADER) {
+            if (sameInstance(protectionDomain.getClassLoader(), THIS_CLASS_LOADER)) {
                 return null; // it's likely a dynamically generated class
             }
 

@@ -17,8 +17,8 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.ArrayDeque;
 import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.Queue;
 
 import mockit.integration.junit5.JMockitExtension;
@@ -95,7 +95,7 @@ class InstanceSpecificMockingTest {
          * @param s
          *            the s
          */
-        @SuppressWarnings("unused")
+        @SuppressWarnings({ "unused", "DoNotCallSuggester" })
         static void doSomething(boolean b, String s) {
             throw new IllegalStateException();
         }
@@ -363,6 +363,8 @@ class InstanceSpecificMockingTest {
     /**
      * The Class ConcatenatingInputStream.
      */
+    // The test relies on the inherited bulk read delegating to the mocked single-byte reads.
+    @SuppressWarnings("InputStreamSlowMultibyteRead")
     public static final class ConcatenatingInputStream extends InputStream {
 
         /** The sequential inputs. */
@@ -378,7 +380,7 @@ class InstanceSpecificMockingTest {
          *            the sequential inputs
          */
         public ConcatenatingInputStream(InputStream... sequentialInputs) {
-            this.sequentialInputs = new LinkedList<>(Arrays.asList(sequentialInputs));
+            this.sequentialInputs = new ArrayDeque<>(Arrays.asList(sequentialInputs));
             currentInput = this.sequentialInputs.poll();
         }
 

@@ -132,6 +132,7 @@ class ClassInitializationTest {
         /**
          * Do something.
          */
+        @SuppressWarnings("DoNotCallSuggester")
         static void doSomething() {
             throw new UnsupportedOperationException("must not execute");
         }

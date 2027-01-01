@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The Class ClassInDefaultPackageTest.
  */
+@SuppressWarnings("DefaultPackage")
 class ClassInDefaultPackageTest {
     /**
      * Instantiates a new class in default package test.

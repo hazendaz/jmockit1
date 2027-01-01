@@ -139,6 +139,7 @@ class MockedClassWithSuperClassTest {
             new SubclassOfJREClass() {
             }.close();
         } catch (UnsupportedOperationException ignore) {
+            // The real implementation may throw when the method is not mocked.
         }
     }
 
@@ -238,6 +239,7 @@ class MockedClassWithSuperClassTest {
             try {
                 doSomething();
             } catch (RuntimeException ignore) {
+                // The real implementation may throw when the method is not mocked.
             }
         }
 

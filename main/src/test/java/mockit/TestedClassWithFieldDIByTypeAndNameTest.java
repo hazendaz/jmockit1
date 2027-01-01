@@ -51,7 +51,7 @@ class TestedClassWithFieldDIByTypeAndNameTest {
     static class TestedSubclass extends TestedClass {
 
         /** The some value. */
-        @SuppressWarnings("FieldNameHidesFieldInSuperclass")
+        @SuppressWarnings({ "FieldNameHidesFieldInSuperclass", "HidingField" })
         int someValue;
 
         /** The yet another value. */

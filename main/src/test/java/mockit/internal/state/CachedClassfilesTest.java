@@ -54,11 +54,10 @@ final class CachedClassfilesTest {
      */
     @Test
     void nestedLookupPreservesPendingRetransformation() throws ReflectiveOperationException {
-        CachedClassfiles cache = CachedClassfiles.INSTANCE;
-        Field pending = CachedClassfiles.class.getDeclaredField("classBeingCached");
+        Field pending = CachedClassfiles.class.getDeclaredField("CLASS_BEING_CACHED");
         pending.setAccessible(true);
         @SuppressWarnings("unchecked")
-        ThreadLocal<Class<?>> request = (ThreadLocal<Class<?>>) pending.get(cache);
+        ThreadLocal<Class<?>> request = (ThreadLocal<Class<?>>) pending.get(null);
 
         try {
             // Simulate verification loading another class before the JVM calls the outer transformer.

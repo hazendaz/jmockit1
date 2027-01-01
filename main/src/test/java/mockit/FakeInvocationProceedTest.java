@@ -143,6 +143,7 @@ class FakeInvocationProceedTest {
          * @throws FileNotFoundException
          *             the file not found exception
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public static boolean staticMethodToBeFaked() throws FileNotFoundException {
             throw new FileNotFoundException();
         }

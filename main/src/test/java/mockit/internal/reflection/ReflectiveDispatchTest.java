@@ -23,6 +23,7 @@ class ReflectiveDispatchTest {
      */
     static class Parent {
         /** The label. */
+        @SuppressWarnings("UnusedVariable")
         private String label = "parent";
 
         /**

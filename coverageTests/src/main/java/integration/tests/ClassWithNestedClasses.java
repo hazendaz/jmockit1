@@ -11,8 +11,8 @@ import org.slf4j.LoggerFactory;
 /**
  * The Class ClassWithNestedClasses.
  */
+@SuppressWarnings({ "UnusedMethod", "UnusedNestedClass", "UnusedAnonymousClass" })
 public class ClassWithNestedClasses {
-
     /** The logger. */
     private static final Logger logger = LoggerFactory.getLogger(ClassWithNestedClasses.class);
 

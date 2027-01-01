@@ -101,7 +101,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
             // after another has already executed some code.
             int[] initialExecutionCounts = executionCounts;
 
-            if (initialExecutionCounts != NO_EXECUTIONS_YET && line >= initialExecutionCounts.length) {
+            if (initialExecutionCounts.length > 0 && line >= initialExecutionCounts.length) {
                 int[] newCounts = new int[line + 30];
                 System.arraycopy(initialExecutionCounts, 0, newCounts, 0, initialExecutionCounts.length);
                 executionCounts = newCounts;
@@ -183,7 +183,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
      */
     @NonNegative
     public synchronized int registerExecution(@NonNegative int line, @Nullable CallPoint callPoint) {
-        if (executionCounts == NO_EXECUTIONS_YET) {
+        if (executionCounts.length == 0) {
             executionCounts = new int[lastLine + 1];
         }
 
@@ -356,7 +356,7 @@ public final class PerFileLineCoverage implements PerFileCoverage {
         for (int line = 1, n = lastLine; line <= n; line++) {
             if (lineToLineData.containsKey(line)) {
                 LineCoverageData lineData = lineToLineData.get(line);
-                int executionCount = executionCounts == NO_EXECUTIONS_YET ? 0 : executionCounts[line];
+                int executionCount = executionCounts.length == 0 ? 0 : executionCounts[line];
 
                 if (lineData == null) {
                     totalSegments++;

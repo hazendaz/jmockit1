@@ -44,7 +44,7 @@ public final class PetData extends TestDatabase {
      */
     @NonNull
     public Pet findOrCreate(@NonNull String name, @Nullable LocalDate birthDate, @NonNull String petType) {
-        Pet pet = findOne("select p from Pet p where p.name = ?1", name);
+        Pet pet = findOne(Pet.class, "select p from Pet p where p.name = ?1", name);
 
         if (pet == null) {
             pet = create(name, birthDate, petType);
@@ -110,7 +110,7 @@ public final class PetData extends TestDatabase {
      */
     @NonNull
     PetType findOrCreatePetType(@NonNull String petType) {
-        PetType type = findOne("select t from PetType t where t.name = ?1", petType);
+        PetType type = findOne(PetType.class, "select t from PetType t where t.name = ?1", petType);
 
         if (type == null) {
             type = createType(petType);

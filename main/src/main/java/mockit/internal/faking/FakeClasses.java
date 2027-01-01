@@ -46,10 +46,12 @@ public final class FakeClasses {
      * @param mockUp
      *            the mock up
      */
+    @SuppressWarnings("CatchAndPrintStackTrace")
     private static void notifyOfTearDown(@NonNull MockUp<?> mockUp) {
         try {
             ON_TEAR_DOWN_METHOD.invoke(mockUp);
         } catch (IllegalAccessException ignore) {
+            // Skip the teardown callback if access is denied.
         } catch (InvocationTargetException e) {
             e.getCause().printStackTrace();
         }
@@ -195,6 +197,7 @@ public final class FakeClasses {
         try {
             INVOKED_INSTANCE_FIELD.set(mockUpInstances.initialMockUp, invokedInstance);
         } catch (IllegalAccessException ignore) {
+            // Keep the initial mock-up when the instance field is inaccessible.
         }
 
         return mockUpInstances.initialMockUp;

@@ -12,6 +12,7 @@ import static mockit.internal.util.GeneratedClasses.getMockedClassOrInterfaceTyp
 import static mockit.internal.util.GeneratedClasses.isGeneratedImplementationClass;
 import static mockit.internal.util.Utilities.ensureThatMemberIsAccessible;
 import static mockit.internal.util.Utilities.getClassType;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import java.lang.instrument.ClassDefinition;
 import java.lang.reflect.InvocationTargetException;
@@ -31,7 +32,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import mockit.internal.ClassFile;
 import mockit.internal.ClassIdentification;
 import mockit.internal.capturing.CaptureTransformer;
-import mockit.internal.expectations.mocking.CaptureOfNewInstances;
 import mockit.internal.expectations.mocking.InstanceFactory;
 import mockit.internal.startup.Startup;
 import mockit.internal.util.ClassLoad;
@@ -439,7 +439,7 @@ public final class MockFixture {
             if (previousDefinition == null) {
                 restoreDefinition(redefinedClass);
                 itr.remove();
-            } else if (currentDefinition != previousDefinition) {
+            } else if (!sameInstance(currentDefinition, previousDefinition)) {
                 Startup.redefineMethods(redefinedClass, previousDefinition);
                 entry.setValue(previousDefinition);
             }
@@ -605,9 +605,7 @@ public final class MockFixture {
      */
     private boolean isCaptured(@NonNull Class<?> mockedClass) {
         for (CaptureTransformer<?> captureTransformer : captureTransformers) {
-            CaptureOfNewInstances capture = captureTransformer.getCaptureOfImplementationsIfApplicable(mockedClass);
-
-            if (capture != null) {
+            if (captureTransformer.captures(mockedClass)) {
                 return true;
             }
         }
@@ -650,7 +648,8 @@ public final class MockFixture {
             try {
                 registerNatives = realClass.getDeclaredMethod("initIDs");
             } catch (NoSuchMethodException ignored) {
-            } // OK
+                // This class has neither native registration method.
+            }
         }
 
         if (registerNatives != null) {
@@ -658,7 +657,8 @@ public final class MockFixture {
                 ensureThatMemberIsAccessible(registerNatives);
                 registerNatives.invoke(null);
             } catch (IllegalAccessException | InvocationTargetException ignore) {
-            } // won't happen
+                // Native registration is best effort after restoring the class.
+            }
         }
 
         // OK, although another solution will be required for this particular class if it requires

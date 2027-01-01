@@ -384,6 +384,7 @@ class ClassLoadingAndJREMocksTest {
      * @throws Exception
      *             the exception
      */
+    @SuppressWarnings("AddressSelection")
     @Test
     void mockStaticFactoryOfSealedInetAddress(@Mocked InetAddress anyAddress) throws Exception {
         new Expectations() {
@@ -431,6 +432,7 @@ class ClassLoadingAndJREMocksTest {
      * @param anyAddress
      *            any mocked address instance
      */
+    @SuppressWarnings("AddressSelection")
     @Test
     void recordCheckedExceptionFromSealedInetAddress(@Mocked InetAddress anyAddress) {
         new Expectations() {

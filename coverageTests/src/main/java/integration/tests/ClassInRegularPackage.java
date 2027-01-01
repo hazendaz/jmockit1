@@ -11,8 +11,8 @@ import org.slf4j.LoggerFactory;
 /**
  * The Class ClassInRegularPackage.
  */
+@SuppressWarnings({ "ReturnValueIgnored", "EnumOrdinal" })
 public class ClassInRegularPackage {
-
     /** The logger. */
     private static final Logger logger = LoggerFactory.getLogger(ClassInRegularPackage.class);
 

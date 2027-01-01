@@ -5,6 +5,8 @@
  */
 package mockit.coverage.modification;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.security.ProtectionDomain;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -123,6 +125,7 @@ public final class ClassModification {
      *
      * @return the byte[]
      */
+    @SuppressWarnings("CatchAndPrintStackTrace")
     public byte @Nullable [] modifyClass(String className, ClassLoader loader, ProtectionDomain pd, byte[] original) {
         if (loader == null || !classSelection.isSelected(className, pd)) {
             return null;
@@ -174,7 +177,7 @@ public final class ClassModification {
 
         for (int i = protectionDomainsWithUniqueLocations.size() - 1; i >= 0; i--) {
             ProtectionDomain previousPD = protectionDomainsWithUniqueLocations.get(i);
-            if (previousPD.getClassLoader() != newPD.getClassLoader()) {
+            if (!sameInstance(previousPD.getClassLoader(), newPD.getClassLoader())) {
                 continue;
             }
             String previousPath = previousPD.getCodeSource().getLocation().getPath();

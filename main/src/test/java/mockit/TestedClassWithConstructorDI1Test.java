@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 
-import java.util.Observable;
+import java.util.concurrent.CountDownLatch;
 
 import mockit.integration.junit5.JMockitExtension;
 
@@ -71,8 +71,8 @@ class TestedClassWithConstructorDI1Test {
         /** The runnable. */
         private final Runnable runnable;
 
-        /** The observable. */
-        private final Observable observable;
+        /** The latch. */
+        private final CountDownLatch latch;
 
         /**
          * Instantiates a new tested class.
@@ -101,11 +101,11 @@ class TestedClassWithConstructorDI1Test {
          *
          * @param dependency
          *            the dependency
-         * @param observable
-         *            the observable
+         * @param latch
+         *            the latch
          */
-        public TestedClass(Dependency dependency, Observable observable) {
-            this(dependency, null, observable);
+        public TestedClass(Dependency dependency, CountDownLatch latch) {
+            this(dependency, null, latch);
         }
 
         /**
@@ -115,13 +115,13 @@ class TestedClassWithConstructorDI1Test {
          *            the dependency
          * @param runnable
          *            the runnable
-         * @param observable
-         *            the observable
+         * @param latch
+         *            the latch
          */
-        public TestedClass(Dependency dependency, Runnable runnable, Observable observable) {
+        public TestedClass(Dependency dependency, Runnable runnable, CountDownLatch latch) {
             this.dependency = dependency;
             this.runnable = runnable;
-            this.observable = observable;
+            this.latch = latch;
         }
 
         /**
@@ -136,8 +136,8 @@ class TestedClassWithConstructorDI1Test {
 
             boolean b = dependency.doSomething() > 0;
 
-            if (b && observable != null) {
-                observable.notifyObservers();
+            if (b && latch != null) {
+                latch.countDown();
             }
 
             return b;
@@ -240,11 +240,12 @@ class TestedClassWithConstructorDI1Test {
     /**
      * Exercise tested object with two other dependencies injected through constructor.
      *
-     * @param obs
-     *            the obs
+     * @param latch
+     *            the latch
      */
     @Test
-    void exerciseTestedObjectWithTwoOtherDependenciesInjectedThroughConstructor(@Injectable final Observable obs) {
+    void exerciseTestedObjectWithTwoOtherDependenciesInjectedThroughConstructor(
+            @Injectable final CountDownLatch latch) {
         assertTestedObjectWasInitialized();
 
         new Expectations() {
@@ -258,7 +259,7 @@ class TestedClassWithConstructorDI1Test {
 
         new FullVerifications() {
             {
-                obs.notifyObservers();
+                latch.countDown();
             }
         };
     }
@@ -273,7 +274,7 @@ class TestedClassWithConstructorDI1Test {
      */
     @Test
     void exerciseTestedObjectWithAllDependenciesInjectedThroughConstructor(@Injectable final Runnable mock2,
-            @Injectable final Observable mock3) {
+            @Injectable final CountDownLatch mock3) {
         assertTestedObjectWasInitialized();
 
         new Expectations() {
@@ -288,7 +289,7 @@ class TestedClassWithConstructorDI1Test {
         new VerificationsInOrder() {
             {
                 mock2.run();
-                mock3.notifyObservers();
+                mock3.countDown();
             }
         };
     }

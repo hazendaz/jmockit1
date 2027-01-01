@@ -69,6 +69,7 @@ final class MethodReflectionTest {
          *
          * @return the string
          */
+        @SuppressWarnings("UnusedMethod")
         private static String privateStatic() {
             return "static-result";
         }

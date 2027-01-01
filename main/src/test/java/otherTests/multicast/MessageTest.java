@@ -73,8 +73,12 @@ class MessageTest {
 
             for (Thread task : tasksAfter) {
                 try {
-                    task.join();
-                } catch (InterruptedException ignore) {
+                    while (task.isAlive()) {
+                        task.join();
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new AssertionError(e);
                 }
             }
         }

@@ -31,6 +31,7 @@ final class ScopedTypeVariableTest {
          * @param <T>
          *            the t
          */
+        @SuppressWarnings({ "UnusedTypeParameter", "TypeParameterShadowing" })
         <T extends CharSequence> Container() {
         }
 
@@ -42,6 +43,7 @@ final class ScopedTypeVariableTest {
          *
          * @return the t
          */
+        @SuppressWarnings({ "TypeParameterShadowing", "TypeParameterUnusedInFormals" })
         <T extends Number> T get() {
             return null;
         }

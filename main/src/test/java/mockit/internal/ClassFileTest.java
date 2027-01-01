@@ -121,6 +121,11 @@ final class ClassFileTest {
             }
 
             @Override
+            public int read(byte[] buffer, int offset, int length) throws IOException {
+                throw readFailure;
+            }
+
+            @Override
             public void close() throws IOException {
                 throw closeFailure;
             }

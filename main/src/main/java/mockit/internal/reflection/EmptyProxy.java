@@ -5,6 +5,8 @@
  */
 package mockit.internal.reflection;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Proxy;
 import java.lang.reflect.Type;
@@ -37,17 +39,15 @@ public interface EmptyProxy {
         /**
          * New empty proxy.
          *
-         * @param <E>
-         *            the e
          * @param loader
          *            the loader
          * @param interfacesToBeProxied
          *            the interfaces to be proxied
          *
-         * @return the e
+         * @return the proxy instance
          */
         @NonNull
-        public static <E> E newEmptyProxy(@Nullable ClassLoader loader, Type @NonNull... interfacesToBeProxied) {
+        public static Object newEmptyProxy(@Nullable ClassLoader loader, Type @NonNull... interfacesToBeProxied) {
             List<Class<?>> interfaces = new ArrayList<>();
 
             for (Type type : interfacesToBeProxied) {
@@ -59,14 +59,13 @@ public interface EmptyProxy {
                 loader = interfaces.get(0).getClassLoader();
             }
 
-            if (loader == EmptyProxy.class.getClassLoader()) {
+            if (sameInstance(loader, EmptyProxy.class.getClassLoader())) {
                 interfaces.add(EmptyProxy.class);
             }
 
             Class<?>[] interfacesArray = interfaces.toArray(new Class<?>[interfaces.size()]);
 
-            // noinspection unchecked
-            return (E) Proxy.newProxyInstance(loader, interfacesArray, MockInvocationHandler.INSTANCE);
+            return Proxy.newProxyInstance(loader, interfacesArray, MockInvocationHandler.INSTANCE);
         }
 
         /**

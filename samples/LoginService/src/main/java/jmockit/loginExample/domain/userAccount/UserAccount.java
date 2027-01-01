@@ -110,6 +110,7 @@ public final class UserAccount {
      *
      * @return the user account
      */
+    @SuppressWarnings("DoNotCallSuggester")
     public static UserAccount find(@NonNull String accountId) {
         throw new UnsupportedOperationException("Not implemented");
     }

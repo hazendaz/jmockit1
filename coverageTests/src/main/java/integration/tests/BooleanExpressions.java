@@ -8,8 +8,8 @@ package integration.tests;
 /**
  * The Class BooleanExpressions.
  */
+@SuppressWarnings({ "AlreadyChecked", "UnusedVariable" })
 public final class BooleanExpressions {
-
     /**
      * Instantiates a new boolean expressions.
      */

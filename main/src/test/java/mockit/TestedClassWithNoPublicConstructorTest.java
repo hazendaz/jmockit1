@@ -82,6 +82,7 @@ class TestedClassWithNoPublicConstructorTest {
          * @param collaborator
          *            the collaborator
          */
+        @SuppressWarnings("UnusedMethod")
         private TestedClassWithPrivateConstructor(Collaborator collaborator) {
             assertNotNull(collaborator);
         }

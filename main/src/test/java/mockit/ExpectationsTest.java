@@ -26,7 +26,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * The Class ExpectationsTest.
  */
 @ExtendWith(JMockitExtension.class)
-@SuppressWarnings({ "unused", "ParameterHidesMemberVariable" })
+@SuppressWarnings({ "unused", "ParameterHidesMemberVariable", "JUnitMethodInvoked" })
 class ExpectationsTest {
 
     /**
@@ -53,6 +53,7 @@ class ExpectationsTest {
          * @param value
          *            the new something
          */
+        @SuppressWarnings("DeprecatedVariable")
         @Disabled("test")
         public void setSomething(@Deprecated int value) {
         }

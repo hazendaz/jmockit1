@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 
 import mockit.integration.junit5.JMockitExtension;
@@ -699,8 +698,8 @@ class WithCaptureTest {
     @Test
     void captureArgumentsIntoListInExpectationBlock() {
         final List<Person> personsCreated = new ArrayList<>();
-        final List<String> personNames = new LinkedList<>();
-        final List<Integer> personAges = new LinkedList<>();
+        final List<String> personNames = new ArrayList<>();
+        final List<Integer> personAges = new ArrayList<>();
 
         new Expectations() {
             {

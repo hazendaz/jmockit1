@@ -26,7 +26,7 @@ class VerificationsTest {
     /**
      * The Class Dependency.
      */
-    private static class Dependency {
+    static class Dependency {
 
         /**
          * Instantiates a new dependency.
@@ -339,6 +339,7 @@ class VerificationsTest {
     /**
      * Verify through captured arguments.
      */
+    @SuppressWarnings("AssignmentExpression")
     @Test
     void verifyThroughCapturedArguments() {
         Throwable exception = assertThrows(AssertionError.class, () -> {

@@ -640,6 +640,7 @@ class ExpectationsWithArgMatchersTest {
     /**
      * Declare method in expectation block with name having same prefix as argument matching method.
      */
+    @SuppressWarnings("AssignmentExpression")
     @Test
     void declareMethodInExpectationBlockWithNameHavingSamePrefixAsArgumentMatchingMethod() {
         final List<Integer> values = new ArrayList<>();

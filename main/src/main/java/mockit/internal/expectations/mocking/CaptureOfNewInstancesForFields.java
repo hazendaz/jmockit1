@@ -45,7 +45,7 @@ final class CaptureOfNewInstancesForFields extends CaptureOfNewInstances {
      */
     private static void resetCaptureCount(@NonNull Field mockField, @NonNull List<Capture> fieldsWithCapture) {
         for (Capture fieldWithCapture : fieldsWithCapture) {
-            if (fieldWithCapture.typeMetadata.field == mockField) {
+            if (mockField.equals(fieldWithCapture.typeMetadata.field)) {
                 fieldWithCapture.reset();
             }
         }

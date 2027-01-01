@@ -112,6 +112,7 @@ final class FakeForGenericsTest {
          * @param t
          *            the t
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public void aMethod(T1 t) {
             throw new RuntimeException("t=" + t);
         }
@@ -161,6 +162,7 @@ final class FakeForGenericsTest {
              * @param o
              *            the o
              */
+            @SuppressWarnings("ReturnValueIgnored")
             @Mock
             void aMethod(Object o) {
                 StringBuilder s = (StringBuilder) o;
@@ -451,6 +453,7 @@ final class FakeForGenericsTest {
          *
          * @return the t
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public static <T> T staticMethod(Class<T> cls, String s) {
             throw new RuntimeException();
         }
@@ -477,6 +480,7 @@ final class FakeForGenericsTest {
          * @param cls
          *            the cls
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public final <N extends Number> void instanceMethod(Class<N> cls) {
             throw new RuntimeException();
         }

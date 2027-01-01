@@ -45,6 +45,7 @@ final class CallPointTest {
      *
      * @return the call point
      */
+    @SuppressWarnings("RethrowReflectiveOperationExceptionAsLinkageError")
     private static CallPoint createFromThrowable() {
         try {
             Method method = CallPoint.class.getDeclaredMethod("create", Throwable.class);
@@ -112,6 +113,7 @@ final class CallPointTest {
     /**
      * Creates the returns null when no test method is found on the stack.
      */
+    @SuppressWarnings("RethrowReflectiveOperationExceptionAsLinkageError")
     @Test
     void createReturnsNullWhenNoTestMethodIsFoundOnTheStack() {
         // Called directly (no intermediate frame), so the real test method is one frame too shallow to be found.

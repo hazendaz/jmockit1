@@ -106,7 +106,7 @@ public class TestRunnerDecorator {
             try {
                 rollbackForTestClass();
             } catch (RuntimeException | Error restoration) {
-                if (failure != restoration) {
+                if (!sameInstance(failure, restoration)) {
                     failure.addSuppressed(restoration);
                 }
             }
@@ -393,6 +393,7 @@ public class TestRunnerDecorator {
      * @throws Throwable
      *             the throwable
      */
+    @SuppressWarnings("Finally")
     protected static void concludeTestMethodExecution(@NonNull SavePoint savePoint, @Nullable Throwable thrownByTest,
             boolean thrownAsExpected) throws Throwable {
         TestRun.enterNoMockingZone();
@@ -416,7 +417,7 @@ public class TestRunnerDecorator {
         } catch (RuntimeException | Error failure) {
             if (primary == null) {
                 primary = failure;
-            } else if (failure != primary) {
+            } else if (!sameInstance(failure, primary)) {
                 primary.addSuppressed(failure);
             }
             throw primary;
@@ -427,7 +428,7 @@ public class TestRunnerDecorator {
                 if (primary == null) {
                     throw restoration;
                 }
-                if (primary != restoration) {
+                if (!sameInstance(primary, restoration)) {
                     primary.addSuppressed(restoration);
                 }
             } finally {

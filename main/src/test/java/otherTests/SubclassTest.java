@@ -53,6 +53,7 @@ class SubclassTest {
          * @param name
          *            the name
          */
+        @SuppressWarnings("StaticAssignmentInConstructor")
         public SuperClass(int x, String name) {
             this.name = name + x;
             superClassConstructorCalled = true;
@@ -70,6 +71,7 @@ class SubclassTest {
          * @param name
          *            the name
          */
+        @SuppressWarnings("StaticAssignmentInConstructor")
         public SubClass(String name) {
             super(name.length(), name);
             subClassConstructorCalled = true;

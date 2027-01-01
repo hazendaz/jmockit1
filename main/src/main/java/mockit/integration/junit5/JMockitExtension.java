@@ -5,6 +5,8 @@
  */
 package mockit.integration.junit5;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -433,7 +435,7 @@ public final class JMockitExtension extends TestRunnerDecorator implements Befor
             } catch (RuntimeException | Error failure) {
                 if (first == null) {
                     first = failure;
-                } else if (first != failure) {
+                } else if (!sameInstance(first, failure)) {
                     first.addSuppressed(failure);
                 }
             }

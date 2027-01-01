@@ -951,7 +951,7 @@ public final class MockAnnotationsTest {
             try {
                 Class.forName("NonExistentClass");
             } catch (ClassNotFoundException e) {
-                e.printStackTrace();
+                throw new ExceptionInInitializerError(e);
             }
         }
     }
@@ -993,6 +993,7 @@ public final class MockAnnotationsTest {
         /**
          * Do something.
          */
+        @SuppressWarnings("DoNotCallSuggester")
         static void doSomething() {
             throw new RuntimeException();
         }

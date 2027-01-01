@@ -307,6 +307,7 @@ public final class LifecycleMethods {
         try {
             MethodReflection.invoke(testedObject, terminationMethod);
         } catch (RuntimeException | AssertionError ignore) {
+            // Continue cleanup even if a termination callback fails.
         } finally {
             TestRun.enterNoMockingZone();
         }

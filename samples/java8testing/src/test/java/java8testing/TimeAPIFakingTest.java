@@ -49,6 +49,7 @@ final class TimeAPIFakingTest {
     /**
      * Fake local date time.
      */
+    @SuppressWarnings("JavaTimeDefaultTimeZone")
     @Test
     void fakeLocalDateTime() {
         LocalDateTime testDateTime = LocalDateTime.parse("2014-05-10T09:35:12");

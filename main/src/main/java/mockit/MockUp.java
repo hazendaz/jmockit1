@@ -53,11 +53,10 @@ import org.jspecify.annotations.Nullable;
  * is taken as a <em>base</em> type whose concrete implementation classes should <em>also</em> get faked. Example:
  *
  * <pre>
- * {@code
  * &#64;Test
- * public <BC extends SomeBaseClass> void someTest() {
- *     new MockUp<BC>() {
- *         @Mock
+ * public {@code <BC extends SomeBaseClass>} void someTest() {
+ *     new MockUp{@code <BC>}() {
+ *         &#64;Mock
  *         int someMethod(int i) {
  *             return i + 1;
  *         }
@@ -65,7 +64,6 @@ import org.jspecify.annotations.Nullable;
  *
  *     int i = new AConcreteSubclass().someMethod(1);
  *     assertEquals(2, i);
- * }
  * }
  * </pre>
  *

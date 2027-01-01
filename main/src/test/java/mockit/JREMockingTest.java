@@ -5,6 +5,7 @@
  */
 package mockit;
 
+import static mockit.internal.util.Utilities.sameInstance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -113,7 +114,7 @@ class JREMockingTest {
              */
             @Mock
             Calendar getInstance(Invocation inv, TimeZone tz) {
-                return tz == tzCST ? calCST : inv.<Calendar> proceed();
+                return sameInstance(tz, tzCST) ? calCST : inv.<Calendar> proceed();
             }
         };
 
@@ -138,6 +139,7 @@ class JREMockingTest {
      * @throws Exception
      *             the exception
      */
+    @SuppressWarnings("JavaUtilDate")
     @Test
     void regularMockingOfAnnotatedJREMethod(@Mocked Date d) throws Exception {
         assertTrue(d.getClass().getDeclaredMethod("parse", String.class).isAnnotationPresent(Deprecated.class));
@@ -150,7 +152,7 @@ class JREMockingTest {
      *             the exception
      */
     @Test
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings({ "deprecation", "JavaUtilDate" })
     void dynamicMockingOfAnnotatedJREMethod() throws Exception {
         final Date d = new Date();
 

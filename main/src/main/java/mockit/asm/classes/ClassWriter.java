@@ -5,6 +5,8 @@
  */
 package mockit.asm.classes;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -156,7 +158,7 @@ public final class ClassWriter extends ClassVisitor {
         createSourceFileWriterIfApplicable(additionalInfo.sourceFileName);
         createNestWritersIfApplicable(additionalInfo.hostClassName, additionalInfo.nestMembers);
         createPermittedSubclassesWriterIfApplicable(additionalInfo.permittedSubclasses);
-        if (additionalInfo.sourceCode == code && name.equals(additionalInfo.sourceName)) {
+        if (sameInstance(additionalInfo.sourceCode, code) && name.equals(additionalInfo.sourceName)) {
             copyClassAttribute(additionalInfo.recordOffset);
             copyClassAttribute(additionalInfo.enclosingMethodOffset);
         }

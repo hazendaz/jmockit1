@@ -57,6 +57,7 @@ class PartialMockingTest {
          * @param value
          *            the value
          */
+        @SuppressWarnings("DeprecatedVariable")
         @Deprecated
         Collaborator(@Deprecated int value) {
             this.value = value;
@@ -106,6 +107,7 @@ class PartialMockingTest {
          * @param s
          *            the s
          */
+        @SuppressWarnings("DoNotCallSuggester")
         static void doSomething(@SuppressWarnings("unused") boolean b, @SuppressWarnings("unused") String s) {
             throw new IllegalStateException();
         }
@@ -304,6 +306,7 @@ class PartialMockingTest {
     /**
      * Mock method in same class.
      */
+    @SuppressWarnings("JUnitMethodInvoked")
     @Test
     void mockMethodInSameClass() {
         final Collaborator collaborator = new Collaborator();

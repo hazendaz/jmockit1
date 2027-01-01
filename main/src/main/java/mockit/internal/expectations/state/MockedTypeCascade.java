@@ -391,7 +391,7 @@ public final class MockedTypeCascade {
             return null;
         }
 
-        Method cascadingMethod = realMethod.getMember();
+        Method cascadingMethod = (Method) realMethod.getMember();
         Type genericReturnType = cascadingMethod.getGenericReturnType();
 
         if (genericReturnType instanceof TypeVariable<?>) {

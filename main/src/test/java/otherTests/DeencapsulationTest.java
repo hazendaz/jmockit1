@@ -416,6 +416,7 @@ final class DeencapsulationTest {
     /**
      * Set static field by name.
      */
+    @SuppressWarnings("UnnecessaryStringBuilder")
     @Test
     void setStaticFieldByName() {
         Subclass.setBuffer(null);
@@ -439,6 +440,7 @@ final class DeencapsulationTest {
     /**
      * Set static field by type.
      */
+    @SuppressWarnings("UnnecessaryStringBuilder")
     @Test
     void setStaticFieldByType() {
         Subclass.setBuffer(null);

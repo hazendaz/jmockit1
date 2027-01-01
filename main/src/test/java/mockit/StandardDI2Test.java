@@ -39,6 +39,7 @@ class StandardDI2Test {
          * @param action
          *            the action
          */
+        @SuppressWarnings("UnusedVariable")
         @Inject
         TestedClass(Runnable action) {
         }

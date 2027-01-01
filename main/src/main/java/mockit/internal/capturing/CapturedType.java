@@ -7,6 +7,7 @@ package mockit.internal.capturing;
 
 import static mockit.internal.util.GeneratedClasses.isExternallyGeneratedSubclass;
 import static mockit.internal.util.GeneratedClasses.isGeneratedClass;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import java.security.ProtectionDomain;
 
@@ -78,7 +79,7 @@ final class CapturedType {
      * @return true, if successful
      */
     static boolean isNotToBeCaptured(@Nullable ProtectionDomain pd, @NonNull String classNameOrDesc) {
-        return pd == JMOCKIT_DOMAIN || classNameOrDesc.endsWith("Test")
+        return sameInstance(pd, JMOCKIT_DOMAIN) || classNameOrDesc.endsWith("Test")
                 || isNonEligibleInternalJDKClass(classNameOrDesc) || isNonEligibleStandardJavaClass(classNameOrDesc)
                 || isNonEligibleClassFromIDERuntime(classNameOrDesc)
                 || isNonEligibleClassFromThirdPartyLibrary(classNameOrDesc) || isGeneratedClass(classNameOrDesc)

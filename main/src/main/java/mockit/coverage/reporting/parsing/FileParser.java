@@ -41,7 +41,7 @@ public final class FileParser {
     public final LineParser lineParser = new LineParser();
     /** The current classes. */
     @NonNull
-    public final List<PendingClass> currentClasses = new ArrayList<>(2);
+    private final List<PendingClass> currentClasses = new ArrayList<>(2);
 
     /** The current class. */
     @Nullable

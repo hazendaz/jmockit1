@@ -5,6 +5,8 @@
  */
 package mockit.internal.injection;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -140,7 +142,7 @@ public final class PersistenceResources implements AutoCloseable {
             } catch (RuntimeException | Error failure) {
                 if (first == null) {
                     first = failure;
-                } else if (first != failure) {
+                } else if (!sameInstance(first, failure)) {
                     first.addSuppressed(failure);
                 }
             }

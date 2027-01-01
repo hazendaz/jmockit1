@@ -5,6 +5,8 @@
  */
 package mockit.internal.expectations.transformation;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.ref.WeakReference;
 import java.security.ProtectionDomain;
@@ -75,7 +77,7 @@ public final class ExpectationsTransformer implements ClassFileTransformer {
             ClassLoader loader = failure.get();
             if (loader == null && !failure.bootstrap) {
                 failures.remove(failure);
-            } else if (loader == block.getClassLoader() && failure.name.equals(block.getName())) {
+            } else if (sameInstance(loader, block.getClassLoader()) && failure.name.equals(block.getName())) {
                 throw new IllegalStateException(
                         "Failed to transform invocation block " + failure.name + ": " + failure.reason);
             }

@@ -8,8 +8,6 @@ package mockit;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Observable;
-import java.util.Observer;
 import java.util.concurrent.Callable;
 
 import mockit.integration.junit5.JMockitExtension;
@@ -22,6 +20,20 @@ import org.junit.jupiter.api.extension.ExtendWith;
  */
 @ExtendWith(JMockitExtension.class)
 class MultipleMockedTypesTest {
+    /**
+     * The Interface Observer.
+     */
+    interface Observer {
+        /**
+         * Update.
+         *
+         * @param source
+         *            the source
+         * @param event
+         *            the event
+         */
+        void update(Object source, Object event);
+    }
 
     /**
      * The Class FirstDependency.
@@ -130,7 +142,7 @@ class MultipleMockedTypesTest {
         static void doSomethingWithInternallyCreatedImplementations() {
             new Observer() {
                 @Override
-                public void update(Observable o, Object arg) {
+                public void update(Object source, Object event) {
                     throw new IllegalStateException();
                 }
             }.update(null, "event");

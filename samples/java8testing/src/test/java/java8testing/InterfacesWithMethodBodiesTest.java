@@ -390,6 +390,7 @@ final class InterfacesWithMethodBodiesTest {
         /**
          * Do static.
          */
+        @SuppressWarnings("DoNotCallSuggester")
         static void doStatic() {
             throw new RuntimeException("1");
         }
@@ -413,6 +414,7 @@ final class InterfacesWithMethodBodiesTest {
         /**
          * Do another static.
          */
+        @SuppressWarnings("DoNotCallSuggester")
         static void doAnotherStatic() {
             throw new RuntimeException("2");
         }

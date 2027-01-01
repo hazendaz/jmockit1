@@ -136,6 +136,7 @@ class TestedFieldExtractionTest {
         int number = 123;
 
         /** The names. */
+        @SuppressWarnings("UnnecessaryAssignment")
         @Inject
         @Named("test")
         final List<String> names = new ArrayList<>();

@@ -8,7 +8,7 @@ package integration.tests;
 /**
  * The Class IfElseStatements.
  */
-@SuppressWarnings("ControlFlowStatementWithoutBraces")
+@SuppressWarnings({ "ControlFlowStatementWithoutBraces", "SelfAssignment" })
 public final class IfElseStatements {
 
     /**

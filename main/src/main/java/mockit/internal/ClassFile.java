@@ -5,6 +5,8 @@
  */
 package mockit.internal;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -293,7 +295,7 @@ public final class ClassFile {
         if (inputStream == null) {
             ClassLoader thisClassLoader = ClassFile.class.getClassLoader();
 
-            if (thisClassLoader != contextClassLoader) {
+            if (!sameInstance(thisClassLoader, contextClassLoader)) {
                 inputStream = thisClassLoader.getResourceAsStream(classFileName);
 
                 if (inputStream == null) {

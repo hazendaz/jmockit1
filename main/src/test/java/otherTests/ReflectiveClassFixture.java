@@ -43,6 +43,7 @@ public class ReflectiveClassFixture {
      *
      * @return result of the operation
      */
+    @SuppressWarnings("RethrowReflectiveOperationExceptionAsLinkageError")
     private static Object invoke(String method) {
         try {
             return Class.forName(System.getProperty("fixture.helper")).getMethod(method).invoke(null);

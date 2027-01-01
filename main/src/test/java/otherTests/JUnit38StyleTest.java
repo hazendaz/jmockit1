@@ -12,6 +12,7 @@ import junit.framework.TestCase;
 /**
  * The Class JUnit38StyleTest.
  */
+@SuppressWarnings("JdkObsolete")
 public final class JUnit38StyleTest extends TestCase {
     /**
      * Instantiates a new j unit38 style test.

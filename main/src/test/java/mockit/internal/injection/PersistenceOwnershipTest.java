@@ -5,6 +5,7 @@
  */
 package mockit.internal.injection;
 
+import static mockit.internal.util.Utilities.sameInstance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -139,7 +140,7 @@ final class PersistenceOwnershipTest {
                 case "hashCode":
                     return System.identityHashCode(p);
                 case "equals":
-                    return p == args[0];
+                    return sameInstance(p, args[0]);
                 default:
                     throw new AssertionError(method);
             }

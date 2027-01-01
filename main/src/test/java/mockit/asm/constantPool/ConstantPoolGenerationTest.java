@@ -206,7 +206,7 @@ final class ConstantPoolGenerationTest {
     @Test
     void newConstItemWithBoolean() {
         ConstantPoolGeneration cp = new ConstantPoolGeneration();
-        Item item = cp.newConstItem(Boolean.TRUE);
+        Item item = cp.newConstItem(true);
         assertNotNull(item);
     }
 

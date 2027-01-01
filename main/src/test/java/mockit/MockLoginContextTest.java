@@ -145,7 +145,7 @@ public final class MockLoginContextTest {
     /**
      * The Class MockLoginContextWithStubs.
      */
-    final class MockLoginContextWithStubs extends MockUp<LoginContext> {
+    static final class MockLoginContextWithStubs extends MockUp<LoginContext> {
         /**
          * Instantiates a new mock login context with stubs.
          */

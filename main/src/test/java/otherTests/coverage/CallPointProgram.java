@@ -33,6 +33,7 @@ public final class CallPointProgram {
      * @throws Exception
      *             the exception
      */
+    @SuppressWarnings("JUnitMethodInvoked")
     public static void main(String[] args) throws Exception {
         TestCoverage coverage = TestCoverage.INSTANCE;
         Method first = CallPointProgram.class.getDeclaredMethod("firstCaller");

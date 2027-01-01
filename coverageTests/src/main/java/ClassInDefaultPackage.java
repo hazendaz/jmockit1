@@ -9,8 +9,8 @@ import org.slf4j.LoggerFactory;
 /**
  * The Class ClassInDefaultPackage.
  */
+@SuppressWarnings({ "DefaultPackage", "EnumOrdinal" })
 public class ClassInDefaultPackage {
-
     /** The logger. */
     private static final Logger logger = LoggerFactory.getLogger(ClassInDefaultPackage.class);
 

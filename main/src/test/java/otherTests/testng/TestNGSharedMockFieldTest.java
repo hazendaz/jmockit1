@@ -6,8 +6,8 @@
 package otherTests.testng;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -111,11 +111,7 @@ public final class TestNGSharedMockFieldTest {
     public void useMockedBufferedWriter() throws Exception {
         writer.newLine();
 
-        try {
-            writer.write("test", 0, 4);
-            fail();
-        } catch (IOException ignore) {
-        }
+        assertThrows(IOException.class, () -> writer.write("test", 0, 4));
     }
 
     /**

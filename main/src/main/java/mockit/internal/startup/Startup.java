@@ -6,6 +6,7 @@
 package mockit.internal.startup;
 
 import static mockit.internal.startup.ClassLoadingBridgeFields.createSyntheticFieldsInJREClassToHoldClassLoadingBridges;
+import static mockit.internal.util.Utilities.sameInstance;
 
 import java.lang.instrument.ClassDefinition;
 import java.lang.instrument.Instrumentation;
@@ -219,7 +220,7 @@ public final class Startup {
         boolean ambiguous = false;
         for (Class<?> aClass : loadedClasses) {
             if (aClass.getName().equals(className)) {
-                if (aClass.getClassLoader() == context) {
+                if (sameInstance(aClass.getClassLoader(), context)) {
                     return aClass;
                 }
                 ambiguous |= match != null;

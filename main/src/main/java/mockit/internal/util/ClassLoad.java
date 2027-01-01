@@ -5,6 +5,8 @@
  */
 package mockit.internal.util;
 
+import static mockit.internal.util.Utilities.sameInstance;
+
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -58,7 +60,7 @@ public final class ClassLoad {
         boolean ambiguous = false;
         for (Class<?> type : LOADED_CLASSES.keySet()) {
             if (name.equals(type.getName())) {
-                if (type.getClassLoader() == context) {
+                if (sameInstance(type.getClassLoader(), context)) {
                     return type;
                 }
                 ambiguous |= match != null;
@@ -349,7 +351,8 @@ public final class ClassLoad {
      * @return true, if successful
      */
     public static boolean isClassLoaderWithNoDirectAccess(@Nullable ClassLoader classLoader) {
-        return classLoader == null || (classLoader != THIS_CL && classLoader.getParent() != THIS_CL);
+        return classLoader == null
+                || (!sameInstance(classLoader, THIS_CL) && !sameInstance(classLoader.getParent(), THIS_CL));
     }
 
     /**

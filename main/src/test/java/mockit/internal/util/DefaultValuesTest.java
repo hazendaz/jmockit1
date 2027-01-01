@@ -60,7 +60,7 @@ final class DefaultValuesTest {
      */
     @Test
     void computeForTypeBoolean() {
-        assertEquals(Boolean.FALSE, DefaultValues.computeForType("Z"));
+        assertEquals(false, DefaultValues.computeForType("Z"));
     }
 
     /**
@@ -165,7 +165,7 @@ final class DefaultValuesTest {
      */
     @Test
     void defaultValueForPrimitiveBoolean() {
-        assertEquals(Boolean.FALSE, DefaultValues.defaultValueForPrimitiveType(boolean.class));
+        assertEquals(false, DefaultValues.defaultValueForPrimitiveType(boolean.class));
     }
 
     /**
@@ -224,7 +224,7 @@ final class DefaultValuesTest {
      */
     @Test
     void computeForWrapperBoolean() {
-        assertEquals(Boolean.FALSE, DefaultValues.computeForWrapperType(Boolean.class));
+        assertEquals(false, DefaultValues.computeForWrapperType(Boolean.class));
     }
 
     /**

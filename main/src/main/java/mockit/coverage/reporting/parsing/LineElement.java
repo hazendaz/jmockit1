@@ -23,8 +23,6 @@ public final class LineElement implements Iterable<LineElement> {
     private static final List<String> CONDITIONAL_OPERATORS = asList("||", "&&", ":", "else", "?");
     /** The open tag. */
     private static final Pattern OPEN_TAG = Pattern.compile("<");
-    /** The last element reached. */
-    private static final NoSuchElementException LAST_ELEMENT_REACHED = new NoSuchElementException();
 
     /**
      * The Enum ElementType.
@@ -438,7 +436,7 @@ public final class LineElement implements Iterable<LineElement> {
             @Override
             public LineElement next() {
                 if (current == null) {
-                    throw LAST_ELEMENT_REACHED;
+                    throw new NoSuchElementException();
                 }
 
                 LineElement nextElement = current;

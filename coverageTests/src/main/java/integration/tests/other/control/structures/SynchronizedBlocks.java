@@ -8,6 +8,7 @@ package integration.tests.other.control.structures;
 /**
  * The Class SynchronizedBlocks.
  */
+@SuppressWarnings("ReturnValueIgnored")
 public final class SynchronizedBlocks {
     /** The lock. */
     private final Object LOCK;

@@ -115,6 +115,7 @@ public final class ClassesNotLoaded {
         try {
             Class.forName(className, false, protectionDomain.getClassLoader());
         } catch (ClassNotFoundException | NoClassDefFoundError ignore) {
+            // The class may be unavailable to this protection domain.
         }
     }
 }

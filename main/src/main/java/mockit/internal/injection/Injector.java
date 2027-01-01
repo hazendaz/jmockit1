@@ -323,7 +323,7 @@ public class Injector {
             @NonNull TestedClass testedClass, @NonNull Field targetField,
             @NonNull InjectionProviders injectionProviders) {
         for (Field anotherTargetField : targetFields) {
-            if (anotherTargetField != targetField && injectionProviders
+            if (!anotherTargetField.equals(targetField) && injectionProviders
                     .isAssignableToInjectionPoint(anotherTargetField.getGenericType(), testedClass)) {
                 return true;
             }

@@ -36,6 +36,7 @@ class NaturalOrderingTest {
      * @param b
      *            the b
      */
+    @SuppressWarnings("SelfComparison")
     @Test
     void verifyStandardComparableBehaviorInMockedClass(@Mocked Instant a, @Mocked Instant b) {
         // noinspection EqualsWithItself
@@ -55,7 +56,7 @@ class NaturalOrderingTest {
     /**
      * The Class ComparableClass.
      */
-    @SuppressWarnings("ComparableImplementedButEqualsNotOverridden")
+    @SuppressWarnings({ "ComparableImplementedButEqualsNotOverridden", "ComparableType" })
     static final class ComparableClass implements Comparable<String> {
 
         /** The value. */
@@ -116,6 +117,7 @@ class NaturalOrderingTest {
      * @param b
      *            the b
      */
+    @SuppressWarnings("ReturnValueIgnored")
     @Test
     void mockOverrideOfCompareToMethodInJREClass(@Mocked final Instant a, @Mocked final Instant b) {
         new Expectations() {

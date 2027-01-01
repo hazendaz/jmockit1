@@ -12,11 +12,13 @@ public final class VisitInterruptedException extends RuntimeException {
     /** The serial version uid. */
     private static final long serialVersionUID = 1L;
     /** The instance. */
+    @SuppressWarnings("StaticAssignmentOfThrowable")
     public static final VisitInterruptedException INSTANCE = new VisitInterruptedException();
 
     /**
      * Instantiates a new visit interrupted exception.
      */
     private VisitInterruptedException() {
+        super(null, null, false, false);
     }
 }

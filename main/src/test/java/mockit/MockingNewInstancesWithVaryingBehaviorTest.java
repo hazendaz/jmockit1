@@ -5,6 +5,7 @@
  */
 package mockit;
 
+import static mockit.internal.util.Utilities.sameInstance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -39,6 +40,7 @@ class MockingNewInstancesWithVaryingBehaviorTest {
     /**
      * Exercise and verify tested code.
      */
+    @SuppressWarnings("JavaUtilDate")
     void exerciseAndVerifyTestedCode() {
         Date now = new Date();
 
@@ -98,10 +100,10 @@ class MockingNewInstancesWithVaryingBehaviorTest {
             String format(Invocation inv, Date d) {
                 assertNotNull(d);
                 DateFormat dt = inv.getInvokedInstance();
-                if (dt == dateFormat) {
+                if (sameInstance(dt, dateFormat)) {
                     return FORMATTED_DATE;
                 }
-                if (dt == hourFormat) {
+                if (sameInstance(dt, hourFormat)) {
                     return FORMATTED_TIME;
                 } else {
                     return null;

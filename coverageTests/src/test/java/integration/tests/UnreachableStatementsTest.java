@@ -39,6 +39,7 @@ class UnreachableStatementsTest extends CoverageTest {
         try {
             tested.nonBranchingMethodWithUnreachableLines();
         } catch (AssertionError ignore) {
+            // Expected on this path.
         }
 
         assertLines(23, 26, 2);
@@ -71,6 +72,7 @@ class UnreachableStatementsTest extends CoverageTest {
         try {
             tested.branchingMethodWithUnreachableLines(1);
         } catch (AssertionError ignore) {
+            // Expected on this path.
         }
 
         // Accounts for executions from previous test.

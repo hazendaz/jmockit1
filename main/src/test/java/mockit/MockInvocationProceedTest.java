@@ -144,6 +144,7 @@ public final class MockInvocationProceedTest {
          * @throws FileNotFoundException
          *             the file not found exception
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public static boolean staticMethodToBeMocked() throws FileNotFoundException {
             throw new FileNotFoundException();
         }

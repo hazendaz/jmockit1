@@ -184,10 +184,7 @@ class ExpectationsWithInvocationCountsTest {
             }
         };
 
-        try {
-            mock.provideSomeService();
-        } catch (UnexpectedInvocation ignore) {
-        }
+        Assertions.assertThrows(UnexpectedInvocation.class, mock::provideSomeService);
 
         mock.simpleOperation(1, "", null);
     }

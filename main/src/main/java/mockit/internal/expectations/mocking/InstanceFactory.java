@@ -37,16 +37,12 @@ public abstract class InstanceFactory {
     /**
      * New uninitialized concrete class instance.
      *
-     * @param <T>
-     *            the t
-     *
-     * @return the t
+     * @return a new instance of the concrete class
      */
     @NonNull
-    @SuppressWarnings("unchecked")
-    final <T> T newUninitializedConcreteClassInstance() {
+    final Object newUninitializedConcreteClassInstance() {
         try {
-            return (T) ObjenesisHelper.newInstance(concreteClass);
+            return ObjenesisHelper.newInstance(concreteClass);
         } catch (Exception e) {
             StackTrace.filterStackTrace(e);
             e.printStackTrace();

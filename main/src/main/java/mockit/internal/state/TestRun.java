@@ -351,6 +351,7 @@ public final class TestRun {
         try {
             Class.forName(aClass.getName(), true, aClass.getClassLoader());
         } catch (ClassNotFoundException ignore) {
+            // The defining loader may no longer resolve this class.
         } catch (LinkageError e) {
             StackTrace.filterStackTrace(e);
             e.printStackTrace();

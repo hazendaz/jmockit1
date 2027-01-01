@@ -120,6 +120,7 @@ class CascadingParametersTest {
          *
          * @return the map
          */
+        @SuppressWarnings("NonApiType")
         HashMap<?, ?> getMap() {
             return null;
         }
@@ -1054,6 +1055,7 @@ class CascadingParametersTest {
      * @param foo
      *            the foo
      */
+    @SuppressWarnings("JavaUtilDate")
     @Test
     void overrideLastCascadedObjectWithNonMockedInstance(@Mocked final Foo foo) {
         final Date newDate = new Date(123);
@@ -1078,6 +1080,7 @@ class CascadingParametersTest {
      * @param foo
      *            the foo
      */
+    @SuppressWarnings("JavaUtilDate")
     @Test
     void returnDeclaredMockedInstanceFromMultiLevelCascading(@Mocked Date mockedDate, @Mocked Foo foo) {
         Date newDate = new Date(123);
@@ -1098,6 +1101,7 @@ class CascadingParametersTest {
      * @param foo
      *            the foo
      */
+    @SuppressWarnings("JavaUtilDate")
     @Test
     void returnInjectableMockInstanceFromMultiLevelCascading(@Injectable Date mockDate, @Mocked Foo foo) {
         Date newDate = new Date(123);

@@ -49,7 +49,8 @@ public final class JUnit4Test {
     /**
      * Use mocked instance.
      */
-    @SuppressWarnings("EqualsBetweenInconvertibleTypes")
+    @SuppressWarnings({ "EqualsBetweenInconvertibleTypes", "ReturnValueIgnored", "EqualsIncompatibleType",
+            "AssignmentExpression" })
     @Test
     public void useMockedInstance() {
         new ClassWithObjectOverrides("test");

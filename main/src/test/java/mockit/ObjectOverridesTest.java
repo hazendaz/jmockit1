@@ -53,7 +53,7 @@ class ObjectOverridesTest {
      * @param obj2
      *            the obj 2
      */
-    @SuppressWarnings("SimplifiableJUnitAssertion")
+    @SuppressWarnings({ "SimplifiableJUnitAssertion", "EqualsNull" })
     void assertDefaultEqualsBehavior(Object obj1, Object obj2) {
         assertFalse(obj1.equals(null));
         assertFalse(obj1.equals("test"));
@@ -152,7 +152,8 @@ class ObjectOverridesTest {
      * Mock override of equals method.
      */
     @Test
-    @SuppressWarnings({ "SimplifiableJUnitAssertion", "EqualsBetweenInconvertibleTypes" })
+    @SuppressWarnings({ "SimplifiableJUnitAssertion", "EqualsBetweenInconvertibleTypes", "ReturnValueIgnored",
+            "EqualsIncompatibleType" })
     void mockOverrideOfEqualsMethod() {
         new Expectations() {
             {
@@ -178,6 +179,7 @@ class ObjectOverridesTest {
     /**
      * Mock override of hash code method.
      */
+    @SuppressWarnings("ReturnValueIgnored")
     @Test
     void mockOverrideOfHashCodeMethod() {
         assertTrue(a.hashCode() != b.hashCode());
@@ -199,6 +201,7 @@ class ObjectOverridesTest {
     /**
      * Mock override of to string method.
      */
+    @SuppressWarnings("ReturnValueIgnored")
     @Test
     void mockOverrideOfToStringMethod() {
         // noinspection SimplifiableJUnitAssertion
@@ -226,6 +229,7 @@ class ObjectOverridesTest {
     /**
      * Mock override of clone method.
      */
+    @SuppressWarnings("ReturnValueIgnored")
     @Test
     void mockOverrideOfCloneMethod() {
         new Expectations() {
@@ -241,6 +245,7 @@ class ObjectOverridesTest {
     /**
      * Record expectations on overridden object method as always non strict.
      */
+    @SuppressWarnings("ReturnValueIgnored")
     @Test
     void recordExpectationsOnOverriddenObjectMethodAsAlwaysNonStrict() {
         new Expectations() {
@@ -259,7 +264,7 @@ class ObjectOverridesTest {
     /**
      * The Class ClassWithEqualsOverride.
      */
-    @SuppressWarnings("EqualsWhichDoesntCheckParameterClass")
+
     static class ClassWithEqualsOverride {
 
         /** The value. */
@@ -277,7 +282,12 @@ class ObjectOverridesTest {
 
         @Override
         public boolean equals(Object other) {
-            return ((ClassWithEqualsOverride) other).value == value;
+            return other instanceof ClassWithEqualsOverride && value == ((ClassWithEqualsOverride) other).value;
+        }
+
+        @Override
+        public int hashCode() {
+            return Integer.hashCode(value);
         }
     }
 

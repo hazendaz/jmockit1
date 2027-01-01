@@ -115,6 +115,7 @@ class MockUpForGenericsTest {
          * @param t
          *            the t
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public void aMethod(T1 t) {
             throw new RuntimeException("t=" + t);
         }
@@ -164,6 +165,7 @@ class MockUpForGenericsTest {
              * @param o
              *            the o
              */
+            @SuppressWarnings("ReturnValueIgnored")
             @Mock
             void aMethod(Object o) {
                 StringBuilder s = (StringBuilder) o;
@@ -346,7 +348,7 @@ class MockUpForGenericsTest {
     /**
      * The Class NonGenericSubclass.
      */
-    final class NonGenericSubclass extends NonGenericSuperclass {
+    static final class NonGenericSubclass extends NonGenericSuperclass {
 
         /**
          * Instantiates a new non generic subclass.
@@ -397,7 +399,7 @@ class MockUpForGenericsTest {
     /**
      * The Class AnotherNonGenericSubclass.
      */
-    final class AnotherNonGenericSubclass extends GenericSuperclass<Integer> {
+    static final class AnotherNonGenericSubclass extends GenericSuperclass<Integer> {
 
         /**
          * Instantiates a new another non generic subclass.
@@ -453,6 +455,7 @@ class MockUpForGenericsTest {
          *
          * @return the t
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public static <T> T staticMethod(Class<T> cls, String s) {
             throw new RuntimeException();
         }
@@ -479,6 +482,7 @@ class MockUpForGenericsTest {
          * @param cls
          *            the cls
          */
+        @SuppressWarnings("DoNotCallSuggester")
         public final <N extends Number> void instanceMethod(Class<N> cls) {
             throw new RuntimeException();
         }

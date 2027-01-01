@@ -382,7 +382,7 @@ class DelegateInvocationTest {
                     long differentName(Invocation invocation, boolean b) {
                         assertEquals(1, invocation.getInvocationCount());
                         assertTrue(b);
-                        assertSame(Boolean.TRUE, invocation.getInvokedArguments()[0]);
+                        assertSame(true, invocation.getInvokedArguments()[0]);
                         return 3L;
                     }
                 };
