@@ -18,6 +18,7 @@ import java.util.Set;
 
 import mockit.MockUp;
 import mockit.coverage.CodeCoverage;
+import mockit.integration.junit3.FakeTestResult;
 import mockit.integration.junit4.FakeFrameworkMethod;
 import mockit.integration.junit4.FakeRunNotifier;
 import mockit.internal.reflection.ConstructorReflection;
@@ -56,6 +57,9 @@ final class JMockitInitialization {
      * Apply internal startup fakes as needed.
      */
     private static void applyInternalStartupFakesAsNeeded() {
+        if (searchTypeInClasspath("junit.framework.TestResult", true) != null) {
+            new FakeTestResult();
+        }
         if (searchTypeInClasspath("org.junit.runners.model.FrameworkMethod", true) != null
                 || searchTypeInClasspath("org.junit.vintage.engine.VintageTestEngine", true) != null) {
             new FakeRunNotifier();

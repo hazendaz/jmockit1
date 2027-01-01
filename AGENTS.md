@@ -60,6 +60,7 @@ Run each line independently and check its exit status before continuing.
 .\mvnw.cmd -B -pl main -am test '-Dtest=ConcurrentRunnerTest'
 .\mvnw.cmd -B -pl main -am test '-Dtest=JUnit4TimeoutTest'
 .\mvnw.cmd -B -pl main -am test '-Dtest=JUnit38StyleTest'
+.\mvnw.cmd -B -pl main -am test '-Dtest=LauncherIsolationTest'
 .\mvnw.cmd -B -pl main -am test '-Dtest=JupiterLifecycleTest,JupiterVerdictTest'
 .\mvnw.cmd -B -pl main -am test '-Dtest=TestedAbstractClassTest,AbstractClassOrderTest'
 .\mvnw.cmd -B -pl main -am integration-test
@@ -131,9 +132,13 @@ the fixture explicitly before creating a runner or asking the platform to discov
 tests. Confirm initialization actually ran. A class literal alone does not trigger it.
 Compare with initialization under runner control and with a plain helper.
 
-Before implementing a fix, define who owns early changes, when rollback occurs if
-discovery fails or no test runs, and how to distinguish intentional process-wide
-startup fakes. Include two candidate test classes sharing a helper, a failed initializer,
+Use [JUnitScope](main/src/main/java/mockit/JUnitScope.java) around the entire
+synchronous launch, starting before initialization. Run
+[LauncherIsolationTest](main/src/test/java/mockit/LauncherIsolationTest.java)
+to exercise direct JUnit 3, its adapter, Vintage, early initialization and suite
+assembly in separate JVMs. Check rollback if discovery fails or no test runs.
+Distinguish intentional process-wide startup fakes from launcher changes.
+Include two candidate test classes sharing a helper, a failed initializer,
 and an unrelated active session. Never assign unknown global changes to whichever
 test starts next. A snapshot taken after initialization cannot restore the original
 state. Document any required launcher opt-in and unsupported paths.

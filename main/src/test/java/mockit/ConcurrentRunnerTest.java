@@ -44,6 +44,19 @@ class ConcurrentRunnerTest {
             }
         };
         onWorker(() -> {
+            try (JUnitScope ignored = JUnitScope.open(otherTests.LegacyFixture.Plain.class)) {
+                var legacy = new junit.framework.TestResult();
+                new junit.framework.TestSuite(otherTests.LegacyFixture.Plain.class).run(legacy);
+                assertEquals(1, legacy.runCount());
+                assertEquals(0, legacy.errorCount());
+                assertEquals(0, legacy.failureCount());
+            }
+            var adapter = org.junit.runner.JUnitCore.runClasses(otherTests.LegacyFixture.Plain.class);
+            assertEquals(1, adapter.getRunCount());
+            assertTrue(adapter.wasSuccessful(), adapter.getFailures().toString());
+            try (JUnitScope ignored = JUnitScope.open(otherTests.LegacyFixture.class)) {
+                assertThrows(IllegalStateException.class, otherTests.support.ServiceHelper::checkFake);
+            }
             var result = org.junit.runner.JUnitCore.runClasses(otherTests.PlainJUnitFixture.class);
             assertEquals(1, result.getRunCount());
             assertTrue(result.wasSuccessful(), result.getFailures().toString());

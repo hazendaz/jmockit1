@@ -88,9 +88,35 @@ public final class TestSession implements AutoCloseable {
      *            class being run
      */
     public static void deferJUnitClass(Class<?> type) {
+        openLauncherScope(type);
+    }
+
+    /**
+     * Push an inactive boundary before class initialization.
+     *
+     * @param type
+     *            test or suite class
+     *
+     * @return the identity of this invocation
+     */
+    public static Object openLauncherScope(Class<?> type) {
         Deferred deferred = new Deferred();
         deferred.className = type.getName();
         JUNIT_TEST.set(deferred);
+        return deferred;
+    }
+
+    /**
+     * Reject out-of-order cleanup, including on threads inheriting the launcher's key.
+     *
+     * @param key
+     *            identity returned when opening the scope
+     */
+    @SuppressWarnings("ReferenceEquality")
+    public static void checkLauncherScope(Object key) {
+        if (JUNIT_TEST.get() != key || ((Deferred) key).runner != Thread.currentThread()) {
+            throw new IllegalStateException("Close JUnit scopes on their opening thread in reverse order");
+        }
     }
 
     /**
@@ -135,6 +161,11 @@ public final class TestSession implements AutoCloseable {
         }
         if (current != null) {
             Deferred parent = deferred.previous instanceof Deferred ? (Deferred) deferred.previous : null;
+            // A launcher may enclose an inactive runner class boundary for the same fixture.
+            while (parent != null && parent.className != null && parent.session == null
+                    && parent.runner == deferred.runner && parent.previous instanceof Deferred) {
+                parent = (Deferred) parent.previous;
+            }
             if (parent == null || parent.className == null || parent.session != current
                     || parent.runner != deferred.runner) {
                 checkAccess();

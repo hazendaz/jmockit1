@@ -113,6 +113,39 @@ Run `./mvnw -pl main -am integration-test` to check the agent before installing 
 
 The consumer checks the manifest and service registrations, runs one test each through JUnit Jupiter, JUnit Vintage and TestNG, and verifies that a fake is removed after the Jupiter test. To check TestNG discovery in the LoginService sample, run `./mvnw -pl samples/LoginService -am test` and look for both `LoginServiceIntegrationTest` and `LoginServiceNGTest`.
 
+### Initializing tests before JUnit starts
+
+In the 2.3.1 development version, a custom launcher that initializes a test class
+or assembles a suite before JUnit takes control can use `mockit.JUnitScope`.
+Open the scope **before** calling the code that installs the fake. A class literal
+does not run a static initializer.
+
+```java
+Class<?> fixture = MyTest.class;
+try (JUnitScope scope = JUnitScope.open(fixture)) {
+    Class.forName(fixture.getName(), true, fixture.getClassLoader());
+    Result result = JUnitCore.runClasses(fixture);
+    if (!result.wasSuccessful()) {
+        throw new AssertionError(result.getFailures());
+    }
+}
+```
+
+Keep initialization, discovery and execution in the same synchronous launch.
+Close nested scopes in reverse order on the opening thread. The first mocking
+operation acquires the session. Closing verifies expectations and restores
+changes even if initialization fails or discovery finds no tests. A scope cannot
+recover state changed before it opened. JMockit does not assign unowned fakes
+to the next test. Use separate JVMs for concurrent launches that change the
+same JVM-wide class definitions.
+
+JUnit 3 tests executed through `TestResult.runProtected` have automatic cleanup
+around `TestCase` setup, execution and teardown, including through the JUnit 4
+adapter and Vintage. A `junit.extensions.TestSetup` decorator has its own outer
+scope. For earlier work in a constructor or static `suite()` method, wrap both
+suite creation and execution in the launcher scope. Direct calls to a test
+method or `runBare()` bypass `TestResult`.
+
 ### Choosing JUnit Jupiter extensions
 
 When Jupiter is on the classpath, the JMockit agent defaults the JVM property `junit.jupiter.extensions.autodetection.enabled` to `true`. Jupiter then discovers JMockit and **all other service-loaded extensions**. The agent preserves an explicit JVM setting.

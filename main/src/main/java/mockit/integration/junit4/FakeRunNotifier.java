@@ -138,7 +138,7 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
      */
     private static boolean hasParticipatingTests(Description description) {
         if (description.isTest()) {
-            return JUnitTestClass.usesJMockit(description.getTestClass());
+            return !isLegacyTest(description) && JUnitTestClass.usesJMockit(description.getTestClass());
         }
         for (Description child : description.getChildren()) {
             if (hasParticipatingTests(child)) {
@@ -177,6 +177,20 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
     }
 
     /**
+     * Let TestResult own the method when the JUnit 3 adapter forwards notifications.
+     *
+     * @param description
+     *            test reported by JUnit
+     *
+     * @return whether JUnit 3 handles execution
+     */
+    private static boolean isLegacyTest(Description description) {
+        Class<?> type = description.getTestClass();
+        return type != null && junit.framework.TestCase.class.isAssignableFrom(type)
+                && !type.isAnnotationPresent(org.junit.runner.RunWith.class);
+    }
+
+    /**
      * Fire test started.
      *
      * @param invocation
@@ -187,7 +201,8 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
     @Mock
     public static void fireTestStarted(Invocation invocation, Description description) {
         RunNotifier notifier = invocation.getInvokedInstance();
-        if (!JUnitTestClass.usesJMockit(description.getTestClass())) {
+        boolean legacy = isLegacyTest(description);
+        if (legacy || !JUnitTestClass.usesJMockit(description.getTestClass())) {
             if (ACTIVE.contains(notifier)) {
                 // A parallel plain test must never roll back another thread's mocks.
                 synchronized (TestSession.class) {
@@ -198,7 +213,9 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
                     }
                 }
             }
-            TestSession.deferJUnitTest();
+            if (!legacy) {
+                TestSession.deferJUnitTest();
+            }
             prepareToProceed(invocation);
             notifier.fireTestStarted(description);
             return;
@@ -250,11 +267,12 @@ public final class FakeRunNotifier extends MockUp<RunNotifier> {
      */
     @Mock
     public static void fireTestFinished(Invocation invocation, Description description) {
-        boolean participates = JUnitTestClass.usesJMockit(description.getTestClass());
+        boolean legacy = isLegacyTest(description);
+        boolean participates = !legacy && JUnitTestClass.usesJMockit(description.getTestClass());
         try {
             RunNotifier it = invocation.getInvokedInstance();
             assert it != null;
-            if (!participates) {
+            if (!legacy && !participates) {
                 finishDeferred(it, description);
             }
             prepareToProceed(invocation);
