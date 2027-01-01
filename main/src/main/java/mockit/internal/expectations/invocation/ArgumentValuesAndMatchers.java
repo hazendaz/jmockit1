@@ -15,6 +15,7 @@ import mockit.internal.expectations.argumentMatching.ArgumentMatcher;
 import mockit.internal.expectations.argumentMatching.ArgumentMismatch;
 import mockit.internal.expectations.argumentMatching.EqualityMatcher;
 import mockit.internal.expectations.argumentMatching.HamcrestAdapter;
+import mockit.internal.expectations.argumentMatching.PredicateMatcher;
 import mockit.internal.expectations.argumentMatching.ReflectiveMatcher;
 
 import org.checkerframework.checker.index.qual.NonNegative;
@@ -287,6 +288,7 @@ abstract class ArgumentValuesAndMatchers {
             @NonNull ArgumentMatcher<?> matcher1, @NonNull ArgumentMatcher<?> matcher2, @NonNegative int matcherIndex) {
         Class<?> matcherClass = matcher1.getClass();
         return matcherClass == ReflectiveMatcher.class || matcherClass == HamcrestAdapter.class
+                || matcherClass == PredicateMatcher.class
                 || !equivalentMatches(matcher1, values[matcherIndex], matcher2, other.values[matcherIndex]);
     }
 

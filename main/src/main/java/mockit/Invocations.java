@@ -9,6 +9,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import mockit.internal.expectations.TestOnlyPhase;
@@ -23,6 +24,7 @@ import mockit.internal.expectations.argumentMatching.NonNullityMatcher;
 import mockit.internal.expectations.argumentMatching.NullityMatcher;
 import mockit.internal.expectations.argumentMatching.NumericEqualityMatcher;
 import mockit.internal.expectations.argumentMatching.PatternMatcher;
+import mockit.internal.expectations.argumentMatching.PredicateMatcher;
 import mockit.internal.expectations.argumentMatching.ReflectiveMatcher;
 import mockit.internal.expectations.argumentMatching.SamenessMatcher;
 import mockit.internal.expectations.argumentMatching.StringContainmentMatcher;
@@ -32,6 +34,7 @@ import mockit.internal.expectations.transformation.ExpectationsTransformer;
 import mockit.internal.startup.Startup;
 import mockit.internal.util.DefaultValues;
 
+import org.assertj.core.api.Condition;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.hamcrest.Matcher;
 import org.jspecify.annotations.NonNull;
@@ -378,6 +381,41 @@ class Invocations {
      */
     Invocations() {
         ExpectationsTransformer.checkTransformation(getClass());
+    }
+
+    /**
+     * Matches an argument when the predicate returns true, for example
+     * {@code service.process(withPredicate(s -> s.startsWith("ABC")))}. The predicate receives the actual argument,
+     * including null, and may be evaluated more than once.
+     *
+     * @param <T>
+     *            the argument type
+     * @param predicate
+     *            the test to apply to each candidate argument
+     *
+     * @return a placeholder for the matched argument
+     */
+    @Nullable
+    protected final <T> T withPredicate(@NonNull Predicate<? super T> predicate) {
+        addMatcher(new PredicateMatcher<>(predicate, predicate));
+        return null;
+    }
+
+    /**
+     * Matches an argument using an AssertJ condition. Mismatch messages include the condition's description. Requires
+     * {@code org.assertj:assertj-core} on the test classpath.
+     *
+     * @param <T>
+     *            the argument type
+     * @param condition
+     *            a non-null AssertJ condition
+     *
+     * @return a null placeholder for the matched argument
+     */
+    // Keep optional library signatures free of type annotations so javac can load Invocations without the library.
+    protected final <T> T withCondition(Condition<? super T> condition) {
+        addMatcher(new PredicateMatcher<T>(condition::matches, condition));
+        return null;
     }
 
     /**

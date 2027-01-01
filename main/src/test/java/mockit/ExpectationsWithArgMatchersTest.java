@@ -27,6 +27,7 @@ import mockit.integration.junit5.ExpectedException;
 import mockit.integration.junit5.JMockitExtension;
 import mockit.internal.expectations.invocation.MissingInvocation;
 
+import org.assertj.core.api.Condition;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -207,6 +208,99 @@ class ExpectationsWithArgMatchersTest {
      * Instantiates a new expectations with arg matchers test.
      */
     ExpectationsWithArgMatchersTest() {
+    }
+
+    /**
+     * Position two inline predicates after a literal.
+     */
+    @Test
+    void positionTwoInlinePredicatesAfterALiteral() {
+        mock.simpleOperation(42, "Alpha", Instant.EPOCH);
+        new Verifications() {
+            {
+                mock.simpleOperation(42, withPredicate(s -> s.startsWith("A")),
+                        withPredicate(t -> t.equals(Instant.EPOCH)));
+                times = 1;
+            }
+        };
+    }
+
+    /**
+     * Distinguish predicates and verify with a condition.
+     */
+    @Test
+    void distinguishPredicatesAndVerifyWithACondition() {
+        new Expectations() {
+            {
+                mock.doSomething(this.<String> withPredicate(s -> s.startsWith("A")));
+                result = true;
+                mock.doSomething(this.<String> withPredicate(s -> s.startsWith("B")));
+                result = false;
+            }
+        };
+
+        assertFalse(mock.doSomething("Beta"));
+        assertTrue(mock.doSomething("Alpha"));
+
+        Condition<CharSequence> longName = new Condition<>(s -> s.length() > 4, "long name");
+        new Verifications() {
+            {
+                mock.doSomething(this.<String> withCondition(longName));
+                times = 1;
+            }
+        };
+    }
+
+    /**
+     * Match primitives and mixed arguments.
+     */
+    @Test
+    void matchPrimitivesAndMixedArguments() {
+        Condition<Integer> positive = new Condition<>(i -> i > 0, "positive");
+        new Expectations() {
+            {
+                mock.setIntValue(withCondition(positive));
+                mock.simpleOperation(42, withPredicate(s -> s == null), Instant.EPOCH);
+            }
+        };
+
+        mock.setIntValue(3);
+        mock.simpleOperation(42, null, Instant.EPOCH);
+
+        new Verifications() {
+            {
+                mock.setIntValue(withPredicate(i -> i % 2 == 1));
+                mock.simpleOperation(42, withCondition(new Condition<String>(s -> s == null, "absent")), Instant.EPOCH);
+            }
+        };
+    }
+
+    /**
+     * Describe rejected condition.
+     */
+    @Test
+    @ExpectedException(value = MissingInvocation.class, expectedMessages = { "positive integer", "-3" })
+    void describeRejectedCondition() {
+        mock.setIntValue(-3);
+        new Verifications() {
+            {
+                mock.setIntValue(withCondition(new Condition<Integer>(i -> i > 0, "positive integer")));
+            }
+        };
+    }
+
+    /**
+     * Describe rejected predicate.
+     */
+    @Test
+    @ExpectedException(value = MissingInvocation.class, expectedMessages = { "a value satisfying the predicate", "3" })
+    void describeRejectedPredicate() {
+        mock.setIntValue(3);
+        new Verifications() {
+            {
+                mock.setIntValue(withPredicate(i -> i < 0));
+            }
+        };
     }
 
     /**

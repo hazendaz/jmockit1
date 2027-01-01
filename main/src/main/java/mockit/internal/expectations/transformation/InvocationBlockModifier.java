@@ -28,6 +28,7 @@ import mockit.asm.jvmConstants.JVMInstruction;
 import mockit.asm.methods.MethodWriter;
 import mockit.asm.methods.WrappingMethodVisitor;
 import mockit.asm.types.JavaType;
+import mockit.asm.util.MethodHandle;
 
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.jspecify.annotations.NonNull;
@@ -57,8 +58,10 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
     /** The argument capturing. */
     @NonNull
     final ArgumentCapturing argumentCapturing;
-    /** The just after with capture invocation. */
-    private boolean justAfterWithCaptureInvocation;
+    /** Only replace unboxing of the matcher placeholder, leaving subsequent arguments intact. */
+    private boolean nullPlaceholder;
+    /** The placeholder stack. */
+    private int placeholderStack;
 
     // Stores the index of the local variable holding a list passed in a withCapture(List) call, if any:
     /** The last loaded var index. */
@@ -187,19 +190,28 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
             boolean withCaptureMethod = "withCapture".equals(name);
 
             if (argumentCapturing.registerMatcher(withCaptureMethod, desc, lastLoadedVarIndex)) {
-                justAfterWithCaptureInvocation = withCaptureMethod;
+                nullPlaceholder = withCaptureMethod || "withPredicate".equals(name) || "withCondition".equals(name);
+                placeholderStack = stackSize;
                 argumentMatching.addMatcher(stackSize);
             }
         } else if (isUnboxing(opcode, owner, desc)) {
-            if (justAfterWithCaptureInvocation) {
+            if (nullPlaceholder && placeholderStack == stackSize) {
                 generateCodeToReplaceNullWithZeroOnTopOfStack(desc);
-                justAfterWithCaptureInvocation = false;
+                nullPlaceholder = false;
             } else {
                 visitMethodInstruction(opcode, owner, name, desc, itf);
             }
         } else {
             handleMockedOrNonMockedInvocation(opcode, owner, name, desc, itf);
         }
+    }
+
+    @Override
+    public void visitInvokeDynamicInsn(@NonNull String name, @NonNull String desc, @NonNull MethodHandle bsm,
+            Object @NonNull... bsmArgs) {
+        // Creating a lambda consumes its captures and leaves one reference, with no receiver.
+        updateStackForInvocation(desc, true);
+        super.visitInvokeDynamicInsn(name, desc, bsm, bsmArgs);
     }
 
     /**
@@ -232,23 +244,22 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
      */
     private void visitMethodInstruction(@NonNegative int opcode, @NonNull String owner, @NonNull String name,
             @NonNull String desc, boolean itf) {
-        if (!"()V".equals(desc)) {
-            int argAndRetSize = JavaType.getArgumentsAndReturnSizes(desc);
-            int argSize = argAndRetSize >> 2;
-
-            if (opcode == INVOKESTATIC) {
-                argSize--;
-            }
-
-            stackSize -= argSize;
-
-            int retSize = argAndRetSize & 0x03;
-            stackSize += retSize;
-        } else if (opcode != INVOKESTATIC) {
-            stackSize--;
-        }
-
+        updateStackForInvocation(desc, opcode == INVOKESTATIC);
         mw.visitMethodInsn(opcode, owner, name, desc, itf);
+    }
+
+    /**
+     * Update stack for invocation.
+     *
+     * @param desc
+     *            the desc
+     * @param noReceiver
+     *            the no receiver
+     */
+    private void updateStackForInvocation(@NonNull String desc, boolean noReceiver) {
+        int sizes = JavaType.getArgumentsAndReturnSizes(desc);
+        int argumentSlots = (sizes >> 2) - (noReceiver ? 1 : 0);
+        stackSize += (sizes & 3) - argumentSlots;
     }
 
     /**
@@ -336,7 +347,7 @@ public final class InvocationBlockModifier extends WrappingMethodVisitor {
             argumentCapturing.generateCallsToCaptureMatchedArgumentsIfPending();
         }
 
-        justAfterWithCaptureInvocation = false;
+        nullPlaceholder = false;
     }
 
     @Override

@@ -103,6 +103,13 @@
             <artifactId>junit-platform-launcher</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Optional argument matchers -->
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>3.27.7</version>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>org.hamcrest</groupId>
             <artifactId>hamcrest</artifactId>
@@ -412,13 +419,23 @@
                                     </restrict>
                                 </path>
                                 <mkdir dir="${consumer.classes}" />
-                                <!-- Compile an Expectations subclass without the optional Hamcrest dependency. -->
-                                <javac destdir="${consumer.classes}" includeantruntime="false" release="${java.release.version}" srcdir="src/it/no-hamcrest">
-                                    <classpath>
-                                        <pathelement location="${agent.jar}" />
-                                        <pathelement location="${org.jspecify:jspecify:jar}" />
-                                    </classpath>
-                                </javac>
+                                <!-- javac must resolve each matcher without loading either unused optional library. -->
+                                <macrodef name="compile-matcher">
+                                    <attribute name="fixture" />
+                                    <attribute default="" name="library" />
+                                    <sequential>
+                                        <javac destdir="${consumer.classes}" includeantruntime="false" includes="consumer/@{fixture}.java" release="${java.release.version}" srcdir="src/it/matchers">
+                                            <classpath>
+                                                <pathelement location="${agent.jar}" />
+                                                <pathelement location="${org.jspecify:jspecify:jar}" />
+                                                <pathelement path="@{library}" />
+                                            </classpath>
+                                        </javac>
+                                    </sequential>
+                                </macrodef>
+                                <compile-matcher fixture="PredicateOnly" />
+                                <compile-matcher fixture="HamcrestOnly" library="${org.hamcrest:hamcrest:jar}" />
+                                <compile-matcher fixture="AssertJOnly" library="${org.assertj:assertj-core:jar}" />
                                 <javac classpathref="consumer.path" destdir="${consumer.classes}" includeantruntime="false" release="${java.release.version}" srcdir="src/it/java" />
                                 <pathconvert property="jacoco.agent">
                                     <restrict>

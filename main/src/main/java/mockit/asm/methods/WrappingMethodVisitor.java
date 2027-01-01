@@ -76,7 +76,7 @@ public class WrappingMethodVisitor extends MethodVisitor {
     }
 
     @Override
-    public final void visitInvokeDynamicInsn(@NonNull String name, @NonNull String desc, @NonNull MethodHandle bsm,
+    public void visitInvokeDynamicInsn(@NonNull String name, @NonNull String desc, @NonNull MethodHandle bsm,
             Object @NonNull... bsmArgs) {
         mw.visitInvokeDynamicInsn(name, desc, bsm, bsmArgs);
     }

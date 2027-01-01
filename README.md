@@ -86,6 +86,27 @@ tasks.withType(Test).configureEach {
 }
 ```
 
+### Matching arguments with predicates and conditions
+
+In the 2.3.1 development version, use `withPredicate` in an `Expectations` or `Verifications` block to match an argument with a Java predicate. No matcher library is required. This example verifies the prefix of a string passed to a mocked service.
+
+```java
+new Verifications() {{
+    service.process(withPredicate(s -> s != null && s.startsWith("ABC")));
+}};
+```
+
+If you use AssertJ, add `org.assertj:assertj-core` to the test classpath and pass an `org.assertj.core.api.Condition` to `withCondition`. JMockit includes the condition description in mismatch messages.
+
+```java
+Condition<String> code = new Condition<>(s -> s != null && s.startsWith("ABC"), "code starting with ABC");
+new Verifications() {{
+    service.process(withCondition(code));
+}};
+```
+
+JMockit's `withArgThat` continues to work with just `org.hamcrest:hamcrest`. Both libraries are optional. Predicates and conditions can receive null and may run more than once. For overloaded methods, use an explicit type such as `this.<String>withPredicate(String::isEmpty)` when the compiler cannot infer the argument type.
+
 ### Verifying the packaged agent
 
 Run `./mvnw -pl main -am integration-test` to check the agent before installing it. The earlier `test` phase uses a released agent archive because the reactor JAR has yet to be built. After packaging, a separate JVM uses the newly built JAR for both `-javaagent` and the JMockit API, with the reactor class directories excluded.
