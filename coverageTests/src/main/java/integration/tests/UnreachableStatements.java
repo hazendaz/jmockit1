@@ -10,7 +10,6 @@ package integration.tests;
  */
 @SuppressWarnings("UnusedVariable")
 public final class UnreachableStatements {
-
     /**
      * Instantiates a new unreachable statements.
      */
