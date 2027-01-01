@@ -840,7 +840,6 @@ public final class MethodReader extends AnnotatedReader {
             mv.visitIincInsn(varIndex, increment);
         } else {
             mv.visitVarInsn(opcode, varIndex);
-            codeIndex += 2;
         }
     }
 

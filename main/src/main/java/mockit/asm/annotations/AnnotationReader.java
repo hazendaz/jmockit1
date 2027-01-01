@@ -299,9 +299,9 @@ public final class AnnotationReader extends BytecodeReader {
             case 'C':
                 return readChar(valueCodeIndex);
             case 'B':
-                return readUnsignedByte(valueCodeIndex);
+                return (byte) readInt(valueCodeIndex);
             case 'S':
-                return readShort(valueCodeIndex);
+                return (short) readInt(valueCodeIndex);
             case 'F':
                 return readFloat(valueCodeIndex);
             case 'D':
