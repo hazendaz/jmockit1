@@ -5,6 +5,9 @@
  */
 package integration.tests.other.control.structures;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import org.junit.jupiter.api.Test;
 
 import integration.tests.CoverageTest;
@@ -37,6 +40,10 @@ class SwitchStatementsTest extends CoverageTest {
         assertLine(36, 1, 1, 1);
         assertLine(38, 1, 0, 0);
         assertLine(40, 1, 1, 1);
+
+        tested.switchStatementWithSparseCasesAndDefault('f');
+        assertThrows(IllegalArgumentException.class, () -> tested.switchStatementWithSparseCasesAndDefault('x'));
+        assertLine(38, 1, 1, 1);
     }
 
     /**
@@ -44,6 +51,7 @@ class SwitchStatementsTest extends CoverageTest {
      */
     @Test
     void switchStatementWithSparseCasesAndDefaultOnDefaultCase() {
+        tested.anotherSwitchStatementWithSparseCasesAndDefault('B');
         tested.anotherSwitchStatementWithSparseCasesAndDefault('x');
 
         // TODO: assertions
@@ -54,7 +62,9 @@ class SwitchStatementsTest extends CoverageTest {
      */
     @Test
     void switchStatementWithCompactCasesAndDefault() {
+        tested.switchStatementWithCompactCasesAndDefault(1);
         tested.switchStatementWithCompactCasesAndDefault(2);
+        assertThrows(IllegalArgumentException.class, () -> tested.switchStatementWithCompactCasesAndDefault(3));
         tested.switchStatementWithCompactCasesAndDefault(4);
 
         // TODO: assertions
@@ -115,14 +125,16 @@ class SwitchStatementsTest extends CoverageTest {
      */
     @Test
     void switchStatementWithExitInAllCases() {
-        tested.switchStatementWithExitInAllCases(1);
-        tested.switchStatementWithExitInAllCases(2);
+        assertEquals('a', tested.switchStatementWithExitInAllCases(1));
+        assertEquals('b', tested.switchStatementWithExitInAllCases(2));
 
         assertLines(145, 151, 3);
         assertLine(145, 1, 1, 2);
         assertLine(147, 1, 1, 1);
         assertLine(149, 1, 1, 1);
         assertLine(151, 1, 0, 0);
+        assertThrows(IllegalArgumentException.class, () -> tested.switchStatementWithExitInAllCases(0));
+        assertLine(151, 1, 1, 1);
     }
 
     /**
@@ -136,5 +148,7 @@ class SwitchStatementsTest extends CoverageTest {
         assertLines(166, 170, 3);
         assertLine(166, 1, 1, 2);
         assertLine(170, 1, 1, 1);
+        assertEquals(2, tested.switchOnString("M", true));
+        assertLine(170, 1, 1, 2);
     }
 }

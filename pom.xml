@@ -60,7 +60,7 @@
         <javadoc.java.release.version>11</javadoc.java.release.version>
 
         <!-- Jacoco minimum code coverage -->
-        <jacoco.minimum.coverage>0.73</jacoco.minimum.coverage>
+        <jacoco.minimum.coverage>0.80</jacoco.minimum.coverage>
 
         <!-- Reproducible Builds -->
         <project.build.outputTimestamp>1784405069</project.build.outputTimestamp>

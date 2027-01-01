@@ -129,6 +129,8 @@ final class JUnit5Test {
             }
         };
 
+        BusinessService realService = new BusinessService(new Collaborator());
+        assertEquals("", realService.performBusinessOperation(123));
         String result = cut.performBusinessOperation(123);
 
         assertEquals("Test", result);

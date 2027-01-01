@@ -95,6 +95,8 @@ class BooleanExpressionsTest extends CoverageTest {
      */
     @Test
     void eval5() {
+        assertTrue(tested.eval5(true, false, true));
+        assertFalse(tested.eval5(false, false, true));
         assertFalse(tested.eval5(false, true, true));
         assertTrue(tested.eval5(false, false, false));
 
@@ -106,9 +108,44 @@ class BooleanExpressionsTest extends CoverageTest {
      */
     @Test
     void methodWithComplexExpressionWhichCallsAnotherInSameClass() {
-        BooleanExpressions.isSameTypeIgnoringAutoBoxing(int.class, Integer.class);
+        assertTrue(BooleanExpressions.isSameTypeIgnoringAutoBoxing(String.class, String.class));
+        assertFalse(BooleanExpressions.isSameTypeIgnoringAutoBoxing(String.class, Object.class));
+        assertFalse(BooleanExpressions.isSameTypeIgnoringAutoBoxing(int.class, long.class));
 
-        // TODO: assertions
+        Class<?>[] primitives = { int.class, long.class, double.class, float.class, boolean.class };
+        Class<?>[] wrappers = { Integer.class, Long.class, Double.class, Float.class, Boolean.class };
+        for (int i = 0; i < primitives.length; i++) {
+            Class<?> primitive = primitives[i];
+            assertTrue(BooleanExpressions.isSameTypeIgnoringAutoBoxing(primitive, wrappers[i]));
+            assertTrue(BooleanExpressions.isSameTypeIgnoringAutoBoxing(wrappers[i], primitive));
+            assertFalse(BooleanExpressions.isSameTypeIgnoringAutoBoxing(primitive, String.class));
+            assertFalse(BooleanExpressions.isSameTypeIgnoringAutoBoxing(String.class, primitive));
+        }
+    }
+
+    /**
+     * Complex condition distinguishes sum and fallback comparison.
+     */
+    @Test
+    void complexConditionDistinguishesSumAndFallbackComparison() {
+        assertTrue(tested.methodWithTooManyConditionsForPathAnalysis(1, 2, true));
+        assertFalse(tested.methodWithTooManyConditionsForPathAnalysis(1, 2, false));
+        assertFalse(tested.methodWithTooManyConditionsForPathAnalysis(2, 5, true));
+        assertTrue(tested.methodWithTooManyConditionsForPathAnalysis(0, 6, false));
+        assertTrue(tested.methodWithTooManyConditionsForPathAnalysis(0, 3, true));
+        assertFalse(tested.methodWithTooManyConditionsForPathAnalysis(4, 5, false));
+        assertTrue(tested.methodWithTooManyConditionsForPathAnalysis(-1, 0, false));
+        assertFalse(tested.methodWithTooManyConditionsForPathAnalysis(0, -1, false));
+    }
+
+    /**
+     * Negation through local variable matches direct negation.
+     */
+    @Test
+    void negationThroughLocalVariableMatchesDirectNegation() {
+        assertFalse(tested.returnsNegatedInput(true));
+        assertTrue(tested.returnsNegatedInputFromLocalVariable(false));
+        assertFalse(tested.returnsNegatedInputFromLocalVariable(true));
     }
 
     /**
