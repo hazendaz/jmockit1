@@ -6,7 +6,7 @@
     "scope" : "test",
     "type" : "jar",
     "optional" : false,
-    "integrity" : "sha512:Lj6achK8lOUTA94I7G4y5xeBZq3AZXhO/H2i2z8U5KvjVUMVzJcsfHH5tUppqcVPTpWGJ04G2qZr2iTORnB9Lw=="
+    "integrity" : "sha512:voBkTXFj+pKy0iDjlKs5It8+z9AWgbI1lbfJVX+QPnSra+SWs1OGHgdmKDbWhQWCaVBwbMD6A529SOlIlmkf+w=="
   }, {
     "groupId" : "com.github.spotbugs",
     "artifactId" : "spotbugs-annotations",
@@ -18,11 +18,11 @@
   }, {
     "groupId" : "com.google.errorprone",
     "artifactId" : "error_prone_annotations",
-    "version" : "2.50.0",
+    "version" : "2.53.0",
     "scope" : "provided",
     "type" : "jar",
     "optional" : false,
-    "integrity" : "sha512:+GexofvAV/z8N8L6hggvWWWtahxFNz6sbPpuwFjO2/ezSKtPPU/qLU0QXsxAHBTyTZsW80RQfhJqIh1QUyy4sg=="
+    "integrity" : "sha512:v5kIyGzXdLa3UJvB/YOOvCMXLbX/TUxpdrCSPvz1phVamd8k1arcnt/WyJciK8/fu6/24p/flXLfT/FtN5mKJA=="
   }, {
     "groupId" : "com.google.j2objc",
     "artifactId" : "j2objc-annotations",
@@ -31,6 +31,14 @@
     "type" : "jar",
     "optional" : false,
     "integrity" : "sha512:NO5arVewtQfonIlzBvcwQ/gPoOsCtFPlTZBS/rCAig0u2DXYiJRiEZIdK/czeAsZ/2Nkec4ZufSIFLpgCHM84Q=="
+  }, {
+    "groupId" : "com.uber.nullaway",
+    "artifactId" : "nullaway-annotations",
+    "version" : "0.14.4",
+    "scope" : "provided",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:kUvPEXKFercG1l2BFs5sXpVOd76+5+voaiwQdNNC42MJQwptJAw7FCAUwOGji83hfrtipH9sdg2PSV/UBBHOtA=="
   }, {
     "groupId" : "net.bytebuddy",
     "artifactId" : "byte-buddy",
@@ -111,6 +119,14 @@
     "type" : "jar",
     "optional" : false,
     "integrity" : "sha512:88mvMQ3IeVktafeU1wqGvYFH1gl+HJtoimFspQ7O5NyAehSsH9ZD8vx0s140+JWrrzmMIYcbyhy7hh4h28jYmA=="
+  }, {
+    "groupId" : "org.mapstruct",
+    "artifactId" : "mapstruct",
+    "version" : "1.7.0",
+    "scope" : "provided",
+    "type" : "jar",
+    "optional" : false,
+    "integrity" : "sha512:SsHVUkTNjOTfpTptTOrfRuQk3fxvxC/wMkDk6YutY++TSmYiYSCHnRFU6cH8fGvb957OdjVeZULqG3RAtC+C9Q=="
   }, {
     "groupId" : "org.objenesis",
     "artifactId" : "objenesis",
