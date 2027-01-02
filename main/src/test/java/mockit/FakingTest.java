@@ -201,6 +201,12 @@ final class FakingTest {
     // Fakes for other situations
     // //////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Verifies that a single fake implements both supplier methods of an intersection type.
+     *
+     * @param <M>
+     *            the intersection of {@link IntSupplier} and {@link BooleanSupplier}
+     */
     @Test
     <M extends IntSupplier & BooleanSupplier> void fakeBothInterfacesOfAnIntersectionType() {
         M instance = new MockUp<M>() {

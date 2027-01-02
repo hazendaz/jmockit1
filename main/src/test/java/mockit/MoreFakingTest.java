@@ -283,9 +283,15 @@ final class MoreFakingTest {
     }
 
     /**
-     * The Class FakeCollaboratorWithConstructorFake.
+     * Checks the argument passed to the single-string constructor of {@link FacesMessage}.
      */
     static class FakeCollaboratorWithConstructorFake extends MockUp<FacesMessage> {
+
+        /**
+         * Installs the constructor fake for {@link FacesMessage}.
+         */
+        FakeCollaboratorWithConstructorFake() {
+        }
 
         /**
          * $init.

@@ -427,6 +427,8 @@ class Invocations {
      * implicitly matched as if {@link #withEqual(Object)} had been used. In the special case of a varargs method,
      * however, this flexibility is not available: if a matcher is used for any regular parameter, or for any element in
      * the varargs array, then a matcher <em>must</em> be used for every other parameter and varargs element.
+     * <p>
+     * Alternatively, use {@linkplain #withCapture(List) argument capturing} or {@link #with(Delegate)}.
      *
      * @param <T>
      *            the generic type
@@ -435,8 +437,6 @@ class Invocations {
      *
      * @return the value recorded inside the given Hamcrest matcher, or <em>null</em> if there is no such value to be
      *         found
-     *
-     * @see #with(Delegate) Use {@linkplain #withCapture(List) argument capturing} or {@link #with(Delegate)} instead.
      */
     // Type annotations on this signature make javac resolve Matcher even for consumers without optional Hamcrest.
     protected final <T> T withArgThat(Matcher<? super T> argumentMatcher) {
